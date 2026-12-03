@@ -60,6 +60,7 @@ INSTALLED_APPS = [
     'brand_performance_v2',
     'data_management',
     'double_date',
+    'livestream',
     # "debug_toolbar",
 ]
 

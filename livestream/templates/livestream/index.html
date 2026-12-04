@@ -1,0 +1,3947 @@
+{% extends "base.html" %}
+{% load static humanize %}
+
+{% block title %}Livestream Performance — Jetcommerce{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ───────────────────────────────────────────────────────────────────────────
+     LIVESTREAM PERFORMANCE DASHBOARD (.ls-page)
+     Built strictly on base.html Unified Design System tokens (Light & Dark).
+     Zero native default select/dropdown styling.
+  ─────────────────────────────────────────────────────────────────────────── */
+  .ls-page {
+    color: var(--text-primary);
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding-bottom: 36px;
+  }
+
+  .ls-page .mono {
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+
+  /* ── Page Header & Tab Switcher ── */
+  .ls-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .ls-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .ls-title-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--orange) 0%, var(--orange-deep) 100%);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    box-shadow: 0 4px 14px var(--orange-glow);
+    flex-shrink: 0;
+  }
+
+  .ls-title-text h1 {
+    font-size: 1.32rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    letter-spacing: -0.35px;
+    margin: 0;
+    line-height: 1.2;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .ls-subtitle {
+    font-size: .72rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: .04em;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .ls-source-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: .66rem;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--orange-dim);
+    color: var(--orange-bright);
+    border: 1px solid color-mix(in srgb, var(--orange) 26%, var(--glass-border));
+    letter-spacing: .02em;
+  }
+
+  .ls-source-pill .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--orange);
+  }
+
+  .ls-header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .ls-meta-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: var(--card-bg);
+    border: 1px solid var(--glass-border);
+    font-size: .74rem;
+    font-weight: 600;
+    color: var(--text-sub);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .ls-meta-chip strong {
+    color: var(--text-primary);
+    font-weight: 700;
+  }
+
+  .ls-meta-sep {
+    width: 1px;
+    height: 12px;
+    background: var(--glass-border);
+  }
+
+  /* ── Segmented Controls (Matches Brand Performance v2 .bp2-segment) ── */
+  .bp2-segment {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    gap: 3px;
+    background: var(--surface-muted);
+    border: 1px solid var(--glass-border);
+    border-radius: 11px;
+  }
+
+  .bp2-segment-btn {
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: .76rem;
+    font-weight: 700;
+    padding: 6px 13px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all .15s ease;
+    white-space: nowrap;
+  }
+
+  .bp2-segment-btn:hover {
+    color: var(--text-primary);
+  }
+
+  .bp2-segment-btn.active {
+    background: var(--card-bg);
+    color: var(--orange);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .10), 0 0 0 1px var(--glass-border);
+  }
+
+  .bp2-segment.sm .bp2-segment-btn {
+    font-size: .71rem;
+    padding: 4px 10px;
+    border-radius: 7px;
+  }
+
+  /* ── Sticky Top Filter Bar (Aligned with double_date & brand_performance_v2) ── */
+  .ls-filter-bar {
+    position: sticky;
+    top: 8px;
+    z-index: 900;
+    background: color-mix(in srgb, var(--card-bg) 92%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .bp2-topbar-filters {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px;
+    gap: 5px;
+    background: var(--surface-muted);
+    border: 1px solid var(--glass-border);
+    border-radius: 11px;
+    flex-wrap: wrap;
+  }
+
+  .bp2-filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 10px;
+    border-radius: 8px;
+    background: var(--card-bg);
+    border: 1px solid var(--glass-border);
+    height: 32px;
+    font-size: .76rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    transition: border-color .15s, box-shadow .15s, color .15s;
+    user-select: none;
+  }
+
+  .bp2-filter-pill:hover {
+    border-color: color-mix(in srgb, var(--orange) 55%, var(--glass-border));
+    color: var(--text-primary);
+  }
+
+  .bp2-filter-pill i {
+    font-size: .78rem;
+  }
+
+  .bp2-dropdown-wrap {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .bp2-dropdown-trigger {
+    cursor: pointer;
+    outline: 0;
+  }
+
+  .bp2-dropdown-wrap.open .bp2-dropdown-trigger {
+    border-color: var(--orange);
+    box-shadow: 0 0 0 2px var(--orange-dim);
+    color: var(--text-primary);
+  }
+
+  .bp2-dropdown-label {
+    max-width: 170px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-primary);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .bp2-dropdown-badge {
+    background: var(--orange);
+    color: #fff;
+    font-size: .62rem;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    line-height: 1.3;
+  }
+
+  .bp2-dropdown-caret {
+    font-size: .64rem;
+    color: var(--text-muted);
+    transition: transform .18s ease;
+    margin-left: 2px;
+  }
+
+  .bp2-dropdown-wrap.open .bp2-dropdown-caret {
+    transform: rotate(180deg);
+  }
+
+  .bp2-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 9999;
+    min-width: 260px;
+    max-width: 340px;
+    background: var(--card-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    box-shadow: 0 14px 36px -6px rgba(15, 23, 42, .24), 0 2px 6px rgba(15, 23, 42, .08);
+    display: none;
+    flex-direction: column;
+    padding: 10px;
+  }
+
+  .bp2-dropdown-menu.align-right {
+    left: auto;
+    right: 0;
+  }
+
+  .bp2-dropdown-wrap.open .bp2-dropdown-menu {
+    display: flex;
+    animation: lsPop .14s ease-out;
+  }
+
+  @keyframes lsPop {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .bp2-dropdown-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--surface-muted);
+    border: 1px solid var(--glass-border);
+    margin-bottom: 6px;
+  }
+
+  .bp2-dropdown-search input {
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text-primary);
+    font-size: .76rem;
+    font-weight: 600;
+    width: 100%;
+    font-family: inherit;
+  }
+
+  .bp2-dropdown-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 2px 4px 6px;
+    border-bottom: 1px solid var(--glass-border);
+    margin-bottom: 4px;
+  }
+
+  .bp2-dropdown-action-btn {
+    background: transparent;
+    border: 0;
+    color: var(--orange);
+    font-size: .7rem;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 4px;
+  }
+
+  .bp2-dropdown-action-btn:hover {
+    text-decoration: underline;
+  }
+
+  .bp2-dropdown-options {
+    max-height: 220px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-right: 2px;
+  }
+
+  .bp2-dropdown-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: .76rem;
+    font-weight: 600;
+    color: var(--text-sub);
+    transition: background .12s, color .12s;
+    user-select: none;
+  }
+
+  .bp2-dropdown-option:hover {
+    background: var(--surface-muted);
+    color: var(--text-primary);
+  }
+
+  .bp2-dropdown-option.selected {
+    color: var(--text-primary);
+    background: color-mix(in srgb, var(--orange) 10%, transparent);
+  }
+
+  .bp2-dropdown-option input {
+    display: none;
+  }
+
+  .bp2-custom-check {
+    width: 16px;
+    height: 16px;
+    border-radius: 5px;
+    border: 1.5px solid color-mix(in srgb, var(--text-muted) 40%, transparent);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    transition: all .15s ease;
+    background: var(--card-bg);
+  }
+
+  .bp2-custom-check i {
+    font-size: .72rem;
+    color: #fff;
+    transform: scale(0);
+    transition: transform .12s ease;
+  }
+
+  .bp2-dropdown-option input:checked + .bp2-custom-check {
+    background: var(--orange);
+    border-color: var(--orange);
+  }
+
+  .bp2-dropdown-option input:checked + .bp2-custom-check i {
+    transform: scale(1);
+  }
+
+  .bp2-dropdown-footer {
+    padding-top: 8px;
+    margin-top: 6px;
+    border-top: 1px solid var(--glass-border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .bp2-dropdown-apply-btn {
+    background: var(--orange);
+    color: #fff;
+    border: 0;
+    border-radius: 7px;
+    padding: 5px 14px;
+    font-size: .72rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity .15s;
+  }
+
+  .bp2-dropdown-apply-btn:hover {
+    opacity: .9;
+  }
+
+  /* Custom Date Range Popover */
+  .ls-date-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .ls-date-field label {
+    display: block;
+    font-size: .65rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    margin-bottom: 4px;
+  }
+
+  .ls-date-input {
+    width: 100%;
+    background: var(--surface-muted);
+    border: 1px solid var(--glass-border);
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-size: .76rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    font-family: 'JetBrains Mono', monospace;
+    outline: none;
+  }
+
+  .ls-date-input:focus {
+    border-color: var(--orange);
+    box-shadow: 0 0 0 2px var(--orange-dim);
+  }
+
+  .ls-preset-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .ls-preset-btn {
+    border: 1px solid var(--glass-border);
+    background: var(--card-bg);
+    color: var(--text-muted);
+    font-size: .72rem;
+    font-weight: 700;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+
+  .ls-preset-btn:hover {
+    color: var(--text-primary);
+    border-color: color-mix(in srgb, var(--orange) 50%, var(--glass-border));
+  }
+
+  .ls-preset-btn.active {
+    background: var(--orange-dim);
+    color: var(--orange-bright);
+    border-color: color-mix(in srgb, var(--orange) 45%, var(--glass-border));
+  }
+
+  .bp2-filter-reset {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--glass-border);
+    background: var(--card-bg);
+    color: var(--text-muted);
+    font-size: .74rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+
+  .bp2-filter-reset:hover {
+    color: var(--orange);
+    border-color: var(--orange);
+  }
+
+  /* Active Brand Drilldown Banner */
+  .ls-drill-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 14px;
+    margin-bottom: 16px;
+    border-radius: 11px;
+    background: var(--orange-dim);
+    border: 1px solid color-mix(in srgb, var(--orange) 35%, var(--glass-border));
+    font-size: .78rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .ls-drill-banner.show {
+    display: flex;
+  }
+
+  /* ── Narrative Section Headers (Storytelling Acts) ── */
+  .ls-act-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 22px 0 12px;
+    flex-wrap: wrap;
+  }
+
+  .ls-act-header:first-child {
+    margin-top: 4px;
+  }
+
+  .ls-act-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .ls-act-step {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .64rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--orange-dim);
+    color: var(--orange-bright);
+    border: 1px solid color-mix(in srgb, var(--orange) 28%, var(--glass-border));
+    letter-spacing: .04em;
+  }
+
+  .ls-act-title h2 {
+    font-size: .82rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--text-sub);
+    margin: 0;
+  }
+
+  .ls-act-lead {
+    font-size: .74rem;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  /* ── KPI Grid (2x3) ── */
+  .ls-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  @media (max-width: 1199.98px) {
+    .ls-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 640px) {
+    .ls-kpi-grid { grid-template-columns: 1fr; }
+  }
+
+  .ls-kpi-card {
+    background: var(--card-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+
+  .ls-kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--glass-border-h);
+  }
+
+  .ls-kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--orange), var(--orange-light));
+    opacity: .85;
+  }
+
+  .ls-kpi-card.accent-blue::before {
+    background: linear-gradient(90deg, var(--accent-2), var(--accent-2-light));
+  }
+
+  .ls-kpi-card.accent-purple::before {
+    background: linear-gradient(90deg, var(--accent-3), var(--accent-3-light));
+  }
+
+  .ls-kpi-card.accent-green::before {
+    background: linear-gradient(90deg, var(--success), #34D399);
+  }
+
+  .ls-kpi-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .ls-kpi-label {
+    font-size: .67rem;
+    font-weight: 800;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+  }
+
+  .ls-kpi-icon-circle {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--surface-muted);
+    color: var(--orange);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .86rem;
+    flex-shrink: 0;
+  }
+
+  .ls-kpi-value {
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+    margin-bottom: 5px;
+  }
+
+  .ls-kpi-sub {
+    font-size: .74rem;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+
+  .ls-kpi-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 9px;
+    border-top: 1px dashed var(--glass-border);
+    font-size: .73rem;
+    color: var(--text-muted);
+  }
+
+  .ls-kpi-footer strong {
+    color: var(--text-primary);
+    font-weight: 700;
+  }
+
+  /* Split progress bar inside GMV card */
+  .ls-split-bar {
+    height: 7px;
+    border-radius: 999px;
+    background: var(--surface-muted);
+    overflow: hidden;
+    display: flex;
+    margin-bottom: 6px;
+  }
+
+  .ls-split-shopee {
+    background: #EE4D2D;
+    transition: width .35s ease;
+  }
+
+  .ls-split-tiktok {
+    background: #0F172A;
+    transition: width .35s ease;
+  }
+
+  [data-theme="dark"] .ls-split-tiktok {
+    background: #38BDF8;
+  }
+
+  .ls-split-legend {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: .7rem;
+    font-weight: 700;
+    color: var(--text-sub);
+  }
+
+  .ls-dot-shopee {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #EE4D2D;
+    margin-right: 4px;
+  }
+
+  .ls-dot-tiktok {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #0F172A;
+    margin-right: 4px;
+  }
+
+  [data-theme="dark"] .ls-dot-tiktok {
+    background: #38BDF8;
+  }
+
+  /* ── Tone Pills / Badges ── */
+  .ls-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: .67rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+    letter-spacing: .02em;
+  }
+
+  .ls-pill.good { background: var(--success-bg); color: var(--success); }
+  .ls-pill.warn { background: var(--warn-bg); color: var(--warn); }
+  .ls-pill.bad  { background: var(--danger-bg); color: var(--danger); }
+  .ls-pill.info { background: color-mix(in srgb, var(--accent-2) 13%, transparent); color: var(--accent-2); }
+  .ls-pill.orange { background: var(--orange-dim); color: var(--orange-bright); }
+  .ls-pill.muted { background: var(--surface-muted); color: var(--text-muted); }
+
+  /* Platform Badges */
+  .ls-plat-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: .68rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .ls-plat-badge.shopee {
+    background: rgba(238, 77, 45, 0.12);
+    color: #EE4D2D;
+    border: 1px solid rgba(238, 77, 45, 0.22);
+  }
+
+  .ls-plat-badge.tiktok {
+    background: rgba(15, 23, 42, 0.08);
+    color: #0F172A;
+    border: 1px solid rgba(15, 23, 42, 0.16);
+  }
+
+  [data-theme="dark"] .ls-plat-badge.tiktok {
+    background: rgba(56, 189, 248, 0.14);
+    color: #38BDF8;
+    border-color: rgba(56, 189, 248, 0.28);
+  }
+
+  /* ── Executive Verdict & Mitigation Strip ── */
+  .ls-verdict-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  @media (max-width: 1399.98px) {
+    .ls-verdict-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 767.98px) {
+    .ls-verdict-grid { grid-template-columns: 1fr; }
+  }
+
+  .ls-verdict-card {
+    background: var(--card-bg);
+    border: 1px solid var(--glass-border);
+    border-left: 3px solid var(--orange);
+    border-radius: 12px;
+    padding: 14px 15px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    transition: border-color .15s, transform .15s;
+  }
+
+  .ls-verdict-card:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .ls-verdict-card.tone-good { border-left-color: var(--success); }
+  .ls-verdict-card.tone-warn { border-left-color: var(--warn); }
+  .ls-verdict-card.tone-bad  { border-left-color: var(--danger); }
+  .ls-verdict-card.tone-info { border-left-color: var(--accent-2); }
+
+  .ls-verdict-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .ls-verdict-title {
+    font-size: .82rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    line-height: 1.25;
+  }
+
+  .ls-verdict-body {
+    font-size: .74rem;
+    color: var(--text-sub);
+    line-height: 1.45;
+  }
+
+  .ls-verdict-mitigation {
+    margin-top: auto;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--surface-muted);
+    font-size: .71rem;
+    color: var(--text-sub);
+    line-height: 1.4;
+  }
+
+  .ls-verdict-mitigation strong {
+    color: var(--orange-bright);
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: .64rem;
+    letter-spacing: .05em;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  /* ── Layout Rows & Chart Cards ── */
+  .ls-grid-65-35 {
+    display: grid;
+    grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .ls-grid-50-50 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .ls-grid-55-45 {
+    display: grid;
+    grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  @media (max-width: 1199.98px) {
+    .ls-grid-65-35,
+    .ls-grid-50-50,
+    .ls-grid-55-45 {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .ls-card {
+    background: var(--card-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ls-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--glass-border);
+  }
+
+  .ls-card-title-group {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .ls-card-title {
+    font-size: .92rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin: 0;
+    line-height: 1.25;
+  }
+
+  .ls-card-sub {
+    font-size: .73rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .ls-chart-box {
+    width: 100%;
+    height: 310px;
+  }
+
+  .ls-chart-box.sm { height: 220px; }
+  .ls-chart-box.md { height: 270px; }
+  .ls-chart-box.lg { height: 350px; }
+
+  /* Platform Comparison Mini Table */
+  .ls-mini-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .75rem;
+    margin-top: 10px;
+  }
+
+  .ls-mini-table th {
+    font-size: .66rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--text-muted);
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--glass-border);
+    text-align: right;
+  }
+
+  .ls-mini-table th:first-child { text-align: left; }
+
+  .ls-mini-table td {
+    padding: 7px 8px;
+    border-bottom: 1px solid var(--glass-border);
+    color: var(--text-primary);
+    font-weight: 600;
+    text-align: right;
+  }
+
+  .ls-mini-table td:first-child {
+    text-align: left;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .ls-mini-table tr:last-child td { border-bottom: 0; }
+
+  /* Visual Conversion Funnel */
+  .ls-funnel-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 6px 0;
+  }
+
+  .ls-funnel-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .ls-funnel-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: .75rem;
+  }
+
+  .ls-funnel-stage {
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .ls-funnel-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ls-funnel-track {
+    height: 11px;
+    border-radius: 999px;
+    background: var(--surface-muted);
+    overflow: hidden;
+  }
+
+  .ls-funnel-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--orange), var(--orange-light));
+    transition: width .4s ease;
+  }
+
+  /* Order Quality & Stickiness Grid */
+  .ls-sub-block-title {
+    font-size: .69rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ls-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  @media (max-width: 575.98px) {
+    .ls-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  .ls-stat-tile {
+    background: var(--surface-muted);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+
+  .ls-stat-tile .lbl {
+    font-size: .65rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    margin-bottom: 4px;
+  }
+
+  .ls-stat-tile .val {
+    font-size: .98rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    line-height: 1.15;
+  }
+
+  .ls-stat-tile .hint {
+    font-size: .68rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .ls-verdict-footnote {
+    margin-top: auto;
+    padding: 9px 12px;
+    border-radius: 9px;
+    background: var(--orange-dim);
+    border: 1px solid color-mix(in srgb, var(--orange) 24%, var(--glass-border));
+    font-size: .74rem;
+    color: var(--text-sub);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .ls-verdict-footnote i {
+    color: var(--orange);
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+
+  /* Quadrant Legend Cards */
+  .ls-quad-legend {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  @media (max-width: 1199.98px) {
+    .ls-quad-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  .ls-quad-item {
+    background: var(--surface-muted);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+
+  .ls-quad-item-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+
+  .ls-quad-item-title {
+    font-size: .75rem;
+    font-weight: 800;
+    color: var(--text-primary);
+  }
+
+  .ls-quad-item-desc {
+    font-size: .69rem;
+    color: var(--text-muted);
+    line-height: 1.35;
+  }
+
+  /* ── Tables (Brand Leaderboard & Creator Drilldown) ── */
+  .ls-table-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .ls-toolbar-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .ls-search-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 11px;
+    height: 32px;
+    border-radius: 9px;
+    background: var(--surface-muted);
+    border: 1px solid var(--glass-border);
+    min-width: 210px;
+    transition: border-color .15s, box-shadow .15s;
+  }
+
+  .ls-search-box:focus-within {
+    border-color: var(--orange);
+    box-shadow: 0 0 0 2px var(--orange-dim);
+  }
+
+  .ls-search-box i {
+    font-size: .76rem;
+    color: var(--text-muted);
+  }
+
+  .ls-search-box input {
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text-primary);
+    font-size: .76rem;
+    font-weight: 600;
+    width: 100%;
+    font-family: inherit;
+  }
+
+  .ls-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 13px;
+    border-radius: 9px;
+    border: 0;
+    background: var(--orange);
+    color: #fff;
+    font-size: .74rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity .15s, transform .15s;
+    white-space: nowrap;
+  }
+
+  .ls-btn-primary:hover {
+    opacity: .92;
+    transform: translateY(-1px);
+  }
+
+  .ls-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 9px;
+    border: 1px solid var(--glass-border);
+    background: var(--card-bg);
+    color: var(--text-primary);
+    font-size: .74rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .15s ease;
+    white-space: nowrap;
+  }
+
+  .ls-btn-secondary:hover {
+    border-color: var(--orange);
+    color: var(--orange);
+  }
+
+  .ls-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--glass-border);
+    border-radius: 11px;
+  }
+
+  table.ls-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .77rem;
+  }
+
+  table.ls-table thead th {
+    background: var(--surface-muted);
+    color: var(--text-muted);
+    font-size: .66rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--glass-border);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition: color .12s;
+  }
+
+  table.ls-table thead th:hover {
+    color: var(--orange);
+  }
+
+  table.ls-table thead th.sorted {
+    color: var(--orange);
+  }
+
+  table.ls-table tbody td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--glass-border);
+    color: var(--text-primary);
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  table.ls-table tbody tr {
+    cursor: pointer;
+    transition: background .12s;
+  }
+
+  table.ls-table tbody tr:hover {
+    background: var(--glass-hover);
+  }
+
+  table.ls-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .ls-bar-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .ls-bar-track {
+    width: 54px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--surface-muted);
+    overflow: hidden;
+  }
+
+  .ls-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--orange), var(--orange-light));
+  }
+
+  .ls-rank-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    color: var(--text-muted);
+    font-size: .74rem;
+  }
+
+  /* ── Tab 2: Diagnostic Filter Pills ── */
+  .ls-diag-pills {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .ls-diag-pill-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--glass-border);
+    background: var(--card-bg);
+    color: var(--text-sub);
+    font-size: .75rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+
+  .ls-diag-pill-btn:hover {
+    border-color: var(--orange);
+    color: var(--text-primary);
+  }
+
+  .ls-diag-pill-btn.active {
+    background: var(--orange-dim);
+    border-color: var(--orange);
+    color: var(--orange-bright);
+    box-shadow: 0 2px 8px var(--orange-glow);
+  }
+
+  .ls-diag-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .68rem;
+    font-weight: 800;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--surface-muted);
+    color: var(--text-primary);
+  }
+
+  .ls-diag-pill-btn.active .ls-diag-count {
+    background: var(--orange);
+    color: #fff;
+  }
+
+  /* Creator Type Mix Cards */
+  .ls-ctype-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .ls-ctype-box {
+    background: var(--surface-muted);
+    border: 1px solid var(--glass-border);
+    border-radius: 11px;
+    padding: 12px 14px;
+  }
+
+  /* ── Slide-Over Deep-Dive Drawer ── */
+  .ls-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(3px);
+    z-index: 1080;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .22s ease;
+  }
+
+  .ls-drawer-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .ls-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(600px, 95vw);
+    background: var(--card-bg);
+    border-left: 1px solid var(--glass-border);
+    box-shadow: -12px 0 40px rgba(0, 0, 0, .24);
+    z-index: 1090;
+    transform: translateX(100%);
+    transition: transform .25s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .ls-drawer.open {
+    transform: translateX(0);
+  }
+
+  .ls-drawer-header {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--glass-border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .ls-drawer-body {
+    padding: 18px 22px 28px;
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .ls-drawer-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--glass-border);
+    background: var(--surface-muted);
+    color: var(--text-sub);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .ls-drawer-close:hover {
+    color: var(--orange);
+    border-color: var(--orange);
+  }
+
+  .ls-mitigation-list {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: .76rem;
+    color: var(--text-sub);
+    line-height: 1.45;
+  }
+
+  .ls-consistency-strip {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .ls-day-cell {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: .62rem;
+    font-weight: 700;
+    background: var(--surface-muted);
+    border: 1px solid var(--glass-border);
+    color: var(--text-faint);
+  }
+
+  .ls-day-cell.active {
+    background: var(--orange-dim);
+    border-color: color-mix(in srgb, var(--orange) 50%, var(--glass-border));
+    color: var(--orange-bright);
+  }
+
+  /* Tab Panels & Loading State */
+  .ls-tab-panel { display: none; }
+  .ls-tab-panel.active { display: block; }
+
+  .ls-loading-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 0;
+    background: linear-gradient(90deg, var(--orange), var(--orange-light));
+    z-index: 99999;
+    transition: width .25s ease, opacity .25s ease;
+    opacity: 0;
+  }
+
+  .ls-loading-bar.active {
+    width: 82%;
+    opacity: 1;
+  }
+
+  .ls-empty-state {
+    text-align: center;
+    padding: 36px 20px;
+    color: var(--text-muted);
+    font-size: .82rem;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ls-loading-bar" id="lsLoadingBar"></div>
+
+<div class="ls-page" id="lsApp">
+  <!-- ── TOP HEADER & TAB SWITCHER ── -->
+  <div class="ls-header-row">
+    <div class="ls-title-wrap">
+      <div class="ls-title-icon">
+        <i class="bi bi-broadcast"></i>
+      </div>
+      <div class="ls-title-text">
+        <h1>
+          Livestream Performance
+          <span class="ls-source-pill">
+            <span class="dot"></span>
+            Social Commerce • Shopee &amp; TikTok Live
+          </span>
+        </h1>
+        <div class="ls-subtitle">
+          <span id="lsPeriodLabel">Loading period...</span>
+          <span>•</span>
+          <span id="lsPortfolioLabel">0 Brands</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ls-header-right">
+      <div class="ls-meta-chip d-none d-md-inline-flex">
+        <span>Currency: <strong>IDR (Rp)</strong></span>
+        <span class="ls-meta-sep"></span>
+        <span>Prior Compare: <strong id="lsPriorLabel" class="mono">—</strong></span>
+      </div>
+
+      <!-- 2-Tab Switcher -->
+      <div class="bp2-segment" role="tablist" aria-label="Livestream views">
+        <button type="button" class="bp2-segment-btn {% if active_tab != 'detail' %}active{% endif %}" data-tab="summary" id="tabBtnSummary">
+          <i class="bi bi-grid-1x2-fill"></i>
+          Summary (Daily &amp; Brand)
+        </button>
+        <button type="button" class="bp2-segment-btn {% if active_tab == 'detail' %}active{% endif %}" data-tab="detail" id="tabBtnDetail">
+          <i class="bi bi-person-video3"></i>
+          Creator Detail
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── STICKY UNIFIED FILTER BAR (100% Custom Styled — No Native Selects) ── -->
+  <div class="ls-filter-bar">
+    <div class="bp2-topbar-filters">
+      <!-- Custom Brand Multi-Select Dropdown -->
+      <div class="bp2-dropdown-wrap" id="brandDropdownWrap">
+        <button type="button" class="bp2-filter-pill bp2-dropdown-trigger" id="brandDropdownTrigger">
+          <i class="bi bi-tags-fill" style="color:var(--orange);"></i>
+          <span class="bp2-dropdown-label" id="brandDropdownLabel">All Brands</span>
+          <span class="bp2-dropdown-badge d-none" id="brandDropdownBadge">0</span>
+          <i class="bi bi-chevron-down bp2-dropdown-caret"></i>
+        </button>
+        <div class="bp2-dropdown-menu" id="brandDropdownMenu">
+          <div class="bp2-dropdown-search">
+            <i class="bi bi-search"></i>
+            <input type="text" id="brandSearchInput" placeholder="Search brand...">
+          </div>
+          <div class="bp2-dropdown-actions">
+            <button type="button" class="bp2-dropdown-action-btn" id="brandSelectAll">Select All</button>
+            <button type="button" class="bp2-dropdown-action-btn" id="brandClearAll">Clear</button>
+          </div>
+          <div class="bp2-dropdown-options" id="brandOptionsList"></div>
+          <div class="bp2-dropdown-footer">
+            <button type="button" class="bp2-dropdown-apply-btn" id="brandApplyBtn">Apply</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Custom Date Range Popover -->
+      <div class="bp2-dropdown-wrap" id="dateDropdownWrap">
+        <button type="button" class="bp2-filter-pill bp2-dropdown-trigger" id="dateDropdownTrigger">
+          <i class="bi bi-calendar3" style="color:var(--orange);"></i>
+          <span class="bp2-dropdown-label mono" id="dateDropdownLabel">{{ selected_start }} → {{ selected_end }}</span>
+          <i class="bi bi-chevron-down bp2-dropdown-caret"></i>
+        </button>
+        <div class="bp2-dropdown-menu" style="min-width: 300px;" id="dateDropdownMenu">
+          <div style="font-size:.7rem; font-weight:800; color:var(--text-muted); text-transform:uppercase; letter-spacing:.06em; margin-bottom:4px;">
+            Custom Date Range
+          </div>
+          <div class="ls-date-grid">
+            <div class="ls-date-field">
+              <label for="inputStartDate">Start Date</label>
+              <input type="date" id="inputStartDate" class="ls-date-input" value="{{ selected_start }}">
+            </div>
+            <div class="ls-date-field">
+              <label for="inputEndDate">End Date</label>
+              <input type="date" id="inputEndDate" class="ls-date-input" value="{{ selected_end }}">
+            </div>
+          </div>
+          <div class="bp2-dropdown-footer">
+            <button type="button" class="bp2-dropdown-apply-btn" id="dateApplyBtn">Apply Range</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Date Presets -->
+      <div class="ls-preset-row">
+        <button type="button" class="ls-preset-btn active" data-preset="7d">Last 7D</button>
+        <button type="button" class="ls-preset-btn" data-preset="14d">Last 14D</button>
+        <button type="button" class="ls-preset-btn" data-preset="mtd">MTD</button>
+        <button type="button" class="ls-preset-btn" data-preset="30d">Last 30D</button>
+      </div>
+
+      <!-- Custom Creator Type Dropdown (Visible on Tab 2) -->
+      <div class="bp2-dropdown-wrap d-none" id="ctypeDropdownWrap">
+        <button type="button" class="bp2-filter-pill bp2-dropdown-trigger" id="ctypeDropdownTrigger">
+          <i class="bi bi-person-badge" style="color:var(--orange);"></i>
+          <span class="bp2-dropdown-label" id="ctypeDropdownLabel">All Creator Types</span>
+          <i class="bi bi-chevron-down bp2-dropdown-caret"></i>
+        </button>
+        <div class="bp2-dropdown-menu" id="ctypeDropdownMenu">
+          <div class="bp2-dropdown-actions">
+            <button type="button" class="bp2-dropdown-action-btn" id="ctypeSelectAll">Select All</button>
+            <button type="button" class="bp2-dropdown-action-btn" id="ctypeClearAll">Clear</button>
+          </div>
+          <div class="bp2-dropdown-options" id="ctypeOptionsList"></div>
+          <div class="bp2-dropdown-footer">
+            <button type="button" class="bp2-dropdown-apply-btn" id="ctypeApplyBtn">Apply</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Platform Segmented Filter + Reset -->
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      <div class="bp2-segment sm" id="platformSegment">
+        <button type="button" class="bp2-segment-btn active" data-platform="all">All Platforms</button>
+        <button type="button" class="bp2-segment-btn" data-platform="Shopee">
+          <span class="ls-dot-shopee"></span>Shopee
+        </button>
+        <button type="button" class="bp2-segment-btn" data-platform="TikTok">
+          <span class="ls-dot-tiktok"></span>TikTok
+        </button>
+      </div>
+      <button type="button" class="bp2-filter-reset" id="btnResetFilters" title="Reset all filters">
+        <i class="bi bi-arrow-counterclockwise"></i>
+        Reset
+      </button>
+    </div>
+  </div>
+
+  <!-- Active Single-Brand Drilldown Banner -->
+  <div class="ls-drill-banner" id="lsDrillBanner">
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      <i class="bi bi-funnel-fill" style="color:var(--orange);"></i>
+      <span>Drilling down into: <strong id="lsDrillBrandName"></strong></span>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <button type="button" class="ls-btn-secondary" id="btnDrillToCreators" style="height:28px; font-size:.71rem;">
+        <i class="bi bi-person-video3"></i> View Creators
+      </button>
+      <button type="button" class="ls-btn-primary" id="btnClearDrill" style="height:28px; font-size:.71rem;">
+        Clear Drilldown
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       TAB 1: SUMMARY — 6-ACT NARRATIVE FLOW (Daily & Brand Performance)
+  ═══════════════════════════════════════════════════════════════════════════ -->
+  <section class="ls-tab-panel {% if active_tab != 'detail' %}active{% endif %}" id="panelSummary">
+
+    <!-- ACT 1: EXECUTIVE PULSE (6 KPI CARDS) -->
+    <div class="ls-act-header">
+      <div class="ls-act-title">
+        <span class="ls-act-step">01</span>
+        <h2>Executive Pulse</h2>
+      </div>
+      <span class="ls-act-lead">Ringkasan performa GMV, efisiensi tayang, monetisasi traffic, dan konversi live</span>
+    </div>
+
+    <div class="ls-kpi-grid" id="kpiGrid">
+      <!-- Card 1: Total Live GMV -->
+      <div class="ls-kpi-card">
+        <div>
+          <div class="ls-kpi-top">
+            <span class="ls-kpi-label">Total Live GMV (Rp)</span>
+            <span class="ls-pill muted mono" id="kpiGmvGrowth">—</span>
+          </div>
+          <div class="ls-kpi-value mono" id="kpiTotalGmv">Rp 0</div>
+          <div class="ls-kpi-sub" id="kpiPriorGmv">vs Rp 0 prior period</div>
+        </div>
+        <div>
+          <div class="ls-split-bar">
+            <div class="ls-split-shopee" id="kpiSplitShopeeBar" style="width:50%;"></div>
+            <div class="ls-split-tiktok" id="kpiSplitTiktokBar" style="width:50%;"></div>
+          </div>
+          <div class="ls-split-legend">
+            <span><span class="ls-dot-shopee"></span>Shopee <span class="mono" id="kpiSplitShopeeTxt">0%</span></span>
+            <span><span class="ls-dot-tiktok"></span>TikTok <span class="mono" id="kpiSplitTiktokTxt">0%</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Total Live Hours -->
+      <div class="ls-kpi-card accent-purple">
+        <div>
+          <div class="ls-kpi-top">
+            <span class="ls-kpi-label">Total Live Hours</span>
+            <span class="ls-kpi-icon-circle" style="color:var(--accent-3);"><i class="bi bi-clock-history"></i></span>
+          </div>
+          <div class="ls-kpi-value mono" id="kpiTotalHours">0 hrs</div>
+          <div class="ls-kpi-sub" id="kpiAvgHoursDay">Avg 0 hrs / day</div>
+        </div>
+        <div class="ls-kpi-footer">
+          <span>Active Creators &amp; Live-Days</span>
+          <strong class="mono" id="kpiActiveCreators">0 accounts • 0d</strong>
+        </div>
+      </div>
+
+      <!-- Card 3: Avg GMV / Hour -->
+      <div class="ls-kpi-card">
+        <div>
+          <div class="ls-kpi-top">
+            <span class="ls-kpi-label">Avg GMV / Hour (Rp)</span>
+            <span class="ls-pill muted mono" id="kpiGmvHrGrowth">—</span>
+          </div>
+          <div class="ls-kpi-value mono" id="kpiAvgGmvHr">Rp 0</div>
+          <div class="ls-kpi-sub">Weighted: Total Live GMV ÷ Live Hours</div>
+        </div>
+        <div class="ls-kpi-footer">
+          <span>Broadcast Efficiency</span>
+          <span class="ls-pill muted" id="kpiEffVerdict">—</span>
+        </div>
+      </div>
+
+      <!-- Card 4: Views & Traffic Monetization (Replaces missing Impressions/ERR% with GPM + Watch Time) -->
+      <div class="ls-kpi-card accent-blue">
+        <div>
+          <div class="ls-kpi-top">
+            <span class="ls-kpi-label">Total Views &amp; GPM</span>
+            <span class="ls-kpi-icon-circle" style="color:var(--accent-2);"><i class="bi bi-eye-fill"></i></span>
+          </div>
+          <div class="ls-kpi-value mono" id="kpiTotalViews">0</div>
+          <div class="ls-kpi-sub" id="kpiViewersSub">0 unique viewers • Avg watch 0s</div>
+        </div>
+        <div class="ls-kpi-footer">
+          <span>GPM (GMV / 1K Views)</span>
+          <strong class="mono" style="color:var(--accent-2);" id="kpiGpmVal">Rp 0</strong>
+        </div>
+      </div>
+
+      <!-- Card 5: Weighted CTR % -->
+      <div class="ls-kpi-card accent-green">
+        <div>
+          <div class="ls-kpi-top">
+            <span class="ls-kpi-label">Weighted CTR %</span>
+            <span class="ls-pill muted" id="kpiCtrStatus">—</span>
+          </div>
+          <div class="ls-kpi-value mono" id="kpiCtrVal">0.00%</div>
+          <div class="ls-kpi-sub" id="kpiEstClicks">~0 est. product clicks</div>
+        </div>
+        <div class="ls-kpi-footer">
+          <span>Dept Benchmark</span>
+          <strong class="mono">Target ≥ 10.0%</strong>
+        </div>
+      </div>
+
+      <!-- Card 6: Weighted CTOR % & Real Orders -->
+      <div class="ls-kpi-card accent-green">
+        <div>
+          <div class="ls-kpi-top">
+            <span class="ls-kpi-label">Weighted CTOR % &amp; Orders</span>
+            <span class="ls-pill muted" id="kpiCtorStatus">—</span>
+          </div>
+          <div class="ls-kpi-value mono" id="kpiCtorVal">0.00%</div>
+          <div class="ls-kpi-sub" id="kpiRealOrders">0 net / 0 gross orders</div>
+        </div>
+        <div class="ls-kpi-footer">
+          <span>Net Order Rate (Target CTOR ≥ 4%)</span>
+          <strong class="mono" id="kpiNetRateFooter">0.0%</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACT 2: EXECUTIVE VERDICT & MITIGATION STRIP -->
+    <div class="ls-act-header">
+      <div class="ls-act-title">
+        <span class="ls-act-step">02</span>
+        <h2>Executive Verdict &amp; Mitigation</h2>
+      </div>
+      <span class="ls-act-lead">Diagnosis otomatis dan langkah aksi prioritas berdasarkan filter aktif</span>
+    </div>
+    <div class="ls-verdict-grid" id="verdictStrip"></div>
+
+    <!-- ACT 3: DAILY MOMENTUM & CHANNEL DYNAMICS -->
+    <div class="ls-act-header">
+      <div class="ls-act-title">
+        <span class="ls-act-step">03</span>
+        <h2>Daily Momentum &amp; Channel Dynamics</h2>
+      </div>
+      <span class="ls-act-lead">Pergerakan GMV harian lintas platform dan alur konversi traffic menjadi net order</span>
+    </div>
+
+    <div class="ls-grid-65-35">
+      <!-- Left: Daily Combo Chart -->
+      <div class="ls-card">
+        <div class="ls-card-header">
+          <div class="ls-card-title-group">
+            <div class="chart-accent-bar"></div>
+            <div>
+              <h3 class="ls-card-title">Daily Live GMV &amp; Broadcast Efficiency Trend</h3>
+              <div class="ls-card-sub">Stacked Shopee &amp; TikTok Live GMV (kiri) + metrik efisiensi overlay (kanan)</div>
+            </div>
+          </div>
+          <div class="bp2-segment sm" id="trendOverlayToggle">
+            <button type="button" class="bp2-segment-btn active" data-overlay="live_hours">Live Hours</button>
+            <button type="button" class="bp2-segment-btn" data-overlay="gmv_per_hour">GMV / Hour</button>
+            <button type="button" class="bp2-segment-btn" data-overlay="views">Views</button>
+            <button type="button" class="bp2-segment-btn" data-overlay="gpm">GPM</button>
+          </div>
+        </div>
+        <div id="chartDailyTrend" class="ls-chart-box"></div>
+      </div>
+
+      <!-- Right: Platform Split & Live Funnel -->
+      <div class="ls-card">
+        <div class="ls-card-header">
+          <div class="ls-card-title-group">
+            <div class="chart-accent-bar"></div>
+            <div>
+              <h3 class="ls-card-title">Platform &amp; Funnel</h3>
+              <div class="ls-card-sub">Komposisi channel &amp; alur konversi live</div>
+            </div>
+          </div>
+          <div class="bp2-segment sm" id="platformFunnelToggle">
+            <button type="button" class="bp2-segment-btn active" data-mode="split">Platform Split</button>
+            <button type="button" class="bp2-segment-btn" data-mode="funnel">Live Funnel</button>
+          </div>
+        </div>
+
+        <div id="modePlatformSplit">
+          <div id="chartPlatformDonut" class="ls-chart-box sm"></div>
+          <table class="ls-mini-table">
+            <thead>
+              <tr>
+                <th>Metric</th>
+                <th style="color:#EE4D2D;">Shopee</th>
+                <th id="thTiktokLabel">TikTok</th>
+              </tr>
+            </thead>
+            <tbody id="platformCompareBody"></tbody>
+          </table>
+        </div>
+
+        <div id="modeLiveFunnel" class="d-none">
+          <div class="ls-funnel-list" id="funnelList"></div>
+          <div class="ls-verdict-footnote mt-3" id="funnelVerdictBox">
+            <i class="bi bi-lightbulb-fill"></i>
+            <span id="funnelVerdictText">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACT 4: ORDER QUALITY, AUDIENCE STICKINESS & WEEKLY RHYTHM -->
+    <div class="ls-act-header">
+      <div class="ls-act-title">
+        <span class="ls-act-step">04</span>
+        <h2>Order Quality, Stickiness &amp; Weekly Rhythm</h2>
+      </div>
+      <span class="ls-act-lead">Memastikan kualitas order (anti cancel semu), daya tarik audiens, dan pola hari tayang terbaik</span>
+    </div>
+
+    <div class="ls-grid-50-50">
+      <!-- Left: Order Quality & Audience Stickiness -->
+      <div class="ls-card">
+        <div class="ls-card-header">
+          <div class="ls-card-title-group">
+            <div class="chart-accent-bar"></div>
+            <div>
+              <h3 class="ls-card-title">Order Quality &amp; Audience Stickiness</h3>
+              <div class="ls-card-sub">Kesehatan fulfillment order, basket size, dan sinyal algoritma engagement</div>
+            </div>
+          </div>
+          <span class="ls-pill muted mono" id="cancelRateBadge">Cancel 0%</span>
+        </div>
+
+        <div class="ls-sub-block-title"><i class="bi bi-bag-check-fill" style="color:var(--orange);"></i> Order Quality &amp; Basket</div>
+        <div class="ls-stat-grid" id="orderQualityGrid"></div>
+
+        <div class="ls-sub-block-title"><i class="bi bi-heart-pulse-fill" style="color:var(--accent-3);"></i> Audience Engagement &amp; Retention</div>
+        <div class="ls-stat-grid" id="engagementGrid"></div>
+      </div>
+
+      <!-- Right: Day-of-Week Pattern -->
+      <div class="ls-card">
+        <div class="ls-card-header">
+          <div class="ls-card-title-group">
+            <div class="chart-accent-bar"></div>
+            <div>
+              <h3 class="ls-card-title">Day-of-Week Performance Pattern</h3>
+              <div class="ls-card-sub">Rata-rata jam tayang vs efisiensi GMV/Jam per hari (Senin–Minggu)</div>
+            </div>
+          </div>
+        </div>
+        <div id="chartDowPattern" class="ls-chart-box md"></div>
+        <div class="ls-verdict-footnote mt-2" id="dowVerdictBox">
+          <i class="bi bi-calendar2-check-fill"></i>
+          <span id="dowVerdictText">Pilih rentang minimal 2 hari untuk melihat pola efisiensi mingguan.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACT 5: STRATEGIC ALLOCATION — BRAND EFFICIENCY MATRIX -->
+    <div class="ls-act-header">
+      <div class="ls-act-title">
+        <span class="ls-act-step">05</span>
+        <h2>Strategic Allocation — Brand Efficiency Matrix</h2>
+      </div>
+      <span class="ls-act-lead">Peta kuadran Jam Tayang vs GMV/Jam untuk menentukan prioritas tambah jam atau evaluasi host</span>
+    </div>
+
+    <div class="ls-card">
+      <div class="ls-card-header">
+        <div class="ls-card-title-group">
+          <div class="chart-accent-bar"></div>
+          <div>
+            <h3 class="ls-card-title">Live Hours vs GMV / Hour Quadrant</h3>
+            <div class="ls-card-sub">Ukuran gelembung = Total Live GMV • Garis putus-putus = Median portofolio • Klik brand untuk drill-down</div>
+          </div>
+        </div>
+        <span class="ls-pill orange mono" id="quadrantMedianBadge">Median: —</span>
+      </div>
+      <div id="chartBrandQuadrant" class="ls-chart-box lg"></div>
+      <div class="ls-quad-legend" id="quadrantLegendGrid"></div>
+    </div>
+
+    <!-- ACT 6: BRAND PERFORMANCE LEADERBOARD -->
+    <div class="ls-act-header">
+      <div class="ls-act-title">
+        <span class="ls-act-step">06</span>
+        <h2>Brand Performance Leaderboard</h2>
+      </div>
+      <span class="ls-act-lead">Klik header kolom untuk sort • Klik baris brand untuk drill-down seluruh dashboard</span>
+    </div>
+
+    <div class="ls-card">
+      <div class="ls-table-toolbar">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <h3 class="ls-card-title" style="margin:0;">All Brands</h3>
+          <span class="ls-pill orange mono" id="brandCountPill">0 brands</span>
+        </div>
+        <div class="ls-toolbar-controls">
+          <div class="ls-search-box">
+            <i class="bi bi-search"></i>
+            <input type="text" id="brandTableSearch" placeholder="Search brand...">
+          </div>
+          <button type="button" class="ls-btn-primary" id="btnExportBrandCsv">
+            <i class="bi bi-download"></i> Export Brand CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="ls-table-wrap">
+        <table class="ls-table" id="brandLeaderboardTable">
+          <thead>
+            <tr>
+              <th data-sort="rank">Rank</th>
+              <th data-sort="brand">Brand</th>
+              <th data-sort="creators_count" class="text-center">Creators</th>
+              <th>Platforms</th>
+              <th data-sort="live_hours" class="text-end">Live Hours</th>
+              <th data-sort="gmv" class="text-end sorted">Live GMV (Rp) ↓</th>
+              <th data-sort="gmv_per_hour" class="text-end">GMV / Hour</th>
+              <th data-sort="gpm" class="text-end">GPM</th>
+              <th data-sort="views" class="text-end">Views</th>
+              <th data-sort="ctr_pct" class="text-end">CTR %</th>
+              <th data-sort="ctor_pct" class="text-end">CTOR %</th>
+              <th data-sort="net_order_rate_pct" class="text-end">Net Rate</th>
+              <th data-sort="gmv_share_pct" class="text-end">GMV Share</th>
+              <th>Verdict</th>
+            </tr>
+          </thead>
+          <tbody id="brandLeaderboardBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       TAB 2: CREATOR DETAIL — 4-ACT NARRATIVE FLOW (Account-Level Breakdown)
+  ═══════════════════════════════════════════════════════════════════════════ -->
+  <section class="ls-tab-panel {% if active_tab == 'detail' %}active{% endif %}" id="panelDetail">
+
+    <!-- ACT 1: CREATOR TYPE MIX & PARETO CONCENTRATION RISK -->
+    <div class="ls-act-header">
+      <div class="ls-act-title">
+        <span class="ls-act-step">01</span>
+        <h2>Creator Portfolio &amp; Concentration Risk</h2>
+      </div>
+      <span class="ls-act-lead">Komposisi tipe akun (Official vs Affiliate) dan tingkat ketergantungan GMV pada top creators</span>
+    </div>
+
+    <div class="ls-grid-55-45">
+      <!-- Left: Creator Type Mix -->
+      <div class="ls-card">
+        <div class="ls-card-header">
+          <div class="ls-card-title-group">
+            <div class="chart-accent-bar"></div>
+            <div>
+              <h3 class="ls-card-title">Creator Type Breakdown</h3>
+              <div class="ls-card-sub">Performa akun berdasarkan <code>creator_type</code> &amp; channel</div>
+            </div>
+          </div>
+          <span class="ls-pill orange mono" id="detailTotalAccountsPill">0 accounts</span>
+        </div>
+        <div class="ls-ctype-grid" id="creatorTypeGrid"></div>
+        <div class="ls-verdict-footnote" id="creatorTypeVerdictBox">
+          <i class="bi bi-people-fill"></i>
+          <span id="creatorTypeVerdictText">—</span>
+        </div>
+      </div>
+
+      <!-- Right: Pareto / Concentration Risk -->
+      <div class="ls-card">
+        <div class="ls-card-header">
+          <div class="ls-card-title-group">
+            <div class="chart-accent-bar"></div>
+            <div>
+              <h3 class="ls-card-title">Pareto Concentration Risk (80/20)</h3>
+              <div class="ls-card-sub">Seberapa besar ketergantungan GMV pada Top 3 akun</div>
+            </div>
+          </div>
+          <span class="ls-pill muted" id="paretoRiskPill">—</span>
+        </div>
+        <div id="chartPareto" class="ls-chart-box sm"></div>
+        <div class="ls-verdict-footnote mt-2" id="paretoVerdictBox">
+          <i class="bi bi-shield-exclamation"></i>
+          <div>
+            <div id="paretoVerdictText" style="font-weight:600; color:var(--text-primary); margin-bottom:2px;">—</div>
+            <div id="paretoMitigationText" style="font-size:.71rem; color:var(--text-muted);">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACT 2: DIAGNOSTIC VERDICT FILTER PILLS -->
+    <div class="ls-act-header">
+      <div class="ls-act-title">
+        <span class="ls-act-step">02</span>
+        <h2>Creator Auto-Diagnosis</h2>
+      </div>
+      <span class="ls-act-lead">Klik kategori diagnosis untuk langsung memfilter akun yang perlu di-scale atau di-coaching</span>
+    </div>
+
+    <div class="ls-diag-pills" id="diagFilterPills"></div>
+
+    <!-- ACT 3: DUAL EFFICIENCY LEADERBOARD CHART -->
+    <div class="ls-act-header">
+      <div class="ls-act-title">
+        <span class="ls-act-step">03</span>
+        <h2>Dual Efficiency Comparison (Time vs Traffic Monetization)</h2>
+      </div>
+      <span class="ls-act-lead">Bandingkan efisiensi waktu host (GMV/Jam) vs efisiensi monetisasi traffic (GPM)</span>
+    </div>
+
+    <div class="ls-card">
+      <div class="ls-card-header">
+        <div class="ls-card-title-group">
+          <div class="chart-accent-bar"></div>
+          <div>
+            <h3 class="ls-card-title">Top 10 Creators Efficiency Ranking</h3>
+            <div class="ls-card-sub">Klik bar untuk membuka deep-dive drawer &amp; rencana mitigasi akun tersebut</div>
+          </div>
+        </div>
+        <div class="bp2-segment sm" id="creatorChartMetricToggle">
+          <button type="button" class="bp2-segment-btn active" data-metric="gmv">Live GMV</button>
+          <button type="button" class="bp2-segment-btn" data-metric="gmv_per_hour">GMV / Hour</button>
+          <button type="button" class="bp2-segment-btn" data-metric="gpm">GPM (Rp/1K Views)</button>
+        </div>
+      </div>
+      <div id="chartTopCreators" class="ls-chart-box"></div>
+    </div>
+
+    <!-- ACT 4: CREATOR & OFFICIAL ACCOUNT DRILLDOWN TABLE -->
+    <div class="ls-act-header">
+      <div class="ls-act-title">
+        <span class="ls-act-step">04</span>
+        <h2>Creator &amp; Official Account Drilldown</h2>
+      </div>
+      <span class="ls-act-lead">Klik baris akun mana saja untuk membuka tren harian, konsistensi live, dan playbook mitigasinya</span>
+    </div>
+
+    <div class="ls-card">
+      <div class="ls-table-toolbar">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <h3 class="ls-card-title" style="margin:0;">Account Performance</h3>
+          <span class="ls-pill orange mono" id="creatorTableCountPill">0 accounts</span>
+        </div>
+        <div class="ls-toolbar-controls">
+          <div class="ls-search-box">
+            <i class="bi bi-search"></i>
+            <input type="text" id="creatorTableSearch" placeholder="Search creator or brand...">
+          </div>
+
+          <!-- Custom Sort Dropdown (No Native Select) -->
+          <div class="bp2-dropdown-wrap" id="creatorSortDropdownWrap">
+            <button type="button" class="bp2-filter-pill bp2-dropdown-trigger" id="creatorSortTrigger">
+              <i class="bi bi-sort-down" style="color:var(--orange);"></i>
+              <span class="bp2-dropdown-label" id="creatorSortLabel">Live GMV (High → Low)</span>
+              <i class="bi bi-chevron-down bp2-dropdown-caret"></i>
+            </button>
+            <div class="bp2-dropdown-menu align-right" style="min-width:220px;" id="creatorSortMenu">
+              <div class="bp2-dropdown-options" id="creatorSortOptions">
+                <div class="bp2-dropdown-option selected" data-sort-key="gmv">Live GMV (High → Low)</div>
+                <div class="bp2-dropdown-option" data-sort-key="gmv_per_hour">GMV / Hour (High → Low)</div>
+                <div class="bp2-dropdown-option" data-sort-key="gpm">GPM (High → Low)</div>
+                <div class="bp2-dropdown-option" data-sort-key="live_hours">Live Hours (High → Low)</div>
+                <div class="bp2-dropdown-option" data-sort-key="ctr_pct">CTR % (High → Low)</div>
+                <div class="bp2-dropdown-option" data-sort-key="ctor_pct">CTOR % (High → Low)</div>
+                <div class="bp2-dropdown-option" data-sort-key="active_days">Active Days (High → Low)</div>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="ls-btn-secondary" id="btnExportCreatorCsv">
+            <i class="bi bi-download"></i> Export Creator CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="ls-table-wrap">
+        <table class="ls-table" id="creatorTable">
+          <thead>
+            <tr>
+              <th>Creator / Account</th>
+              <th>Brand</th>
+              <th>Platform</th>
+              <th>Type</th>
+              <th class="text-end">Active Days</th>
+              <th class="text-end">Live Hours</th>
+              <th class="text-end">Live GMV (Rp)</th>
+              <th class="text-end">GMV / Hour</th>
+              <th class="text-end">GPM</th>
+              <th class="text-end">Views</th>
+              <th class="text-end">Avg Watch</th>
+              <th class="text-end">CTR %</th>
+              <th class="text-end">CTOR %</th>
+              <th>Diagnosis</th>
+            </tr>
+          </thead>
+          <tbody id="creatorTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ── SLIDE-OVER CREATOR DEEP-DIVE DRAWER ── -->
+<div class="ls-drawer-backdrop" id="creatorDrawerBackdrop"></div>
+<aside class="ls-drawer" id="creatorDrawer" aria-hidden="true">
+  <div class="ls-drawer-header">
+    <div>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+        <h3 id="drawerCreatorName" style="font-size:1.05rem; font-weight:800; margin:0; color:var(--text-primary);">—</h3>
+        <span class="ls-pill muted" id="drawerDiagBadge">—</span>
+      </div>
+      <div id="drawerCreatorSub" style="font-size:.75rem; color:var(--text-muted); display:flex; align-items:center; gap:8px; flex-wrap:wrap;">—</div>
+    </div>
+    <button type="button" class="ls-drawer-close" id="btnCloseDrawer" aria-label="Close drawer">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <div class="ls-drawer-body" id="drawerBody">
+    <!-- Verdict & 3-Point Mitigation Playbook -->
+    <div class="ls-verdict-card" id="drawerVerdictCard" style="margin:0;">
+      <div class="ls-verdict-head">
+        <span class="ls-pill orange" id="drawerVerdictTag">Diagnosis</span>
+        <span class="mono" style="font-size:.72rem; color:var(--text-muted);" id="drawerConsistencyMeta">—</span>
+      </div>
+      <div class="ls-verdict-body" id="drawerVerdictText">—</div>
+      <div class="ls-verdict-mitigation">
+        <strong>Actionable Mitigation Playbook</strong>
+        <ul class="ls-mitigation-list" id="drawerMitigationList"></ul>
+      </div>
+    </div>
+
+    <!-- KPI Mini Grid -->
+    <div class="ls-stat-grid" id="drawerKpiGrid"></div>
+
+    <!-- Daily Trend Mini Chart -->
+    <div class="ls-card" style="padding:14px 16px;">
+      <div class="ls-card-header" style="padding-bottom:8px; margin-bottom:10px;">
+        <div>
+          <h4 class="ls-card-title" style="font-size:.84rem;">Daily Broadcast Trend</h4>
+          <div class="ls-card-sub">Live GMV (bar) vs overlay harian</div>
+        </div>
+        <div class="bp2-segment sm" id="drawerChartToggle">
+          <button type="button" class="bp2-segment-btn active" data-overlay="live_hours">Hours</button>
+          <button type="button" class="bp2-segment-btn" data-overlay="gpm">GPM</button>
+          <button type="button" class="bp2-segment-btn" data-overlay="avg_watch_sec">Watch (s)</button>
+        </div>
+      </div>
+      <div id="chartDrawerDaily" class="ls-chart-box sm"></div>
+    </div>
+
+    <!-- Order & Engagement Breakdown -->
+    <div class="ls-card" style="padding:14px 16px;">
+      <div class="ls-sub-block-title"><i class="bi bi-activity" style="color:var(--orange);"></i> Order &amp; Engagement Detail</div>
+      <div class="ls-stat-grid" id="drawerEngGrid" style="margin-bottom:0;"></div>
+    </div>
+
+    <!-- Live Consistency Strip -->
+    <div class="ls-card" style="padding:14px 16px;">
+      <div class="ls-sub-block-title"><i class="bi bi-calendar-check" style="color:var(--orange);"></i> Live Consistency Calendar</div>
+      <div class="ls-consistency-strip" id="drawerConsistencyStrip"></div>
+    </div>
+  </div>
+</aside>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ── Bootstrap Initial Server State ──
+  const FILTER_META = {{ filter_meta_json|safe }};
+  const INITIAL_SUMMARY = {{ initial_summary_json|safe }};
+
+  const state = {
+    tab: '{{ active_tab|escapejs }}',
+    startDate: '{{ selected_start|escapejs }}',
+    endDate: '{{ selected_end|escapejs }}',
+    brands: {{ selected_brands_json|safe }},
+    platforms: {{ selected_platforms_json|safe }},
+    creatorTypes: {{ selected_creator_types_json|safe }},
+    preset: '7d',
+    trendOverlay: 'live_hours',
+    platformMode: 'split',
+    brandSortKey: 'gmv',
+    brandSortDir: 'desc',
+    brandSearch: '',
+    creatorMetricChart: 'gmv',
+    creatorDiagFilter: 'all',
+    creatorSortKey: 'gmv',
+    creatorSearch: '',
+    drawerOverlay: 'live_hours',
+    summaryData: INITIAL_SUMMARY,
+    creatorsData: null,
+    creatorsStale: true,
+    drawerData: null,
+  };
+
+  // ECharts instances
+  const charts = {
+    dailyTrend: null,
+    platformDonut: null,
+    dowPattern: null,
+    brandQuadrant: null,
+    pareto: null,
+    topCreators: null,
+    drawerDaily: null,
+  };
+
+  // ── Formatting & Helpers ──
+  function escHtml(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  function fmtRpShort(val) {
+    const n = Number(val || 0);
+    const abs = Math.abs(n);
+    if (abs >= 1e9) return `Rp ${(n / 1e9).toFixed(2)}B`;
+    if (abs >= 1e6) return `Rp ${(n / 1e6).toFixed(1)}M`;
+    if (abs >= 1e3) return `Rp ${(n / 1e3).toFixed(0)}K`;
+    return `Rp ${Math.round(n).toLocaleString('id-ID')}`;
+  }
+
+  function fmtCompact(val) {
+    const n = Number(val || 0);
+    const abs = Math.abs(n);
+    if (abs >= 1e6) return `${(n / 1e6).toFixed(2)}M`;
+    if (abs >= 1e3) return `${(n / 1e3).toFixed(1)}K`;
+    return Math.round(n).toLocaleString('id-ID');
+  }
+
+  function fmtNum(val) {
+    return Math.round(Number(val || 0)).toLocaleString('id-ID');
+  }
+
+  function fmtHours(val) {
+    return `${Number(val || 0).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}h`;
+  }
+
+  function fmtDateNice(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso + 'T00:00:00');
+    if (isNaN(d)) return iso;
+    return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+
+  function getThemePalette() {
+    const dark = (document.documentElement.getAttribute('data-theme') || 'light') === 'dark';
+    return {
+      dark,
+      text: dark ? '#CBD5E1' : '#334155',
+      muted: dark ? '#64748B' : '#64748B',
+      grid: dark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.06)',
+      tooltipBg: dark ? '#141B28' : '#FFFFFF',
+      tooltipBorder: dark ? 'rgba(255,255,255,0.12)' : '#E2E8F0',
+      tooltipText: dark ? '#F8FAFC' : '#0F172A',
+      orange: '#FF6B00',
+      orangeLight: '#FF9447',
+      shopee: '#EE4D2D',
+      tiktok: dark ? '#38BDF8' : '#0F172A',
+      accent2: dark ? '#38BDF8' : '#0284C7',
+      accent3: dark ? '#A855F7' : '#7C3AED',
+      good: '#10B981',
+      warn: '#F59E0B',
+      bad: '#F43F5E',
+      donutBorder: dark ? '#141B28' : '#FFFFFF',
+    };
+  }
+
+  function getOrInitChart(key, elId) {
+    const el = document.getElementById(elId);
+    if (!el) return null;
+    if (!charts[key]) {
+      charts[key] = echarts.init(el);
+    }
+    return charts[key];
+  }
+
+  function setLoading(on) {
+    const bar = document.getElementById('lsLoadingBar');
+    if (!bar) return;
+    if (on) {
+      bar.classList.add('active');
+    } else {
+      bar.classList.remove('active');
+    }
+  }
+
+  function buildQueryParams(extra = {}) {
+    const p = new URLSearchParams();
+    p.set('start_date', state.startDate);
+    p.set('end_date', state.endDate);
+    if (state.brands.length > 0 && state.brands.length < FILTER_META.brands.length) {
+      p.set('brand', state.brands.join(','));
+    }
+    if (state.platforms.length > 0 && state.platforms.length < 2) {
+      p.set('platform', state.platforms.join(','));
+    }
+    if (state.creatorTypes.length > 0 && state.creatorTypes.length < FILTER_META.creator_types.length) {
+      p.set('creator_type', state.creatorTypes.join(','));
+    }
+    Object.entries(extra).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== '') p.set(k, v);
+    });
+    return p.toString();
+  }
+
+  // ── Dropdowns & Filter Controls ──
+  function closeAllDropdowns(exceptId = null) {
+    document.querySelectorAll('.bp2-dropdown-wrap.open').forEach(el => {
+      if (el.id !== exceptId) el.classList.remove('open');
+    });
+  }
+
+  function bindDropdownToggle(wrapId, triggerId) {
+    const wrap = document.getElementById(wrapId);
+    const trigger = document.getElementById(triggerId);
+    if (!wrap || !trigger) return;
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !wrap.classList.contains('open');
+      closeAllDropdowns(wrapId);
+      wrap.classList.toggle('open', willOpen);
+    });
+    wrap.addEventListener('click', (e) => e.stopPropagation());
+  }
+
+  document.addEventListener('click', () => closeAllDropdowns());
+
+  function populateBrandDropdown() {
+    const list = document.getElementById('brandOptionsList');
+    if (!list) return;
+    const allBrands = FILTER_META.brands || [];
+    list.innerHTML = allBrands.map(b => {
+      const checked = state.brands.includes(b);
+      const icon = window.renderBrandIcon ? window.renderBrandIcon(b, 20) : '';
+      return `
+        <label class="bp2-dropdown-option ${checked ? 'selected' : ''}" data-brand-name="${escHtml(b.toLowerCase())}">
+          <input type="checkbox" value="${escHtml(b)}" ${checked ? 'checked' : ''}>
+          <span class="bp2-custom-check"><i class="bi bi-check-lg"></i></span>
+          ${icon}
+          <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escHtml(b)}</span>
+        </label>
+      `;
+    }).join('');
+
+    list.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+      cb.addEventListener('change', () => {
+        cb.closest('.bp2-dropdown-option').classList.toggle('selected', cb.checked);
+      });
+    });
+    updateBrandTriggerLabel();
+  }
+
+  function updateBrandTriggerLabel() {
+    const lbl = document.getElementById('brandDropdownLabel');
+    const badge = document.getElementById('brandDropdownBadge');
+    const total = (FILTER_META.brands || []).length;
+    if (state.brands.length === 0 || state.brands.length === total) {
+      lbl.textContent = `All Brands (${total})`;
+      badge.classList.add('d-none');
+    } else if (state.brands.length === 1) {
+      lbl.innerHTML = `${window.renderBrandIcon ? window.renderBrandIcon(state.brands[0], 16) : ''}<span>${escHtml(state.brands[0])}</span>`;
+      badge.classList.add('d-none');
+    } else {
+      lbl.textContent = `${state.brands[0]} +${state.brands.length - 1}`;
+      badge.textContent = state.brands.length;
+      badge.classList.remove('d-none');
+    }
+
+    // Show/hide single-brand drilldown banner
+    const banner = document.getElementById('lsDrillBanner');
+    if (state.brands.length === 1) {
+      document.getElementById('lsDrillBrandName').textContent = state.brands[0];
+      banner.classList.add('show');
+    } else {
+      banner.classList.remove('show');
+    }
+  }
+
+  function populateCreatorTypeDropdown() {
+    const list = document.getElementById('ctypeOptionsList');
+    if (!list) return;
+    const types = FILTER_META.creator_types || ['official'];
+    list.innerHTML = types.map(t => {
+      const checked = state.creatorTypes.includes(t);
+      const nice = t.replace(/_/g, ' ').replace(/\b\w/g, m => m.toUpperCase());
+      return `
+        <label class="bp2-dropdown-option ${checked ? 'selected' : ''}">
+          <input type="checkbox" value="${escHtml(t)}" ${checked ? 'checked' : ''}>
+          <span class="bp2-custom-check"><i class="bi bi-check-lg"></i></span>
+          <span>${escHtml(nice)}</span>
+        </label>
+      `;
+    }).join('');
+    list.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+      cb.addEventListener('change', () => {
+        cb.closest('.bp2-dropdown-option').classList.toggle('selected', cb.checked);
+      });
+    });
+    updateCtypeTriggerLabel();
+  }
+
+  function updateCtypeTriggerLabel() {
+    const lbl = document.getElementById('ctypeDropdownLabel');
+    const total = (FILTER_META.creator_types || []).length;
+    if (state.creatorTypes.length === 0 || state.creatorTypes.length === total) {
+      lbl.textContent = 'All Creator Types';
+    } else {
+      lbl.textContent = state.creatorTypes.map(t => t.replace(/_/g, ' ').replace(/\b\w/g, m => m.toUpperCase())).join(', ');
+    }
+  }
+
+  function updateDateTriggerLabel() {
+    document.getElementById('dateDropdownLabel').textContent =
+      `${fmtDateNice(state.startDate)} → ${fmtDateNice(state.endDate)}`;
+    document.getElementById('inputStartDate').value = state.startDate;
+    document.getElementById('inputEndDate').value = state.endDate;
+    document.querySelectorAll('.ls-preset-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.preset === state.preset);
+    });
+  }
+
+  function applyPreset(presetKey) {
+    const maxIso = FILTER_META.max_date || state.endDate;
+    const endD = new Date(maxIso + 'T00:00:00');
+    let startD = new Date(endD);
+
+    if (presetKey === '7d') {
+      startD.setDate(endD.getDate() - 6);
+    } else if (presetKey === '14d') {
+      startD.setDate(endD.getDate() - 13);
+    } else if (presetKey === '30d') {
+      startD.setDate(endD.getDate() - 29);
+    } else if (presetKey === 'mtd') {
+      startD = new Date(endD.getFullYear(), endD.getMonth(), 1);
+    }
+    const fmtIso = (d) => {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    };
+    state.startDate = fmtIso(startD);
+    state.endDate = fmtIso(endD);
+    state.preset = presetKey;
+    updateDateTriggerLabel();
+    refreshActiveTab(true);
+  }
+
+  // ── Data Fetching ──
+  async function fetchSummary() {
+    setLoading(true);
+    try {
+      const res = await fetch(`/livestream/api/summary/?${buildQueryParams()}`);
+      if (!res.ok) throw new Error('Failed to load summary');
+      state.summaryData = await res.json();
+      renderSummary();
+    } catch (err) {
+      console.error('Livestream summary fetch error:', err);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function fetchCreators() {
+    setLoading(true);
+    try {
+      const res = await fetch(`/livestream/api/creators/?${buildQueryParams()}`);
+      if (!res.ok) throw new Error('Failed to load creators');
+      state.creatorsData = await res.json();
+      state.creatorsStale = false;
+      renderCreatorsTab();
+    } catch (err) {
+      console.error('Livestream creators fetch error:', err);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function refreshActiveTab(markOtherStale = true) {
+    if (state.tab === 'summary') {
+      if (markOtherStale) state.creatorsStale = true;
+      fetchSummary();
+    } else {
+      fetchCreators();
+      // Keep summary synced in background if user switches back
+      fetchSummary();
+    }
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════
+  // TAB 1 RENDERING — SUMMARY (6 ACTS)
+  // ═══════════════════════════════════════════════════════════════════════
+  function renderSummary() {
+    const data = state.summaryData;
+    if (!data) return;
+
+    const meta = data.meta || {};
+    const kpi = data.kpi || {};
+
+    // Header metadata
+    document.getElementById('lsPeriodLabel').textContent =
+      `${fmtDateNice(meta.start_date)} – ${fmtDateNice(meta.end_date)} (${meta.period_days || 0}d)`;
+    document.getElementById('lsPortfolioLabel').textContent =
+      `${meta.active_brands_count || 0} Active / ${meta.portfolio_brands_count || 0} Portfolio Brands`;
+    document.getElementById('lsPriorLabel').textContent =
+      `${fmtDateNice(meta.prior_start_date)} – ${fmtDateNice(meta.prior_end_date)}`;
+
+    // Act 1: 6 KPI Cards
+    document.getElementById('kpiTotalGmv').textContent = fmtRpShort(kpi.total_gmv);
+    document.getElementById('kpiPriorGmv').textContent = `vs ${fmtRpShort(kpi.prior_gmv)} prior period`;
+    renderGrowthPill('kpiGmvGrowth', kpi.gmv_growth_pct);
+    document.getElementById('kpiSplitShopeeBar').style.width = `${kpi.shopee_share_pct || 0}%`;
+    document.getElementById('kpiSplitTiktokBar').style.width = `${kpi.tiktok_share_pct || 0}%`;
+    document.getElementById('kpiSplitShopeeTxt').textContent = `${(kpi.shopee_share_pct || 0).toFixed(1)}%`;
+    document.getElementById('kpiSplitTiktokTxt').textContent = `${(kpi.tiktok_share_pct || 0).toFixed(1)}%`;
+
+    document.getElementById('kpiTotalHours').textContent =
+      `${Number(kpi.total_hours || 0).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} hrs`;
+    document.getElementById('kpiAvgHoursDay').textContent =
+      `Avg ${kpi.avg_hours_per_day || 0} hrs / day (${meta.period_days || 0}d)`;
+    document.getElementById('kpiActiveCreators').textContent =
+      `${fmtNum(kpi.active_creators)} accounts • ${fmtNum(kpi.active_creator_days)} live-days`;
+
+    document.getElementById('kpiAvgGmvHr').textContent = fmtRpShort(kpi.avg_gmv_per_hour);
+    renderGrowthPill('kpiGmvHrGrowth', kpi.gmv_per_hour_growth_pct);
+    const effEl = document.getElementById('kpiEffVerdict');
+    const eff = kpi.efficiency_verdict || { label: '—', tone: 'muted' };
+    effEl.textContent = eff.label;
+    effEl.className = `ls-pill ${eff.tone}`;
+
+    document.getElementById('kpiTotalViews').textContent = fmtCompact(kpi.total_views);
+    document.getElementById('kpiViewersSub').textContent =
+      `${fmtCompact(kpi.total_viewers)} unique viewers • Avg watch ${kpi.avg_watch_fmt || '0s'}`;
+    document.getElementById('kpiGpmVal').textContent = fmtRpShort(kpi.gpm);
+
+    document.getElementById('kpiCtrVal').textContent = `${Number(kpi.weighted_ctr_pct || 0).toFixed(2)}%`;
+    document.getElementById('kpiEstClicks').textContent = `~${fmtCompact(kpi.est_clicks)} est. product clicks`;
+    const ctrStatus = document.getElementById('kpiCtrStatus');
+    ctrStatus.textContent = kpi.ctr_on_target ? 'On Target' : 'Below Target';
+    ctrStatus.className = `ls-pill ${kpi.ctr_on_target ? 'good' : 'warn'}`;
+
+    document.getElementById('kpiCtorVal').textContent = `${Number(kpi.weighted_ctor_pct || 0).toFixed(2)}%`;
+    document.getElementById('kpiRealOrders').textContent =
+      `${fmtNum(kpi.net_orders)} net / ${fmtNum(kpi.gross_orders)} gross orders`;
+    const ctorStatus = document.getElementById('kpiCtorStatus');
+    ctorStatus.textContent = kpi.ctor_on_target ? 'Healthy' : 'Needs Boost';
+    ctorStatus.className = `ls-pill ${kpi.ctor_on_target ? 'good' : 'warn'}`;
+    const netRateEl = document.getElementById('kpiNetRateFooter');
+    netRateEl.textContent = `${Number(kpi.net_order_rate_pct || 0).toFixed(1)}%`;
+    netRateEl.style.color = (kpi.cancel_rate_pct || 0) > 15 ? 'var(--danger)' : 'var(--success)';
+
+    // Act 2: Verdict Strip
+    renderVerdictStrip(data.verdicts || []);
+
+    // Act 3: Daily Trend + Platform & Funnel
+    renderDailyTrendChart();
+    renderPlatformSplitAndFunnel();
+
+    // Act 4: Order Quality, Stickiness & DOW Pattern
+    renderOrderQualityAndStickiness(kpi);
+    renderDowChart();
+
+    // Act 5: Brand Efficiency Matrix (Quadrant)
+    renderBrandQuadrantChart();
+
+    // Act 6: Brand Leaderboard Table
+    renderBrandLeaderboardTable();
+  }
+
+  function renderGrowthPill(elId, pct) {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    if (pct === null || pct === undefined) {
+      el.textContent = 'No Prior';
+      el.className = 'ls-pill muted mono';
+      return;
+    }
+    const sign = pct > 0 ? '+' : '';
+    el.textContent = `${sign}${pct.toFixed(1)}%`;
+    el.className = `ls-pill mono ${pct > 0 ? 'good' : pct < 0 ? 'bad' : 'muted'}`;
+  }
+
+  function renderVerdictStrip(verdicts) {
+    const wrap = document.getElementById('verdictStrip');
+    if (!wrap) return;
+    wrap.innerHTML = verdicts.map(v => {
+      const tone = v.tone || 'info';
+      const actionBtn = v.target_brand
+        ? `<button type="button" class="bp2-dropdown-action-btn" style="padding:0; font-size:.69rem;" data-drill-brand="${escHtml(v.target_brand)}">Inspect ${escHtml(v.target_brand)} →</button>`
+        : '';
+      return `
+        <div class="ls-verdict-card tone-${escHtml(tone)}">
+          <div class="ls-verdict-head">
+            <span class="ls-pill ${escHtml(tone)}"><i class="bi ${escHtml(v.icon || 'bi-lightning')}"></i> ${escHtml(v.category)}</span>
+            ${actionBtn}
+          </div>
+          <div class="ls-verdict-title">${escHtml(v.title)}</div>
+          <div class="ls-verdict-body">${escHtml(v.verdict)}</div>
+          <div class="ls-verdict-mitigation">
+            <strong>Mitigation</strong>
+            ${escHtml(v.mitigation)}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    wrap.querySelectorAll('[data-drill-brand]').forEach(btn => {
+      btn.addEventListener('click', () => drillDownBrand(btn.dataset.drillBrand));
+    });
+  }
+
+  function renderDailyTrendChart() {
+    const chart = getOrInitChart('dailyTrend', 'chartDailyTrend');
+    if (!chart || !state.summaryData) return;
+    const rows = state.summaryData.daily_trend || [];
+    const c = getThemePalette();
+
+    const overlayMeta = {
+      live_hours: { name: 'Live Hours', unit: 'h', fmt: v => `${Number(v).toFixed(1)}h`, color: c.accent3 },
+      gmv_per_hour: { name: 'GMV / Hour', unit: 'Rp', fmt: v => fmtRpShort(v), color: c.orange },
+      views: { name: 'Views', unit: '', fmt: v => fmtCompact(v), color: c.accent2 },
+      gpm: { name: 'GPM', unit: 'Rp', fmt: v => fmtRpShort(v), color: c.good },
+    }[state.trendOverlay] || { name: 'Live Hours', fmt: v => `${v}h`, color: c.accent3 };
+
+    const option = {
+      animationDuration: 400,
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: { type: 'shadow' },
+        backgroundColor: c.tooltipBg,
+        borderColor: c.tooltipBorder,
+        borderWidth: 1,
+        textStyle: { color: c.tooltipText, fontFamily: 'Plus Jakarta Sans', fontSize: 12 },
+        formatter: (params) => {
+          if (!params || !params.length) return '';
+          const idx = params[0].dataIndex;
+          const r = rows[idx];
+          return `
+            <div style="font-weight:700; margin-bottom:6px;">${escHtml(r.label)} (${r.date})</div>
+            <div style="display:flex; justify-content:space-between; gap:16px;"><span><span class="ls-dot-shopee"></span>Shopee GMV</span><strong class="mono">${fmtRpShort(r.shopee_gmv)}</strong></div>
+            <div style="display:flex; justify-content:space-between; gap:16px;"><span><span class="ls-dot-tiktok"></span>TikTok GMV</span><strong class="mono">${fmtRpShort(r.tiktok_gmv)}</strong></div>
+            <div style="display:flex; justify-content:space-between; gap:16px; border-top:1px solid ${c.grid}; margin-top:4px; padding-top:4px;">
+              <span>Total GMV</span><strong class="mono">${fmtRpShort(r.total_gmv)}</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; gap:16px; color:${overlayMeta.color}; margin-top:2px;">
+              <span>${overlayMeta.name}</span><strong class="mono">${overlayMeta.fmt(r[state.trendOverlay])}</strong>
+            </div>
+          `;
+        },
+      },
+      legend: {
+        top: 0,
+        left: 0,
+        textStyle: { color: c.text, fontSize: 11, fontWeight: 600 },
+        itemWidth: 11,
+        itemHeight: 11,
+      },
+      grid: { top: 38, left: 10, right: 12, bottom: 10, containLabel: true },
+      xAxis: {
+        type: 'category',
+        data: rows.map(r => r.label),
+        axisLine: { lineStyle: { color: c.grid } },
+        axisTick: { show: false },
+        axisLabel: { color: c.muted, fontSize: 11 },
+      },
+      yAxis: [
+        {
+          type: 'value',
+          splitLine: { lineStyle: { color: c.grid, type: 'dashed' } },
+          axisLabel: { color: c.muted, fontSize: 11, formatter: v => fmtRpShort(v) },
+        },
+        {
+          type: 'value',
+          splitLine: { show: false },
+          axisLabel: { color: overlayMeta.color, fontSize: 11, formatter: v => overlayMeta.fmt(v) },
+        },
+      ],
+      series: [
+        {
+          name: 'Shopee Live GMV',
+          type: 'bar',
+          stack: 'gmv',
+          barMaxWidth: 28,
+          itemStyle: { color: c.shopee, borderRadius: [0, 0, 4, 4] },
+          data: rows.map(r => r.shopee_gmv),
+        },
+        {
+          name: 'TikTok Live GMV',
+          type: 'bar',
+          stack: 'gmv',
+          barMaxWidth: 28,
+          itemStyle: { color: c.tiktok, borderRadius: [4, 4, 0, 0] },
+          data: rows.map(r => r.tiktok_gmv),
+        },
+        {
+          name: overlayMeta.name,
+          type: 'line',
+          yAxisIndex: 1,
+          smooth: 0.35,
+          symbol: 'circle',
+          symbolSize: 7,
+          itemStyle: { color: c.tooltipBg, borderColor: overlayMeta.color, borderWidth: 2.2 },
+          lineStyle: { color: overlayMeta.color, width: 2.5 },
+          data: rows.map(r => r[state.trendOverlay]),
+        },
+      ],
+    };
+    chart.setOption(option, true);
+  }
+
+  function renderPlatformSplitAndFunnel() {
+    const data = state.summaryData;
+    if (!data) return;
+    const plats = data.platform_split || [];
+    const kpi = data.kpi || {};
+    const c = getThemePalette();
+
+    const sh = plats.find(p => p.platform === 'Shopee') || {};
+    const tt = plats.find(p => p.platform === 'TikTok') || {};
+    const thTt = document.getElementById('thTiktokLabel');
+    if (thTt) thTt.style.color = c.tiktok;
+
+    // Donut
+    const donut = getOrInitChart('platformDonut', 'chartPlatformDonut');
+    if (donut) {
+      donut.setOption({
+        animationDuration: 400,
+        tooltip: {
+          trigger: 'item',
+          backgroundColor: c.tooltipBg,
+          borderColor: c.tooltipBorder,
+          textStyle: { color: c.tooltipText, fontSize: 12 },
+          formatter: p => `<strong>${p.name}</strong><br/>${fmtRpShort(p.value)} (${p.percent}%)`,
+        },
+        title: {
+          text: fmtRpShort(kpi.total_gmv),
+          subtext: 'LIVE GMV',
+          left: 'center',
+          top: '39%',
+          textStyle: { color: c.tooltipText, fontSize: 17, fontWeight: 800, fontFamily: 'JetBrains Mono' },
+          subtextStyle: { color: c.muted, fontSize: 10, fontWeight: 700 },
+        },
+        series: [{
+          type: 'pie',
+          radius: ['62%', '84%'],
+          center: ['50%', '50%'],
+          label: { show: false },
+          itemStyle: { borderColor: c.donutBorder, borderWidth: 3 },
+          data: [
+            { name: 'Shopee', value: sh.gmv || 0, itemStyle: { color: c.shopee } },
+            { name: 'TikTok', value: tt.gmv || 0, itemStyle: { color: c.tiktok } },
+          ],
+        }],
+      }, true);
+    }
+
+    // Comparison Table
+    const rowsHtml = [
+      ['Live GMV', fmtRpShort(sh.gmv), fmtRpShort(tt.gmv)],
+      ['Live Hours', fmtHours(sh.live_hours), fmtHours(tt.live_hours)],
+      ['GMV / Hour', `<span style="color:var(--orange);">${fmtRpShort(sh.gmv_per_hour)}</span>`, `<span style="color:var(--orange);">${fmtRpShort(tt.gmv_per_hour)}</span>`],
+      ['GPM (Rp/1K Views)', fmtRpShort(sh.gpm), fmtRpShort(tt.gpm)],
+      ['Avg Watch Time', sh.avg_watch_fmt || '0s', tt.avg_watch_fmt || '0s'],
+      ['CTR %', `${Number(sh.ctr_pct || 0).toFixed(2)}%`, `${Number(tt.ctr_pct || 0).toFixed(2)}%`],
+      ['CTOR %', `${Number(sh.ctor_pct || 0).toFixed(2)}%`, `${Number(tt.ctor_pct || 0).toFixed(2)}%`],
+      ['Net Order Rate', `${Number(sh.net_order_rate_pct || 0).toFixed(1)}%`, `${Number(tt.net_order_rate_pct || 0).toFixed(1)}%`],
+    ];
+    document.getElementById('platformCompareBody').innerHTML = rowsHtml
+      .map(([m, s, t]) => `<tr><td>${m}</td><td class="mono">${s}</td><td class="mono">${t}</td></tr>`)
+      .join('');
+
+    // Funnel Tab
+    const funnel = data.funnel || [];
+    const maxVal = Math.max(1, ...funnel.map(f => f.value || 0));
+    document.getElementById('funnelList').innerHTML = funnel.map((step, idx) => {
+      const pctWidth = idx === 0 ? 100 : Math.max(6, Math.min(100, Math.round((Math.log10((step.value || 0) + 1) / Math.log10(maxVal + 1)) * 100)));
+      return `
+        <div class="ls-funnel-row">
+          <div class="ls-funnel-top">
+            <span class="ls-funnel-stage">${idx + 1}. ${escHtml(step.stage)}</span>
+            <span class="ls-funnel-meta">
+              <span class="ls-pill muted mono">${escHtml(step.rate_label)}</span>
+              <strong class="mono">${fmtNum(step.value)}</strong>
+            </span>
+          </div>
+          <div class="ls-funnel-track">
+            <div class="ls-funnel-fill" style="width:${pctWidth}%; opacity:${1 - idx * 0.08};"></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const funnelV = (kpi.weighted_ctr_pct || 0) < 10
+      ? 'Drop terbesar di tahap Views → Clicks (CTR di bawah 10%). Perkuat demo produk & frekuensi pin etalase.'
+      : (kpi.weighted_ctor_pct || 0) < 4
+        ? 'Drop terbesar di tahap Clicks → Orders (CTOR di bawah 4%). Evaluasi voucher, harga, dan skrip closing host.'
+        : (kpi.cancel_rate_pct || 0) > 15
+          ? `Konversi klik→order baik, tetapi cancel rate tinggi (${(kpi.cancel_rate_pct || 0).toFixed(1)}%). Fokus perbaikan di fulfillment & order COD.`
+          : 'Alur funnel sehat dari Views hingga Net Orders — aman untuk ekspansi traffic live.';
+    document.getElementById('funnelVerdictText').textContent = funnelV;
+  }
+
+  function renderOrderQualityAndStickiness(kpi) {
+    const cancelPct = Number(kpi.cancel_rate_pct || 0);
+    const badge = document.getElementById('cancelRateBadge');
+    badge.textContent = `Cancel ${cancelPct.toFixed(1)}%`;
+    badge.className = `ls-pill mono ${cancelPct > 15 ? 'bad' : cancelPct > 10 ? 'warn' : 'good'}`;
+
+    const orderTiles = [
+      { lbl: 'Gross Orders', val: fmtNum(kpi.gross_orders), hint: `${fmtNum(kpi.buyers)} buyers` },
+      { lbl: 'Net Orders', val: fmtNum(kpi.net_orders), hint: `${Number(kpi.net_order_rate_pct || 0).toFixed(1)}% fulfillment` },
+      { lbl: 'Canceled', val: fmtNum(kpi.canceled_orders), hint: `${cancelPct.toFixed(1)}% leakage`, color: cancelPct > 15 ? 'var(--danger)' : '' },
+      { lbl: 'AOV (Rp)', val: fmtRpShort(kpi.aov), hint: 'GMV ÷ Gross Orders' },
+      { lbl: 'Items / Order', val: `${Number(kpi.upt || 0).toFixed(2)}`, hint: `${fmtNum(kpi.items_sold)} items sold` },
+      { lbl: 'Orders / Buyer', val: `${Number(kpi.orders_per_buyer || 0).toFixed(2)}x`, hint: 'Live repeat rate' },
+    ];
+
+    document.getElementById('orderQualityGrid').innerHTML = orderTiles.map(t => `
+      <div class="ls-stat-tile">
+        <div class="lbl">${t.lbl}</div>
+        <div class="val mono" style="${t.color ? 'color:' + t.color : ''}">${t.val}</div>
+        <div class="hint">${t.hint}</div>
+      </div>
+    `).join('');
+
+    const engTiles = [
+      { lbl: 'Avg Watch Time', val: kpi.avg_watch_fmt || '0s', hint: 'Weighted by viewers' },
+      { lbl: 'Engagement Rate', val: `${Number(kpi.engagement_rate_pct || 0).toFixed(1)}%`, hint: `${fmtCompact(kpi.total_interactions)} interactions` },
+      { lbl: 'New Followers', val: fmtCompact(kpi.new_followers), hint: `${Number(kpi.follower_conv_pct || 0).toFixed(2)}% of viewers` },
+      { lbl: 'Likes', val: fmtCompact(kpi.likes), hint: 'Total live likes' },
+      { lbl: 'Comments', val: fmtCompact(kpi.comments), hint: 'Chat activity' },
+      { lbl: 'Shares', val: fmtCompact(kpi.shares), hint: 'Organic reach' },
+    ];
+
+    document.getElementById('engagementGrid').innerHTML = engTiles.map(t => `
+      <div class="ls-stat-tile">
+        <div class="lbl">${t.lbl}</div>
+        <div class="val mono">${t.val}</div>
+        <div class="hint">${t.hint}</div>
+      </div>
+    `).join('');
+  }
+
+  function renderDowChart() {
+    const chart = getOrInitChart('dowPattern', 'chartDowPattern');
+    if (!chart || !state.summaryData) return;
+    const rows = state.summaryData.dow_pattern || [];
+    const c = getThemePalette();
+
+    chart.setOption({
+      animationDuration: 400,
+      tooltip: {
+        trigger: 'axis',
+        backgroundColor: c.tooltipBg,
+        borderColor: c.tooltipBorder,
+        textStyle: { color: c.tooltipText, fontSize: 12 },
+        formatter: (params) => {
+          if (!params || !params.length) return '';
+          const r = rows[params[0].dataIndex];
+          return `
+            <div style="font-weight:700; margin-bottom:4px;">${r.day_name} (${r.sample_days} hari data)</div>
+            <div>Avg Live Hours: <strong class="mono">${r.avg_hours}h</strong></div>
+            <div>GMV / Hour: <strong class="mono" style="color:${c.orange};">${fmtRpShort(r.gmv_per_hour)}</strong></div>
+            <div>Avg Daily GMV: <strong class="mono">${fmtRpShort(r.avg_gmv)}</strong></div>
+          `;
+        },
+      },
+      legend: { top: 0, left: 0, textStyle: { color: c.text, fontSize: 11 } },
+      grid: { top: 34, left: 10, right: 12, bottom: 8, containLabel: true },
+      xAxis: {
+        type: 'category',
+        data: rows.map(r => r.day_short),
+        axisLine: { lineStyle: { color: c.grid } },
+        axisTick: { show: false },
+        axisLabel: { color: c.muted, fontSize: 11 },
+      },
+      yAxis: [
+        {
+          type: 'value',
+          splitLine: { lineStyle: { color: c.grid, type: 'dashed' } },
+          axisLabel: { color: c.muted, fontSize: 10, formatter: v => `${v}h` },
+        },
+        {
+          type: 'value',
+          splitLine: { show: false },
+          axisLabel: { color: c.orange, fontSize: 10, formatter: v => fmtRpShort(v) },
+        },
+      ],
+      series: [
+        {
+          name: 'Avg Hours / Day',
+          type: 'bar',
+          barMaxWidth: 26,
+          itemStyle: { color: c.dark ? 'rgba(56,189,248,0.45)' : 'rgba(2,132,199,0.28)', borderRadius: [5, 5, 0, 0] },
+          data: rows.map(r => r.avg_hours),
+        },
+        {
+          name: 'GMV / Hour',
+          type: 'line',
+          yAxisIndex: 1,
+          smooth: 0.35,
+          symbolSize: 8,
+          itemStyle: { color: c.orange },
+          lineStyle: { color: c.orange, width: 2.5 },
+          data: rows.map(r => r.gmv_per_hour),
+        },
+      ],
+    }, true);
+
+    document.getElementById('dowVerdictText').textContent =
+      state.summaryData.dow_verdict || 'Pilih rentang minimal 2 hari untuk melihat pola efisiensi mingguan.';
+  }
+
+  function renderBrandQuadrantChart() {
+    const chart = getOrInitChart('brandQuadrant', 'chartBrandQuadrant');
+    if (!chart || !state.summaryData) return;
+    const brands = (state.summaryData.brands || []).filter(b => b.live_hours > 0);
+    const q = state.summaryData.quadrant || {};
+    const c = getThemePalette();
+
+    const medH = q.median_hours || 0;
+    const medG = q.median_gmv_per_hour || 0;
+    document.getElementById('quadrantMedianBadge').textContent =
+      `Median: ${medH.toFixed(1)}h • ${fmtRpShort(medG)}/jam`;
+
+    const colorMap = {
+      star: c.good,
+      hidden_gem: c.accent2,
+      fatigue: c.warn,
+      needs_review: c.bad,
+    };
+
+    const maxGmv = Math.max(1, ...brands.map(b => b.gmv || 0));
+
+    const seriesData = brands.map(b => ({
+      name: b.brand,
+      value: [b.live_hours, b.gmv_per_hour, b.gmv],
+      brandObj: b,
+      symbolSize: Math.max(14, Math.min(48, 14 + Math.sqrt(b.gmv / maxGmv) * 34)),
+      itemStyle: {
+        color: colorMap[b.quadrant] || c.orange,
+        opacity: 0.86,
+        borderColor: c.tooltipBg,
+        borderWidth: 2,
+      },
+    }));
+
+    chart.setOption({
+      animationDuration: 450,
+      tooltip: {
+        trigger: 'item',
+        backgroundColor: c.tooltipBg,
+        borderColor: c.tooltipBorder,
+        textStyle: { color: c.tooltipText, fontSize: 12 },
+        formatter: (p) => {
+          const b = p.data.brandObj;
+          return `
+            <div style="font-weight:800; margin-bottom:4px;">${escHtml(b.brand)} <span style="opacity:.7;">(${escHtml(b.verdict_label)})</span></div>
+            <div>Live Hours: <strong class="mono">${fmtHours(b.live_hours)}</strong></div>
+            <div>GMV / Hour: <strong class="mono" style="color:${c.orange};">${fmtRpShort(b.gmv_per_hour)}</strong></div>
+            <div>Total GMV: <strong class="mono">${fmtRpShort(b.gmv)}</strong> (${b.gmv_share_pct}%)</div>
+            <div style="margin-top:6px; max-width:260px; white-space:normal; font-size:11px; opacity:.85;">${escHtml(b.mitigation)}</div>
+          `;
+        },
+      },
+      grid: { top: 28, left: 16, right: 28, bottom: 26, containLabel: true },
+      xAxis: {
+        type: 'value',
+        name: 'Live Hours',
+        nameLocation: 'middle',
+        nameGap: 26,
+        nameTextStyle: { color: c.muted, fontWeight: 700, fontSize: 11 },
+        splitLine: { lineStyle: { color: c.grid, type: 'dashed' } },
+        axisLabel: { color: c.muted, fontSize: 11, formatter: v => `${v}h` },
+      },
+      yAxis: {
+        type: 'value',
+        name: 'GMV / Hour',
+        nameTextStyle: { color: c.muted, fontWeight: 700, fontSize: 11 },
+        splitLine: { lineStyle: { color: c.grid, type: 'dashed' } },
+        axisLabel: { color: c.muted, fontSize: 11, formatter: v => fmtRpShort(v) },
+      },
+      series: [{
+        type: 'scatter',
+        data: seriesData,
+        label: {
+          show: true,
+          position: 'top',
+          formatter: p => p.data.name,
+          color: c.text,
+          fontSize: 10,
+          fontWeight: 700,
+        },
+        markLine: {
+          silent: true,
+          symbol: 'none',
+          lineStyle: { color: c.orange, type: 'dashed', width: 1.4, opacity: 0.7 },
+          label: { show: false },
+          data: [
+            { xAxis: medH },
+            { yAxis: medG },
+          ],
+        },
+      }],
+    }, true);
+
+    chart.off('click');
+    chart.on('click', (params) => {
+      if (params.data && params.data.brandObj) {
+        drillDownBrand(params.data.brandObj.brand);
+      }
+    });
+
+    // Quadrant Legend Cards
+    const notes = q.quadrant_notes || {};
+    const counts = q.counts || {};
+    const order = [
+      ['star', 'good'],
+      ['hidden_gem', 'info'],
+      ['fatigue', 'warn'],
+      ['needs_review', 'bad'],
+    ];
+    document.getElementById('quadrantLegendGrid').innerHTML = order.map(([key, tone]) => {
+      const n = notes[key] || { title: key, desc: '', mitigation: '' };
+      return `
+        <div class="ls-quad-item">
+          <div class="ls-quad-item-head">
+            <span class="ls-quad-item-title">${escHtml(n.title)}</span>
+            <span class="ls-pill ${tone} mono">${counts[key] || 0}</span>
+          </div>
+          <div class="ls-quad-item-desc"><strong>${escHtml(n.desc)}</strong> — ${escHtml(n.mitigation)}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderBrandLeaderboardTable() {
+    const tbody = document.getElementById('brandLeaderboardBody');
+    if (!tbody || !state.summaryData) return;
+    let rows = [...(state.summaryData.brands || [])];
+
+    if (state.brandSearch) {
+      const q = state.brandSearch.toLowerCase();
+      rows = rows.filter(b => b.brand.toLowerCase().includes(q) || (b.verdict_label || '').toLowerCase().includes(q));
+    }
+
+    const key = state.brandSortKey;
+    const dir = state.brandSortDir === 'asc' ? 1 : -1;
+    rows.sort((a, b) => {
+      const va = a[key] ?? '';
+      const vb = b[key] ?? '';
+      if (typeof va === 'string') return va.localeCompare(vb) * dir;
+      return ((Number(va) || 0) - (Number(vb) || 0)) * dir;
+    });
+
+    document.getElementById('brandCountPill').textContent = `${rows.length} brands`;
+
+    if (!rows.length) {
+      tbody.innerHTML = `<tr><td colspan="14" class="ls-empty-state">Tidak ada brand yang cocok dengan filter/pencarian.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = rows.map(b => {
+      const logo = window.renderBrandIcon ? window.renderBrandIcon(b.brand, 22) : '';
+      const platBadges = (b.platforms || []).map(pl => {
+        const cls = pl.toLowerCase().includes('shopee') ? 'shopee' : 'tiktok';
+        return `<span class="ls-plat-badge ${cls}">${escHtml(pl)}</span>`;
+      }).join(' ');
+      const shareW = Math.min(100, Math.max(3, b.gmv_share_pct || 0));
+      const netColor = (b.cancel_rate_pct || 0) > 15 ? 'var(--danger)' : 'var(--success)';
+
+      return `
+        <tr data-brand-row="${escHtml(b.brand)}" title="Klik untuk drill-down ${escHtml(b.brand)}">
+          <td><span class="ls-rank-num">${b.rank}</span></td>
+          <td><span class="brand-with-logo">${logo}<strong>${escHtml(b.brand)}</strong></span></td>
+          <td class="text-center"><span class="ls-pill muted mono">${b.creators_count}</span></td>
+          <td>${platBadges || '—'}</td>
+          <td class="text-end mono">${fmtHours(b.live_hours)}</td>
+          <td class="text-end mono"><strong>${fmtRpShort(b.gmv)}</strong></td>
+          <td class="text-end mono" style="color:var(--orange); font-weight:700;">${fmtRpShort(b.gmv_per_hour)}</td>
+          <td class="text-end mono">${fmtRpShort(b.gpm)}</td>
+          <td class="text-end mono">${fmtCompact(b.views)}</td>
+          <td class="text-end mono" style="color:${b.ctr_pct >= 10 ? 'var(--success)' : 'var(--warn)'}; font-weight:700;">${Number(b.ctr_pct || 0).toFixed(2)}%</td>
+          <td class="text-end mono" style="color:${b.ctor_pct >= 4 ? 'var(--success)' : 'var(--warn)'}; font-weight:700;">${Number(b.ctor_pct || 0).toFixed(2)}%</td>
+          <td class="text-end mono" style="color:${netColor}; font-weight:700;">${Number(b.net_order_rate_pct || 0).toFixed(1)}%</td>
+          <td class="text-end">
+            <div class="ls-bar-inline">
+              <div class="ls-bar-track"><div class="ls-bar-fill" style="width:${shareW}%;"></div></div>
+              <span class="mono" style="min-width:38px;">${Number(b.gmv_share_pct || 0).toFixed(1)}%</span>
+            </div>
+          </td>
+          <td><span class="ls-pill ${escHtml(b.verdict_tone || 'muted')}" title="${escHtml(b.mitigation || '')}">${escHtml(b.verdict_label || '—')}</span></td>
+        </tr>
+      `;
+    }).join('');
+
+    tbody.querySelectorAll('tr[data-brand-row]').forEach(tr => {
+      tr.addEventListener('click', () => drillDownBrand(tr.dataset.brandRow));
+    });
+  }
+
+  function drillDownBrand(brandName) {
+    if (!brandName) return;
+    state.brands = [brandName];
+    populateBrandDropdown();
+    refreshActiveTab(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════
+  // TAB 2 RENDERING — CREATOR DETAIL (4 ACTS)
+  // ═══════════════════════════════════════════════════════════════════════
+  function renderCreatorsTab() {
+    const data = state.creatorsData;
+    if (!data) return;
+
+    document.getElementById('detailTotalAccountsPill').textContent = `${data.meta?.total_accounts || 0} accounts`;
+
+    // Act 1A: Creator Type Mix
+    const ctypeGrid = document.getElementById('creatorTypeGrid');
+    const mix = data.creator_type_mix || [];
+    if (!mix.length) {
+      ctypeGrid.innerHTML = `<div class="ls-empty-state">Tidak ada data creator pada filter terpilih.</div>`;
+    } else {
+      ctypeGrid.innerHTML = mix.map(t => {
+        const platRows = (t.platform_breakdown || []).map(p => `
+          <div style="display:flex; justify-content:space-between; font-size:.71rem; padding-top:4px; color:var(--text-sub);">
+            <span>${escHtml(p.platform)} (${p.share_pct}%)</span>
+            <strong class="mono">${fmtRpShort(p.gmv)} • ${fmtRpShort(p.gmv_per_hour)}/h</strong>
+          </div>
+        `).join('');
+        return `
+          <div class="ls-ctype-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span style="font-size:.82rem; font-weight:800; color:var(--text-primary);">${escHtml(t.label)} Accounts</span>
+              <span class="ls-pill orange mono">${t.gmv_share_pct}% GMV</span>
+            </div>
+            <div class="mono" style="font-size:1.25rem; font-weight:800; color:var(--text-primary); margin-bottom:4px;">${fmtRpShort(t.gmv)}</div>
+            <div style="font-size:.72rem; color:var(--text-muted); margin-bottom:8px;">
+              ${t.active_creators} accounts • ${fmtHours(t.live_hours)} • <strong class="mono" style="color:var(--orange);">${fmtRpShort(t.gmv_per_hour)}/h</strong> • GPM <strong class="mono">${fmtRpShort(t.gpm)}</strong>
+            </div>
+            <div style="border-top:1px dashed var(--glass-border); padding-top:5px;">
+              ${platRows}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    document.getElementById('creatorTypeVerdictText').textContent = data.creator_type_verdict || '—';
+
+    // Act 1B: Pareto Concentration Risk
+    const pareto = data.pareto || {};
+    const riskPill = document.getElementById('paretoRiskPill');
+    riskPill.textContent = pareto.risk_label || '—';
+    riskPill.className = `ls-pill ${pareto.risk_tone || 'muted'}`;
+    document.getElementById('paretoVerdictText').textContent = pareto.verdict || '—';
+    document.getElementById('paretoMitigationText').textContent = pareto.mitigation ? `Mitigasi: ${pareto.mitigation}` : '';
+    renderParetoChart(pareto);
+
+    // Act 2: Diagnostic Filter Pills
+    renderDiagPills(data.diag_counts || {});
+
+    // Act 3: Top 10 Creators Efficiency Chart
+    renderTopCreatorsChart();
+
+    // Act 4: Creator Table
+    renderCreatorTable();
+  }
+
+  function renderParetoChart(pareto) {
+    const chart = getOrInitChart('pareto', 'chartPareto');
+    if (!chart) return;
+    const c = getThemePalette();
+    const top3 = pareto.top3_breakdown || [];
+    const top3Sum = pareto.top3_share_pct || 0;
+    const rest = Math.max(0, Number((100 - top3Sum).toFixed(1)));
+
+    const seriesColors = [c.orange, c.accent2, c.accent3, c.dark ? 'rgba(255,255,255,0.12)' : '#E2E8F0'];
+    const series = top3.map((item, idx) => ({
+      name: item.creator_name,
+      type: 'bar',
+      stack: 'share',
+      barWidth: 28,
+      itemStyle: { color: seriesColors[idx] || c.orange, borderRadius: idx === 0 ? [8, 0, 0, 8] : 0 },
+      label: { show: item.share_pct >= 12, position: 'inside', color: '#fff', fontWeight: 700, fontSize: 11, formatter: `${item.share_pct}%` },
+      data: [item.share_pct],
+    }));
+    if (rest > 0) {
+      series.push({
+        name: 'Other Creators',
+        type: 'bar',
+        stack: 'share',
+        barWidth: 28,
+        itemStyle: { color: seriesColors[3], borderRadius: [0, 8, 8, 0] },
+        label: { show: rest >= 12, position: 'inside', color: c.text, fontWeight: 700, fontSize: 11, formatter: `${rest}%` },
+        data: [rest],
+      });
+    }
+
+    chart.setOption({
+      animationDuration: 400,
+      tooltip: {
+        trigger: 'item',
+        backgroundColor: c.tooltipBg,
+        borderColor: c.tooltipBorder,
+        textStyle: { color: c.tooltipText, fontSize: 12 },
+        formatter: p => `<strong>${escHtml(p.seriesName)}</strong>: ${p.value}% GMV Share`,
+      },
+      legend: { bottom: 0, textStyle: { color: c.text, fontSize: 10 }, itemWidth: 10, itemHeight: 10 },
+      grid: { top: 20, left: 10, right: 16, bottom: 48, containLabel: false },
+      xAxis: { type: 'value', max: 100, show: false },
+      yAxis: { type: 'category', data: ['GMV Share'], show: false },
+      series,
+    }, true);
+  }
+
+  function renderDiagPills(counts) {
+    const defs = [
+      ['all', 'All Accounts', 'bi-grid-fill'],
+      ['top_performer', 'Top Performer', 'bi-trophy-fill'],
+      ['scale_candidate', 'Scale Candidate', 'bi-rocket-takeoff-fill'],
+      ['hook_issue', 'Hook / Product Issue', 'bi-eye-slash-fill'],
+      ['closing_issue', 'Closing Issue', 'bi-cart-x-fill'],
+      ['low_monetization', 'Low Monetization', 'bi-chat-heart-fill'],
+      ['needs_coaching', 'Needs Coaching', 'bi-mortarboard-fill'],
+    ];
+    const wrap = document.getElementById('diagFilterPills');
+    wrap.innerHTML = defs.map(([key, label, icon]) => `
+      <button type="button" class="ls-diag-pill-btn ${state.creatorDiagFilter === key ? 'active' : ''}" data-diag="${key}">
+        <i class="bi ${icon}"></i>
+        <span>${label}</span>
+        <span class="ls-diag-count">${counts[key] || 0}</span>
+      </button>
+    `).join('');
+
+    wrap.querySelectorAll('[data-diag]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.creatorDiagFilter = btn.dataset.diag;
+        renderDiagPills(counts);
+        renderTopCreatorsChart();
+        renderCreatorTable();
+      });
+    });
+  }
+
+  function getFilteredCreators() {
+    let rows = [...(state.creatorsData?.creators || [])];
+    if (state.creatorDiagFilter !== 'all') {
+      rows = rows.filter(c => c.diag_tag === state.creatorDiagFilter);
+    }
+    if (state.creatorSearch) {
+      const q = state.creatorSearch.toLowerCase();
+      rows = rows.filter(c =>
+        (c.creator_name || '').toLowerCase().includes(q) ||
+        (c.brand || '').toLowerCase().includes(q) ||
+        (c.diag_label || '').toLowerCase().includes(q)
+      );
+    }
+    return rows;
+  }
+
+  function renderTopCreatorsChart() {
+    const chart = getOrInitChart('topCreators', 'chartTopCreators');
+    if (!chart || !state.creatorsData) return;
+    const c = getThemePalette();
+    const metric = state.creatorMetricChart;
+    const metricLabel = { gmv: 'Live GMV', gmv_per_hour: 'GMV / Hour', gpm: 'GPM (Rp / 1K Views)' }[metric] || 'Live GMV';
+
+    const top10 = getFilteredCreators()
+      .sort((a, b) => (Number(b[metric]) || 0) - (Number(a[metric]) || 0))
+      .slice(0, 10)
+      .reverse();
+
+    chart.setOption({
+      animationDuration: 400,
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: { type: 'shadow' },
+        backgroundColor: c.tooltipBg,
+        borderColor: c.tooltipBorder,
+        textStyle: { color: c.tooltipText, fontSize: 12 },
+        formatter: (params) => {
+          if (!params || !params.length) return '';
+          const item = top10[params[0].dataIndex];
+          return `
+            <div style="font-weight:800; margin-bottom:4px;">${escHtml(item.creator_name)} (${escHtml(item.brand)})</div>
+            <div>Live GMV: <strong class="mono">${fmtRpShort(item.gmv)}</strong></div>
+            <div>GMV / Hour: <strong class="mono" style="color:${c.orange};">${fmtRpShort(item.gmv_per_hour)}</strong></div>
+            <div>GPM: <strong class="mono">${fmtRpShort(item.gpm)}</strong></div>
+            <div>Diagnosis: <strong>${escHtml(item.diag_label)}</strong></div>
+          `;
+        },
+      },
+      grid: { top: 12, left: 12, right: 72, bottom: 10, containLabel: true },
+      xAxis: {
+        type: 'value',
+        splitLine: { lineStyle: { color: c.grid, type: 'dashed' } },
+        axisLabel: { color: c.muted, fontSize: 11, formatter: v => fmtRpShort(v) },
+      },
+      yAxis: {
+        type: 'category',
+        data: top10.map(r => `${r.creator_name} (${r.platform})`),
+        axisLine: { lineStyle: { color: c.grid } },
+        axisTick: { show: false },
+        axisLabel: { color: c.text, fontSize: 11, fontWeight: 600 },
+      },
+      series: [{
+        name: metricLabel,
+        type: 'bar',
+        barMaxWidth: 22,
+        data: top10.map(r => ({
+          value: r[metric] || 0,
+          creatorObj: r,
+          itemStyle: {
+            color: r.platform === 'Shopee' ? c.shopee : c.tiktok,
+            borderRadius: [0, 6, 6, 0],
+          },
+        })),
+        label: {
+          show: true,
+          position: 'right',
+          color: c.text,
+          fontFamily: 'JetBrains Mono',
+          fontSize: 11,
+          fontWeight: 700,
+          formatter: p => fmtRpShort(p.value),
+        },
+      }],
+    }, true);
+
+    chart.off('click');
+    chart.on('click', (params) => {
+      if (params.data && params.data.creatorObj) {
+        openCreatorDrawer(params.data.creatorObj);
+      }
+    });
+  }
+
+  function renderCreatorTable() {
+    const tbody = document.getElementById('creatorTableBody');
+    if (!tbody || !state.creatorsData) return;
+
+    const rows = getFilteredCreators().sort((a, b) =>
+      (Number(b[state.creatorSortKey]) || 0) - (Number(a[state.creatorSortKey]) || 0)
+    );
+    document.getElementById('creatorTableCountPill').textContent = `${rows.length} accounts`;
+
+    if (!rows.length) {
+      tbody.innerHTML = `<tr><td colspan="14" class="ls-empty-state">Tidak ada akun creator yang cocok dengan filter/diagnosis terpilih.</td></tr>`;
+      return;
+    }
+
+    const maxGmvHr = Math.max(1, ...rows.map(r => r.gmv_per_hour || 0));
+
+    tbody.innerHTML = rows.map((r, idx) => {
+      const logo = window.renderBrandIcon ? window.renderBrandIcon(r.brand, 18) : '';
+      const pCls = (r.platform || '').toLowerCase().includes('shopee') ? 'shopee' : 'tiktok';
+      const barW = Math.min(100, Math.max(4, Math.round((r.gmv_per_hour / maxGmvHr) * 100)));
+
+      return `
+        <tr data-creator-idx="${idx}" title="Klik untuk buka Deep-Dive & Mitigasi">
+          <td><strong>${escHtml(r.creator_name)}</strong></td>
+          <td><span class="brand-with-logo">${logo}<span>${escHtml(r.brand)}</span></span></td>
+          <td><span class="ls-plat-badge ${pCls}">${escHtml(r.platform)}</span></td>
+          <td><span class="ls-pill muted" style="text-transform:capitalize;">${escHtml(r.creator_type)}</span></td>
+          <td class="text-end mono">${r.active_days}d</td>
+          <td class="text-end mono">${fmtHours(r.live_hours)}</td>
+          <td class="text-end mono"><strong>${fmtRpShort(r.gmv)}</strong></td>
+          <td class="text-end">
+            <div style="display:inline-flex; flex-direction:column; align-items:flex-end; gap:3px;">
+              <span class="mono" style="color:var(--orange); font-weight:700;">${fmtRpShort(r.gmv_per_hour)}</span>
+              <div class="ls-bar-track" style="width:62px; height:4px;"><div class="ls-bar-fill" style="width:${barW}%;"></div></div>
+            </div>
+          </td>
+          <td class="text-end mono">${fmtRpShort(r.gpm)}</td>
+          <td class="text-end mono">${fmtCompact(r.views)}</td>
+          <td class="text-end mono">${escHtml(r.avg_watch_fmt || '0s')}</td>
+          <td class="text-end mono" style="color:${r.ctr_pct >= 10 ? 'var(--success)' : 'var(--warn)'}; font-weight:700;">${Number(r.ctr_pct || 0).toFixed(2)}%</td>
+          <td class="text-end mono" style="color:${r.ctor_pct >= 4 ? 'var(--success)' : 'var(--warn)'}; font-weight:700;">${Number(r.ctor_pct || 0).toFixed(2)}%</td>
+          <td><span class="ls-pill ${escHtml(r.diag_tone || 'muted')}">${escHtml(r.diag_label || '—')}</span></td>
+        </tr>
+      `;
+    }).join('');
+
+    tbody.querySelectorAll('tr[data-creator-idx]').forEach(tr => {
+      tr.addEventListener('click', () => {
+        const item = rows[Number(tr.dataset.creatorIdx)];
+        if (item) openCreatorDrawer(item);
+      });
+    });
+  }
+
+  // ── Slide-Over Deep-Dive Drawer ──
+  async function openCreatorDrawer(creatorObj) {
+    const drawer = document.getElementById('creatorDrawer');
+    const backdrop = document.getElementById('creatorDrawerBackdrop');
+    drawer.classList.add('open');
+    backdrop.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+
+    // Immediate skeleton/header fill
+    document.getElementById('drawerCreatorName').textContent = creatorObj.creator_name;
+    document.getElementById('drawerCreatorSub').innerHTML =
+      `${window.renderBrandIcon ? window.renderBrandIcon(creatorObj.brand, 18) : ''} <strong>${escHtml(creatorObj.brand)}</strong> • ${escHtml(creatorObj.platform)} • <span style="text-transform:capitalize;">${escHtml(creatorObj.creator_type)}</span>`;
+    const diagB = document.getElementById('drawerDiagBadge');
+    diagB.textContent = creatorObj.diag_label || 'Loading...';
+    diagB.className = `ls-pill ${creatorObj.diag_tone || 'muted'}`;
+
+    setLoading(true);
+    try {
+      const q = buildQueryParams({
+        creator_id: creatorObj.creator_id,
+        brand: creatorObj.brand,
+        platform: creatorObj.platform,
+      });
+      const res = await fetch(`/livestream/api/creator-detail/?${q}`);
+      if (!res.ok) throw new Error('Failed to load creator detail');
+      const data = await res.json();
+      if (!data.found) return;
+      state.drawerData = data;
+      renderDrawerContent();
+    } catch (err) {
+      console.error('Creator detail error:', err);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function closeCreatorDrawer() {
+    document.getElementById('creatorDrawer').classList.remove('open');
+    document.getElementById('creatorDrawerBackdrop').classList.remove('open');
+    document.getElementById('creatorDrawer').setAttribute('aria-hidden', 'true');
+  }
+
+  function renderDrawerContent() {
+    const data = state.drawerData;
+    if (!data || !data.found) return;
+    const cr = data.creator;
+    const daily = data.daily || [];
+
+    const vCard = document.getElementById('drawerVerdictCard');
+    vCard.className = `ls-verdict-card tone-${cr.diag_tone || 'info'}`;
+    const vTag = document.getElementById('drawerVerdictTag');
+    vTag.textContent = cr.diag_label;
+    vTag.className = `ls-pill ${cr.diag_tone || 'info'}`;
+    document.getElementById('drawerConsistencyMeta').textContent =
+      `Active ${cr.active_days}/${cr.period_days}d (${cr.consistency_pct}%)`;
+    document.getElementById('drawerVerdictText').textContent = cr.diag_verdict || '—';
+    document.getElementById('drawerMitigationList').innerHTML = (cr.mitigations || [])
+      .map(m => `<li>${escHtml(m)}</li>`).join('');
+
+    const kpiTiles = [
+      { lbl: 'Live GMV', val: fmtRpShort(cr.gmv), hint: `${fmtHours(cr.live_hours)} total` },
+      { lbl: 'GMV / Hour', val: fmtRpShort(cr.gmv_per_hour), hint: 'Time efficiency' },
+      { lbl: 'GPM', val: fmtRpShort(cr.gpm), hint: 'Per 1K views' },
+      { lbl: 'CTR %', val: `${Number(cr.ctr_pct || 0).toFixed(2)}%`, hint: `~${fmtCompact(cr.est_clicks)} clicks` },
+      { lbl: 'CTOR %', val: `${Number(cr.ctor_pct || 0).toFixed(2)}%`, hint: `${fmtNum(cr.gross_orders)} gross` },
+      { lbl: 'Avg Watch', val: cr.avg_watch_fmt || '0s', hint: `${fmtCompact(cr.views)} views` },
+    ];
+    document.getElementById('drawerKpiGrid').innerHTML = kpiTiles.map(t => `
+      <div class="ls-stat-tile">
+        <div class="lbl">${t.lbl}</div>
+        <div class="val mono">${t.val}</div>
+        <div class="hint">${t.hint}</div>
+      </div>
+    `).join('');
+
+    const engTiles = [
+      { lbl: 'Net / Gross', val: `${fmtNum(cr.net_orders)} / ${fmtNum(cr.gross_orders)}`, hint: `Cancel ${Number(cr.cancel_rate_pct || 0).toFixed(1)}%` },
+      { lbl: 'AOV', val: fmtRpShort(cr.aov), hint: `${Number(cr.upt || 0).toFixed(2)} items/order` },
+      { lbl: 'Engagement', val: `${Number(cr.engagement_rate_pct || 0).toFixed(1)}%`, hint: `${fmtCompact(cr.total_interactions)} acts` },
+      { lbl: 'Likes', val: fmtCompact(cr.likes), hint: 'Total likes' },
+      { lbl: 'Comments', val: fmtCompact(cr.comments), hint: 'Total chat' },
+      { lbl: 'New Followers', val: fmtCompact(cr.new_followers), hint: `${fmtCompact(cr.shares)} shares` },
+    ];
+    document.getElementById('drawerEngGrid').innerHTML = engTiles.map(t => `
+      <div class="ls-stat-tile">
+        <div class="lbl">${t.lbl}</div>
+        <div class="val mono">${t.val}</div>
+        <div class="hint">${t.hint}</div>
+      </div>
+    `).join('');
+
+    document.getElementById('drawerConsistencyStrip').innerHTML = daily.map(d => `
+      <div class="ls-day-cell ${d.active ? 'active' : ''}" title="${d.date} (${d.dow}): ${d.active ? fmtHours(d.live_hours) + ' • ' + fmtRpShort(d.gmv) : 'No live'}">
+        <span>${d.label.split(' ')[0]}</span>
+      </div>
+    `).join('');
+
+    setTimeout(() => renderDrawerDailyChart(), 60);
+  }
+
+  function renderDrawerDailyChart() {
+    const chart = getOrInitChart('drawerDaily', 'chartDrawerDaily');
+    if (!chart || !state.drawerData) return;
+    const rows = state.drawerData.daily || [];
+    const c = getThemePalette();
+
+    const meta = {
+      live_hours: { name: 'Live Hours', color: c.accent3, fmt: v => `${Number(v).toFixed(1)}h` },
+      gpm: { name: 'GPM', color: c.good, fmt: v => fmtRpShort(v) },
+      avg_watch_sec: { name: 'Watch (s)', color: c.accent2, fmt: v => `${Math.round(v)}s` },
+    }[state.drawerOverlay] || { name: 'Live Hours', color: c.accent3, fmt: v => `${v}h` };
+
+    chart.setOption({
+      animationDuration: 300,
+      tooltip: {
+        trigger: 'axis',
+        backgroundColor: c.tooltipBg,
+        borderColor: c.tooltipBorder,
+        textStyle: { color: c.tooltipText, fontSize: 11 },
+      },
+      grid: { top: 24, left: 8, right: 8, bottom: 8, containLabel: true },
+      xAxis: {
+        type: 'category',
+        data: rows.map(r => r.label),
+        axisLine: { lineStyle: { color: c.grid } },
+        axisLabel: { color: c.muted, fontSize: 10 },
+      },
+      yAxis: [
+        { type: 'value', splitLine: { lineStyle: { color: c.grid, type: 'dashed' } }, axisLabel: { color: c.muted, fontSize: 10, formatter: v => fmtRpShort(v) } },
+        { type: 'value', splitLine: { show: false }, axisLabel: { color: meta.color, fontSize: 10, formatter: v => meta.fmt(v) } },
+      ],
+      series: [
+        { name: 'Live GMV', type: 'bar', barMaxWidth: 20, itemStyle: { color: c.orange, borderRadius: [4, 4, 0, 0] }, data: rows.map(r => r.gmv) },
+        { name: meta.name, type: 'line', yAxisIndex: 1, smooth: 0.3, itemStyle: { color: meta.color }, lineStyle: { color: meta.color, width: 2 }, data: rows.map(r => r[state.drawerOverlay]) },
+      ],
+    }, true);
+    chart.resize();
+  }
+
+  // ── CSV Exports ──
+  function downloadCsv(filename, headers, rows) {
+    const csvEscape = (v) => {
+      const s = String(v ?? '');
+      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const lines = [headers.map(csvEscape).join(','), ...rows.map(r => r.map(csvEscape).join(','))];
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // ── Tab Switching ──
+  function switchTab(nextTab) {
+    state.tab = nextTab;
+    document.getElementById('tabBtnSummary').classList.toggle('active', nextTab === 'summary');
+    document.getElementById('tabBtnDetail').classList.toggle('active', nextTab === 'detail');
+    document.getElementById('panelSummary').classList.toggle('active', nextTab === 'summary');
+    document.getElementById('panelDetail').classList.toggle('active', nextTab === 'detail');
+    document.getElementById('ctypeDropdownWrap').classList.toggle('d-none', nextTab !== 'detail');
+
+    if (nextTab === 'detail') {
+      if (state.creatorsStale || !state.creatorsData) {
+        fetchCreators();
+      } else {
+        setTimeout(() => {
+          if (charts.pareto) charts.pareto.resize();
+          if (charts.topCreators) charts.topCreators.resize();
+        }, 50);
+      }
+    } else {
+      setTimeout(() => {
+        ['dailyTrend', 'platformDonut', 'dowPattern', 'brandQuadrant'].forEach(k => {
+          if (charts[k]) charts[k].resize();
+        });
+      }, 50);
+    }
+  }
+
+  // ── Wire All Event Listeners ──
+  function initEvents() {
+    // Tabs
+    document.getElementById('tabBtnSummary').addEventListener('click', () => switchTab('summary'));
+    document.getElementById('tabBtnDetail').addEventListener('click', () => switchTab('detail'));
+
+    // Custom Dropdowns
+    bindDropdownToggle('brandDropdownWrap', 'brandDropdownTrigger');
+    bindDropdownToggle('dateDropdownWrap', 'dateDropdownTrigger');
+    bindDropdownToggle('ctypeDropdownWrap', 'ctypeDropdownTrigger');
+    bindDropdownToggle('creatorSortDropdownWrap', 'creatorSortTrigger');
+
+    // Brand search / select / clear / apply
+    document.getElementById('brandSearchInput').addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      document.querySelectorAll('#brandOptionsList .bp2-dropdown-option').forEach(opt => {
+        opt.style.display = opt.dataset.brandName.includes(q) ? 'flex' : 'none';
+      });
+    });
+    document.getElementById('brandSelectAll').addEventListener('click', () => {
+      document.querySelectorAll('#brandOptionsList input[type="checkbox"]').forEach(cb => {
+        cb.checked = true;
+        cb.closest('.bp2-dropdown-option').classList.add('selected');
+      });
+    });
+    document.getElementById('brandClearAll').addEventListener('click', () => {
+      document.querySelectorAll('#brandOptionsList input[type="checkbox"]').forEach(cb => {
+        cb.checked = false;
+        cb.closest('.bp2-dropdown-option').classList.remove('selected');
+      });
+    });
+    document.getElementById('brandApplyBtn').addEventListener('click', () => {
+      state.brands = Array.from(document.querySelectorAll('#brandOptionsList input:checked')).map(cb => cb.value);
+      updateBrandTriggerLabel();
+      closeAllDropdowns();
+      refreshActiveTab(true);
+    });
+
+    // Creator Type select / clear / apply
+    document.getElementById('ctypeSelectAll').addEventListener('click', () => {
+      document.querySelectorAll('#ctypeOptionsList input[type="checkbox"]').forEach(cb => {
+        cb.checked = true;
+        cb.closest('.bp2-dropdown-option').classList.add('selected');
+      });
+    });
+    document.getElementById('ctypeClearAll').addEventListener('click', () => {
+      document.querySelectorAll('#ctypeOptionsList input[type="checkbox"]').forEach(cb => {
+        cb.checked = false;
+        cb.closest('.bp2-dropdown-option').classList.remove('selected');
+      });
+    });
+    document.getElementById('ctypeApplyBtn').addEventListener('click', () => {
+      state.creatorTypes = Array.from(document.querySelectorAll('#ctypeOptionsList input:checked')).map(cb => cb.value);
+      updateCtypeTriggerLabel();
+      closeAllDropdowns();
+      fetchCreators();
+    });
+
+    // Date range apply + presets
+    document.getElementById('dateApplyBtn').addEventListener('click', () => {
+      const s = document.getElementById('inputStartDate').value;
+      const e = document.getElementById('inputEndDate').value;
+      if (s && e) {
+        state.startDate = s <= e ? s : e;
+        state.endDate = s <= e ? e : s;
+        state.preset = '';
+        updateDateTriggerLabel();
+        closeAllDropdowns();
+        refreshActiveTab(true);
+      }
+    });
+    document.querySelectorAll('.ls-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+    });
+
+    // Platform toggle pills
+    document.querySelectorAll('#platformSegment .bp2-segment-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#platformSegment .bp2-segment-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const pl = btn.dataset.platform;
+        state.platforms = pl === 'all' ? [] : [pl];
+        refreshActiveTab(true);
+      });
+    });
+
+    // Reset Filters
+    document.getElementById('btnResetFilters').addEventListener('click', () => {
+      state.brands = [];
+      state.platforms = [];
+      state.creatorTypes = [];
+      state.creatorDiagFilter = 'all';
+      populateBrandDropdown();
+      populateCreatorTypeDropdown();
+      document.querySelectorAll('#platformSegment .bp2-segment-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.platform === 'all');
+      });
+      applyPreset('7d');
+    });
+
+    // Drilldown Banner buttons
+    document.getElementById('btnClearDrill').addEventListener('click', () => {
+      state.brands = [];
+      populateBrandDropdown();
+      refreshActiveTab(true);
+    });
+    document.getElementById('btnDrillToCreators').addEventListener('click', () => switchTab('detail'));
+
+    // Daily Trend Overlay Toggle
+    document.querySelectorAll('#trendOverlayToggle .bp2-segment-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#trendOverlayToggle .bp2-segment-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.trendOverlay = btn.dataset.overlay;
+        renderDailyTrendChart();
+      });
+    });
+
+    // Platform Split vs Live Funnel Toggle
+    document.querySelectorAll('#platformFunnelToggle .bp2-segment-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#platformFunnelToggle .bp2-segment-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.platformMode = btn.dataset.mode;
+        document.getElementById('modePlatformSplit').classList.toggle('d-none', state.platformMode !== 'split');
+        document.getElementById('modeLiveFunnel').classList.toggle('d-none', state.platformMode !== 'funnel');
+        if (state.platformMode === 'split' && charts.platformDonut) {
+          setTimeout(() => charts.platformDonut.resize(), 30);
+        }
+      });
+    });
+
+    // Brand Table Search & Sorting
+    document.getElementById('brandTableSearch').addEventListener('input', (e) => {
+      state.brandSearch = e.target.value.trim();
+      renderBrandLeaderboardTable();
+    });
+    document.querySelectorAll('#brandLeaderboardTable thead th[data-sort]').forEach(th => {
+      th.addEventListener('click', () => {
+        const key = th.dataset.sort;
+        if (state.brandSortKey === key) {
+          state.brandSortDir = state.brandSortDir === 'desc' ? 'asc' : 'desc';
+        } else {
+          state.brandSortKey = key;
+          state.brandSortDir = key === 'brand' || key === 'rank' ? 'asc' : 'desc';
+        }
+        document.querySelectorAll('#brandLeaderboardTable thead th').forEach(el => el.classList.remove('sorted'));
+        th.classList.add('sorted');
+        renderBrandLeaderboardTable();
+      });
+    });
+
+    // Export Brand CSV
+    document.getElementById('btnExportBrandCsv').addEventListener('click', () => {
+      const rows = state.summaryData?.brands || [];
+      downloadCsv(
+        `livestream_brands_${state.startDate}_${state.endDate}.csv`,
+        ['Rank', 'Brand', 'Creators', 'Platforms', 'Live Hours', 'Live GMV', 'GMV/Hour', 'GPM', 'Views', 'Viewers', 'CTR %', 'CTOR %', 'Gross Orders', 'Net Orders', 'Net Rate %', 'GMV Share %', 'Verdict', 'Mitigation'],
+        rows.map(b => [b.rank, b.brand, b.creators_count, (b.platforms || []).join('/'), b.live_hours, b.gmv, b.gmv_per_hour, b.gpm, b.views, b.viewers, b.ctr_pct, b.ctor_pct, b.gross_orders, b.net_orders, b.net_order_rate_pct, b.gmv_share_pct, b.verdict_label, b.mitigation])
+      );
+    });
+
+    // Creator Chart Metric Toggle
+    document.querySelectorAll('#creatorChartMetricToggle .bp2-segment-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#creatorChartMetricToggle .bp2-segment-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.creatorMetricChart = btn.dataset.metric;
+        renderTopCreatorsChart();
+      });
+    });
+
+    // Creator Table Search & Custom Sort Dropdown
+    document.getElementById('creatorTableSearch').addEventListener('input', (e) => {
+      state.creatorSearch = e.target.value.trim();
+      renderCreatorTable();
+    });
+    document.querySelectorAll('#creatorSortOptions .bp2-dropdown-option').forEach(opt => {
+      opt.addEventListener('click', () => {
+        document.querySelectorAll('#creatorSortOptions .bp2-dropdown-option').forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        state.creatorSortKey = opt.dataset.sortKey;
+        document.getElementById('creatorSortLabel').textContent = opt.textContent.trim();
+        closeAllDropdowns();
+        renderCreatorTable();
+      });
+    });
+
+    // Export Creator CSV
+    document.getElementById('btnExportCreatorCsv').addEventListener('click', () => {
+      const rows = getFilteredCreators();
+      downloadCsv(
+        `livestream_creators_${state.startDate}_${state.endDate}.csv`,
+        ['Creator', 'Brand', 'Platform', 'Type', 'Active Days', 'Live Hours', 'Live GMV', 'GMV/Hour', 'GPM', 'Views', 'Avg Watch (s)', 'CTR %', 'CTOR %', 'Gross Orders', 'Net Orders', 'Diagnosis', 'Verdict'],
+        rows.map(r => [r.creator_name, r.brand, r.platform, r.creator_type, r.active_days, r.live_hours, r.gmv, r.gmv_per_hour, r.gpm, r.views, r.avg_watch_sec, r.ctr_pct, r.ctor_pct, r.gross_orders, r.net_orders, r.diag_label, r.diag_verdict])
+      );
+    });
+
+    // Drawer Controls
+    document.getElementById('btnCloseDrawer').addEventListener('click', closeCreatorDrawer);
+    document.getElementById('creatorDrawerBackdrop').addEventListener('click', closeCreatorDrawer);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeAllDropdowns();
+        closeCreatorDrawer();
+      }
+    });
+    document.querySelectorAll('#drawerChartToggle .bp2-segment-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#drawerChartToggle .bp2-segment-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.drawerOverlay = btn.dataset.overlay;
+        renderDrawerDailyChart();
+      });
+    });
+
+    // Theme Switch (Light / Dark) Auto-Sync for ALL ECharts
+    document.addEventListener('bithemechange', () => {
+      renderDailyTrendChart();
+      renderPlatformSplitAndFunnel();
+      renderDowChart();
+      renderBrandQuadrantChart();
+      if (state.creatorsData) {
+        renderParetoChart(state.creatorsData.pareto || {});
+        renderTopCreatorsChart();
+      }
+      if (state.drawerData) {
+        renderDrawerDailyChart();
+      }
+    });
+
+    // Responsive Resize
+    window.addEventListener('resize', () => {
+      Object.values(charts).forEach(ch => {
+        if (ch) {
+          try { ch.resize(); } catch (e) {}
+        }
+      });
+    });
+  }
+
+  // ── Boot ──
+  populateBrandDropdown();
+  populateCreatorTypeDropdown();
+  updateDateTriggerLabel();
+  initEvents();
+  renderSummary();
+  if (state.tab === 'detail') {
+    switchTab('detail');
+  }
+})();
+</script>
+{% endblock %}

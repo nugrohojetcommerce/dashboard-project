@@ -1,0 +1,37 @@
+<div class="svp-topbar">
+  <div class="svp-topbar-left">
+    <!-- Page Navigation Tabs (Summary | Analytics) -->
+    <div class="svp-segment" role="tablist" aria-label="Short Video Performance Views">
+      <a href="{% url 'short_video_performance_summary' %}?dimension={{ dimension }}"
+         class="{% if active_page == 'summary' %}active{% endif %}">
+        <i class="bi bi-grid-1x2-fill"></i>
+        Executive Summary
+      </a>
+      <a href="{% url 'short_video_performance_analytics' %}?dimension={{ dimension }}"
+         class="{% if active_page == 'analytics' %}active{% endif %}">
+        <i class="bi bi-graph-up-arrow"></i>
+        Periodic Analytics &amp; Creators
+      </a>
+    </div>
+
+    <!-- Dimension Toggle (Brand | Brand Group) -->
+    <div class="svp-segment" id="svpDimensionToggle" role="group" aria-label="Dimension Toggle">
+      <button type="button" data-dimension="brand" class="{% if dimension == 'brand' %}active{% endif %}">
+        <i class="bi bi-tag"></i> Brand
+      </button>
+      <button type="button" data-dimension="brand_group" class="{% if dimension == 'brand_group' %}active{% endif %}">
+        <i class="bi bi-collection"></i> Brand Group
+      </button>
+    </div>
+  </div>
+
+  <div class="svp-topbar-right">
+    <span class="svp-section-meta" id="svpLastUpdatedMeta"></span>
+    <button type="button" class="svp-btn" id="svpExportBtn" title="Export current view to Excel">
+      <i class="bi bi-file-earmark-excel"></i> Export Excel
+    </button>
+    <button type="button" class="svp-btn svp-btn-primary" id="svpRefreshBtn">
+      <i class="bi bi-arrow-clockwise"></i> Refresh
+    </button>
+  </div>
+</div>

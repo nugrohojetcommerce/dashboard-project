@@ -58,6 +58,7 @@ INSTALLED_APPS = [
     'dashboard',
     'order_mart',
     'brand_performance_v2',
+    'short_video_performance',
     'data_management',
     'double_date',
     'livestream',

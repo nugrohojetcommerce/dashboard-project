@@ -23,6 +23,7 @@ urlpatterns = [
     path('', include('dashboard.urls')),
     path('order_mart/', include('order_mart.urls')),
     path('brand_performance_v2/', include('brand_performance_v2.urls')),
+    path('short_video_performance/', include('short_video_performance.urls')),
     path('data_management/', include('data_management.urls')),
     path('double_date/', include('double_date.urls')),
     path('livestream/', include('livestream.urls')),

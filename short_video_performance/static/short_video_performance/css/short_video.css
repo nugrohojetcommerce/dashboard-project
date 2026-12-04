@@ -1,0 +1,904 @@
+/* ============================================================================
+   SHORT VIDEO PERFORMANCE — Scoped Design Layer (.svp)
+   Built on top of base.html design tokens for seamless Light/Dark theming,
+   visually aligned with brand_performance_v2 (.bp2).
+   ============================================================================ */
+
+.svp {
+  --svp-indigo: #6366F1;
+  --svp-violet: #8B5CF6;
+  --svp-sky: #0EA5E9;
+  --svp-teal: #14B8A6;
+  --svp-amber: #F59E0B;
+  --svp-rose: #F43F5E;
+  --svp-emerald: #10B981;
+  --svp-tiktok: #FE2C55;
+  --svp-shopee: #EE4D2D;
+  --svp-radius: 14px;
+  --svp-radius-sm: 8px;
+  --svp-border: var(--glass-border);
+  --svp-surface: var(--card-bg);
+  --svp-surface-2: var(--surface-muted);
+  --svp-shadow: var(--shadow-sm);
+
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: var(--text-primary);
+  padding-bottom: 40px;
+}
+
+.svp .mono {
+  font-family: 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* ── Topbar: Navigation Tabs, Dimension Toggle & Filters ── */
+.svp-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.svp-topbar-left,
+.svp-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.svp-segment {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+  gap: 4px;
+  background: var(--svp-surface-2);
+  border: 1px solid var(--svp-border);
+  border-radius: 12px;
+}
+
+.svp-segment a,
+.svp-segment button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border-radius: 9px;
+  border: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--text-muted);
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.svp-segment a:hover,
+.svp-segment button:hover {
+  color: var(--text-primary);
+}
+
+.svp-segment .active {
+  background: var(--svp-surface);
+  color: var(--text-primary);
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.10), 0 0 0 1px var(--svp-border);
+}
+
+/* ── Filter Bar ── */
+.svp-filter-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  background: var(--svp-surface);
+  border: 1px solid var(--svp-border);
+  border-radius: var(--svp-radius);
+  box-shadow: var(--svp-shadow);
+  margin-bottom: 20px;
+}
+
+.svp-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 150px;
+}
+
+.svp-filter-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.svp-input,
+.svp-select {
+  height: 36px;
+  padding: 0 11px;
+  border-radius: var(--svp-radius-sm);
+  border: 1px solid var(--svp-border);
+  background: var(--svp-surface-2);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-weight: 500;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.svp-input:focus,
+.svp-select:focus {
+  border-color: var(--orange);
+  box-shadow: 0 0 0 3px var(--orange-dim);
+}
+
+/* Custom Multi-Select Dropdown */
+.svp-ms {
+  position: relative;
+  min-width: 185px;
+}
+
+.svp-ms-trigger {
+  width: 100%;
+  height: 36px;
+  padding: 0 11px;
+  border-radius: var(--svp-radius-sm);
+  border: 1px solid var(--svp-border);
+  background: var(--svp-surface-2);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.svp-ms-trigger:hover {
+  border-color: var(--orange);
+}
+
+.svp-ms-trigger-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.svp-ms-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 230px;
+  max-height: 290px;
+  background: var(--svp-surface);
+  border: 1px solid var(--svp-border);
+  border-radius: 10px;
+  box-shadow: var(--shadow-md);
+  z-index: 60;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.svp-ms.open .svp-ms-panel {
+  display: flex;
+}
+
+.svp-ms-search {
+  padding: 8px;
+  border-bottom: 1px solid var(--svp-border);
+}
+
+.svp-ms-search input {
+  width: 100%;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 6px;
+  border: 1px solid var(--svp-border);
+  background: var(--svp-surface-2);
+  color: var(--text-primary);
+  font-size: 0.76rem;
+  outline: none;
+}
+
+.svp-ms-list {
+  overflow-y: auto;
+  padding: 6px;
+  max-height: 190px;
+}
+
+.svp-ms-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  cursor: pointer;
+  color: var(--text-primary);
+  user-select: none;
+}
+
+.svp-ms-item:hover {
+  background: var(--glass-hover);
+}
+
+.svp-ms-item input[type="checkbox"] {
+  accent-color: var(--orange);
+}
+
+.svp-ms-footer {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 8px;
+  border-top: 1px solid var(--svp-border);
+  background: var(--svp-surface-2);
+}
+
+.svp-ms-footer button {
+  background: transparent;
+  border: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--orange);
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+/* Date Presets */
+.svp-presets {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.svp-preset-btn {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: var(--svp-radius-sm);
+  border: 1px solid var(--svp-border);
+  background: var(--svp-surface-2);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.svp-preset-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--orange);
+}
+
+.svp-preset-btn.active {
+  background: var(--orange-dim);
+  color: var(--orange);
+  border-color: var(--orange);
+}
+
+/* Buttons */
+.svp-btn {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--svp-radius-sm);
+  border: 1px solid var(--svp-border);
+  background: var(--svp-surface-2);
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.svp-btn:hover {
+  border-color: var(--orange);
+  color: var(--orange);
+}
+
+.svp-btn-primary {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: #ffffff;
+}
+
+.svp-btn-primary:hover {
+  background: var(--orange-bright);
+  border-color: var(--orange-bright);
+  color: #ffffff;
+}
+
+/* ── Section Header & Cards ── */
+.svp-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 24px 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--svp-border);
+}
+
+.svp-section-meta {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.svp-card {
+  background: var(--svp-surface);
+  border: 1px solid var(--svp-border);
+  border-radius: var(--svp-radius);
+  box-shadow: var(--svp-shadow);
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.svp-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--svp-border);
+  background: color-mix(in srgb, var(--svp-surface-2) 55%, var(--svp-surface));
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.svp-card-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-primary);
+}
+
+.svp-card-subtitle {
+  font-size: 0.73rem;
+  color: var(--text-muted);
+  margin: 2px 0 0;
+}
+
+.svp-card-body {
+  padding: 18px;
+}
+
+/* ── KPI Grid ── */
+.svp-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.svp-kpi {
+  background: var(--svp-surface);
+  border: 1px solid var(--svp-border);
+  border-radius: var(--svp-radius);
+  padding: 16px 18px;
+  box-shadow: var(--svp-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.svp-kpi:hover {
+  border-color: color-mix(in srgb, var(--orange) 40%, var(--svp-border));
+  transform: translateY(-1px);
+}
+
+.svp-kpi-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.svp-kpi-label {
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.svp-kpi-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.92rem;
+  background: var(--orange-dim);
+  color: var(--orange);
+}
+
+.svp-kpi-value {
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  line-height: 1.15;
+}
+
+.svp-kpi-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+/* Growth Pills */
+.svp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.svp-pill.pos {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.svp-pill.neg {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.svp-pill.neutral {
+  background: var(--svp-surface-2);
+  color: var(--text-muted);
+}
+
+/* Platform Badges */
+.svp-plat-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.svp-plat-badge.tiktok {
+  background: rgba(254, 44, 85, 0.12);
+  color: var(--svp-tiktok);
+}
+
+.svp-plat-badge.shopee {
+  background: rgba(238, 77, 45, 0.12);
+  color: var(--svp-shopee);
+}
+
+/* ── Grid Layouts ── */
+.svp-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.svp-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 1024px) {
+  .svp-grid-2,
+  .svp-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Charts ── */
+.svp-chart-wrap {
+  position: relative;
+  height: 310px;
+  width: 100%;
+}
+
+.svp-chart-wrap.sm {
+  height: 250px;
+}
+
+/* ── Tables (Horizontal + Vertical Scrollable with Sticky Header, First Col & Total Row) ── */
+.svp-table-wrap {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  max-height: 540px;
+  overflow-x: auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--glass-border) transparent;
+  position: relative;
+}
+
+.svp-table-wrap::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+
+.svp-table-wrap::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.svp-table-wrap::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--text-muted) 35%, transparent);
+  border-radius: 999px;
+}
+
+.svp-table-wrap::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--orange) 65%, transparent);
+}
+
+.svp-table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.78rem;
+}
+
+.svp-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--svp-surface-2);
+  color: var(--text-muted);
+  font-size: 0.69rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--svp-border);
+  white-space: nowrap;
+  text-align: right;
+}
+
+.svp-table thead th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 5;
+  text-align: left;
+  box-shadow: 2px 0 6px -2px rgba(15, 23, 42, 0.08);
+}
+
+.svp-table tbody td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--svp-border);
+  color: var(--text-primary);
+  text-align: right;
+  vertical-align: middle;
+  white-space: nowrap;
+  background: var(--svp-surface);
+}
+
+.svp-table tbody td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  text-align: left;
+  background: var(--svp-surface);
+  box-shadow: 2px 0 6px -2px rgba(15, 23, 42, 0.08);
+}
+
+.svp-table tbody tr:hover td,
+.svp-table tbody tr:hover td:first-child {
+  background: var(--glass-hover);
+}
+
+.svp-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Sticky Total Footer Row */
+.svp-table tfoot td {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  padding: 10px 12px;
+  background: var(--svp-surface-2);
+  color: var(--text-primary);
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+  border-top: 2px solid var(--svp-border);
+}
+
+.svp-table tfoot td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 5;
+  text-align: left;
+  background: var(--svp-surface-2);
+  box-shadow: 2px 0 6px -2px rgba(15, 23, 42, 0.12);
+}
+
+/* Subtle divider after each Metric + Growth % pair */
+.svp-table th.svp-col-growth,
+.svp-table td.svp-col-growth {
+  border-right: 1px solid var(--svp-border);
+  padding-left: 6px;
+}
+
+.svp-table th.svp-col-growth {
+  font-size: 0.65rem;
+  color: var(--text-faint);
+}
+
+.svp-table th.sortable {
+  cursor: pointer;
+  user-select: none;
+}
+
+.svp-table th.sortable:hover {
+  color: var(--orange);
+}
+
+.svp-scroll-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  background: var(--svp-surface-2);
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--svp-border);
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 992px) {
+  .svp-topbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .svp-topbar-left,
+  .svp-topbar-right {
+    justify-content: space-between;
+  }
+  .svp-filter-bar {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+  .svp-filter-group {
+    flex: 1 1 160px;
+    min-width: 140px;
+  }
+  .svp-kpi-grid {
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  }
+  .svp-chart-wrap {
+    height: 260px;
+  }
+}
+
+@media (max-width: 640px) {
+  .svp {
+    padding-bottom: 24px;
+  }
+  .svp-segment {
+    width: 100%;
+    overflow-x: auto;
+  }
+  .svp-segment a,
+  .svp-segment button {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 6px 10px;
+    font-size: 0.74rem;
+  }
+  .svp-filter-group,
+  .svp-ms {
+    flex: 1 1 100%;
+    min-width: 100%;
+  }
+  .svp-presets {
+    width: 100%;
+  }
+  .svp-preset-btn {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+  .svp-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .svp-kpi {
+    padding: 12px 14px;
+  }
+  .svp-kpi-value {
+    font-size: 1.18rem;
+  }
+  .svp-card-header {
+    padding: 12px 14px;
+  }
+  .svp-card-body {
+    padding: 14px;
+  }
+  .svp-table-wrap {
+    max-height: 440px;
+  }
+}
+
+/* ── Funnel Visual ── */
+.svp-funnel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.svp-funnel-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.svp-funnel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.78rem;
+}
+
+.svp-funnel-track {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--svp-surface-2);
+  overflow: hidden;
+}
+
+.svp-funnel-bar {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--orange) 0%, var(--orange-light) 100%);
+  transition: width 0.35s ease;
+}
+
+/* ── TikTok Creator & Video Links ── */
+.svp-tt-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-primary);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.svp-tt-link:hover {
+  color: var(--svp-tiktok);
+  text-decoration: underline;
+}
+
+.svp-tt-link i {
+  font-size: 0.76rem;
+  opacity: 0.75;
+}
+
+.svp-video-caption {
+  max-width: 280px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.svp-watch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  background: rgba(254, 44, 85, 0.10);
+  color: var(--svp-tiktok);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.svp-watch-btn:hover {
+  background: var(--svp-tiktok);
+  color: #ffffff;
+}
+
+/* ── Pagination & Loading Skeletons ── */
+.svp-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 18px;
+  border-top: 1px solid var(--svp-border);
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.svp-page-btns {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.svp-skeleton {
+  height: 16px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--svp-surface-2) 25%, var(--glass-hover) 50%, var(--svp-surface-2) 75%);
+  background-size: 200% 100%;
+  animation: svpShimmer 1.3s infinite linear;
+}
+
+@keyframes svpShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.svp-empty {
+  text-align: center;
+  padding: 36px 16px;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+}
+
+.svp-platform-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 10px;
+}
+
+.svp-mini-stat {
+  padding: 10px 12px;
+  border-radius: var(--svp-radius-sm);
+  background: var(--svp-surface-2);
+  border: 1px solid var(--svp-border);
+}
+
+.svp-mini-stat-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.svp-mini-stat-val {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-top: 3px;
+  color: var(--text-primary);
+}

@@ -1,0 +1,496 @@
+/* ==========================================================================
+   BRAND PERFORMANCE V2 — SHADCN/UI (radix-nova) + RESTRAINED SIGNAL ORANGE
+   Overrides legacy rainbow/glass/accent-bar styling cleanly across static
+   and JS-rendered elements without breaking any DOM IDs or chart hooks.
+   ========================================================================== */
+
+.bp2 {
+  --bp2-surface: var(--card);
+  --bp2-surface-2: var(--muted);
+  --bp2-border: var(--border);
+  --bp2-border-strong: var(--border-strong);
+  --bp2-shadow: var(--shadow-xs);
+  --bp2-shadow-md: var(--shadow-popover);
+  --bp2-radius: var(--radius-lg);
+  --c-emerald: var(--positive);
+  --c-rose: var(--destructive);
+  --c-amber: var(--warning);
+  --c-sky: var(--info);
+  --c-violet: var(--muted-foreground);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+/* ── Topbar & Filters (Single Compact shadcn Control Strip) ── */
+.bp2 .bp2-topbar {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 10px 14px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.bp2 .bp2-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bp2 .bp2-segment {
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 2px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.bp2 .bp2-segment a,
+.bp2 .bp2-segment button {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: var(--radius-xs);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-decoration: none;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.bp2 .bp2-segment a:hover,
+.bp2 .bp2-segment button:hover {
+  color: var(--foreground);
+}
+
+.bp2 .bp2-segment a.active,
+.bp2 .bp2-segment button.active {
+  background: var(--card);
+  color: var(--foreground);
+  font-weight: 600;
+  box-shadow: var(--shadow-xs);
+}
+
+.bp2 .bp2-topbar-filters {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  gap: 6px;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.bp2 .bp2-filter-pill {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--foreground);
+  font-size: 0.75rem;
+  font-weight: 500;
+  gap: 6px;
+  box-shadow: none;
+}
+
+.bp2 .bp2-filter-pill:hover {
+  background: var(--muted);
+  border-color: var(--border-strong);
+}
+
+.bp2 .bp2-filter-pill:focus-within,
+.bp2 .bp2-dropdown-wrap.open .bp2-dropdown-trigger {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+.bp2 .bp2-filter-pill i {
+  color: var(--muted-foreground);
+}
+
+.bp2 .bp2-dropdown-menu,
+.bp2 .bp2-export-menu {
+  background: var(--popover);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-popover);
+}
+
+.bp2 .bp2-dropdown-badge {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.bp2 .bp2-dropdown-apply-btn,
+.bp2 .bp2-btn-apply {
+  background: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+  border: 1px solid var(--primary) !important;
+  border-radius: var(--radius-sm) !important;
+  height: 32px;
+  padding: 0 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  box-shadow: none !important;
+}
+
+.bp2 .bp2-dropdown-apply-btn:hover,
+.bp2 .bp2-btn-apply:hover {
+  background: var(--primary-hover) !important;
+  border-color: var(--primary-hover) !important;
+  transform: none !important;
+}
+
+.bp2 .bp2-btn,
+.bp2 .bp2-export-btn,
+.bp2 .bp2-btn-confidential,
+.bp2 .bp2-filter-reset {
+  height: 32px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 0.75rem;
+  font-weight: 500;
+  box-shadow: none;
+}
+
+.bp2 .bp2-btn:hover,
+.bp2 .bp2-export-btn:hover,
+.bp2 .bp2-btn-confidential:hover,
+.bp2 .bp2-filter-reset:hover {
+  background: var(--muted);
+  border-color: var(--border-strong);
+  color: var(--foreground);
+  transform: none;
+}
+
+/* Inline Dimension Switcher (replaces bulky full-width bar) */
+.bp2-dim-inline {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: var(--muted);
+  border: 1px solid var(--border);
+  gap: 2px;
+}
+
+.bp2-dim-inline .bp2-dim-btn {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: var(--radius-xs);
+  border: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.bp2-dim-inline .bp2-dim-btn:hover {
+  color: var(--foreground);
+}
+
+.bp2-dim-inline .bp2-dim-btn.active {
+  background: var(--card);
+  color: var(--primary);
+  font-weight: 600;
+  box-shadow: var(--shadow-xs);
+}
+
+/* ── Section Grouping Headers (craft-floor: no uppercase eyebrow bloat) ── */
+.bp2-sec-block {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 26px;
+}
+
+.bp2-sec-block.is-first {
+  margin-top: 0;
+}
+
+.bp2-sec-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.bp2-sec-head h2 {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--foreground);
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.bp2-sec-head p {
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+  margin: 0;
+}
+
+/* ── Cards (Pure shadcn: crisp 1px border, NO rainbow bars/gradients) ── */
+.bp2 .bp2-card,
+.bp2 .bp2-cancel-kpi-card,
+.bp2 .bp2-bento-master {
+  background: var(--card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-xs) !important;
+  background-image: none !important;
+}
+
+.bp2 .bp2-card::before,
+.bp2 .bp2-card::after,
+.bp2 .bp2-kpi::before,
+.bp2 .bp2-kpi::after,
+.bp2 .bp2-kpi-hero::before,
+.bp2 .bp2-kpi-hero::after,
+.bp2 .bp2-cancel-kpi-card::before,
+.bp2 .bp2-cancel-kpi-card::after {
+  display: none !important;
+  content: none !important;
+}
+
+.bp2 .bp2-card.hoverable:hover,
+.bp2 .bp2-cancel-kpi-card:hover {
+  transform: none !important;
+  border-color: var(--border-strong) !important;
+  box-shadow: var(--shadow-xs) !important;
+}
+
+/* KPI Cards: Calm Neutral Surface + Single Precision Accent */
+.bp2 .bp2-kpi {
+  padding: 16px 18px !important;
+  gap: 8px;
+}
+
+.bp2 .bp2-kpi-hero {
+  border-color: var(--primary-subtle-border) !important;
+}
+
+.bp2 .bp2-kpi-label,
+.bp2 .bp2-cancel-kpi-title {
+  font-size: 0.75rem !important;
+  font-weight: 500 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  color: var(--muted-foreground) !important;
+}
+
+.bp2 .bp2-kpi-head .bp2-icon,
+.bp2 .bp2-cancel-kpi-icon {
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: var(--radius-xs) !important;
+  background: var(--muted) !important;
+  color: var(--muted-foreground) !important;
+  border: 1px solid var(--border) !important;
+  font-size: 0.8125rem !important;
+}
+
+.bp2 .bp2-kpi-hero .bp2-kpi-head .bp2-icon {
+  background: var(--primary-subtle) !important;
+  color: var(--primary) !important;
+  border-color: var(--primary-subtle-border) !important;
+}
+
+.bp2 .bp2-kpi-value,
+.bp2 .bp2-cancel-kpi-val {
+  font-size: 1.5rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.025em !important;
+  color: var(--foreground) !important;
+  font-family: var(--font-mono) !important;
+}
+
+.bp2 .bp2-cancel-kpi-val.text-rose {
+  color: var(--destructive) !important;
+}
+
+.bp2 .bp2-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--muted);
+}
+
+.bp2 .bp2-progress > span {
+  background: var(--primary) !important;
+}
+
+/* Semantic Chips / Badges (Restrained) */
+.bp2 .chip {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 2px 8px;
+  border: 1px solid transparent;
+}
+.bp2 .chip.up, .bp2 .chip.good { background: var(--positive-bg); color: var(--positive); border-color: var(--positive-border); }
+.bp2 .chip.down, .bp2 .chip.bad { background: var(--destructive-bg); color: var(--destructive); border-color: var(--destructive-border); }
+.bp2 .chip.warn { background: var(--warning-bg); color: var(--warning); border-color: var(--warning-border); }
+.bp2 .chip.flat { background: var(--muted); color: var(--muted-foreground); border-color: var(--border); }
+
+/* ── Spotlight / Performers / Leakage / Recovery Alert ── */
+.bp2 .bp2-kpi-foot,
+.bp2 .bp2-leakage-head p,
+.bp2 .bp2-chart-head p,
+.bp2 .bp2-performer-tag {
+  font-size: 0.75rem !important;
+  line-height: 1.4;
+}
+.bp2 .bp2-performer-tag {
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.bp2 .bp2-performer-tag.top { color: var(--positive); }
+.bp2 .bp2-performer-tag.bottom { color: var(--destructive); }
+
+.bp2 .bp2-avatar {
+  background: var(--muted) !important;
+  color: var(--foreground) !important;
+  border: 1px solid var(--border) !important;
+}
+
+.bp2 .bp2-recovery-banner {
+  background: var(--muted) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-md) !important;
+  padding: 12px 16px !important;
+  color: var(--foreground) !important;
+}
+
+.bp2 .bp2-recovery-icon {
+  background: var(--primary-subtle) !important;
+  color: var(--primary) !important;
+  border: 1px solid var(--primary-subtle-border) !important;
+  border-radius: var(--radius-sm) !important;
+}
+
+/* ── Chart Cards & Metric Switchers ── */
+.bp2 .bp2-chart-head h3 {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--foreground);
+  letter-spacing: -0.015em;
+}
+
+.bp2 .bp2-chart-head p {
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+.bp2 .bp2-multiseg {
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 2px;
+  gap: 2px;
+}
+
+.bp2 .bp2-multiseg button {
+  border-radius: var(--radius-xs);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  padding: 4px 9px;
+}
+
+.bp2 .bp2-multiseg button.active {
+  background: var(--card);
+  color: var(--foreground);
+  font-weight: 600;
+  box-shadow: var(--shadow-xs);
+}
+
+/* ── Tables (shadcn Table anatomy) ── */
+.bp2 .bp2-table-card {
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+.bp2 .bp2-table-toolbar {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+}
+
+.bp2 .bp2-search {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  border: 1px solid var(--input);
+  color: var(--foreground);
+}
+
+.bp2 .bp2-search:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+.bp2 .bp2-table-wrap {
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+
+.bp2 table.bp2-table thead th {
+  background: var(--muted) !important;
+  color: var(--muted-foreground) !important;
+  border-color: var(--border) !important;
+  font-size: 0.72rem !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+
+.bp2 table.bp2-table tbody td {
+  border-color: var(--border) !important;
+  color: var(--foreground);
+  font-size: 0.8125rem;
+}
+
+.bp2 table.bp2-table tbody tr:hover td {
+  background: var(--muted) !important;
+}
+
+/* ── Modal (shadcn Dialog) ── */
+.bp2 .bp2-modal {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-popover);
+}
+
+.bp2 .bp2-modal-head,
+.bp2 .bp2-modal-foot {
+  border-color: var(--border);
+  background: var(--card);
+}

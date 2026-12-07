@@ -7,11 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" type="image/svg+xml" href="{% static 'jetcommerce.svg' %}?v=2">
 
-    <title>
-        {% block title %}
-        Dashboard
-        {% endblock %}
-    </title>
+    <title>{% block title %}Jetcommerce Dashboard{% endblock %}</title>
 
     <link rel="stylesheet" href="{% static 'adminlte/dist/css/adminlte.min.css' %}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.min.css">
@@ -19,822 +15,245 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <!--
-      ==========================================================================
-      UNIFIED DESIGN SYSTEM — single source of truth for every dashboard page.
-      Every page (brand_performance, consolidated_sales, dashboard_insight,
-      ads_dashboard) should NOT redefine :root or these shared component
-      classes — they inherit everything from here. Pages only add CSS for
-      things that are truly unique to that page.
+    <!-- Jetcommerce shadcn/ui Design System Tokens & Primitives -->
+    <link rel="stylesheet" href="{% static 'css/variables.css' %}?v=1">
+    <link rel="stylesheet" href="{% static 'css/shadcn-ui.css' %}?v=1">
 
-      Theme switching works by toggling `data-theme="light" | "dark"` on
-      <html>. All colors are CSS variables, so flipping the attribute
-      re-themes the entire app instantly — no per-page changes needed.
-      ==========================================================================
-    -->
     <style>
-      :root, [data-theme="light"] {
-        --bg-page:        #F8FAFC;
-        --card-bg:        #FFFFFF;
-        --glass-hover:    #F1F5F9;
-        --glass-border:   #E2E8F0;
-        --glass-border-h: #FF6B00;
-
-        /* Jetcommerce Signature Signal Orange Palette */
-        --orange:         #FF6B00;
-        --orange-bright:  #E05300;
-        --orange-dim:     rgba(255, 107, 0, 0.08);
-        --orange-glow:    rgba(255, 107, 0, 0.16);
-        --orange-deep:    #CC4400;
-        --orange-light:   #FF9447;
-
-        --accent-2:       #0284C7;
-        --accent-2-light: #38BDF8;
-        --accent-3:       #7C3AED;
-        --accent-3-light: #A78BFA;
-
-        --text-primary:   #0F172A;
-        --text-sub:       #334155;
-        --text-muted:     #64748B;
-        --text-faint:     #94A3B8;
-
-        --success:        #10B981;
-        --success-bg:     rgba(16, 185, 129, 0.10);
-        --danger:         #F43F5E;
-        --danger-bg:      rgba(244, 63, 94, 0.10);
-        --warn:           #F59E0B;
-        --warn-bg:        rgba(245, 158, 11, 0.10);
-
-        --surface-muted:       #F1F5F9;
-        --surface-muted-hover: #E2E8F0;
-
-        --radius:         14px;
-        --radius-sm:      8px;
-        --shadow-sm:      0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
-        --shadow-md:      0 10px 24px -4px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
-
-        --page-bg-gradient:
-          radial-gradient(ellipse 70% 45% at 85% 5%,  rgba(255,107,0,0.06) 0%, transparent 70%),
-          radial-gradient(ellipse 55% 35% at 5%  90%, rgba(224,83,0,0.04) 0%, transparent 70%),
-          #F8FAFC;
-      }
-
-      /* ── DARK MODE — Jetcommerce Carbon Slate + Brand Signal Orange ── */
-      [data-theme="dark"] {
-        --bg-page:        #0D111A;
-        --card-bg:        #141B28;
-        --glass-hover:    #1A2334;
-        --glass-border:   rgba(255, 255, 255, 0.075);
-        --glass-border-h: rgba(255, 107, 0, 0.55);
-
-        --orange:         #FF6B00;
-        --orange-bright:  #FF7D1A;
-        --orange-dim:     rgba(255, 107, 0, 0.12);
-        --orange-glow:    rgba(255, 107, 0, 0.24);
-        --orange-deep:    #EA580C;
-        --orange-light:   #FDBA74;
-
-        --accent-2:       #38BDF8;
-        --accent-2-light: #7DD3FC;
-        --accent-3:       #A855F7;
-        --accent-3-light: #C084FC;
-
-        --text-primary:   #F8FAFC;
-        --text-sub:       #94A3B8;
-        --text-muted:     #64748B;
-        --text-faint:     #475569;
-
-        --success:        #10B981;
-        --success-bg:     rgba(16, 185, 129, 0.12);
-        --danger:         #F43F5E;
-        --danger-bg:      rgba(244, 63, 94, 0.12);
-        --warn:           #F59E0B;
-        --warn-bg:        rgba(245, 158, 11, 0.12);
-
-        --surface-muted:       #172030;
-        --surface-muted-hover: #1E2A3E;
-
-        --shadow-sm:      0 1px 3px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.25);
-        --shadow-md:      0 12px 28px -4px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
-
-        --page-bg-gradient:
-          radial-gradient(ellipse 65% 40% at 88% 0%,  rgba(255,107,0,0.07) 0%, transparent 70%),
-          radial-gradient(ellipse 55% 35% at 4%  95%, rgba(234,88,12,0.05) 0%, transparent 70%),
-          #0D111A;
-      }
-
-      html, body, .app-wrapper,
-       .app-main,
-       .app-content {
-        background: var(--page-bg-gradient) !important;
-        transition: background .25s ease;
-      }
-      body, html {
-        color: var(--text-primary);
-        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      html, body {
+        background: var(--background) !important;
+        color: var(--foreground);
+        font-family: var(--font-sans);
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
-      }
-      /* hapus bg putih dari container AdminLTE */
-      .bg-body-tertiary { background: transparent !important; }
-      .app-content      { background: transparent !important; }
-
-      /* Sleek Modern Scrollbars */
-      ::-webkit-scrollbar {
-        width: 7px;
-        height: 7px;
-      }
-      ::-webkit-scrollbar-track {
-        background: transparent;
-      }
-      ::-webkit-scrollbar-thumb {
-        background: rgba(156, 163, 175, 0.35);
-        border-radius: 999px;
-      }
-      ::-webkit-scrollbar-thumb:hover {
-        background: rgba(156, 163, 175, 0.6);
-      }
-      [data-theme="dark"] ::-webkit-scrollbar-thumb {
-        background: rgba(255, 255, 255, 0.16);
-      }
-      [data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
-        background: rgba(255, 255, 255, 0.32);
+        scrollbar-width: thin;
+        scrollbar-color: var(--app-scroll-thumb) var(--app-scroll-track);
       }
 
-      /* Tabular figures for alignment of financial and analytics metrics */
-      .tabular-nums,
-      .metric-value,
-      .bp2-metric-num,
-      .kpi-value,
-      table td.text-end,
-      table th.text-end,
-      .bp2-growth-badge,
-      .badge-kpi {
+      ::-webkit-scrollbar { width: 7px; height: 7px; }
+      ::-webkit-scrollbar-track { background: var(--app-scroll-track); }
+      ::-webkit-scrollbar-thumb { background: var(--app-scroll-thumb); border-radius: 999px; }
+      ::-webkit-scrollbar-thumb:hover { background: var(--app-scroll-thumb-hover); }
+      ::-webkit-scrollbar-corner { background: transparent; }
+
+      /* Tabular figures for all analytics metrics */
+      .tabular-nums, .mono, .metric-value, .bp2-metric-num, .kpi-value,
+      table td.text-end, table th.text-end, .bp2-growth-badge, .badge-kpi {
         font-variant-numeric: tabular-nums;
         font-feature-settings: "tnum" 1;
       }
 
-      /* ── SHARED CARD / LAYOUT PRIMITIVES (used by every dashboard page) ── */
-      .bp-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        margin-bottom: 24px;
-        flex-wrap: wrap;
-      }
-      .bp-header-title { display: flex; align-items: baseline; gap: 10px; }
-      .bp-header h1 {
-        font-size: 1.45rem;
-        font-weight: 700;
-        color: var(--text-primary);
-        letter-spacing: -.3px;
-        margin: 0;
-      }
-      .bp-header .bp-subtitle {
-        font-size: .75rem;
-        color: var(--text-faint);
-        font-family: 'JetBrains Mono', monospace;
-        text-transform: uppercase;
-        letter-spacing: .08em;
+      /* ── Backward-Compatible Primitives for Un-migrated Pages ── */
+      .s-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-xs);
       }
 
-      .s-card {
-        background: var(--card-bg);
-        border: 1px solid var(--glass-border);
-        border-radius: var(--radius);
-        box-shadow: var(--shadow-sm);
-        transition: transform .2s, box-shadow .2s, border-color .2s, background .2s;
+      .bp-header {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 10px; margin-bottom: 20px; flex-wrap: wrap;
       }
+      .bp-header h1 { font-size: 1.25rem; font-weight: 700; color: var(--foreground); letter-spacing: -0.02em; margin: 0; }
+      .bp-header .bp-subtitle { font-size: 0.75rem; color: var(--muted-foreground); }
 
       .section-title {
-        display: flex; align-items: center; gap: 10px;
-        margin: 28px 0 14px;
-        font-size: .78rem; font-weight: 700;
-        color: var(--text-muted);
-        text-transform: uppercase;
-        letter-spacing: .1em;
+        display: flex; align-items: center; gap: 10px; margin: 24px 0 12px;
+        font-size: 0.8125rem; font-weight: 600; color: var(--muted-foreground);
       }
-      .section-title::after {
-        content: '';
-        flex: 1;
-        height: 1px;
-        background: var(--glass-border);
-      }
+      .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
 
-      /* ── filter panel ── */
-      .filter-panel { padding: 18px 22px 22px; margin-bottom: 20px; }
+      .filter-panel { padding: 16px 20px; margin-bottom: 18px; }
       .filter-panel-header {
-        display: flex; align-items: center; gap: 9px;
-        margin-bottom: 18px; padding-bottom: 14px;
-        border-bottom: 1px solid var(--glass-border);
+        display: flex; align-items: center; gap: 8px;
+        margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
       }
       .filter-icon {
-        width: 26px; height: 26px; border-radius: 6px;
-        background: var(--orange-dim);
-        border: 1px solid var(--glass-border);
-        display: flex; align-items: center; justify-content: center;
-        color: var(--orange);
-        flex-shrink: 0;
-      }
-      .filter-panel-header span {
-        font-size: .72rem; font-weight: 700;
-        color: var(--text-muted);
-        text-transform: uppercase; letter-spacing: .09em;
+        width: 26px; height: 26px; border-radius: 6px; background: var(--primary-subtle);
+        display: flex; align-items: center; justify-content: center; color: var(--primary); flex-shrink: 0;
       }
       .filter-panel .form-label {
-        font-size: .7rem; font-weight: 700;
-        color: var(--text-muted);
-        text-transform: uppercase; letter-spacing: .07em;
-        margin-bottom: 6px; display: block;
+        font-size: 0.75rem; font-weight: 600; color: var(--muted-foreground); margin-bottom: 6px; display: block;
       }
-      .filter-panel .form-control,
-      .filter-panel .form-select {
-        background: var(--card-bg) !important;
-        border: 1px solid var(--glass-border) !important;
-        border-radius: var(--radius-sm);
-        color: var(--text-primary) !important;
-        font-size: .87rem; padding: 8px 11px;
-        transition: border-color .18s, box-shadow .18s;
-        box-shadow: none !important;
+      .filter-panel .form-control, .filter-panel .form-select {
+        background: var(--card) !important; border: 1px solid var(--input) !important;
+        border-radius: var(--radius-sm); color: var(--foreground) !important;
+        font-size: 0.8125rem; padding: 6px 10px; box-shadow: none !important;
       }
-      .filter-panel .form-control:focus,
-      .filter-panel .form-select:focus {
-        border-color: var(--orange) !important;
-        box-shadow: 0 0 0 3px var(--orange-glow) !important;
-        outline: none;
-      }
-      .filter-panel .form-select option {
-        background: var(--card-bg);
-        color: var(--text-primary);
+      .filter-panel .form-control:focus, .filter-panel .form-select:focus {
+        border-color: var(--primary) !important; box-shadow: 0 0 0 3px var(--ring) !important; outline: none;
       }
 
-      /* select2 theme-aware overrides */
+      /* Select2 theme-aware overrides */
       .select2-container--default .select2-selection--multiple {
-        background: var(--card-bg) !important;
-        border: 1px solid var(--glass-border) !important;
-        border-radius: var(--radius-sm) !important;
-        min-height: 38px !important; padding: 2px 6px !important;
-        box-shadow: none !important;
+        background: var(--card) !important; border: 1px solid var(--input) !important;
+        border-radius: var(--radius-sm) !important; min-height: 36px !important; padding: 2px 6px !important;
       }
       .select2-container--default.select2-container--focus .select2-selection--multiple {
-        border-color: var(--orange) !important;
-        box-shadow: 0 0 0 3px var(--orange-glow) !important;
+        border-color: var(--primary) !important; box-shadow: 0 0 0 3px var(--ring) !important;
       }
       .select2-container--default .select2-selection--multiple .select2-selection__choice {
-        background: var(--orange-dim) !important;
-        border: 1px solid var(--glass-border) !important;
-        color: var(--orange-bright) !important;
-        border-radius: 4px !important;
-        font-size: .75rem !important; font-weight: 600 !important;
-        padding: 2px 8px 2px 22px !important;
+        background: var(--primary-subtle) !important; border: 1px solid var(--primary-subtle-border) !important;
+        color: var(--primary) !important; border-radius: 6px !important; font-size: 0.75rem !important; font-weight: 600 !important;
       }
-      .select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
-        color: var(--orange) !important; margin-right: 5px !important;
-      }
-      .select2-container--default .select2-search--inline .select2-search__field {
-        color: var(--text-primary) !important; font-size: .85rem !important;
-        background: transparent !important;
-      }
-      .select2-container--default .select2-selection--multiple .select2-selection__rendered { padding: 0 !important; }
       .select2-dropdown {
-        background: var(--card-bg) !important;
-        border: 1px solid var(--glass-border) !important;
-        border-radius: var(--radius-sm) !important;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18) !important;
+        background: var(--popover) !important; border: 1px solid var(--border) !important;
+        border-radius: var(--radius-sm) !important; box-shadow: var(--shadow-popover) !important;
       }
-      .select2-container--default .select2-results__option {
-        color: var(--text-sub) !important; font-size: .85rem !important; padding: 8px 12px !important;
-      }
-      .select2-container--default .select2-results__option--highlighted {
-        background: var(--orange-dim) !important; color: var(--orange-bright) !important;
-      }
-      .select2-container--default .select2-results__option--selected {
-        background: var(--surface-muted) !important; color: var(--text-primary) !important; font-weight: 600 !important;
-      }
-      .select2-search--dropdown .select2-search__field {
-        background: var(--bg-page) !important;
-        border: 1px solid var(--glass-border) !important;
-        border-radius: 6px !important;
-        color: var(--text-primary) !important;
-        padding: 7px 10px !important; outline: none !important;
-      }
+      .select2-container--default .select2-results__option { color: var(--foreground) !important; font-size: 0.8125rem !important; padding: 7px 10px !important; }
+      .select2-container--default .select2-results__option--highlighted { background: var(--muted) !important; color: var(--foreground) !important; }
 
-      /* ── buttons ── */
       .btn-ghost-amber {
-        font-size: .72rem; font-weight: 700;
-        color: var(--orange-bright);
-        background: var(--orange-dim);
-        border: 1px solid var(--glass-border);
-        border-radius: 6px; padding: 4px 10px;
-        cursor: pointer; transition: background .15s, border-color .15s;
-        letter-spacing: .02em;
+        font-size: 0.75rem; font-weight: 600; color: var(--primary); background: var(--primary-subtle);
+        border: 1px solid var(--primary-subtle-border); border-radius: var(--radius-xs); padding: 4px 10px; cursor: pointer;
       }
-      .btn-ghost-amber:hover { background: var(--orange-glow); border-color: var(--glass-border-h); }
       .btn-ghost-muted {
-        font-size: .72rem; font-weight: 600;
-        color: var(--text-muted);
-        background: var(--surface-muted);
-        border: 1px solid var(--glass-border);
-        border-radius: 6px; padding: 4px 10px;
-        cursor: pointer; transition: background .15s;
-        letter-spacing: .02em;
-      }
-      .btn-ghost-muted:hover { background: var(--surface-muted-hover); }
-
-      .theme-switch { cursor: pointer; display: inline-flex; align-items: center; }
-      .theme-switch input {
-      position: absolute;
-      opacity: 0;
-      width: 0; height: 0;
-      }
-      .theme-switch-track {
-      display: inline-flex;
-      align-items: center;
-      width: 46px; height: 24px;
-      border-radius: 20px;
-      background: var(--surface-muted);
-      border: 1px solid var(--glass-border);
-      padding: 2px;
-      transition: background .2s, border-color .2s;
-      }
-      .theme-switch input:checked + .theme-switch-track {
-      background: var(--orange-dim);
-      border-color: var(--glass-border-h);
-      }
-      .theme-switch-thumb {
-      display: flex; align-items: center; justify-content: center;
-      width: 18px; height: 18px;
-      border-radius: 50%;
-      background: var(--card-bg);
-      box-shadow: var(--shadow-sm);
-      font-size: .68rem; line-height: 1;
-      transform: translateX(0);
-      transition: transform .2s ease, background .2s;
-      }
-      .theme-switch input:checked + .theme-switch-track .theme-switch-thumb,
-      .theme-switch input:checked ~ .theme-switch-track .theme-switch-thumb {
-        transform: translateX(22px);
+        font-size: 0.75rem; font-weight: 600; color: var(--muted-foreground); background: var(--muted);
+        border: 1px solid var(--border); border-radius: var(--radius-xs); padding: 4px 10px; cursor: pointer;
       }
 
-      /* ── metric / KPI cards ── */
-      .metric-card { padding: 18px 20px; position: relative; overflow: hidden; flex: 1; }
-      .metric-card:hover {
-        transform: translateY(-2px);
-        box-shadow: var(--shadow-md);
-        border-color: var(--glass-border-h);
-      }
-      .metric-card::after {
-        content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
-        border-radius: var(--radius) var(--radius) 0 0;
-        background: linear-gradient(90deg, var(--orange), var(--orange-light));
-      }
-      .metric-label {
-        font-size: .65rem; font-weight: 700; color: var(--text-muted);
-        text-transform: uppercase; letter-spacing: .1em;
-        margin-bottom: 8px; display: flex; align-items: center; gap: 6px;
-      }
-      .label-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; background: var(--orange); }
-      .metric-value {
-        font-size: 1.5rem; font-weight: 800; color: var(--text-primary);
-        letter-spacing: -.5px; line-height: 1; margin-bottom: 4px;
-        font-family: 'JetBrains Mono', monospace; word-break: break-all;
-      }
-      .metric-icon { position: absolute; bottom: 10px; right: 14px; font-size: 1.8rem; opacity: .08; line-height: 1; }
-      .metric-sub-row { margin-top: 6px; }
+      .metric-card { padding: 16px 18px; position: relative; overflow: hidden; flex: 1; }
+      .metric-label { font-size: 0.75rem; font-weight: 500; color: var(--muted-foreground); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+      .metric-value { font-size: 1.4rem; font-weight: 700; color: var(--foreground); letter-spacing: -0.025em; line-height: 1.1; margin-bottom: 4px; font-family: var(--font-mono); }
 
-      .ach-badge {
-        display: inline-block; font-size: .68rem; font-weight: 700;
-        padding: 3px 10px; border-radius: 20px; letter-spacing: .02em;
-      }
-      .ach-badge.ach-good { background: var(--success-bg); color: var(--success); }
-      .ach-badge.ach-warn { background: var(--warn-bg); color: var(--warn); }
-      .ach-badge.ach-bad  { background: var(--danger-bg); color: var(--danger); }
+      .ach-badge { display: inline-block; font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+      .ach-badge.ach-good { background: var(--positive-bg); color: var(--positive); }
+      .ach-badge.ach-warn { background: var(--warning-bg); color: var(--warning); }
+      .ach-badge.ach-bad  { background: var(--destructive-bg); color: var(--destructive); }
 
-      .spotlight-name {
-        font-size: 1.15rem; font-weight: 800; color: var(--text-primary);
-        letter-spacing: -.3px; line-height: 1.2; margin-bottom: 4px;
-      }
-      .spotlight-value {
-        font-size: .82rem; font-weight: 600; color: var(--text-muted);
-        font-family: 'JetBrains Mono', monospace;
-      }
-
-      /* ── chart card ── */
-      .chart-card { padding: 18px 22px 22px; display: flex; flex-direction: column; }
+      .chart-card { padding: 16px 18px; display: flex; flex-direction: column; }
       .chart-header {
         display: flex; align-items: center; justify-content: space-between;
-        margin-bottom: 18px; padding-bottom: 14px;
-        border-bottom: 1px solid var(--glass-border); flex-shrink: 0; flex-wrap: wrap; gap: 8px;
+        margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 8px;
       }
-      .chart-title-group { display: flex; align-items: center; gap: 10px; }
-      .chart-accent-bar {
-        width: 3px; height: 18px; border-radius: 2px;
-        background: linear-gradient(180deg, var(--orange), var(--orange-deep));
-        flex-shrink: 0;
-      }
-      .chart-title { font-size: .9rem; font-weight: 700; color: var(--text-primary); margin: 0; }
-      .chart-badge {
-        font-size: .66rem; font-weight: 700; padding: 3px 8px; border-radius: 20px;
-        background: var(--orange-dim); color: var(--orange-bright);
-        letter-spacing: .05em; text-transform: uppercase;
-        border: 1px solid var(--glass-border);
-      }
+      .chart-title { font-size: 0.9rem; font-weight: 600; color: var(--foreground); margin: 0; }
       .chart-body { flex: 1; position: relative; min-height: 260px; }
-      .chart-body.tall { min-height: 320px; }
 
-      /* ── responsive table wrapper (mobile horizontal scroll) & global scrollbars ── */
       .table-responsive { -webkit-overflow-scrolling: touch; }
       .table-responsive table th, .table-responsive table td { white-space: nowrap; }
 
-      /* Global theme-aware scrollbars */
-      :root {
-        --app-scroll-track: transparent;
-        --app-scroll-thumb: rgba(148, 163, 184, 0.35);
-        --app-scroll-thumb-hover: rgba(148, 163, 184, 0.55);
+      /* DataTables & Grid.js theme sync */
+      table.dataTable, table.dataTable tbody, table.dataTable tbody tr, table.dataTable thead th, table.dataTable tbody td {
+        background-color: transparent !important;
+        color: var(--foreground);
+        border-color: var(--border) !important;
       }
-      [data-theme="dark"], [data-bs-theme="dark"], body.dark-mode {
-        color-scheme: dark;
-        --app-scroll-track: transparent;
-        --app-scroll-thumb: rgba(255, 255, 255, 0.22);
-        --app-scroll-thumb-hover: rgba(255, 255, 255, 0.38);
-      }
-      html, body {
-        scrollbar-width: thin;
-        scrollbar-color: var(--app-scroll-thumb) var(--app-scroll-track);
-      }
-      ::-webkit-scrollbar {
-        width: 7px;
-        height: 7px;
-      }
-      ::-webkit-scrollbar-track {
-        background: var(--app-scroll-track);
-      }
-      ::-webkit-scrollbar-thumb {
-        background: var(--app-scroll-thumb);
-        border-radius: 999px;
-      }
-      ::-webkit-scrollbar-thumb:hover {
-        background: var(--app-scroll-thumb-hover);
-      }
-      ::-webkit-scrollbar-corner {
-        background: transparent;
-      }
-
-      /* DataTables theme-aware text */
-      table.dataTable,
-      table.dataTable tbody,
-      table.dataTable tbody tr,
-      table.dataTable thead th,
-      table.dataTable tbody td {
-      background-color: transparent !important;
-      --bs-table-bg: transparent;
-      --bs-table-color: var(--text-primary);
-      --bs-table-hover-color: var(--text-primary);
-      --bs-table-striped-bg: var(--glass-hover);
-      --bs-table-hover-bg: var(--glass-hover);
-      }
-      table.dataTable { color: var(--text-primary); }
-      table.dataTable thead th { color: var(--text-muted) !important; border-color: var(--glass-border) !important; }
-      table.dataTable tbody td { border-color: var(--glass-border) !important; }
-      /* table.dataTable tbody tr:hover { background: var(--glass-hover) !important; } */
-      table.dataTable tbody tr:hover,
-      table.dataTable tbody tr:hover td {
-      background-color: var(--glass-hover) !important;
-      color: var(--text-primary) !important;
-      }
-      .dataTables_wrapper .dataTables_filter input,
-      .dataTables_wrapper .dataTables_length select {
-        background: var(--card-bg); color: var(--text-primary);
-        border: 1px solid var(--glass-border); border-radius: 6px;
-      }
-      .dataTables_wrapper .dataTables_info,
-      .dataTables_wrapper .dataTables_paginate { color: var(--text-muted) !important; }
-      .dataTables_wrapper .dataTables_paginate .page-link {
-        background: var(--card-bg); color: var(--text-sub); border-color: var(--glass-border);
+      table.dataTable thead th { color: var(--muted-foreground) !important; }
+      table.dataTable tbody tr:hover td { background-color: var(--muted) !important; }
+      .dataTables_wrapper .dataTables_filter input, .dataTables_wrapper .dataTables_length select {
+        background: var(--card); color: var(--foreground); border: 1px solid var(--input); border-radius: var(--radius-xs);
       }
       .dataTables_wrapper .dataTables_paginate .page-item.active .page-link {
-        background: var(--orange); border-color: var(--orange); color: #fff;
-      }
-      /* ================= LOADING OVERLAY ================= */
-
-      #loadingOverlay{
-          position:fixed;
-          inset:0;
-          background:rgba(255,255,255,.55);
-          backdrop-filter:blur(3px);
-          z-index:999999;
-
-          display:flex;
-          align-items:center;
-          justify-content:center;
-
-          opacity:0;
-          visibility:hidden;
-          transition:.2s;
+        background: var(--primary); border-color: var(--primary); color: #fff;
       }
 
-      #loadingOverlay.show{
-          opacity:1;
-          visibility:visible;
-      }
+      .gridjs-container { color: var(--foreground) !important; font-family: inherit !important; }
+      .gridjs-wrapper { border-radius: var(--radius-sm) !important; border: 1px solid var(--border) !important; box-shadow: none !important; }
+      .gridjs-table { background: var(--card) !important; border: none !important; }
+      .gridjs-th { background: var(--muted) !important; color: var(--muted-foreground) !important; border: 1px solid var(--border) !important; font-weight: 600 !important; font-size: 0.75rem; padding: 10px 14px !important; }
+      .gridjs-td { background: var(--card) !important; color: var(--foreground) !important; border: 1px solid var(--border) !important; padding: 10px 14px !important; font-size: 0.8125rem; }
+      .gridjs-tr:hover .gridjs-td { background: var(--muted) !important; }
+      .gridjs-footer { background: var(--card) !important; border: 1px solid var(--border) !important; border-top: none !important; box-shadow: none !important; }
+      .gridjs-pagination .gridjs-pages button { background: var(--card) !important; color: var(--foreground) !important; border: 1px solid var(--border) !important; }
+      .gridjs-pagination .gridjs-pages button.gridjs-currentPage { background: var(--primary) !important; color: #fff !important; border-color: var(--primary) !important; }
 
-      .loading-box{
-          background:#fff;
-          padding:26px 34px;
-          border-radius:14px;
-          box-shadow:0 12px 40px rgba(0,0,0,.18);
-          display:flex;
-          flex-direction:column;
-          align-items:center;
-          gap:14px;
-      }
+      /* Brand & Platform Logo Tokens */
+      .brand-logo-icon { width: 22px; height: 22px; aspect-ratio: 1 / 1; border-radius: 50% !important; object-fit: cover !important; flex-shrink: 0; vertical-align: middle; display: inline-block; }
+      .brand-logo-fallback { font-size: 15px; opacity: .7; flex-shrink: 0; display: inline-block; vertical-align: middle; }
+      .brand-with-logo { display: inline-flex; align-items: center; gap: 8px; vertical-align: middle; }
+      .platform-logo-icon { width: 16px; height: 16px; object-fit: contain; flex-shrink: 0; vertical-align: middle; display: inline-block; }
+      .platform-logo-fallback { font-size: 14px; opacity: .7; flex-shrink: 0; display: inline-block; vertical-align: middle; }
 
-      .loading-spinner{
-          width:46px;
-          height:46px;
-          border:4px solid #ececec;
-          border-top:4px solid #FF7A00;
-          border-radius:50%;
-          animation:spin .8s linear infinite;
+      /* Legacy loading overlay */
+      #loadingOverlay {
+        position: fixed; inset: 0; background: rgba(9, 9, 11, 0.35); z-index: 999999;
+        display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: opacity .18s;
       }
-
-      .loading-text{
-          font-weight:600;
-          color:#555;
-      }
-
-      @keyframes spin{
-          to{
-              transform:rotate(360deg);
-          }
-      }
-      /* ================= GRID.JS THEME ================= */
-      .gridjs-container {
-          color: var(--text-primary) !important;
-          font-family: inherit !important;
-      }
-      .gridjs-wrapper {
-          border-radius: var(--radius-sm) !important;
-          border: 1px solid var(--glass-border) !important;
-          box-shadow: none !important;
-          overflow-x: auto !important;
-      }
-      .gridjs-table {
-          background: var(--card-bg) !important;
-          border: none !important;
-      }
-      .gridjs-th {
-          background: var(--surface-muted) !important;
-          color: var(--text-muted) !important;
-          border: 1px solid var(--glass-border) !important;
-          font-weight: 700 !important;
-          text-transform: uppercase;
-          font-size: 0.75rem;
-          letter-spacing: 0.05em;
-          padding: 12px 16px !important;
-      }
-      .gridjs-td {
-          background: var(--card-bg) !important;
-          color: var(--text-primary) !important;
-          border: 1px solid var(--glass-border) !important;
-          padding: 12px 16px !important;
-          font-size: 0.85rem;
-      }
-      .gridjs-tr:nth-child(even) .gridjs-td {
-          background: var(--surface-muted) !important;
-      }
-      .gridjs-tr:hover .gridjs-td {
-          background: var(--glass-hover) !important;
-      }
-      .gridjs-search-input {
-          background: var(--card-bg) !important;
-          color: var(--text-primary) !important;
-          border: 1px solid var(--glass-border) !important;
-          border-radius: var(--radius-sm) !important;
-      }
-      .gridjs-search-input:focus {
-          border-color: var(--orange) !important;
-          box-shadow: 0 0 0 3px var(--orange-glow) !important;
-          outline: none !important;
-      }
-      .gridjs-footer {
-          background: var(--card-bg) !important;
-          border: 1px solid var(--glass-border) !important;
-          border-top: none !important;
-          border-radius: 0 0 var(--radius-sm) var(--radius-sm) !important;
-          box-shadow: none !important;
-      }
-      .gridjs-pagination .gridjs-pages button {
-          background: var(--card-bg) !important;
-          color: var(--text-primary) !important;
-          border: 1px solid var(--glass-border) !important;
-      }
-      .gridjs-pagination .gridjs-pages button:hover {
-          background: var(--glass-hover) !important;
-      }
-      .gridjs-pagination .gridjs-pages button[disabled] {
-          color: var(--text-faint) !important;
-          background: var(--surface-muted) !important;
-      }
-      .gridjs-pagination .gridjs-pages button.gridjs-currentPage {
-          background: var(--orange) !important;
-          color: #fff !important;
-          border-color: var(--orange) !important;
-      }
-
-      /* Scrollbars for Grid.js */
-      .gridjs-wrapper::-webkit-scrollbar {
-          width: 12px;
-          height: 12px;
-      }
-      .gridjs-wrapper::-webkit-scrollbar-thumb {
-          background: var(--text-faint);
-          border-radius: 6px;
-          border: 3px solid var(--surface-muted);
-      }
-      .gridjs-wrapper::-webkit-scrollbar-thumb:hover {
-          background: var(--text-muted);
-      }
-      .gridjs-wrapper::-webkit-scrollbar-track,
-      .gridjs-wrapper::-webkit-scrollbar-corner {
-          background: var(--surface-muted);
-          border-radius: 6px;
-      }
-
-      /* ── Brand & Platform Logo Global Tokens ── */
-      .brand-logo-icon {
-        width: 24px;
-        height: 24px;
-        aspect-ratio: 1 / 1;
-        border-radius: 50% !important;
-        object-fit: cover !important;
-        flex-shrink: 0;
-        vertical-align: middle;
-        display: inline-block;
-        background-color: transparent !important;
-        border: none !important;
-        box-shadow: none !important;
-      }
-
-      .brand-logo-fallback {
-        font-size: 16px;
-        opacity: .75;
-        flex-shrink: 0;
-        display: inline-block;
-        vertical-align: middle;
-      }
-
-      .brand-with-logo {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        vertical-align: middle;
-      }
-
-      .platform-logo-icon {
-        width: 18px;
-        height: 18px;
-        object-fit: contain;
-        flex-shrink: 0;
-        vertical-align: middle;
-        display: inline-block;
-      }
-
-      .platform-logo-fallback {
-        font-size: 14px;
-        opacity: .75;
-        flex-shrink: 0;
-        display: inline-block;
-        vertical-align: middle;
-      }
-
-      /* Dropdown brand options */
-      .bp2-dropdown-option .brand-logo-icon,
-      .bp2-dropdown-item .brand-logo-icon,
-      .pr-dropdown-option .brand-logo-icon {
-        width: 26px;
-        height: 26px;
-        margin-right: 8px;
-        flex-shrink: 0;
-      }
-
-      .bp2-dropdown-option .brand-logo-fallback,
-      .bp2-dropdown-item .brand-logo-fallback,
-      .pr-dropdown-option .brand-logo-fallback {
-        font-size: 18px;
-        margin-right: 8px;
-        flex-shrink: 0;
-      }
-
-      /* Select2 choices and options with brand logo */
-      .select2-container--default .select2-selection--multiple .select2-selection__choice .brand-logo-icon {
-        width: 20px;
-        height: 20px;
-        margin-right: 6px;
-        vertical-align: middle;
-      }
-
-      .select2-container--default .select2-results__option .brand-logo-icon {
-        width: 26px;
-        height: 26px;
-        margin-right: 10px;
-        vertical-align: middle;
-      }
+      #loadingOverlay.show { opacity: 1; visibility: visible; }
+      .loading-box { background: var(--card); border: 1px solid var(--border); padding: 20px 28px; border-radius: var(--radius-lg); display: flex; flex-direction: column; align-items: center; gap: 12px; }
+      .loading-spinner { width: 32px; height: 32px; border: 3px solid var(--border); border-top: 3px solid var(--primary); border-radius: 50%; animation: jcSpin .75s linear infinite; }
+      @keyframes jcSpin { to { transform: rotate(360deg); } }
     </style>
 
-    <script src="{% static 'js/brand_logos.js' %}"></script>
+    <script>
+      // Prevent theme & sidebar flash before first paint
+      (function () {
+        try {
+          var t = localStorage.getItem('jetcommerce-bi-theme') || 'light';
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script>
 
-    {% block extra_css %}
-    {% endblock %}
+    <script src="{% static 'js/brand_logos.js' %}"></script>
+    <script src="{% static 'js/i18n.js' %}?v=1"></script>
+
+    {% block extra_css %}{% endblock %}
 </head>
 
-<body class="layout-fixed sidebar-expand-lg sidebar-collapse sidebar-mini">
+<body>
+<script>
+  // Restore docked sidebar state immediately on body parse
+  (function () {
+    try {
+      if (window.innerWidth >= 992 && localStorage.getItem('jetcommerce-sidebar-collapsed') === '1') {
+        document.body.classList.add('jc-sidebar-collapsed');
+      }
+    } catch (e) {}
+  })();
+</script>
 
-<div class="app-wrapper">
-
-    {% include "partials/navbar.html" %}
+<div class="jc-shell">
     {% include "partials/sidebar.html" %}
+    <div class="jc-sidebar-backdrop" id="jcSidebarBackdrop" onclick="closeMobileSidebar()"></div>
 
-    <main class="app-main">
+    <div class="jc-main">
+        {% include "partials/navbar.html" %}
 
-        <div class="app-content">
+        <main class="jc-content">
+            {% block content %}{% endblock %}
+        </main>
 
-            <div class="container-fluid py-3">
-
-                {% block content %}
-                {% endblock %}
-
-            </div>
-
-        </div>
-
-    </main>
-
-    {% include "partials/footer.html" %}
-
+        {% include "partials/footer.html" %}
+    </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-chart-treemap"></script>
-
 <script src="{% static 'adminlte/dist/js/adminlte.min.js' %}"></script>
 
-<!--
-  ==========================================================================
-  UNIFIED THEME ENGINE (window.BITheme)
-  - Persists theme choice in localStorage, applies data-theme on <html>.
-  - Sets Chart.js *global defaults* for grid/tick/legend/tooltip colors, so
-    EVERY chart on EVERY page re-themes automatically without per-chart
-    code — as long as individual charts don't hardcode those colors.
-  - Dataset fill/line colors (bars, donut slices, etc.) still live in each
-    page's own script; pages can call `BITheme.getColors()` to grab the
-    current palette and re-apply it to their own chart instances on
-    'bithemechange' if they want dataset colors to shift too.
-  ==========================================================================
--->
+<!-- Unified Theme & Sidebar Engine (window.BITheme + window.toggleSidebar) -->
 <script>
 (function () {
   const THEME_KEY = 'jetcommerce-bi-theme';
+  const SIDEBAR_KEY = 'jetcommerce-sidebar-collapsed';
 
   function getStoredTheme() {
-    return localStorage.getItem(THEME_KEY) || 'light';
-  }
-
-  function initSpreadsheets(){
-      document.addEventListener("bithemechange", function () {
-      if (hotInstance) {
-          hotInstance.render();
-      }
-
-      if (periodHotInstance) {
-          periodHotInstance.render();
-      }
-  });
-
+    try { return localStorage.getItem(THEME_KEY) || 'light'; } catch (e) { return 'light'; }
   }
 
   function getThemeChartColors(theme) {
     const dark = theme === 'dark';
     return {
-      text:          dark ? '#94A3B8' : '#475569',
-      textMuted:     dark ? '#64748B' : '#64748B',
-      grid:          dark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)',
-      tooltipBg:     dark ? '#111622' : '#FFFFFF',
-      tooltipBorder: dark ? 'rgba(255,255,255,0.12)' : '#E2E8F0',
-      tooltipTitle:  dark ? '#94A3B8' : '#64748B',
-      tooltipBody:   dark ? '#F1F5F9' : '#1E293B',
-      accent:        '#FF7A00',
-      accentBright:  '#FF9500',
-      accent2:       dark ? '#38BDF8' : '#FF9500',
-      accent3:       dark ? '#A855F7' : '#FF5500',
-      good:          '#10B981',
-      warn:          '#F59E0B',
-      bad:           '#F43F5E',
-      donutBorder:   dark ? '#111622' : '#FFFFFF',
+      text:          dark ? '#A1A1AA' : '#52525B',
+      textMuted:     dark ? '#71717A' : '#71717A',
+      grid:          dark ? 'rgba(255,255,255,0.06)' : 'rgba(9,9,11,0.06)',
+      tooltipBg:     dark ? '#18181B' : '#FFFFFF',
+      tooltipBorder: dark ? '#27272A' : '#E4E4E7',
+      tooltipTitle:  dark ? '#A1A1AA' : '#71717A',
+      tooltipBody:   dark ? '#FAFAFA' : '#09090B',
+      accent:        '#FF6B00',
+      accentBright:  dark ? '#FF8124' : '#E55E00',
+      accent2:       dark ? '#38BDF8' : '#0284C7',
+      accent3:       dark ? '#A1A1AA' : '#3F3F46',
+      good:          dark ? '#10B981' : '#059669',
+      warn:          dark ? '#F59E0B' : '#D97706',
+      bad:           dark ? '#F43F5E' : '#DC2626',
+      donutBorder:   dark ? '#111113' : '#FFFFFF',
       palette:       dark
-        ? ['#FF7A00', '#38BDF8', '#F59E0B', '#A855F7', '#10B981', '#F43F5E', '#94A3B8']
-        : ['#FF7A00', '#FF9500', '#38BDF8', '#10B981', '#A855F7', '#F43F5E', '#D96500'],
+        ? ['#FF6B00', '#E4E4E7', '#38BDF8', '#10B981', '#F59E0B', '#A1A1AA', '#71717A']
+        : ['#FF6B00', '#18181B', '#0284C7', '#059669', '#D97706', '#71717A', '#A1A1AA'],
     };
   }
 
@@ -843,14 +262,14 @@
     const c = getThemeChartColors(theme);
     Chart.defaults.color = c.text;
     Chart.defaults.borderColor = c.grid;
-    Chart.defaults.font.family = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+    Chart.defaults.font.family = "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
     Chart.defaults.plugins.tooltip.backgroundColor = c.tooltipBg;
     Chart.defaults.plugins.tooltip.borderColor = c.tooltipBorder;
     Chart.defaults.plugins.tooltip.borderWidth = 1;
     Chart.defaults.plugins.tooltip.titleColor = c.tooltipTitle;
     Chart.defaults.plugins.tooltip.bodyColor = c.tooltipBody;
     Chart.defaults.plugins.tooltip.padding = 10;
-    Chart.defaults.plugins.tooltip.cornerRadius = 6;
+    Chart.defaults.plugins.tooltip.cornerRadius = 8;
     Chart.defaults.plugins.legend.labels.color = c.text;
     Chart.defaults.scale.grid.color = c.grid;
     Chart.defaults.scale.ticks.color = c.textMuted;
@@ -859,8 +278,15 @@
   function refreshAllCharts() {
     if (typeof Chart === 'undefined' || !Chart.instances) return;
     Object.values(Chart.instances).forEach((chart) => {
-      try { chart.update(); } catch (e) { /* chart mid-destroy, ignore */ }
+      try { chart.update(); } catch (e) {}
     });
+  }
+
+  function syncThemeIcons(theme) {
+    const icon = document.getElementById('themeToggleIcon');
+    if (icon) {
+      icon.className = theme === 'dark' ? 'bi bi-sun' : 'bi bi-moon';
+    }
   }
 
   window.BITheme = {
@@ -870,34 +296,41 @@
     apply: function (theme, opts) {
       opts = opts || {};
       document.documentElement.setAttribute('data-theme', theme);
-      localStorage.setItem(THEME_KEY, theme);
+      try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
       window.BITheme.current = theme;
       applyChartDefaults(theme);
+      syncThemeIcons(theme);
       document.dispatchEvent(new CustomEvent('bithemechange', { detail: { theme, colors: getThemeChartColors(theme) } }));
       if (!opts.skipChartRefresh) refreshAllCharts();
-      const icon = document.getElementById('themeToggleIcon');
-      const label = document.getElementById('themeToggleLabel');
-      if (icon) {
-        icon.className = theme === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
-        icon.style.color = theme === 'dark' ? '#F59E0B' : '#64748B';
-      }
-      if (label) label.textContent = theme === 'dark' ? 'Light Mode' : 'Dark Mode';
     },
     toggle: function () {
       window.BITheme.apply(window.BITheme.current === 'dark' ? 'light' : 'dark');
     },
   };
 
-  // Apply saved theme immediately (attribute + Chart.defaults) before any
-  // page script runs `new Chart(...)`, so charts are born with correct
-  // colors and never flash the wrong theme.
+  window.toggleSidebar = function () {
+    if (window.innerWidth < 992) {
+      document.body.classList.toggle('jc-sidebar-mobile-open');
+    } else {
+      const collapsed = document.body.classList.toggle('jc-sidebar-collapsed');
+      try { localStorage.setItem(SIDEBAR_KEY, collapsed ? '1' : '0'); } catch (e) {}
+      setTimeout(() => window.dispatchEvent(new Event('resize')), 200);
+    }
+  };
+
+  window.closeMobileSidebar = function () {
+    document.body.classList.remove('jc-sidebar-mobile-open');
+  };
+
   document.documentElement.setAttribute('data-theme', getStoredTheme());
   applyChartDefaults(getStoredTheme());
+  document.addEventListener('DOMContentLoaded', function () {
+    syncThemeIcons(window.BITheme.current);
+  });
 })();
 </script>
 
-{% block extra_js %}
-{% endblock %}
+{% block extra_js %}{% endblock %}
 
 {% include "partials/profile_modal.html" %}
 

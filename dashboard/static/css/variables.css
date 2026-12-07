@@ -1,0 +1,219 @@
+/* ==========================================================================
+   JETCOMMERCE DESIGN TOKENS — shadcn/ui (radix-nova) + Simplified Signal Orange
+   Single source of truth for Light & Dark modes.
+   Includes backward-compatible aliases for legacy variables so un-migrated
+   pages continue rendering cleanly during phased rollout.
+   ========================================================================== */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Core Neutral Surfaces (Zinc-based, clean & calm) */
+  --background:            #FAFAFA;
+  --foreground:            #09090B;
+  --card:                  #FFFFFF;
+  --card-foreground:       #09090B;
+  --popover:               #FFFFFF;
+  --popover-foreground:    #09090B;
+
+  /* Secondary / Muted Layers */
+  --secondary:             #F4F4F5;
+  --secondary-foreground:  #18181B;
+  --muted:                 #F4F4F5;
+  --muted-foreground:      #71717A;
+  --accent:                #F4F4F5;
+  --accent-foreground:     #18181B;
+
+  /* Sidebar Surface (slightly tinted neutral rail) */
+  --sidebar:               #FFFFFF;
+  --sidebar-foreground:    #3F3F46;
+  --sidebar-muted:         #71717A;
+  --sidebar-accent:        #F4F4F5;
+  --sidebar-accent-fg:     #09090B;
+  --sidebar-border:        #E4E4E7;
+  --sidebar-width:         248px;
+  --sidebar-width-icon:    64px;
+
+  /* Primary Accent — Simplified Jetcommerce Signal Orange */
+  --primary:               #FF6B00;
+  --primary-hover:         #E55E00;
+  --primary-foreground:    #FFFFFF;
+  --primary-subtle:        rgba(255, 107, 0, 0.08);
+  --primary-subtle-border: rgba(255, 107, 0, 0.24);
+
+  /* Borders, Inputs & Focus Ring */
+  --border:                #E4E4E7;
+  --border-strong:         #D4D4D8;
+  --input:                 #E4E4E7;
+  --ring:                  rgba(255, 107, 0, 0.35);
+
+  /* Restrained Semantic Status Tokens (used strictly for deltas & alerts) */
+  --positive:              #059669;
+  --positive-bg:           rgba(5, 150, 105, 0.09);
+  --positive-border:       rgba(5, 150, 105, 0.22);
+  --warning:               #D97706;
+  --warning-bg:            rgba(217, 119, 6, 0.09);
+  --warning-border:        rgba(217, 119, 6, 0.24);
+  --destructive:           #DC2626;
+  --destructive-bg:        rgba(220, 38, 38, 0.08);
+  --destructive-border:    rgba(220, 38, 38, 0.22);
+  --info:                  #0284C7;
+  --info-bg:               rgba(2, 132, 199, 0.08);
+
+  /* Selective Data-Series Palette (restrained, high-legibility) */
+  --chart-1:               #FF6B00;
+  --chart-2:               #18181B;
+  --chart-3:               #0284C7;
+  --chart-4:               #059669;
+  --chart-5:               #71717A;
+
+  /* Radius & Elevation (shadcn radix-nova: 1px ring/border, minimal shadow) */
+  --radius-xs:             6px;
+  --radius-sm:             8px;
+  --radius-md:             10px;
+  --radius-lg:             12px;
+  --shadow-xs:             0 1px 2px rgba(9, 9, 11, 0.04);
+  --shadow-popover:        0 10px 25px -5px rgba(9, 9, 11, 0.10), 0 4px 10px -6px rgba(9, 9, 11, 0.06);
+
+  /* Typography */
+  --font-sans:             'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono:             'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* ── Backward-Compatible Aliases for Un-migrated Pages ── */
+  --bg-page:               var(--background);
+  --card-bg:               var(--card);
+  --glass-hover:           var(--muted);
+  --glass-border:          var(--border);
+  --glass-border-h:        var(--primary-subtle-border);
+  --orange:                var(--primary);
+  --orange-bright:         var(--primary-hover);
+  --orange-dim:            var(--primary-subtle);
+  --orange-glow:           rgba(255, 107, 0, 0.16);
+  --orange-deep:           #CC4E00;
+  --orange-light:          #FF9248;
+  --accent-2:              var(--info);
+  --accent-2-light:        #38BDF8;
+  --accent-3:              #6D28D9;
+  --accent-3-light:        #A78BFA;
+  --text-primary:          var(--foreground);
+  --text-main:             var(--foreground);
+  --text-sub:              #3F3F46;
+  --text-muted:            var(--muted-foreground);
+  --text-faint:            #A1A1AA;
+  --success:               var(--positive);
+  --success-bg:            var(--positive-bg);
+  --danger:                var(--destructive);
+  --danger-bg:             var(--destructive-bg);
+  --warn:                  var(--warning);
+  --warn-bg:               var(--warning-bg);
+  --surface-muted:         var(--muted);
+  --surface-muted-hover:   #E4E4E7;
+  --radius:                var(--radius-lg);
+  --shadow-sm:             var(--shadow-xs);
+  --shadow-md:             var(--shadow-popover);
+  --page-bg-gradient:      var(--background);
+  --app-scroll-track:      transparent;
+  --app-scroll-thumb:      rgba(113, 113, 122, 0.28);
+  --app-scroll-thumb-hover:rgba(113, 113, 122, 0.50);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Core Neutral Surfaces (Carbon Zinc — clean, crisp, zero neon wash) */
+  --background:            #09090B;
+  --foreground:            #FAFAFA;
+  --card:                  #111113;
+  --card-foreground:       #FAFAFA;
+  --popover:               #18181B;
+  --popover-foreground:    #FAFAFA;
+
+  /* Secondary / Muted Layers */
+  --secondary:             #18181B;
+  --secondary-foreground:  #F4F4F5;
+  --muted:                 #18181B;
+  --muted-foreground:      #A1A1AA;
+  --accent:                #1F1F23;
+  --accent-foreground:     #FAFAFA;
+
+  /* Sidebar Surface */
+  --sidebar:               #0C0C0E;
+  --sidebar-foreground:    #D4D4D8;
+  --sidebar-muted:         #71717A;
+  --sidebar-accent:        #18181B;
+  --sidebar-accent-fg:     #FAFAFA;
+  --sidebar-border:        #27272A;
+
+  /* Primary Accent — Simplified Jetcommerce Signal Orange */
+  --primary:               #FF6B00;
+  --primary-hover:         #FF8124;
+  --primary-foreground:    #FFFFFF;
+  --primary-subtle:        rgba(255, 107, 0, 0.12);
+  --primary-subtle-border: rgba(255, 107, 0, 0.34);
+
+  /* Borders, Inputs & Focus Ring */
+  --border:                #27272A;
+  --border-strong:         #3F3F46;
+  --input:                 #27272A;
+  --ring:                  rgba(255, 107, 0, 0.45);
+
+  /* Restrained Semantic Status Tokens */
+  --positive:              #10B981;
+  --positive-bg:           rgba(16, 185, 129, 0.12);
+  --positive-border:       rgba(16, 185, 129, 0.28);
+  --warning:               #F59E0B;
+  --warning-bg:            rgba(245, 158, 11, 0.12);
+  --warning-border:        rgba(245, 158, 11, 0.28);
+  --destructive:           #F43F5E;
+  --destructive-bg:        rgba(244, 63, 94, 0.12);
+  --destructive-border:    rgba(244, 63, 94, 0.28);
+  --info:                  #38BDF8;
+  --info-bg:               rgba(56, 189, 248, 0.12);
+
+  /* Selective Data-Series Palette */
+  --chart-1:               #FF6B00;
+  --chart-2:               #E4E4E7;
+  --chart-3:               #38BDF8;
+  --chart-4:               #10B981;
+  --chart-5:               #A1A1AA;
+
+  --shadow-xs:             0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-popover:        0 14px 32px -6px rgba(0, 0, 0, 0.60), 0 4px 10px -4px rgba(0, 0, 0, 0.40);
+
+  /* ── Backward-Compatible Aliases ── */
+  --bg-page:               var(--background);
+  --card-bg:               var(--card);
+  --glass-hover:           var(--accent);
+  --glass-border:          var(--border);
+  --glass-border-h:        var(--primary-subtle-border);
+  --orange:                var(--primary);
+  --orange-bright:         var(--primary-hover);
+  --orange-dim:            var(--primary-subtle);
+  --orange-glow:           rgba(255, 107, 0, 0.24);
+  --orange-deep:           #EA580C;
+  --orange-light:          #FDBA74;
+  --accent-2:              var(--info);
+  --accent-2-light:        #7DD3FC;
+  --accent-3:              #A855F7;
+  --accent-3-light:        #C084FC;
+  --text-primary:          var(--foreground);
+  --text-main:             var(--foreground);
+  --text-sub:              #D4D4D8;
+  --text-muted:            var(--muted-foreground);
+  --text-faint:            #71717A;
+  --success:               var(--positive);
+  --success-bg:            var(--positive-bg);
+  --danger:                var(--destructive);
+  --danger-bg:             var(--destructive-bg);
+  --warn:                  var(--warning);
+  --warn-bg:               var(--warning-bg);
+  --surface-muted:         var(--muted);
+  --surface-muted-hover:   #27272A;
+  --shadow-sm:             var(--shadow-xs);
+  --shadow-md:             var(--shadow-popover);
+  --page-bg-gradient:      var(--background);
+  --app-scroll-track:      transparent;
+  --app-scroll-thumb:      rgba(161, 161, 170, 0.24);
+  --app-scroll-thumb-hover:rgba(161, 161, 170, 0.44);
+}

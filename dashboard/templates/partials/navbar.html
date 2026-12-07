@@ -1,127 +1,59 @@
-<style>
-.app-header {
-  position: sticky;
-  top: 0;
-  z-index: 1030;
-}
+<header class="jc-navbar">
+  <div class="jc-navbar-left">
+    <button type="button" class="ui-btn ui-btn-ghost ui-btn-icon" onclick="toggleSidebar()" aria-label="Toggle sidebar" title="Toggle sidebar">
+      <i class="bi bi-layout-sidebar-inset" style="font-size: 1rem;"></i>
+    </button>
+    <span class="jc-navbar-sep" aria-hidden="true"></span>
 
-.app-header.navbar {
-  background: var(--card-bg) !important;
-  border-bottom: 1px solid var(--glass-border) !important;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  transition: background .2s, border-color .2s;
-  height: 56px;
-  padding: 0 16px;
-}
+    <nav class="jc-breadcrumb" aria-label="Breadcrumb">
+      {% if "/livestream" in request.path %}
+        <span class="jc-breadcrumb-section" data-i18n="nav.group.social">Social Commerce</span>
+        <span class="jc-breadcrumb-slash">/</span>
+        <h1 class="jc-navbar-title" id="navbarPageHeading" data-i18n="nav.livestream">Livestream Performance</h1>
+      {% elif "/data_management/target_management" in request.path %}
+        <span class="jc-breadcrumb-section" data-i18n="nav.group.data">Data Management</span>
+        <span class="jc-breadcrumb-slash">/</span>
+        <h1 class="jc-navbar-title" id="navbarPageHeading" data-i18n="nav.target_management">Target Management</h1>
+      {% elif "/data_management" in request.path %}
+        <span class="jc-breadcrumb-section" data-i18n="nav.group.data">Data Management</span>
+        <span class="jc-breadcrumb-slash">/</span>
+        <h1 class="jc-navbar-title" id="navbarPageHeading" data-i18n="nav.product_mapping">Product Mapping</h1>
+      {% elif "/double_date" in request.path %}
+        <span class="jc-breadcrumb-section" data-i18n="nav.group.brand">Brand Performance</span>
+        <span class="jc-breadcrumb-slash">/</span>
+        <h1 class="jc-navbar-title" id="navbarPageHeading" data-i18n="nav.double_date">Double Date Leaderboard</h1>
+      {% elif "/order_mart" in request.path %}
+        <span class="jc-breadcrumb-section" data-i18n="nav.group.brand">Brand Performance</span>
+        <span class="jc-breadcrumb-slash">/</span>
+        <h1 class="jc-navbar-title" id="navbarPageHeading" data-i18n="nav.periodic">Periodic Reports</h1>
+      {% elif "/brand_performance_v2/analytics" in request.path %}
+        <span class="jc-breadcrumb-section" data-i18n="nav.group.brand">Brand Performance</span>
+        <span class="jc-breadcrumb-slash">/</span>
+        <h1 class="jc-navbar-title" id="navbarPageHeading" data-i18n="bp2.tab.analytics">Analytics</h1>
+      {% else %}
+        <span class="jc-breadcrumb-section" data-i18n="nav.group.brand">Brand Performance</span>
+        <span class="jc-breadcrumb-slash">/</span>
+        <h1 class="jc-navbar-title" id="navbarPageHeading" data-i18n="nav.sales">Sales Dashboard</h1>
+      {% endif %}
+    </nav>
+  </div>
 
-.navbar-left-group {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.sidebar-toggle {
-  font-size: 1.15rem;
-  color: var(--text-muted) !important;
-  line-height: 1;
-  text-decoration: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  transition: all .18s;
-  cursor: pointer;
-}
-.sidebar-toggle:hover {
-  color: var(--orange) !important;
-  background: var(--glass-hover);
-}
-
-.navbar-page-title {
-  font-size: 1.08rem;
-  font-weight: 700;
-  color: var(--text-primary) !important;
-  letter-spacing: -.25px;
-  line-height: 1.2;
-  margin: 0;
-}
-
-.navbar-action-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  border: 1px solid var(--glass-border);
-  background: var(--surface-muted);
-  color: var(--text-muted);
-  font-size: 0.88rem;
-  cursor: pointer;
-  transition: all .18s ease;
-}
-.navbar-action-btn:hover {
-  color: var(--orange);
-  border-color: var(--orange);
-  background: var(--orange-dim);
-  transform: translateY(-1px);
-}
-
-#themeToggleIcon {
-  font-size: 0.65rem;
-  line-height: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: color 0.2s ease, transform 0.2s ease;
-}
-</style>
-
-<nav class="app-header navbar navbar-expand">
-    <div class="container-fluid px-1">
-
-        <div class="navbar-left-group">
-            <a class="sidebar-toggle" data-lte-toggle="sidebar" href="#" role="button" aria-label="Toggle navigation">☰</a>
-            <h1 class="navbar-page-title" id="navbarPageHeading">
-                {% if "/brand_performance_v2/analytics" in request.path %}
-                    Performance &amp; SKU Analytics
-                {% elif "/brand_performance_v2" in request.path %}
-                    Brand &amp; Platform Performance
-                {% elif "/data_management/target_management" in request.path %}
-                    Target Management
-                {% elif "/data_management" in request.path %}
-                    Product Category Mapping
-                {% elif "/order_mart" in request.path %}
-                    Periodic Reports
-                {% else %}
-                    Sales Dashboard
-                {% endif %}
-            </h1>
-        </div>
-
-        <ul class="navbar-nav ms-auto align-items-center" style="gap: 8px;">
-            <li class="nav-item">
-                <button type="button" class="navbar-action-btn" id="btnFullscreenToggle" title="Toggle Fullscreen" onclick="toggleDashboardFullscreen()">
-                    <i id="fullscreenIcon" class="bi bi-arrows-fullscreen"></i>
-                </button>
-            </li>
-            <li class="nav-item">
-                <label class="theme-switch" title="Toggle theme">
-                    <input type="checkbox" id="themeSwitchInput" onchange="BITheme.toggle()">
-                    <span class="theme-switch-track">
-                        <span class="theme-switch-thumb">
-                            <i id="themeToggleIcon" class="bi bi-moon-stars-fill" style="color: #64748B;"></i>
-                        </span>
-                    </span>
-                </label>
-            </li>
-        </ul>
-
+  <div class="jc-navbar-right">
+    <!-- Bilingual EN / ID Toggle -->
+    <div class="jc-lang-toggle" role="group" aria-label="Language switcher">
+      <button type="button" class="jc-lang-btn active" data-lang-choice="en" onclick="BII18n.apply('en')">EN</button>
+      <button type="button" class="jc-lang-btn" data-lang-choice="id" onclick="BII18n.apply('id')">ID</button>
     </div>
-</nav>
+
+    <button type="button" class="ui-btn ui-btn-outline ui-btn-icon" id="btnFullscreenToggle" title="Toggle Fullscreen" aria-label="Toggle Fullscreen" onclick="toggleDashboardFullscreen()">
+      <i id="fullscreenIcon" class="bi bi-arrows-fullscreen" style="font-size: 0.85rem;"></i>
+    </button>
+
+    <button type="button" class="ui-btn ui-btn-outline ui-btn-icon" id="btnThemeToggle" title="Toggle Light/Dark Theme" aria-label="Toggle Light/Dark Theme" onclick="BITheme.toggle()">
+      <i id="themeToggleIcon" class="bi bi-moon" style="font-size: 0.9rem;"></i>
+    </button>
+  </div>
+</header>
 
 <script>
   function toggleDashboardFullscreen() {
@@ -129,11 +61,11 @@
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen().then(() => {
         if (icon) icon.className = 'bi bi-fullscreen-exit';
-      }).catch(err => console.log('Fullscreen request error:', err));
+      }).catch(() => {});
     } else {
       document.exitFullscreen().then(() => {
         if (icon) icon.className = 'bi bi-arrows-fullscreen';
-      }).catch(err => console.log('Fullscreen exit error:', err));
+      }).catch(() => {});
     }
   }
 
@@ -141,19 +73,6 @@
     const icon = document.getElementById('fullscreenIcon');
     if (icon) {
       icon.className = document.fullscreenElement ? 'bi bi-fullscreen-exit' : 'bi bi-arrows-fullscreen';
-    }
-  });
-
-  document.addEventListener('DOMContentLoaded', function () {
-    if (window.BITheme) {
-      const icon = document.getElementById('themeToggleIcon');
-      const input = document.getElementById('themeSwitchInput');
-      const dark = BITheme.current === 'dark';
-      if (icon) {
-        icon.className = dark ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
-        icon.style.color = dark ? '#F59E0B' : '#64748B';
-      }
-      if (input) input.checked = dark;
     }
   });
 </script>

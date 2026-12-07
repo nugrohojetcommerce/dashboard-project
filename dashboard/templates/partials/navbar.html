@@ -1,15 +1,27 @@
 <header class="jc-navbar">
   <div class="jc-navbar-left">
-    <button type="button" class="ui-btn ui-btn-ghost ui-btn-icon" onclick="toggleSidebar()" aria-label="Toggle sidebar" title="Toggle sidebar">
+    <button type="button" class="ui-btn ui-btn-ghost ui-btn-icon" id="btnSidebarToggle" onclick="toggleSidebar()" aria-label="Toggle sidebar" aria-expanded="true" title="Toggle sidebar">
       <i class="bi bi-layout-sidebar-inset" style="font-size: 1rem;"></i>
     </button>
     <span class="jc-navbar-sep" aria-hidden="true"></span>
 
     <nav class="jc-breadcrumb" aria-label="Breadcrumb">
-      {% if "/livestream" in request.path %}
+      {% if "/profile/password" in request.path %}
+        <span class="jc-breadcrumb-section" data-i18n="nav.group.account">Account</span>
+        <span class="jc-breadcrumb-slash">/</span>
+        <h1 class="jc-navbar-title" id="navbarPageHeading" data-i18n="nav.change_password">Change Password</h1>
+      {% elif "/profile" in request.path %}
+        <span class="jc-breadcrumb-section" data-i18n="nav.group.account">Account</span>
+        <span class="jc-breadcrumb-slash">/</span>
+        <h1 class="jc-navbar-title" id="navbarPageHeading" data-i18n="nav.profile">Profile</h1>
+      {% elif "/livestream" in request.path %}
         <span class="jc-breadcrumb-section" data-i18n="nav.group.social">Social Commerce</span>
         <span class="jc-breadcrumb-slash">/</span>
         <h1 class="jc-navbar-title" id="navbarPageHeading" data-i18n="nav.livestream">Livestream Performance</h1>
+      {% elif "/short_video_performance" in request.path %}
+        <span class="jc-breadcrumb-section" data-i18n="nav.group.social">Social Commerce</span>
+        <span class="jc-breadcrumb-slash">/</span>
+        <h1 class="jc-navbar-title" id="navbarPageHeading" data-i18n="nav.short_video">Short Video Performance</h1>
       {% elif "/data_management/target_management" in request.path %}
         <span class="jc-breadcrumb-section" data-i18n="nav.group.data">Data Management</span>
         <span class="jc-breadcrumb-slash">/</span>
@@ -45,11 +57,17 @@
       <button type="button" class="jc-lang-btn" data-lang-choice="id" onclick="BII18n.apply('id')">ID</button>
     </div>
 
-    <button type="button" class="ui-btn ui-btn-outline ui-btn-icon" id="btnFullscreenToggle" title="Toggle Fullscreen" aria-label="Toggle Fullscreen" onclick="toggleDashboardFullscreen()">
-      <i id="fullscreenIcon" class="bi bi-arrows-fullscreen" style="font-size: 0.85rem;"></i>
+    <button type="button" class="ui-btn ui-btn-outline ui-btn-icon" id="btnGlossaryToggle" data-i18n-title="navbar.glossary" title="Metric Glossary" aria-label="Metric Glossary" onclick="openMetricGlossary()">
+      <i class="bi bi-question-circle" style="font-size: 0.9rem;"></i>
     </button>
 
-    <button type="button" class="ui-btn ui-btn-outline ui-btn-icon" id="btnThemeToggle" title="Toggle Light/Dark Theme" aria-label="Toggle Light/Dark Theme" onclick="BITheme.toggle()">
+    {% if "/double_date" not in request.path %}
+    <button type="button" class="ui-btn ui-btn-outline ui-btn-icon" id="btnFullscreenToggle" data-i18n-title="navbar.fullscreen" title="Toggle Fullscreen" aria-label="Toggle Fullscreen" onclick="toggleDashboardFullscreen()">
+      <i id="fullscreenIcon" class="bi bi-arrows-fullscreen" style="font-size: 0.85rem;"></i>
+    </button>
+    {% endif %}
+
+    <button type="button" class="ui-btn ui-btn-outline ui-btn-icon" id="btnThemeToggle" data-i18n-title="navbar.theme" title="Toggle Light/Dark Theme" aria-label="Toggle Light/Dark Theme" onclick="BITheme.toggle()">
       <i id="themeToggleIcon" class="bi bi-moon" style="font-size: 0.9rem;"></i>
     </button>
   </div>

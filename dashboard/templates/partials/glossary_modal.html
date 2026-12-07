@@ -1,0 +1,54 @@
+<!-- Bilingual BI Metric Glossary Drawer -->
+<div class="jc-confirm-backdrop" id="jcGlossaryBackdrop" onclick="if (event.target === this) closeMetricGlossary()" aria-hidden="true">
+  <div class="jc-confirm-dialog jc-glossary-dialog" role="dialog" aria-modal="true" aria-labelledby="jcGlossaryTitle">
+    <div class="jc-confirm-header jc-modal-orange-head">
+      <div>
+        <h3 id="jcGlossaryTitle" data-i18n="glossary.title">BI Metric Glossary</h3>
+        <p class="jc-confirm-sub" data-i18n="glossary.subtitle">Standard definitions across Sales, Livestream, Short Video, and Target modules</p>
+      </div>
+      <button type="button" class="ui-btn ui-btn-ghost ui-btn-icon-sm" onclick="closeMetricGlossary()" aria-label="Close glossary">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+    <div class="jc-glossary-body">
+      <div class="jc-glossary-grid">
+        <div class="jc-glossary-item">
+          <div class="jc-glossary-term">NMV <span>Net Merchandise Value</span></div>
+          <p data-i18n="glossary.nmv">Net sales revenue after cancellations, returns, and seller discounts.</p>
+        </div>
+        <div class="jc-glossary-item">
+          <div class="jc-glossary-term">GMV <span>Gross Merchandise Value</span></div>
+          <p data-i18n="glossary.gmv">Total gross transaction value before cancellations and order leakage.</p>
+        </div>
+        <div class="jc-glossary-item">
+          <div class="jc-glossary-term">AOV &amp; ASP</div>
+          <p data-i18n="glossary.aov_asp">AOV = NMV ÷ Net Orders. ASP = NMV ÷ Net Quantity Sold.</p>
+        </div>
+        <div class="jc-glossary-item">
+          <div class="jc-glossary-term">ABS <span>Average Basket Size</span></div>
+          <p data-i18n="glossary.abs">Average number of units purchased per order (Net Qty ÷ Net Orders).</p>
+        </div>
+        <div class="jc-glossary-item">
+          <div class="jc-glossary-term">CVR / CR <span>Conversion Rate</span></div>
+          <p data-i18n="glossary.cvr">Percentage of store visitors who complete an order (Orders ÷ Visitors × 100%).</p>
+        </div>
+        <div class="jc-glossary-item">
+          <div class="jc-glossary-term">GPM <span>GMV per Mille</span></div>
+          <p data-i18n="glossary.gpm">Live or Short Video GMV generated per 1,000 views (GMV ÷ Views × 1,000).</p>
+        </div>
+        <div class="jc-glossary-item">
+          <div class="jc-glossary-term">CTR &amp; CTOR</div>
+          <p data-i18n="glossary.ctr_ctor">CTR = Product Clicks ÷ Views. CTOR = Orders ÷ Product Clicks (closing efficiency).</p>
+        </div>
+        <div class="jc-glossary-item">
+          <div class="jc-glossary-term">BAU / DD / Payday</div>
+          <p data-i18n="glossary.bau_dd">BAU = regular days; DD = Double Date campaigns (e.g. 11.11); Payday = month-end spike (25th+).</p>
+        </div>
+      </div>
+    </div>
+    <div class="jc-confirm-footer">
+      <span class="jc-glossary-hint" data-i18n="glossary.shortcut_hint">Tip: Press / anywhere to focus page search, or Esc to close dialogs.</span>
+      <button type="button" class="ui-btn ui-btn-primary" onclick="closeMetricGlossary()" data-i18n="common.close">Close</button>
+    </div>
+  </div>
+</div>

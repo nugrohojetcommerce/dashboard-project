@@ -1,0 +1,296 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Short Video Performance — Periodic Analytics & Creators{% endblock %}
+
+{% block extra_css %}
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+<link rel="stylesheet" href="{% static 'short_video_performance/css/short_video.css' %}?v=5">
+{% endblock %}
+
+{% block content %}
+<div class="svp" id="svpApp"
+     data-page="analytics"
+     data-api-analytics="{% url 'short_video_performance_analytics_api' %}"
+     data-api-creators="{% url 'short_video_performance_creators_api' %}"
+     data-dimension="{{ dimension }}"
+     data-latest-date="{{ latest_date }}"
+     data-min-date="{{ min_date }}">
+
+  {% include "short_video_performance/partials/_topbar.html" %}
+
+  <!-- Periodic Filter Bar -->
+  <div class="svp-filter-bar">
+    <div class="svp-filter-group">
+      <label class="svp-filter-label">Quick Presets</label>
+      <div class="svp-presets" id="svpPresets">
+        <button type="button" class="svp-preset-btn" data-preset="7d">7D</button>
+        <button type="button" class="svp-preset-btn" data-preset="14d">14D</button>
+        <button type="button" class="svp-preset-btn" data-preset="30d">30D</button>
+        <button type="button" class="svp-preset-btn active" data-preset="mtd">MTD</button>
+        <button type="button" class="svp-preset-btn" data-preset="last_month">Last Month</button>
+      </div>
+    </div>
+
+    <div class="svp-filter-group">
+      <label class="svp-filter-label" for="svpStartDate">Start Date</label>
+      <input type="date" id="svpStartDate" class="svp-input" value="{{ start_date }}" min="{{ min_date }}" max="{{ latest_date }}">
+    </div>
+
+    <div class="svp-filter-group">
+      <label class="svp-filter-label" for="svpEndDate">End Date</label>
+      <input type="date" id="svpEndDate" class="svp-input" value="{{ end_date }}" min="{{ min_date }}" max="{{ latest_date }}">
+    </div>
+
+    <!-- Brand Multi-Select -->
+    <div class="svp-filter-group" id="svpBrandFilterWrap" {% if dimension == 'brand_group' %}style="display:none"{% endif %}>
+      <label class="svp-filter-label">Brand</label>
+      <div class="svp-ms" data-ms="brand">
+        <button type="button" class="svp-ms-trigger">
+          <span class="svp-ms-trigger-text">All Brands</span>
+          <i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="svp-ms-panel">
+          <div class="svp-ms-search"><input type="text" placeholder="Search brand..."></div>
+          <div class="svp-ms-list">
+            {% for b in brands %}
+            <label class="svp-ms-item">
+              <input type="checkbox" value="{{ b }}" {% if b in selected_brands %}checked{% endif %}>
+              <span>{{ b }}</span>
+            </label>
+            {% endfor %}
+          </div>
+          <div class="svp-ms-footer">
+            <button type="button" data-ms-action="all">Select All</button>
+            <button type="button" data-ms-action="clear">Clear</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Brand Group Multi-Select -->
+    <div class="svp-filter-group" id="svpBrandGroupFilterWrap" {% if dimension != 'brand_group' %}style="display:none"{% endif %}>
+      <label class="svp-filter-label">Brand Group</label>
+      <div class="svp-ms" data-ms="brand_group">
+        <button type="button" class="svp-ms-trigger">
+          <span class="svp-ms-trigger-text">All Brand Groups</span>
+          <i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="svp-ms-panel">
+          <div class="svp-ms-search"><input type="text" placeholder="Search brand group..."></div>
+          <div class="svp-ms-list">
+            {% for g in brand_groups %}
+            <label class="svp-ms-item">
+              <input type="checkbox" value="{{ g }}" {% if g in selected_brand_groups %}checked{% endif %}>
+              <span>{{ g|title }}</span>
+            </label>
+            {% endfor %}
+          </div>
+          <div class="svp-ms-footer">
+            <button type="button" data-ms-action="all">Select All</button>
+            <button type="button" data-ms-action="clear">Clear</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Platform Multi-Select -->
+    <div class="svp-filter-group">
+      <label class="svp-filter-label">Platform</label>
+      <div class="svp-ms" data-ms="platform">
+        <button type="button" class="svp-ms-trigger">
+          <span class="svp-ms-trigger-text">All Platforms</span>
+          <i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="svp-ms-panel">
+          <div class="svp-ms-list">
+            {% for p in platforms %}
+            <label class="svp-ms-item">
+              <input type="checkbox" value="{{ p }}" {% if p in selected_platforms %}checked{% endif %}>
+              <span>{{ p }}</span>
+            </label>
+            {% endfor %}
+          </div>
+          <div class="svp-ms-footer">
+            <button type="button" data-ms-action="all">Select All</button>
+            <button type="button" data-ms-action="clear">Clear</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="svp-filter-group" style="min-width:auto; margin-left: auto;">
+      <button type="button" class="svp-btn" id="svpResetFilters" data-i18n-title="bp2.filter.reset" title="Reset all filters" aria-label="Reset all filters">
+        <i class="bi bi-arrow-counterclockwise"></i>
+      </button>
+      <button type="button" class="svp-btn svp-btn-primary" id="svpApplyFilters" data-i18n="bp2.filter.apply">Apply</button>
+    </div>
+  </div>
+
+  <!-- Comparison Banner + KPI Cards -->
+  <div class="svp-section-title">
+    <span data-i18n="svp.sec.overview">Periodic Performance Overview</span>
+    <span class="svp-section-meta" id="svpCompPeriodMeta">Loading comparison...</span>
+  </div>
+  <div class="svp-kpi-grid" id="svpAnalyticsKpiGrid">
+    <div class="svp-kpi"><div class="svp-skeleton" style="width:60%"></div><div class="svp-skeleton" style="height:28px"></div></div>
+    <div class="svp-kpi"><div class="svp-skeleton" style="width:60%"></div><div class="svp-skeleton" style="height:28px"></div></div>
+    <div class="svp-kpi"><div class="svp-skeleton" style="width:60%"></div><div class="svp-skeleton" style="height:28px"></div></div>
+    <div class="svp-kpi"><div class="svp-skeleton" style="width:60%"></div><div class="svp-skeleton" style="height:28px"></div></div>
+    <div class="svp-kpi"><div class="svp-skeleton" style="width:60%"></div><div class="svp-skeleton" style="height:28px"></div></div>
+    <div class="svp-kpi"><div class="svp-skeleton" style="width:60%"></div><div class="svp-skeleton" style="height:28px"></div></div>
+  </div>
+
+  <!-- Executive Graphic Highlights Strip (3 Editorial Cards) -->
+  <div class="jc-gcard-grid-3" id="svpAnalyticsHighlights" style="margin-bottom: 18px;"></div>
+
+  <!-- Main Trend Chart + Conversion Funnel -->
+  <div class="svp-grid-2">
+    <div class="svp-card">
+      <div class="svp-card-header">
+        <div>
+          <h3 class="svp-card-title" data-i18n="svp.chart.perf_trend">Performance Trend</h3>
+          <p class="svp-card-subtitle" id="svpTrendSubtitle">Current vs. Comparison period</p>
+        </div>
+        <select id="svpAnalyticsTrendMetric" class="svp-select" style="height:30px;font-size:.74rem;">
+          <option value="video_gmv">Video GMV</option>
+          <option value="views">Total Views</option>
+          <option value="video_sku_orders">Video Orders</option>
+          <option value="gpm">GPM (per 1K Views)</option>
+          <option value="ctr">CTR (%)</option>
+          <option value="ctor">CTOR (%)</option>
+        </select>
+      </div>
+      <div class="svp-card-body">
+        <div class="svp-chart-wrap"><canvas id="svpAnalyticsTrendChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="svp-card">
+      <div class="svp-card-header">
+        <div>
+          <h3 class="svp-card-title" data-i18n="svp.chart.funnel">Short Video Conversion Funnel</h3>
+          <p class="svp-card-subtitle">Views → Engagements → Clicks / ATC → Video Orders</p>
+        </div>
+      </div>
+      <div class="svp-card-body" id="svpFunnelBody">
+        <div class="svp-skeleton" style="height:200px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Platform-Specific Metric Strips (TikTok vs Shopee) -->
+  <div class="svp-grid-2">
+    <div class="svp-card">
+      <div class="svp-card-header">
+        <div>
+          <h3 class="svp-card-title"><span class="svp-plat-badge tiktok">TikTok</span> Platform Specifics</h3>
+          <p class="svp-card-subtitle">Finish Rate, V2L Clicks, Attribution &amp; Active Output</p>
+        </div>
+      </div>
+      <div class="svp-card-body" id="svpTikTokSpecificsBody">
+        <div class="svp-skeleton" style="height:90px"></div>
+      </div>
+    </div>
+
+    <div class="svp-card">
+      <div class="svp-card-header">
+        <div>
+          <h3 class="svp-card-title"><span class="svp-plat-badge shopee">Shopee</span> Platform Specifics</h3>
+          <p class="svp-card-subtitle">Placed Sales, Add to Cart, Effective Views &amp; Avg Watch Duration</p>
+        </div>
+      </div>
+      <div class="svp-card-body" id="svpShopeeSpecificsBody">
+        <div class="svp-skeleton" style="height:90px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TikTok Creator & Top Video Drilldown (Lazy-Loaded) -->
+  <div class="svp-section-title">
+    <span data-i18n="svp.sec.creators">TikTok Creator &amp; Video Performance Drilldown</span>
+    <span class="svp-section-meta" id="svpCreatorSummaryMeta">Loading TikTok creator data...</span>
+  </div>
+
+  <div class="svp-card">
+    <div class="svp-card-header">
+      <div class="svp-segment" id="svpCreatorTabToggle" role="tablist">
+        <button type="button" data-tab="creators" class="active">Top Creators</button>
+        <button type="button" data-tab="videos">Top Videos</button>
+      </div>
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <input type="text" id="svpCreatorSearch" class="svp-input" placeholder="Search creator, caption, product..." style="height:32px;width:240px;">
+        <select id="svpCreatorSort" class="svp-select" style="height:32px;font-size:.75rem;">
+          <option value="video_gmv">Sort: Video GMV</option>
+          <option value="views">Sort: Views</option>
+          <option value="video_sku_orders">Sort: Orders</option>
+          <option value="likes">Sort: Likes</option>
+          <option value="new_followers">Sort: New Followers</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="svp-table-wrap">
+      <table class="svp-table" id="svpCreatorTable">
+        <thead id="svpCreatorHead"></thead>
+        <tbody id="svpCreatorBody">
+          <tr><td colspan="10"><div class="svp-skeleton"></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="svp-pagination" id="svpCreatorPagination">
+      <span id="svpPageInfo">—</span>
+      <div class="svp-page-btns">
+        <button type="button" class="svp-btn" id="svpPrevPage" disabled><i class="bi bi-chevron-left"></i> Prev</button>
+        <button type="button" class="svp-btn" id="svpNextPage" disabled>Next <i class="bi bi-chevron-right"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Brand / Brand Group Breakdown -->
+  <div class="svp-card">
+    <div class="svp-card-header">
+      <div>
+        <h3 class="svp-card-title"><span id="svpAnalyticsEntityTitle">Brand Performance Breakdown</span></h3>
+        <p class="svp-card-subtitle">Each metric paired with comparison period growth %</p>
+      </div>
+      <span class="svp-scroll-hint">Scrollable</span>
+    </div>
+    <div class="svp-table-wrap">
+      <table class="svp-table">
+        <thead>
+          <tr>
+            <th id="svpAnalyticsEntityCol">Brand</th>
+            <th>Video GMV</th>
+            <th class="svp-col-growth">Growth %</th>
+            <th>Share</th>
+            <th>Orders</th>
+            <th class="svp-col-growth">Growth %</th>
+            <th>Views</th>
+            <th class="svp-col-growth">Growth %</th>
+            <th>GPM</th>
+            <th class="svp-col-growth">Growth %</th>
+            <th>CTR %</th>
+            <th class="svp-col-growth">Growth %</th>
+            <th>CTOR %</th>
+            <th class="svp-col-growth">Growth %</th>
+            <th>ER %</th>
+            <th class="svp-col-growth">Growth %</th>
+            <th>Followers</th>
+            <th class="svp-col-growth">Growth %</th>
+          </tr>
+        </thead>
+        <tbody id="svpAnalyticsEntityBody">
+          <tr><td colspan="18"><div class="svp-skeleton"></div></td></tr>
+        </tbody>
+        <tfoot id="svpAnalyticsEntityFoot"></tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'short_video_performance/js/analytics.js' %}?v=7"></script>
+{% endblock %}

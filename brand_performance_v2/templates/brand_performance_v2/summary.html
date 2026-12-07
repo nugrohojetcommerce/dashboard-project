@@ -8,9 +8,6 @@
 <script src="https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.8/dist/html2canvas-pro.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-  rel="stylesheet">
 
 <style>
   /* =====================================================================
@@ -3221,7 +3218,7 @@
     font-style: italic;
   }
 </style>
-<link rel="stylesheet" href="{% static 'css/bp2-shadcn.css' %}?v=1">
+<link rel="stylesheet" href="{% static 'css/bp2-shadcn.css' %}?v=11">
 {% endblock %}
 
 {% block content %}
@@ -3236,7 +3233,7 @@
       <img src="{% static 'jetcommerce.svg' %}?v=2" alt="Jetcommerce Loading" class="bp2-jc-logo-spin" />
     </div>
     <div class="bp2-loading-text-wrap">
-      <span class="bp2-loading-text">Preparing Dashboard Data <span class="bp2-loading-dot d1">.</span> <span
+      <span class="bp2-loading-text"><span data-i18n="common.loading_dashboard">Preparing Dashboard Data</span> <span class="bp2-loading-dot d1">.</span> <span
           class="bp2-loading-dot d2">.</span> <span class="bp2-loading-dot d3">.</span></span>
     </div>
     <div class="bp2-loading-bar-wrap">
@@ -3252,10 +3249,10 @@
     <div class="bp2-topbar-left">
       <nav class="bp2-segment" aria-label="Page sections">
         <a href="{% url 'brand_performance_v2' %}?dimension={{ dimension }}" class="active">
-          <i class="bi bi-grid-1x2"></i> <span data-i18n="bp2.tab.summary">Summary</span>
+          <span data-i18n="bp2.tab.summary">Summary</span>
         </a>
         <a href="{% url 'brand_performance_v2_analytics' %}?dimension={{ dimension }}">
-          <i class="bi bi-graph-up"></i> <span data-i18n="bp2.tab.analytics">Analytics</span>
+          <span data-i18n="bp2.tab.analytics">Analytics</span>
         </a>
       </nav>
 
@@ -3263,12 +3260,10 @@
       <div class="bp2-dim-inline" role="group" aria-label="Analysis Dimension" data-html2canvas-ignore="true">
         <button type="button" class="bp2-dim-btn {% if dimension == 'brand' %}active{% endif %}" id="btnDimBrand"
           onclick="switchDimension('brand')">
-          <i class="bi bi-tag"></i>
           <span data-i18n="bp2.dim.brand">Brand</span>
         </button>
         <button type="button" class="bp2-dim-btn {% if dimension == 'brand_group' %}active{% endif %}"
           id="btnDimBrandGroup" onclick="switchDimension('brand_group')">
-          <i class="bi bi-collection"></i>
           <span data-i18n="bp2.dim.brand_group">Brand Group</span>
         </button>
       </div>
@@ -3286,18 +3281,18 @@
           <button type="button" class="bp2-filter-pill bp2-dropdown-trigger" id="brandGroupDropdownTrigger"
             aria-haspopup="true" aria-expanded="false" title="Filter brand groups">
             <i class="bi bi-collection"></i>
-            <span class="bp2-dropdown-label" id="brandGroupDropdownLabel">All brand groups</span>
+            <span class="bp2-dropdown-label" id="brandGroupDropdownLabel" data-i18n="common.all_brand_groups">All brand groups</span>
             <span class="bp2-dropdown-badge" id="brandGroupDropdownBadge" style="display:none">0</span>
             <i class="bi bi-chevron-down bp2-dropdown-caret"></i>
           </button>
           <div class="bp2-dropdown-menu" id="brandGroupDropdownMenu">
             <div class="bp2-dropdown-search">
               <i class="bi bi-search"></i>
-              <input type="text" id="brandGroupSearchInput" placeholder="Search brand groups…" autocomplete="off">
+              <input type="text" id="brandGroupSearchInput" data-i18n-placeholder="common.search_brand_groups" placeholder="Search brand groups…" autocomplete="off">
             </div>
             <div class="bp2-dropdown-actions">
-              <button type="button" class="bp2-dropdown-action-btn" id="brandGroupSelectAll">Select all</button>
-              <button type="button" class="bp2-dropdown-action-btn" id="brandGroupClearAll">Clear</button>
+              <button type="button" class="bp2-dropdown-action-btn" id="brandGroupSelectAll" data-i18n="common.select_all">Select all</button>
+              <button type="button" class="bp2-dropdown-action-btn" id="brandGroupClearAll" data-i18n="common.clear">Clear</button>
             </div>
             <div class="bp2-dropdown-options" id="brandGroupOptionsList">
               {% for bg in brand_groups %}
@@ -3309,7 +3304,7 @@
               {% endfor %}
             </div>
             <div class="bp2-dropdown-footer">
-              <button type="button" class="bp2-dropdown-apply-btn" id="brandGroupApplyBtn">Apply</button>
+              <button type="button" class="bp2-dropdown-apply-btn" id="brandGroupApplyBtn" data-i18n="common.apply">Apply</button>
             </div>
           </div>
         </div>
@@ -3319,23 +3314,23 @@
           <button type="button" class="bp2-filter-pill bp2-dropdown-trigger" id="brandDropdownTrigger"
             aria-haspopup="true" aria-expanded="false" title="Filter brands">
             <i class="bi bi-tag"></i>
-            <span class="bp2-dropdown-label" id="brandDropdownLabel">All brands</span>
+            <span class="bp2-dropdown-label" id="brandDropdownLabel" data-i18n="common.all_brands">All brands</span>
             <span class="bp2-dropdown-badge" id="brandDropdownBadge" style="display:none">0</span>
             <i class="bi bi-chevron-down bp2-dropdown-caret"></i>
           </button>
           <div class="bp2-dropdown-menu" id="brandDropdownMenu">
             <div class="bp2-dropdown-search">
               <i class="bi bi-search"></i>
-              <input type="text" id="brandSearchInput" placeholder="Search brands…" autocomplete="off">
+              <input type="text" id="brandSearchInput" data-i18n-placeholder="common.search_brands" placeholder="Search brands…" autocomplete="off">
             </div>
             <div class="bp2-dropdown-actions">
-              <button type="button" class="bp2-dropdown-action-btn" id="brandSelectAll">Select all</button>
-              <button type="button" class="bp2-dropdown-action-btn" id="brandClearAll">Clear</button>
+              <button type="button" class="bp2-dropdown-action-btn" id="brandSelectAll" data-i18n="common.select_all">Select all</button>
+              <button type="button" class="bp2-dropdown-action-btn" id="brandClearAll" data-i18n="common.clear">Clear</button>
             </div>
             <div class="bp2-dropdown-options" id="brandOptionsList">
               {% for b in brands %}
               <label class="bp2-dropdown-option" data-value="{{ b }}">
-                <input type="checkbox" value="{{ b }}" {% if bg == selected_brand %}checked{% endif %}>
+                <input type="checkbox" value="{{ b }}" {% if b in selected_brands or b == selected_brand %}checked{% endif %}>
                 <span class="bp2-custom-check"><i class="bi bi-check-lg"></i></span>
                 {% render_brand_logo b 22 %}
                 <span class="bp2-option-text">{{ b }}</span>
@@ -3343,7 +3338,7 @@
               {% endfor %}
             </div>
             <div class="bp2-dropdown-footer">
-              <button type="button" class="bp2-dropdown-apply-btn" id="brandApplyBtn">Apply</button>
+              <button type="button" class="bp2-dropdown-apply-btn" id="brandApplyBtn" data-i18n="common.done">Done</button>
             </div>
           </div>
         </div>
@@ -3353,18 +3348,18 @@
           <button type="button" class="bp2-filter-pill bp2-dropdown-trigger" id="platformDropdownTrigger"
             aria-haspopup="true" aria-expanded="false" title="Filter platforms">
             <i class="bi bi-shop"></i>
-            <span class="bp2-dropdown-label" id="platformDropdownLabel">All platforms</span>
+            <span class="bp2-dropdown-label" id="platformDropdownLabel" data-i18n="common.all_platforms">All platforms</span>
             <span class="bp2-dropdown-badge" id="platformDropdownBadge" style="display:none">0</span>
             <i class="bi bi-chevron-down bp2-dropdown-caret"></i>
           </button>
           <div class="bp2-dropdown-menu" id="platformDropdownMenu">
             <div class="bp2-dropdown-search">
               <i class="bi bi-search"></i>
-              <input type="text" id="platformSearchInput" placeholder="Search platforms…" autocomplete="off">
+              <input type="text" id="platformSearchInput" data-i18n-placeholder="common.search_platforms" placeholder="Search platforms…" autocomplete="off">
             </div>
             <div class="bp2-dropdown-actions">
-              <button type="button" class="bp2-dropdown-action-btn" id="platformSelectAll">Select all</button>
-              <button type="button" class="bp2-dropdown-action-btn" id="platformClearAll">Clear</button>
+              <button type="button" class="bp2-dropdown-action-btn" id="platformSelectAll" data-i18n="common.select_all">Select all</button>
+              <button type="button" class="bp2-dropdown-action-btn" id="platformClearAll" data-i18n="common.clear">Clear</button>
             </div>
             <div class="bp2-dropdown-options" id="platformOptionsList">
               {% for p in platforms %}
@@ -3387,18 +3382,17 @@
               {% endfor %}
             </div>
             <div class="bp2-dropdown-footer">
-              <button type="button" class="bp2-dropdown-apply-btn" id="platformApplyBtn">Done</button>
+              <button type="button" class="bp2-dropdown-apply-btn" id="platformApplyBtn" data-i18n="common.done">Done</button>
             </div>
           </div>
         </div>
 
         <button type="button" class="bp2-filter-reset" id="btnResetFilters" onclick="resetFilters()"
-          title="Reset filters" aria-label="Reset filters">
+          data-i18n-title="bp2.filter.reset" title="Reset filters" aria-label="Reset filters">
           <i class="bi bi-arrow-counterclockwise"></i>
         </button>
 
         <button type="button" class="bp2-btn bp2-btn-apply" id="btnApplyFilters" onclick="applyFilters()" title="Apply filter changes">
-          <i class="bi bi-funnel"></i>
           <span data-i18n="bp2.filter.apply">Apply</span>
         </button>
       </div>
@@ -3418,12 +3412,12 @@
         </button>
         <div class="bp2-export-menu" id="exportDropdownMenu">
           <button type="button" class="bp2-export-item" id="btnExportExcel" onclick="exportToExcel(); closeExportMenu();">
-            <i class="bi bi-file-earmark-excel" style="color: var(--positive);"></i>
-            <span>Export Excel (.xlsx)</span>
+            <i class="bi bi-file-earmark-excel"></i>
+            <span data-i18n="common.export_excel">Export Excel (.xlsx)</span>
           </button>
           <button type="button" class="bp2-export-item" id="btnExportPdf" onclick="exportToPDF(); closeExportMenu();">
-            <i class="bi bi-file-earmark-pdf" style="color: var(--destructive);"></i>
-            <span>Export PDF (.pdf)</span>
+            <i class="bi bi-file-earmark-pdf"></i>
+            <span data-i18n="common.export_pdf">Export PDF (.pdf)</span>
           </button>
         </div>
       </div>
@@ -3440,50 +3434,47 @@
     </div>
 
     <section class="bp2-kpi-grid">
-      <article class="bp2-card hoverable bp2-kpi bp2-kpi-hero">
+      <article class="bp2-card bp2-kpi bp2-kpi-hero">
         <div class="bp2-kpi-head">
           <span class="bp2-kpi-label" data-i18n="bp2.kpi.mtd_nmv">MTD Actual NMV</span>
-          <span class="bp2-icon"><i class="bi bi-cash-stack"></i></span>
+          <span id="cardMtdGrowth" class="chip flat">—</span>
         </div>
         <div class="bp2-kpi-value mono skel" id="cardActualNmv">Rp 0</div>
-        <div class="bp2-kpi-foot"><span>vs previous MTD</span><span id="cardMtdGrowth" class="chip flat">—</span></div>
+        <div class="bp2-kpi-foot"><span data-i18n="bp2.kpi.vs_prev_mtd">vs previous MTD</span></div>
         <div class="bp2-spark"><canvas id="sparkNmv"></canvas></div>
       </article>
 
-      <article class="bp2-card hoverable bp2-kpi">
+      <article class="bp2-card bp2-kpi">
         <div class="bp2-kpi-head">
           <span class="bp2-kpi-label" data-i18n="bp2.kpi.mtd_target">MTD Target NMV</span>
-          <span class="bp2-icon"><i class="bi bi-bullseye"></i></span>
         </div>
         <div class="bp2-kpi-value mono skel" id="cardTargetNmv">Rp 0</div>
-        <div class="bp2-kpi-foot"><span id="cardTargetSub">MTD Cutoff Target</span></div>
+        <div class="bp2-kpi-foot"><span id="cardTargetSub" data-i18n="bp2.kpi.mtd_cutoff">MTD Cutoff Target</span></div>
         <div class="bp2-progress" title="Run-rate vs target"><span id="runrateVsTargetBar" style="width:0"></span></div>
-        <div class="bp2-kpi-foot"><span>Run-rate covers</span><b id="runrateVsTargetPct" class="mono">0%</b></div>
+        <div class="bp2-kpi-foot"><span data-i18n="bp2.kpi.runrate_covers">Run-rate covers</span><b id="runrateVsTargetPct" class="mono">0%</b></div>
       </article>
 
-      <article class="bp2-card hoverable bp2-kpi" id="achCard">
+      <article class="bp2-card bp2-kpi" id="achCard">
         <div class="bp2-kpi-head">
           <span class="bp2-kpi-label" data-i18n="bp2.kpi.achievement">Target Achievement</span>
-          <span class="bp2-icon"><i class="bi bi-trophy"></i></span>
+          <span id="paceChip" class="chip flat">—</span>
         </div>
         <div class="bp2-kpi-value mono skel" id="cardAchievement">0%</div>
         <div class="bp2-progress" title="Achievement (bar) vs cutoff benchmark 100% (marker)">
           <span id="achBar" style="width:0"></span><i id="paceMarker" style="left:100%"></i>
         </div>
         <div class="bp2-kpi-foot">
-          <span>Cutoff benchmark <b id="paceLabel" class="mono">100%</b></span>
-          <span id="paceChip" class="chip flat">—</span>
+          <span><span data-i18n="bp2.kpi.cutoff_benchmark">Cutoff benchmark</span> <b id="paceLabel" class="mono">100%</b></span>
         </div>
       </article>
 
-      <article class="bp2-card hoverable bp2-kpi">
+      <article class="bp2-card bp2-kpi">
         <div class="bp2-kpi-head">
           <span class="bp2-kpi-label" data-i18n="bp2.kpi.runrate">Projected Run-rate NMV</span>
-          <span class="bp2-icon"><i class="bi bi-speedometer2"></i></span>
         </div>
         <div class="bp2-kpi-value mono skel" id="cardRunrateNmv">Rp 0</div>
-        <div class="bp2-kpi-foot"><span>Projected full month</span></div>
-        <div class="bp2-kpi-foot"><span>Gap to target</span><b id="runrateGap" class="mono">—</b></div>
+        <div class="bp2-kpi-foot"><span data-i18n="bp2.kpi.projected_full">Projected full month</span></div>
+        <div class="bp2-kpi-foot"><span data-i18n="bp2.kpi.gap_to_target">Gap to target</span><b id="runrateGap" class="mono">—</b></div>
       </article>
     </section>
 
@@ -3509,15 +3500,15 @@
         <div class="bp2-chart-head">
           <div>
             <h3 data-i18n="bp2.chart.daily_trend">Daily Trend — MTD vs M-1</h3>
-            <p>Same day-of-month comparison against last month</p>
+            <p data-i18n="bp2.chart.daily_trend_desc">Same day-of-month comparison against last month</p>
           </div>
           <div class="bp2-multiseg" id="trendMetricSeg">
             <button type="button" data-metric="nmv" class="active">NMV</button>
             <button type="button" data-metric="target">Target</button>
             <button type="button" data-metric="gmv">GMV</button>
-            <button type="button" data-metric="net_order">Orders</button>
-            <button type="button" data-metric="visitors">Visitors</button>
-            <button type="button" data-metric="pageviews">Page Views</button>
+            <button type="button" data-metric="net_order" data-i18n="bp2.chart.orders">Orders</button>
+            <button type="button" data-metric="visitors" data-i18n="bp2.chart.visitors">Visitors</button>
+            <button type="button" data-metric="pageviews" data-i18n="bp2.chart.pageviews">Page Views</button>
           </div>
         </div>
         <div class="bp2-chart-body"><canvas id="dailyTrendChart"></canvas></div>
@@ -3527,14 +3518,14 @@
         <div class="bp2-chart-head">
           <div>
             <h3 data-i18n="bp2.chart.brand_share">NMV Share by Brand</h3>
-            <p>Month-to-date portfolio contribution</p>
+            <p data-i18n="bp2.chart.brand_share_desc">Month-to-date portfolio contribution</p>
           </div>
         </div>
         <div class="bp2-donut-wrap">
           <div class="bp2-chart-body sm">
             <canvas id="brandGroupChart"></canvas>
             <div class="bp2-donut-center">
-              <div><small>Total NMV</small><strong class="mono" id="donutTotal">—</strong></div>
+              <div><small data-i18n="bp2.pulse.total_nmv">Total NMV</small><strong class="mono" id="donutTotal">—</strong></div>
             </div>
           </div>
           <div class="bp2-legend" id="brandGroupLegend"></div>
@@ -3547,7 +3538,7 @@
         <div class="bp2-chart-head">
           <div>
             <h3 data-i18n="bp2.chart.platform">Platform Contribution</h3>
-            <p>MTD NMV distribution across e-commerce marketplaces</p>
+            <p data-i18n="bp2.chart.platform_desc">MTD NMV distribution across e-commerce marketplaces</p>
           </div>
         </div>
         <div class="bp2-chart-body" style="height: 230px;"><canvas id="platformChart"></canvas></div>
@@ -3564,45 +3555,116 @@
       <p id="cancelSummaryAsOf" data-i18n="bp2.sec.health_desc">Top/bottom performers, gross-to-net conversion, anomaly watch, and cancellation root causes</p>
     </div>
 
-    <!-- Performers + Gross-to-Net Gauge + Anomaly Watch -->
-    <section class="bp2-spot-grid">
-      <article class="bp2-card hoverable bp2-performer-combo">
-        <div class="bp2-combo-row top">
-          <div class="bp2-combo-head">
-            <span class="bp2-performer-tag top"><i class="bi bi-arrow-up-right-circle"></i> Top Performer</span>
-            <span id="topPerformerChip" class="chip flat">—</span>
+    <!-- Graphic Executive Spotlights: Top Performer | Bottom Performer | Revenue Recovery -->
+    <section class="jc-gcard-grid-3" aria-label="Executive Highlights">
+      <article class="jc-gcard">
+        <div class="jc-gcard-hero">
+          <svg class="jc-gcard-wave" viewBox="0 0 320 180" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M-20,120 C60,40 160,150 340,30" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+            <path d="M-20,155 C90,75 190,175 340,68" fill="none" stroke="#FFFFFF" stroke-width="1.2"/>
+            <path d="M-20,60 C110,-10 210,95 340,12" fill="none" stroke="#FFFFFF" stroke-width="1"/>
+          </svg>
+          <div class="jc-gcard-top-row">
+            <span class="jc-gcard-badge" data-i18n="bp2.spot.top">Top Performer</span>
+            <div class="jc-gcard-avatar" id="topPerformerAvatar">—</div>
           </div>
-          <div class="bp2-performer-body">
-            <div class="bp2-avatar top" id="topPerformerAvatar">—</div>
-            <div class="bp2-performer-info">
-              <div class="bp2-performer-name skel" id="topPerformerBrand">—</div>
-              <div class="bp2-performer-meta"><span class="mono" id="topPerformerValue">GMV Rp 0</span></div>
-            </div>
+          <div class="jc-gcard-val mono" id="topPerformerValue">Rp 0</div>
+          <div class="jc-gcard-sub" id="topPerformerBrand">—</div>
+          <div class="jc-gcard-slash" aria-hidden="true">
+            <svg viewBox="0 0 400 34" preserveAspectRatio="none">
+              <polygon class="jc-gcard-slash-ribbon" points="0,17 400,2 400,14 0,32"></polygon>
+              <polygon class="jc-gcard-slash-surface" points="0,32 400,14 400,34 0,34"></polygon>
+            </svg>
           </div>
         </div>
-
-        <div class="bp2-combo-divider"></div>
-
-        <div class="bp2-combo-row bottom">
-          <div class="bp2-combo-head">
-            <span class="bp2-performer-tag bottom"><i class="bi bi-arrow-down-right-circle"></i> Bottom Performer</span>
-            <span id="bottomPerformerChip" class="chip flat">—</span>
+        <div class="jc-gcard-body">
+          <div class="jc-gcard-meta-row">
+            <span>Today GMV Growth (DoD)</span>
+            <span id="topPerformerChip" class="chip flat">—</span>
           </div>
-          <div class="bp2-performer-body">
-            <div class="bp2-avatar bottom" id="bottomPerformerAvatar">—</div>
-            <div class="bp2-performer-info">
-              <div class="bp2-performer-name skel" id="bottomPerformerBrand">—</div>
-              <div class="bp2-performer-meta"><span class="mono" id="bottomPerformerValue">GMV Rp 0</span></div>
-            </div>
+          <p class="jc-gcard-desc">Leading brand momentum based on selected As-of Date performance.</p>
+          <div class="jc-gcard-foot align-end">
+            <button type="button" class="jc-gcard-cta" id="btnFilterTopPerformer" style="display:none;">
+              <span>Filter Brand</span> <i class="bi bi-arrow-right"></i>
+            </button>
           </div>
         </div>
       </article>
 
-      <article class="bp2-card hoverable bp2-leakage-card">
+      <article class="jc-gcard tone-alert">
+        <div class="jc-gcard-hero">
+          <svg class="jc-gcard-wave" viewBox="0 0 320 180" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M-20,104 C70,56 170,136 340,46" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+            <path d="M-20,142 C100,88 200,162 340,82" fill="none" stroke="#FFFFFF" stroke-width="1.2"/>
+            <path d="M-20,74 C120,4 210,82 340,26" fill="none" stroke="#FFFFFF" stroke-width="1"/>
+          </svg>
+          <div class="jc-gcard-top-row">
+            <span class="jc-gcard-badge" data-i18n="bp2.spot.bottom">Bottom Performer</span>
+            <div class="jc-gcard-avatar" id="bottomPerformerAvatar">—</div>
+          </div>
+          <div class="jc-gcard-val mono" id="bottomPerformerValue">Rp 0</div>
+          <div class="jc-gcard-sub" id="bottomPerformerBrand">—</div>
+          <div class="jc-gcard-slash" aria-hidden="true">
+            <svg viewBox="0 0 400 34" preserveAspectRatio="none">
+              <polygon class="jc-gcard-slash-ribbon" points="0,17 400,2 400,14 0,32"></polygon>
+              <polygon class="jc-gcard-slash-surface" points="0,32 400,14 400,34 0,34"></polygon>
+            </svg>
+          </div>
+        </div>
+        <div class="jc-gcard-body">
+          <div class="jc-gcard-meta-row">
+            <span>Today GMV Growth (DoD)</span>
+            <span id="bottomPerformerChip" class="chip flat">—</span>
+          </div>
+          <p class="jc-gcard-desc">Softest mover today — isolate to audit traffic, stock, or promo cadence.</p>
+          <div class="jc-gcard-foot align-end">
+            <button type="button" class="jc-gcard-cta" id="btnFilterBottomPerformer" style="display:none;">
+              <span>Inspect Brand</span> <i class="bi bi-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <article class="jc-gcard tone-deep">
+        <div class="jc-gcard-hero">
+          <svg class="jc-gcard-wave" viewBox="0 0 320 180" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M-20,90 C80,70 180,122 340,60" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+            <path d="M-20,130 C110,102 210,148 340,94" fill="none" stroke="#FFFFFF" stroke-width="1.2"/>
+            <path d="M-20,86 C130,18 220,70 340,38" fill="none" stroke="#FFFFFF" stroke-width="1"/>
+          </svg>
+          <div class="jc-gcard-top-row">
+            <span class="jc-gcard-badge" data-i18n="bp2.cancel.recovery_title">Revenue Recovery Opportunity</span>
+          </div>
+          <div class="jc-gcard-val mono" id="summaryRecoveryVal">—</div>
+          <div class="jc-gcard-sub">Est. 50% Seller Fault Recovery (MTD)</div>
+          <div class="jc-gcard-slash" aria-hidden="true">
+            <svg viewBox="0 0 400 34" preserveAspectRatio="none">
+              <polygon class="jc-gcard-slash-ribbon" points="0,17 400,2 400,14 0,32"></polygon>
+              <polygon class="jc-gcard-slash-surface" points="0,32 400,14 400,34 0,34"></polygon>
+            </svg>
+          </div>
+        </div>
+        <div class="jc-gcard-body">
+          <p class="jc-gcard-desc">
+            <span data-i18n="bp2.cancel.recovery_pre">If internal seller faults (Late Shipment &amp; Out of Stock) are reduced by 50% through warehouse SLA &amp; stock sync improvements, this portfolio can recover this estimated net revenue</span>
+            <span data-i18n="bp2.cancel.recovery_post">this month.</span>
+          </p>
+          <div class="jc-gcard-foot align-end">
+            <a href="{% url 'brand_performance_v2_analytics' %}" class="jc-gcard-cta" onclick="try{sessionStorage.setItem('bp2_analytics_subtab','cancellation');}catch(e){}">
+              <span>Open Forensics</span> <i class="bi bi-arrow-right"></i>
+            </a>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Uncluttered 50/50 Row: Gross-to-Net Gauge + Anomaly Watch -->
+    <section class="bp2-health-pair-grid">
+      <article class="bp2-card bp2-leakage-card">
         <div class="bp2-leakage-head">
           <div>
             <h3>NMV vs GMV</h3>
-            <p>Gross-to-net conversion (MTD)</p>
+            <p data-i18n="bp2.spot.g2n_desc">Gross-to-net conversion (MTD)</p>
           </div>
           <span class="ui-badge ui-badge-outline"><b id="gaugeRatio" class="mono">—</b> conv.</span>
         </div>
@@ -3610,20 +3672,20 @@
           <div class="bp2-gauge-canvas-wrap">
             <canvas id="comparisonChart"></canvas>
             <div class="bp2-donut-center">
-              <div><small>Conversion</small><strong class="mono" id="gaugeRatioCenter">—</strong></div>
+              <div><small data-i18n="bp2.spot.conversion">Conversion</small><strong class="mono" id="gaugeRatioCenter">—</strong></div>
             </div>
           </div>
           <div class="bp2-gauge-stats">
             <div><span>GMV</span><strong class="mono" id="gaugeGmv">—</strong></div>
             <div><span>NMV</span><strong class="mono" id="gaugeNmv">—</strong></div>
-            <div><span>Leakage</span><strong class="mono" id="gaugeLeak">—</strong></div>
+            <div><span data-i18n="bp2.spot.leakage">Leakage</span><strong class="mono" id="gaugeLeak">—</strong></div>
           </div>
         </div>
       </article>
 
       <article class="bp2-card bp2-alerts">
         <div class="bp2-alerts-head">
-          <h3>Anomaly Watch</h3>
+          <h3 data-i18n="bp2.spot.anomalies">Anomaly Watch</h3>
           <span class="chip flat" id="alertTotalChip">—</span>
         </div>
         <div id="anomalyList">
@@ -3632,29 +3694,27 @@
       </article>
     </section>
 
-    <!-- Cancellation & Order Leakage Forensics (Unified inside Health Section) -->
+    <!-- Cancellation & Order Leakage Forensics (Unified Hairline Strip) -->
     <section class="bp2-cancel-summary-wrap">
       <div class="bp2-cancel-kpi-grid">
         <article class="bp2-cancel-kpi-card">
           <div class="bp2-cancel-kpi-head">
             <span class="bp2-cancel-kpi-title" data-i18n="bp2.cancel.lost_gmv">Total Lost GMV</span>
-            <span class="bp2-cancel-kpi-icon"><i class="bi bi-x-circle"></i></span>
+            <span class="chip" id="cancelKpiLostGmvDelta">—</span>
           </div>
           <div class="bp2-cancel-kpi-val mono text-rose" id="cancelKpiLostGmv">—</div>
           <div class="bp2-cancel-kpi-sub">
-            <span>vs Last MTD</span>
-            <span class="chip" id="cancelKpiLostGmvDelta">—</span>
+            <span data-i18n="bp2.cancel.vs_last_mtd">vs Last MTD</span>
           </div>
         </article>
 
         <article class="bp2-cancel-kpi-card">
           <div class="bp2-cancel-kpi-head">
             <span class="bp2-cancel-kpi-title" data-i18n="bp2.cancel.orders">Cancelled Orders</span>
-            <span class="bp2-cancel-kpi-icon"><i class="bi bi-bag-x"></i></span>
           </div>
           <div class="bp2-cancel-kpi-val mono" id="cancelKpiLostOrders">—</div>
           <div class="bp2-cancel-kpi-sub" id="cancelKpiLostQtySub">
-            <span>Cancelled Units</span>
+            <span data-i18n="bp2.cancel.units">Cancelled Units</span>
             <strong class="mono" id="cancelKpiLostQty">—</strong>
           </div>
         </article>
@@ -3662,11 +3722,10 @@
         <article class="bp2-cancel-kpi-card">
           <div class="bp2-cancel-kpi-head">
             <span class="bp2-cancel-kpi-title" data-i18n="bp2.cancel.rate">Cancellation Rate</span>
-            <span class="bp2-cancel-kpi-icon"><i class="bi bi-percent"></i></span>
           </div>
           <div class="bp2-cancel-kpi-val mono" id="cancelKpiRateOrders">—</div>
           <div class="bp2-cancel-kpi-sub">
-            <span>GMV Loss Ratio</span>
+            <span data-i18n="bp2.cancel.gmv_ratio">GMV Loss Ratio</span>
             <strong class="mono" id="cancelKpiRateGmv">—</strong>
           </div>
         </article>
@@ -3674,12 +3733,11 @@
         <article class="bp2-cancel-kpi-card">
           <div class="bp2-cancel-kpi-head">
             <span class="bp2-cancel-kpi-title" data-i18n="bp2.cancel.seller">Avoidable Loss (Seller)</span>
-            <span class="bp2-cancel-kpi-icon"><i class="bi bi-exclamation-triangle"></i></span>
+            <span class="ui-badge ui-badge-outline" data-i18n="bp2.cancel.actionable">Actionable</span>
           </div>
           <div class="bp2-cancel-kpi-val mono text-rose" id="cancelKpiSellerLoss">—</div>
           <div class="bp2-cancel-kpi-sub">
             <span id="cancelKpiSellerShare">0.0% of Total Lost</span>
-            <span class="ui-badge ui-badge-destructive">Actionable</span>
           </div>
         </article>
       </div>
@@ -3688,8 +3746,8 @@
         <article class="bp2-card bp2-chart" style="margin-bottom: 0;">
           <div class="bp2-chart-head">
             <div>
-              <h3>Cancellation Responsibility</h3>
-              <p>MTD Lost GMV share by fault category</p>
+              <h3 data-i18n="bp2.cancel.responsibility">Cancellation Responsibility</h3>
+              <p data-i18n="bp2.cancel.responsibility_desc">MTD Lost GMV share by fault category</p>
             </div>
           </div>
           <div class="bp2-donut-wrap">
@@ -3697,8 +3755,8 @@
               <canvas id="cancelResponsibilityChart"></canvas>
               <div class="bp2-donut-center">
                 <div>
-                  <small>Total Lost</small>
-                  <strong class="mono" id="cancelDonutCenterTotal" style="color: var(--destructive);">—</strong>
+                  <small data-i18n="bp2.cancel.total_lost">Total Lost</small>
+                  <strong class="mono" id="cancelDonutCenterTotal" style="color: var(--foreground);">—</strong>
                 </div>
               </div>
             </div>
@@ -3709,24 +3767,13 @@
         <article class="bp2-card bp2-chart" style="margin-bottom: 0;">
           <div class="bp2-chart-head">
             <div>
-              <h3>Top Cancellation Reasons</h3>
-              <p>Ranked by nominal Lost GMV impact</p>
+              <h3 data-i18n="bp2.cancel.top_reasons">Top Cancellation Reasons</h3>
+              <p data-i18n="bp2.cancel.top_reasons_desc">Ranked by nominal Lost GMV impact</p>
             </div>
             <span class="ui-badge ui-badge-secondary">Top 5</span>
           </div>
           <div id="cancelTopReasonsList" style="display: flex; flex-direction: column; gap: 10px; padding: 6px 0;"></div>
         </article>
-      </div>
-
-      <!-- Revenue Recovery Opportunity Alert -->
-      <div class="bp2-recovery-banner">
-        <div class="bp2-recovery-icon"><i class="bi bi-lightbulb"></i></div>
-        <div class="bp2-recovery-text">
-          <strong>Revenue Recovery Opportunity:</strong> Jika kelalaian internal seller <em>(Late Shipment &amp; Out of
-            Stock)</em> berhasil dipangkas <strong>50%</strong> melalui evaluasi kapasitas gudang &amp; sinkronisasi stok
-          fisik, brand ini berpotensi menyelamatkan omset bersih sebesar <strong style="color: var(--positive);" class="mono"
-            id="summaryRecoveryVal">—</strong> di bulan ini.
-        </div>
       </div>
     </section>
   </div>
@@ -3746,18 +3793,18 @@
         <div class="bp2-toolbar-left">
           <h3 style="font-size: 0.9375rem; font-weight: 600; margin: 0;" data-i18n="bp2.table.leaderboard">MTD Brand Leaderboard</h3>
           <p style="margin: 2px 0 0; font-size: 0.75rem; color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
-            id="lbSubTitle">Ranked by Month-to-Date Net Merchandise Value (NMV)</p>
+            id="lbSubTitle" data-i18n="bp2.table.leaderboard_desc">Ranked by Month-to-Date Net Merchandise Value (NMV)</p>
         </div>
         <div class="bp2-toolbar-center">
           <div class="bp2-segment" id="leaderboardModeToggle" aria-label="Leaderboard ranking mode">
-            <button type="button" class="active" data-mode="nmv"><i class="bi bi-cash-stack"></i> NMV</button>
-            <button type="button" data-mode="target_ach"><i class="bi bi-trophy"></i> Target Ach.</button>
-            <button type="button" data-mode="growth"><i class="bi bi-graph-up-arrow"></i> Growth (MoM)</button>
+            <button type="button" class="active" data-mode="nmv">NMV</button>
+            <button type="button" data-mode="target_ach" data-i18n="bp2.table.target_ach">Target Ach.</button>
+            <button type="button" data-mode="growth" data-i18n="bp2.table.growth_mom">Growth (MoM)</button>
           </div>
         </div>
         <div class="bp2-toolbar-right">
           <label class="bp2-search"><i class="bi bi-search"></i><input type="search" id="lbSearch"
-              placeholder="Search brand…"></label>
+              data-i18n-placeholder="common.search_brand" placeholder="Search brand…"></label>
         </div>
       </div>
       <div class="bp2-podium" id="podium"></div>
@@ -3766,7 +3813,7 @@
           <thead id="leaderboardTableHead"></thead>
           <tbody id="leaderboardTableBody">
             <tr>
-              <td class="bp2-empty">Loading leaderboard…</td>
+              <td class="bp2-empty" data-i18n="common.loading_leaderboard">Loading leaderboard…</td>
             </tr>
           </tbody>
         </table>
@@ -3779,11 +3826,11 @@
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
           <h3 style="font-size: 0.9375rem; font-weight: 600; margin: 0;" data-i18n="bp2.table.matrix">Executive Performance Matrix</h3>
           <div class="bp2-segment" id="platformTableToggle">
-            <button type="button" class="active" data-plat="All">All platforms</button>
+            <button type="button" class="active" data-plat="All" data-i18n="common.all_platforms">All platforms</button>
           </div>
         </div>
         <label class="bp2-search"><i class="bi bi-search"></i><input type="search" id="tableSearch"
-            placeholder="Search brand or group…"></label>
+            data-i18n-placeholder="common.search_brand_or_group" placeholder="Search brand or group…"></label>
       </div>
       <div class="bp2-groupchips" id="groupChips"></div>
       <div class="bp2-table-wrap">
@@ -3791,7 +3838,7 @@
           <thead id="pivotTableHead"></thead>
           <tbody id="pivotTableBody">
             <tr>
-              <td class="bp2-empty">Loading performance data…</td>
+              <td class="bp2-empty" data-i18n="common.loading_perf">Loading performance data…</td>
             </tr>
           </tbody>
         </table>
@@ -3804,9 +3851,9 @@
 <div class="bp2 bp2-modal-backdrop" id="anomalyModalBackdrop" style="display: none;"
   onclick="handleModalBackdropClick(event)">
   <div class="bp2-modal" role="dialog" aria-modal="true" aria-labelledby="anomalyModalTitle">
-    <div class="bp2-modal-head">
+    <div class="bp2-modal-head jc-modal-orange-head">
       <div class="bp2-modal-title-wrap">
-        <h3 class="bp2-modal-title" id="anomalyModalTitle"><i class="bi bi-exclamation-triangle"></i> Anomaly Detail</h3>
+        <h3 class="bp2-modal-title" id="anomalyModalTitle" data-i18n="bp2.modal.anomaly_title">Anomaly Detail</h3>
         <span class="chip" id="anomalyModalBadge"></span>
       </div>
       <button type="button" class="bp2-modal-close" onclick="closeAnomalyModal()" aria-label="Close modal">
@@ -3823,8 +3870,8 @@
       </div>
     </div>
     <div class="bp2-modal-foot">
-      <span id="anomalyModalFootNote">Click on "Filter" to isolate any specific brand on the dashboard.</span>
-      <button type="button" class="ui-btn ui-btn-outline ui-btn-sm" onclick="closeAnomalyModal()">Close</button>
+      <span id="anomalyModalFootNote" data-i18n="bp2.modal.anomaly_foot">Click on "Filter" to isolate any specific brand on the dashboard.</span>
+      <button type="button" class="ui-btn ui-btn-outline ui-btn-sm" onclick="closeAnomalyModal()" data-i18n="common.close">Close</button>
     </div>
   </div>
 </div>
@@ -3854,11 +3901,11 @@
     const API_URL = "{% url 'brand_performance_v2_summary_api' %}";
 
     const GROUPS = {
-      sales: { label: 'Sales', color: '#6366F1' },
-      promo: { label: 'Promo cost', color: '#F59E0B' },
-      orders: { label: 'Orders', color: '#14B8A6' },
-      traffic: { label: 'Traffic', color: '#0EA5E9' },
-      eff: { label: 'Efficiency', color: '#8B5CF6' },
+      sales: { label: 'Sales', color: '#FF6B00' },
+      promo: { label: 'Promo cost', color: '#FF6B00' },
+      orders: { label: 'Orders', color: '#FF6B00' },
+      traffic: { label: 'Traffic', color: '#FF6B00' },
+      eff: { label: 'Efficiency', color: '#FF6B00' },
     };
 
     // inverse = an increase is bad (red)
@@ -3894,19 +3941,25 @@
       { key: 'vs_prev_mtd', label: 'Δ MTD', title: 'vs same period last month', growth: true },
     ];
 
-    const PALETTE = ['#6366F1', '#F59E0B', '#14B8A6', '#F43F5E', '#0EA5E9', '#8B5CF6', '#84CC16', '#EC4899', '#94A3B8'];
+    // Monochrome Signal Orange Tonal Ramp + Zinc Base (zero rainbow hues)
+    const PALETTE = ['#FF6B00', '#C2410C', '#FB923C', '#9A3412', '#FDBA74', '#EA580C', '#FED7AA', '#7C2D12'];
     const PLATFORM_COLORS = {
-      shopee: '#EE4D2D', tokopedia: '#03AC0E', tiktok: '#14B8A6', 'tiktok shop': '#14B8A6',
-      lazada: '#4F46E5', blibli: '#0095DA', bukalapak: '#E31E52',
+      shopee: '#FF6B00',
+      tiktok: '#C2410C',
+      'tiktok shop': '#C2410C',
+      tokopedia: '#FB923C',
+      lazada: '#FDBA74',
+      blibli: '#9A3412',
+      bukalapak: '#FED7AA',
     };
 
     const TREND_METRIC_CONFIG = {
-      nmv: { label: 'NMV', color: '#FF7A00', isMoney: true },
-      target: { label: 'Target', color: '#3B82F6', isMoney: true },
-      gmv: { label: 'GMV', color: '#6366F1', isMoney: true },
-      net_order: { label: 'Orders', color: '#14B8A6', isMoney: false },
-      visitors: { label: 'Visitors', color: '#0EA5E9', isMoney: false },
-      pageviews: { label: 'Page Views', color: '#EC4899', isMoney: false },
+      nmv: { label: 'NMV', color: '#FF6B00', isMoney: true },
+      target: { label: 'Target', color: '#71717A', isMoney: true },
+      gmv: { label: 'GMV', color: '#C2410C', isMoney: true },
+      net_order: { label: 'Orders', color: '#EA580C', isMoney: false },
+      visitors: { label: 'Visitors', color: '#FB923C', isMoney: false },
+      pageviews: { label: 'Page Views', color: '#FDBA74', isMoney: false },
     };
 
     let state = {
@@ -4158,9 +4211,21 @@
       if (!name || name === '-') return '—';
       return name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
     }
+    function getActivePalette() {
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      return dark
+        ? ['#FF7A1A', '#C2410C', '#FDBA74', '#EA580C', '#FED7AA', '#9A3412', '#FB923C', '#FFEDD5']
+        : PALETTE;
+    }
     function colorFor(label, i) {
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
       const k = String(label || '').toLowerCase();
-      return PLATFORM_COLORS[k] || PALETTE[i % PALETTE.length];
+      if (k.includes('shopee')) return dark ? '#FF7A1A' : '#FF6B00';
+      if (k.includes('tiktok')) return dark ? '#EA580C' : '#C2410C';
+      if (k.includes('tokopedia') || k.includes('toped')) return dark ? '#FDBA74' : '#FB923C';
+      if (k.includes('lazada')) return dark ? '#FED7AA' : '#FDBA74';
+      const pal = getActivePalette();
+      return pal[i % pal.length];
     }
     function hashColor(str) {
       let h = 0; for (const c of String(str)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
@@ -4353,22 +4418,29 @@
        ================================================================ */
     function renderPerformers(tp) {
       if (!tp) return;
-      [['top', tp.top], ['bottom', tp.bottom]].forEach(([k, p]) => {
+      [['top', tp.top, 'btnFilterTopPerformer'], ['bottom', tp.bottom, 'btnFilterBottomPerformer']].forEach(([k, p, btnId]) => {
         p = p || {};
         const logoUrl = getBrandLogoUrl(p.brand);
         const avatarEl = $(`${k}PerformerAvatar`);
         if (avatarEl) {
           if (logoUrl) {
-            avatarEl.innerHTML = `<img src="${logoUrl}" alt="${esc(p.brand)}" class="brand-logo-icon" style="width:44px; height:44px; aspect-ratio:1/1; border-radius:50%; object-fit:cover;">`;
-            avatarEl.style.background = 'transparent';
+            avatarEl.innerHTML = `<img src="${logoUrl}" alt="${esc(p.brand)}" class="brand-logo-icon">`;
           } else {
             avatarEl.textContent = initials(p.brand);
-            avatarEl.style.background = '';
           }
         }
         $(`${k}PerformerBrand`).textContent = p.brand || '—';
-        $(`${k}PerformerValue`).textContent = 'GMV ' + fmtCurr(p.today_gmv);
+        $(`${k}PerformerValue`).textContent = fmtCurr(p.today_gmv);
         setChip($(`${k}PerformerChip`), p.growth);
+        const btn = $(btnId);
+        if (btn) {
+          if (p.brand && p.brand !== '—') {
+            btn.style.display = 'inline-flex';
+            btn.onclick = () => filterToBrand(p.brand);
+          } else {
+            btn.style.display = 'none';
+          }
+        }
       });
     }
 
@@ -4592,193 +4664,186 @@
         const platPct = totalInvest > 0 ? (totalPlat / totalInvest * 100) : 50;
         const sellerPct = totalInvest > 0 ? (totalSeller / totalInvest * 100) : 50;
 
+        const _t = (k, fb) => (window.BII18n ? window.BII18n.t(k, fb) : fb);
         box.innerHTML = `
-        <!-- Row 1: Top 2-Column Split (Revenue Pulse + Unit Economics & Traffic) -->
-        <div class="bp2-bento-row-top">
-          <!-- Segment A: Revenue & Order Volume Pulse -->
-          <div class="bp2-bento-segment segment-revenue">
-            <div class="bp2-bento-seg-header">
-              <span><i class="bi bi-graph-up-arrow"></i> Revenue &amp; Volume Pulse</span>
-              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                <span class="bp2-bento-pill">Target: <b class="mono">${fmtCurr(targetVal)}</b></span>
-                <span class="bp2-bento-pill">Ach: <b class="mono">${fmtPct(achRate)}</b></span>
-                <span class="bp2-bento-pill">Realization: <b class="mono">${isConfidentialActive() ? '•••%' : realization.toFixed(1) + '%'}</b></span>
-              </div>
+          <div class="jc-pulse-top">
+            <svg class="jc-pulse-wave-bg" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M-20,18 Q600,136 1220,18" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
+              <path d="M-20,38 Q600,148 1220,38" fill="none" stroke="#FFFFFF" stroke-width="1.1"/>
+            </svg>
+            <span class="jc-pulse-title">${_t('bp2.pulse.today_title', "Today's Commercial Pulse")}</span>
+            <div class="jc-pulse-meta">
+              <span>${_t('bp2.pulse.target', 'Target')} <strong class="mono">${fmtCurr(targetVal)}</strong></span>
+              <span>${_t('bp2.pulse.achievement', 'Achievement')} <strong class="mono">${fmtPct(achRate)}</strong></span>
+              <span>${_t('bp2.pulse.realization', 'Realization')} <strong class="mono">${isConfidentialActive() ? '•••%' : realization.toFixed(1) + '%'}</strong></span>
             </div>
+            <div class="jc-pulse-curve" aria-hidden="true">
+              <svg viewBox="0 0 1440 40" preserveAspectRatio="none">
+                <path class="jc-pulse-curve-ribbon" d="M0,2 Q720,50 1440,2 L1440,40 L0,40 Z"></path>
+                <path class="jc-pulse-curve-surface" d="M0,12 Q720,58 1440,12 L1440,40 L0,40 Z"></path>
+              </svg>
+            </div>
+          </div>
 
-            <div class="bento-rev-top">
-              <!-- NMV Hero Card -->
-              <div class="bento-hero-tile primary-nmv">
-                <div class="bento-tile-head">
-                  <span class="bento-tile-label"><i class="bi bi-cash-stack" style="color:var(--orange);"></i> Today NMV</span>
-                  <div style="display:flex; gap:6px; align-items:center;">
-                    <span title="Growth vs Yesterday (D-1)">${chip(g.nmv_d1, { sm: true })} <span class="chip-sub">D-1</span></span>
-                    <span title="Growth vs 7-Day Average">${chip(g.nmv_7d, { sm: true })} <span class="chip-sub">7D</span></span>
+          <!-- Symmetrical 2-Column Body: Sales & Volume | Traffic & Unit Economics -->
+          <div class="jc-pulse-main">
+            <!-- Segment 1: Sales & Volume -->
+            <div class="jc-pulse-seg jc-pulse-seg-sales">
+              <div class="jc-pulse-seg-label">
+                <span>${_t('bp2.pulse.seg_sales', 'Sales & Volume')}</span>
+              </div>
+
+              <div class="jc-pulse-hero-row">
+                <div>
+                  <div class="jc-pulse-inline-head">
+                    <span class="jc-pulse-lbl">${_t('bp2.pulse.today_nmv', 'Today NMV')}</span>
+                    <span title="Growth vs Yesterday (D-1)">${chip(g.nmv_d1, { sm: true })}</span>
+                    <span title="Growth vs 7-Day Average">${chip(g.nmv_7d, { sm: true })}</span>
                   </div>
+                  <div class="jc-pulse-hero-num mono">${fmtCurr(t.nmv)}</div>
+                  <div class="jc-pulse-sub">${_t('bp2.pulse.yesterday', 'Yesterday')} <b class="mono">${fmtCurr(pd.nmv)}</b> · ${_t('bp2.pulse.7d_avg', '7D avg comparison')}</div>
                 </div>
-                <div class="bento-tile-value lg mono">${fmtCurr(t.nmv)}</div>
-                <div class="bento-sub-metric">
-                  <div><span>Target:</span> <b class="mono">${fmtCurr(targetVal)}</b> (<span style="color:var(--c-emerald); font-weight:700;">${fmtPct(achRate)}</span>)</div>
-                  <div><span>Yesterday (D-1):</span> <b class="mono">${fmtCurr(pd.nmv)}</b></div>
-                </div>
-              </div>
 
-              <!-- GMV Hero Card -->
-              <div class="bento-hero-tile">
-                <div class="bento-tile-head">
-                  <span class="bento-tile-label"><i class="bi bi-wallet2" style="color:var(--c-indigo);"></i> Today GMV</span>
-                  <div style="display:flex; gap:6px; align-items:center;">
-                    <span title="Growth vs Yesterday (D-1)">${chip(g.gmv_d1, { sm: true })} <span class="chip-sub">D-1</span></span>
-                    <span title="Growth vs 7-Day Average">${chip(g.gmv_7d, { sm: true })} <span class="chip-sub">7D</span></span>
+                <div>
+                  <div class="jc-pulse-inline-head">
+                    <span class="jc-pulse-lbl">${_t('bp2.pulse.today_gmv', 'Today GMV')}</span>
+                    <span title="Growth vs Yesterday (D-1)">${chip(g.gmv_d1, { sm: true })}</span>
                   </div>
+                  <div class="jc-pulse-sec-num mono">${fmtCurr(t.gmv)}</div>
+                  <div class="jc-pulse-sub">D-1 <b class="mono">${fmtCurr(pd.gmv)}</b> · MTD <b class="mono">${fmtCurr(m.gmv)}</b></div>
                 </div>
-                <div class="bento-tile-value mono">${fmtCurr(t.gmv)}</div>
-                <div class="bento-sub-metric">
-                  <div><span>Yesterday (D-1):</span> <b class="mono">${fmtCurr(pd.gmv)}</b></div>
-                  <div><span>MTD:</span> <b class="mono">${fmtCurr(m.gmv)}</b></div>
+              </div>
+
+              <div class="jc-pulse-divider"></div>
+
+              <div class="jc-pulse-pair">
+                <div>
+                  <div class="jc-pulse-inline-head">
+                    <span class="jc-pulse-lbl">${_t('bp2.pulse.net_orders', 'Net Orders')}</span>
+                    <span>${chip(g.orders_d1, { sm: true })}</span>
+                  </div>
+                  <div class="jc-pulse-stat-num mono">${fmtNum(t.net_order)}</div>
+                  <div class="jc-pulse-sub">${_t('bp2.pulse.gross', 'Gross')} <b class="mono">${fmtNum(t.gross_order)}</b> · CR <b class="mono" style="${t.cr > 15 ? 'color:var(--destructive);' : ''}">${fmtPct(t.cr)}</b></div>
+                </div>
+
+                <div>
+                  <div class="jc-pulse-inline-head">
+                    <span class="jc-pulse-lbl">${_t('bp2.pulse.net_qty', 'Net Quantity')}</span>
+                    <span>${chip(g.qty_d1, { sm: true })}</span>
+                  </div>
+                  <div class="jc-pulse-stat-num mono">${fmtNum(t.net_quantity)}</div>
+                  <div class="jc-pulse-sub">${_t('bp2.pulse.gross', 'Gross')} <b class="mono">${fmtNum(t.gross_quantity)}</b> · ABS <b class="mono">${isConfidentialActive() ? '•••' : Number(t.abs || 0).toFixed(2)}</b></div>
                 </div>
               </div>
             </div>
 
-            <!-- Bottom Micro Tiles: Net Orders & Net Quantity -->
-            <div class="bento-rev-bottom">
-              <div class="bento-mini-tile">
-                <div class="bento-mini-head">
-                  <span class="bento-mini-label"><i class="bi bi-bag-check" style="color:var(--c-emerald);"></i> Net Orders</span>
-                  <span title="Growth vs Yesterday (D-1)">${chip(g.orders_d1, { sm: true })}</span>
+            <!-- Segment 2: Traffic & Unit Economics -->
+            <div class="jc-pulse-seg">
+              <div class="jc-pulse-seg-label">
+                <span>${_t('bp2.pulse.seg_traffic', 'Traffic & Unit Economics')}</span>
+              </div>
+
+              <div class="jc-pulse-pair">
+                <div>
+                  <div class="jc-pulse-inline-head">
+                    <span class="jc-pulse-lbl">${_t('bp2.pulse.visitors', 'Visitors')}</span>
+                    <span>${chip(g.visitors_d1, { sm: true })}</span>
+                  </div>
+                  <div class="jc-pulse-sec-num mono">${fmtNum(t.visitors)}</div>
+                  <div class="jc-pulse-sub">${_t('bp2.pulse.pageviews', 'Pageviews')} <b class="mono">${fmtNum(t.page_views)}</b></div>
                 </div>
-                <div class="bento-mini-val mono">${fmtNum(t.net_order)}</div>
-                <div class="bento-mini-sub">
-                  Gross: <b class="mono">${fmtNum(t.gross_order)}</b> • Cancel (CR): <b class="mono" style="${t.cr > 15 ? 'color:var(--c-rose); font-weight:700;' : ''}">${fmtPct(t.cr)}</b>
+
+                <div>
+                  <div class="jc-pulse-inline-head">
+                    <span class="jc-pulse-lbl">${_t('bp2.pulse.cvr', 'Conversion (CVR)')}</span>
+                    <span>${chip(g.cvr_d1, { suffix: 'pp', sm: true })}</span>
+                  </div>
+                  <div class="jc-pulse-sec-num mono">${fmtPct(t.cvr)}</div>
+                  <div class="jc-pulse-sub">${_t('bp2.pulse.orders_per_vis', 'Orders / Visitors')}</div>
                 </div>
               </div>
 
-              <div class="bento-mini-tile">
-                <div class="bento-mini-head">
-                  <span class="bento-mini-label"><i class="bi bi-box-seam" style="color:var(--c-sky);"></i> Net Quantity</span>
-                  <span title="Growth vs Yesterday (D-1)">${chip(g.qty_d1, { sm: true })}</span>
-                </div>
-                <div class="bento-mini-val mono">${fmtNum(t.net_quantity)}</div>
-                <div class="bento-mini-sub">
-                  Gross: <b class="mono">${fmtNum(t.gross_quantity)}</b> • Basket (ABS): <b class="mono">${isConfidentialActive() ? '•••' : Number(t.abs || 0).toFixed(2)}</b>
-                </div>
-              </div>
-            </div>
-          </div>
+              <div class="jc-pulse-divider"></div>
 
-          <!-- Segment B: Unit Economics & Traffic -->
-          <div class="bp2-bento-segment segment-economics">
-            <div class="bp2-bento-seg-header">
-              <span><i class="bi bi-speedometer2"></i> Unit Economics &amp; Traffic</span>
-              <span class="bp2-bento-pill">Efficiency</span>
-            </div>
-
-            <div class="bento-econ-grid">
-              <!-- AOV -->
-              <div class="bento-econ-tile">
-                <div class="bento-mini-head">
-                  <span class="bento-mini-label"><i class="bi bi-cart-check" style="color:var(--c-violet);"></i> AOV</span>
-                  <span title="Growth vs Yesterday (D-1)">${chip(g.aov_d1, { sm: true })}</span>
+              <div class="jc-pulse-pair">
+                <div>
+                  <div class="jc-pulse-inline-head">
+                    <span class="jc-pulse-lbl">AOV</span>
+                    <span>${chip(g.aov_d1, { sm: true })}</span>
+                  </div>
+                  <div class="jc-pulse-stat-num mono">${fmtCurr(t.aov)}</div>
+                  <div class="jc-pulse-sub">D-1 <b class="mono">${fmtCurr(pd.aov)}</b></div>
                 </div>
-                <div class="bento-mini-val mono">${fmtCurr(t.aov)}</div>
-                <div class="bento-mini-sub">D-1: <b class="mono">${fmtCurr(pd.aov)}</b></div>
-              </div>
 
-              <!-- ASP -->
-              <div class="bento-econ-tile">
-                <div class="bento-mini-head">
-                  <span class="bento-mini-label"><i class="bi bi-tag" style="color:var(--c-teal);"></i> ASP</span>
-                  <span title="Growth vs Yesterday (D-1)">${chip(g.asp_d1, { sm: true })}</span>
+                <div>
+                  <div class="jc-pulse-inline-head">
+                    <span class="jc-pulse-lbl">ASP</span>
+                    <span>${chip(g.asp_d1, { sm: true })}</span>
+                  </div>
+                  <div class="jc-pulse-stat-num mono">${fmtCurr(t.asp)}</div>
+                  <div class="jc-pulse-sub">D-1 <b class="mono">${fmtCurr(pd.asp)}</b></div>
                 </div>
-                <div class="bento-mini-val mono">${fmtCurr(t.asp)}</div>
-                <div class="bento-mini-sub">D-1: <b class="mono">${fmtCurr(pd.asp)}</b></div>
-              </div>
-
-              <!-- CVR -->
-              <div class="bento-econ-tile">
-                <div class="bento-mini-head">
-                  <span class="bento-mini-label"><i class="bi bi-funnel" style="color:var(--c-amber);"></i> CVR</span>
-                  <span title="Difference vs Yesterday (D-1)">${chip(g.cvr_d1, { suffix: 'pp', sm: true })}</span>
-                </div>
-                <div class="bento-mini-val mono">${fmtPct(t.cvr)}</div>
-                <div class="bento-mini-sub">Orders / Visitors</div>
-              </div>
-
-              <!-- Visitors & Traffic -->
-              <div class="bento-econ-tile">
-                <div class="bento-mini-head">
-                  <span class="bento-mini-label"><i class="bi bi-eye" style="color:var(--c-rose);"></i> Visitors</span>
-                  <span title="Growth vs Yesterday (D-1)">${chip(g.visitors_d1, { sm: true })}</span>
-                </div>
-                <div class="bento-mini-val mono">${fmtNum(t.visitors)}</div>
-                <div class="bento-mini-sub">Pageviews: <b class="mono">${fmtNum(t.page_views)}</b></div>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- Row 2: Bottom Segment (Promo, Voucher & Discount Investments) -->
-        <div class="bp2-bento-segment segment-promo">
-          <div class="bp2-bento-seg-header">
-            <span><i class="bi bi-ticket-perforated"></i> Promo, Voucher &amp; Discount Investments</span>
-            <span class="bp2-bento-pill">Subsidy Split</span>
-          </div>
+          <!-- Segment 3: Rebate & Promo Investment (Recessed Footer Band, Aligned 4-Col + Full-Width Bar) -->
+          <div class="jc-pulse-rebate">
+            <div class="jc-pulse-rebate-head">
+              <span class="jc-pulse-seg-label" style="margin:0;">${_t('bp2.pulse.seg_rebate', 'Rebate & Promo Investment')}</span>
+              <span class="jc-pulse-sub">${_t('bp2.pulse.total_investment', 'Total Investment')} <b class="mono">${fmtCurr(totalInvest)}</b></span>
+            </div>
 
-          <div class="bento-promo-strip">
-            <!-- Platform Voucher -->
-            <div class="bento-promo-tile">
-              <div class="bento-mini-head">
-                <span class="bento-mini-label" style="color:#8B5CF6;"><i class="bi bi-ticket-perforated"></i> Platform Voucher</span>
-                <span title="Growth vs Yesterday (D-1)">${chip(g.plat_vouch_d1, { sm: true })}</span>
+            <div class="jc-pulse-rebate-grid">
+              <div>
+                <div class="jc-pulse-inline-head">
+                  <span class="jc-pulse-lbl">${_t('bp2.pulse.plat_vouch', 'Platform Voucher')}</span>
+                  <span>${chip(g.plat_vouch_d1, { sm: true })}</span>
+                </div>
+                <div class="jc-pulse-stat-num mono">${fmtCurr(t.voucher_paid_by_platform)}</div>
+                <div class="jc-pulse-sub">D-1 <b class="mono">${fmtCurr(pd.voucher_paid_by_platform)}</b></div>
               </div>
-              <div class="bento-mini-val mono">${fmtCurr(t.voucher_paid_by_platform)}</div>
-              <div class="bento-mini-sub">D-1: <b class="mono">${fmtCurr(pd.voucher_paid_by_platform)}</b></div>
-            </div>
 
-            <!-- Seller Voucher -->
-            <div class="bento-promo-tile">
-              <div class="bento-mini-head">
-                <span class="bento-mini-label" style="color:#EC4899;"><i class="bi bi-ticket-detailed"></i> Seller Voucher</span>
-                <span title="Growth vs Yesterday (D-1)">${chip(g.seller_vouch_d1, { sm: true })}</span>
+              <div>
+                <div class="jc-pulse-inline-head">
+                  <span class="jc-pulse-lbl">${_t('bp2.pulse.seller_vouch', 'Seller Voucher')}</span>
+                  <span>${chip(g.seller_vouch_d1, { sm: true })}</span>
+                </div>
+                <div class="jc-pulse-stat-num mono">${fmtCurr(t.voucher_paid_by_seller)}</div>
+                <div class="jc-pulse-sub">D-1 <b class="mono">${fmtCurr(pd.voucher_paid_by_seller)}</b></div>
               </div>
-              <div class="bento-mini-val mono">${fmtCurr(t.voucher_paid_by_seller)}</div>
-              <div class="bento-mini-sub">D-1: <b class="mono">${fmtCurr(pd.voucher_paid_by_seller)}</b></div>
-            </div>
 
-            <!-- Platform Discount -->
-            <div class="bento-promo-tile">
-              <div class="bento-mini-head">
-                <span class="bento-mini-label" style="color:#0EA5E9;"><i class="bi bi-percent"></i> Platform Discount</span>
-                <span title="Growth vs Yesterday (D-1)">${chip(g.plat_disc_d1, { sm: true })}</span>
+              <div>
+                <div class="jc-pulse-inline-head">
+                  <span class="jc-pulse-lbl">${_t('bp2.pulse.plat_disc', 'Platform Discount')}</span>
+                  <span>${chip(g.plat_disc_d1, { sm: true })}</span>
+                </div>
+                <div class="jc-pulse-stat-num mono">${fmtCurr(t.discount_from_platform)}</div>
+                <div class="jc-pulse-sub">D-1 <b class="mono">${fmtCurr(pd.discount_from_platform)}</b></div>
               </div>
-              <div class="bento-mini-val mono">${fmtCurr(t.discount_from_platform)}</div>
-              <div class="bento-mini-sub">D-1: <b class="mono">${fmtCurr(pd.discount_from_platform)}</b></div>
-            </div>
 
-            <!-- Seller Discount -->
-            <div class="bento-promo-tile">
-              <div class="bento-mini-head">
-                <span class="bento-mini-label" style="color:#F59E0B;"><i class="bi bi-tags"></i> Seller Discount</span>
-                <span title="Growth vs Yesterday (D-1)">${chip(g.seller_disc_d1, { sm: true })}</span>
+              <div>
+                <div class="jc-pulse-inline-head">
+                  <span class="jc-pulse-lbl">${_t('bp2.pulse.seller_disc', 'Seller Discount')}</span>
+                  <span>${chip(g.seller_disc_d1, { sm: true })}</span>
+                </div>
+                <div class="jc-pulse-stat-num mono">${fmtCurr(t.discount_from_seller)}</div>
+                <div class="jc-pulse-sub">D-1 <b class="mono">${fmtCurr(pd.discount_from_seller)}</b></div>
               </div>
-              <div class="bento-mini-val mono">${fmtCurr(t.discount_from_seller)}</div>
-              <div class="bento-mini-sub">D-1: <b class="mono">${fmtCurr(pd.discount_from_seller)}</b></div>
             </div>
-          </div>
 
-          <!-- Mini Subsidy Proportion Bar -->
-          <div class="bento-subsidy-bar-wrap">
-            <div class="bento-subsidy-bar">
-              <div class="bento-sub-fill-plat" style="width:${platPct}%;"></div>
-              <div class="bento-sub-fill-seller" style="width:${sellerPct}%;"></div>
-            </div>
-            <div class="bento-subsidy-labels">
-              <span><i class="bi bi-circle-fill dot-plat"></i> Platform Covered: <b class="mono">${isConfidentialActive() ? '•••%' : platPct.toFixed(1) + '%'}</b> (${fmtCurr(totalPlat)})</span>
-              <span><i class="bi bi-circle-fill dot-seller"></i> Seller Funded: <b class="mono">${isConfidentialActive() ? '•••%' : sellerPct.toFixed(1) + '%'}</b> (${fmtCurr(totalSeller)})</span>
+            <div class="jc-subsidy-bar-block">
+              <div class="jc-subsidy-track" title="Platform vs Seller Subsidy Split">
+                <div class="jc-subsidy-plat" style="width:${platPct}%;"></div>
+                <div class="jc-subsidy-seller" style="width:${sellerPct}%;"></div>
+              </div>
+              <div class="jc-subsidy-legend">
+                <span><span class="jc-subsidy-dot" style="background:var(--orange-500);"></span>${_t('bp2.pulse.plat_covered', 'Platform Covered')} <b class="mono">${isConfidentialActive() ? '•••%' : platPct.toFixed(1) + '%'}</b> · <span class="mono">${fmtCurr(totalPlat)}</span></span>
+                <span><span class="jc-subsidy-dot" style="background:var(--orange-300);"></span>${_t('bp2.pulse.seller_funded', 'Seller Funded')} <b class="mono">${isConfidentialActive() ? '•••%' : sellerPct.toFixed(1) + '%'}</b> · <span class="mono">${fmtCurr(totalSeller)}</span></span>
+              </div>
             </div>
           </div>
-        </div>
-      `;
+        `;
         return;
       }
 
@@ -4952,7 +5017,8 @@
       const share = state.data?.charts?.brand_share || state.data?.charts?.brand_group_share || {};
       const labels = Object.keys(share), values = Object.values(share);
       const total = values.reduce((a, b) => a + b, 0);
-      const colors = labels.map((_, i) => PALETTE[i % PALETTE.length]);
+      const pal = getActivePalette();
+      const colors = labels.map((_, i) => pal[i % pal.length]);
       $('donutTotal').textContent = fmtCurr(total);
       $('brandGroupLegend').innerHTML = labels.map((l, i) => `
       <div class="bp2-legend-item"><i style="background:${colors[i]}"></i><span title="${esc(l)}">${esc(l)}</span>
@@ -4998,7 +5064,9 @@
       const labels = Object.keys(share), values = Object.values(share);
       const total = values.reduce((a, b) => a + b, 0);
       const maxVal = Math.max(...values, 1);
-      const colors = labels.map((l, i) => colorFor(l, i));
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const barOrange = dark ? '#FF7A1A' : '#FF6B00';
+      const colors = labels.map(() => barOrange);
 
       // Preload platform logo images
       labels.forEach(l => getPlatformLogoImage(l));
@@ -5104,7 +5172,7 @@
                 ctx.fillStyle = primaryColor;
                 ctx.fillText(nominalStr, bar.x + 10, y);
 
-                ctx.fillStyle = colors[i] || (dark ? '#38BDF8' : '#0284C7');
+                ctx.fillStyle = colors[i] || '#FF6B00';
                 ctx.fillText(pctFull, bar.x + 10 + nominalWidth, y);
               } else if (bar.x - bar.base > totalTextWidth + 24) {
                 // If bar is wide enough, draw inside the bar (right-aligned in white)
@@ -5137,9 +5205,10 @@
       if ($('gaugeLeak')) $('gaugeLeak').textContent = fmtCurr(leak);
 
       destroyChart('gauge');
+      const leakFill = (document.documentElement.getAttribute('data-theme') === 'dark') ? '#27272A' : '#E4E4E7';
       state.charts.gauge = new Chart($('comparisonChart'), {
         type: 'doughnut',
-        data: { labels: ['NMV', 'Leakage (GMV − NMV)'], datasets: [{ data: [nmv, leak], backgroundColor: [accent(), hexA('#F43F5E', .75)], borderWidth: 0, borderRadius: 8, spacing: 3 }] },
+        data: { labels: ['NMV', 'Leakage (GMV − NMV)'], datasets: [{ data: [nmv, leak], backgroundColor: ['#FF6B00', leakFill], borderWidth: 0, borderRadius: 4, spacing: 2 }] },
         options: {
           responsive: true, maintainAspectRatio: false, rotation: -90, circumference: 180, cutout: '70%',
           plugins: {
@@ -5176,9 +5245,10 @@
         state.activePlatformTable = plats[0];
       }
 
+      const _t = (k, fb) => (window.BII18n ? window.BII18n.t(k, fb) : fb);
       box.innerHTML = plats.map(p => `
       <button type="button" class="${state.activePlatformTable === p ? 'active' : ''}" data-plat="${esc(p)}" style="display:inline-flex; align-items:center; gap:6px;">
-        ${renderPlatformIcon(p, 14)} <span>${esc(p === 'All' ? 'All platforms' : p)}</span>
+        ${renderPlatformIcon(p, 14)} <span>${esc(p === 'All' ? _t('common.all_platforms', 'All platforms') : p)}</span>
       </button>
     `).join('');
     }
@@ -5186,13 +5256,14 @@
     function renderGroupChips() {
       const box = $('groupChips');
       if (!box) return;
+      const _t = (k, fb) => (window.BII18n ? window.BII18n.t(k, fb) : fb);
       box.innerHTML = Object.entries(GROUPS).map(([k, g]) => {
         const active = state.activeGroups.has(k);
         return `
         <label class="bp2-chip-check-item ${active ? 'active' : ''}" data-group="${k}" style="--g:${g.color}">
           <input type="checkbox" value="${k}" ${active ? 'checked' : ''}>
           <span class="bp2-chip-box"><i class="bi bi-check-lg"></i></span>
-          <span>${g.label}</span>
+          <span>${_t('bp2.group.' + k, g.label)}</span>
         </label>`;
       }).join('');
     }
@@ -5262,13 +5333,17 @@
 
       // 1. Sort rows based on active mode
       const rows = [...rawRows];
+      const _tLb = (k, fb) => (window.BII18n ? window.BII18n.t(k, fb) : fb);
+      const isId = window.BII18n && window.BII18n.current === 'id';
       if (mode === 'target_ach') {
         rows.sort((a, b) => {
           const valA = Number(a.metrics?.target_achievement?.mtd) || 0;
           const valB = Number(b.metrics?.target_achievement?.mtd) || 0;
           return valB - valA;
         });
-        if ($('lbSubTitle')) $('lbSubTitle').textContent = 'Ranked by Month-to-Date Target Achievement (%)';
+        if ($('lbSubTitle')) $('lbSubTitle').textContent = isId
+          ? 'Peringkat berdasarkan Pencapaian Target MTD (%)'
+          : 'Ranked by Month-to-Date Target Achievement (%)';
       } else if (mode === 'growth') {
         rows.sort((a, b) => {
           const valA = a.metrics?.nmv?.vs_prev_mtd;
@@ -5277,7 +5352,9 @@
           const numB = (valB !== null && valB !== undefined) ? Number(valB) : -Infinity;
           return numB - numA;
         });
-        if ($('lbSubTitle')) $('lbSubTitle').textContent = 'Ranked by Month-to-Date Growth vs Previous Month (MoM %)';
+        if ($('lbSubTitle')) $('lbSubTitle').textContent = isId
+          ? 'Peringkat berdasarkan Pertumbuhan MTD vs Bulan Lalu (MoM %)'
+          : 'Ranked by Month-to-Date Growth vs Previous Month (MoM %)';
       } else {
         // Default: NMV
         rows.sort((a, b) => {
@@ -5285,7 +5362,7 @@
           const valB = Number(b.metrics?.nmv?.mtd) || 0;
           return valB - valA;
         });
-        if ($('lbSubTitle')) $('lbSubTitle').textContent = 'Ranked by Month-to-Date Net Merchandise Value (NMV)';
+        if ($('lbSubTitle')) $('lbSubTitle').textContent = _tLb('bp2.table.leaderboard_desc', 'Ranked by Month-to-Date Net Merchandise Value (NMV)');
       }
 
       // 2. Re-assign dynamic ranking 1, 2, 3...
@@ -5435,12 +5512,13 @@
       // Donut Chart
       destroyChart('cancelDonut');
       const breakdown = cs.responsibility_breakdown || [];
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
       const catColors = {
-        'buyer': '#3b82f6',
-        'seller': '#ef4444',
-        'logistics': '#f59e0b',
-        'system': '#8b5cf6',
-        'unknown': '#64748b',
+        'seller': isDark ? '#FF7A1A' : '#FF6B00',
+        'buyer': isDark ? '#C2410C' : '#C2410C',
+        'logistics': isDark ? '#FDBA74' : '#FB923C',
+        'system': isDark ? '#FED7AA' : '#FDBA74',
+        'unknown': isDark ? '#52525B' : '#D4D4D8',
       };
       const getCatColor = (name) => {
         const lower = (name || '').toLowerCase();
@@ -5525,24 +5603,23 @@
           reasonsListEl.innerHTML = '<div class="text-muted" style="font-size: .76rem; padding: 12px 0;">No cancellation records found.</div>';
         } else {
           reasonsListEl.innerHTML = topReasons.map((r, idx) => {
-            const color = getCatColor(r.fault_category);
             const maxGmv = topReasons[0].lost_gmv || 1;
             const barWidth = Math.max(8, Math.round((r.lost_gmv / maxGmv) * 100));
             return `
             <div style="display: flex; flex-direction: column; gap: 3px;">
               <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .76rem;">
                 <span style="display: inline-flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60%;">
-                  <span style="width: 16px; height: 16px; border-radius: 4px; background: rgba(255,255,255,0.06); display: inline-flex; align-items: center; justify-content: center; font-size: .62rem; font-weight: 700; color: var(--text-muted);">${idx + 1}</span>
-                  <strong style="color: var(--text-primary); font-weight: 600; text-overflow: ellipsis; overflow: hidden;" title="${r.std_reason}">${r.std_reason}</strong>
-                  <span style="font-size: .65rem; padding: 1px 6px; border-radius: 4px; background: color-mix(in srgb, ${color} 15%, transparent); color: ${color}; font-weight: 600;">${r.fault_category}</span>
+                  <span style="width: 16px; height: 16px; border-radius: 4px; background: var(--muted); display: inline-flex; align-items: center; justify-content: center; font-size: .62rem; font-weight: 700; color: var(--muted-foreground);">${idx + 1}</span>
+                  <strong style="color: var(--foreground); font-weight: 600; text-overflow: ellipsis; overflow: hidden;" title="${r.std_reason}">${r.std_reason}</strong>
+                  <span style="font-size: .6875rem; padding: 1px 7px; border-radius: 999px; background: var(--muted); color: var(--muted-foreground); font-weight: 600;">${r.fault_category}</span>
                 </span>
                 <span style="display: inline-flex; align-items: center; gap: 8px; font-size: .73rem;">
                   <span class="mono text-muted">${fmtNum(r.lost_orders)} ord</span>
-                  <strong class="mono text-rose">${fmtCurr(r.lost_gmv)}</strong>
+                  <strong class="mono" style="color: var(--foreground);">${fmtCurr(r.lost_gmv)}</strong>
                 </span>
               </div>
-              <div style="width: 100%; height: 5px; background: var(--bp2-border); border-radius: 999px; overflow: hidden;">
-                <div style="width: ${barWidth}%; height: 100%; background: ${color}; border-radius: 999px; transition: width .3s ease;"></div>
+              <div style="width: 100%; height: 5px; background: var(--muted); border-radius: 999px; overflow: hidden;">
+                <div style="width: ${barWidth}%; height: 100%; background: var(--primary); border-radius: 999px; transition: width .3s ease;"></div>
               </div>
             </div>
           `;
@@ -5862,7 +5939,7 @@
     function exportToExcel() {
       const pivotByPlat = state.data?.pivot_by_platform || {};
       const rows = pivotByPlat[state.activePlatformTable] || state.data?.pivot_table;
-      if (!rows || !rows.length) { alert('Data is not ready to export.'); return; }
+      if (!rows || !rows.length) { window.BIToast('Data is not ready to export.', 'warning'); return; }
       const out = rows.map(r => {
         const o = { 'Brand Group': r.brand_group, 'Brand': r.brand, 'Platform View': state.activePlatformTable };
         METRICS.forEach(m => {
@@ -6048,7 +6125,7 @@
         pdf.save(filename);
       } catch (err) {
         console.error('PDF export error:', err);
-        alert('Export PDF error: ' + (err.message || err));
+        window.BIToast('Export PDF error: ' + (err.message || err), 'error');
       } finally {
         if (btn) {
           btn.disabled = false;
@@ -6078,6 +6155,25 @@
 
     // expose for inline handlers
     Object.assign(window, { applyFilters, onDateFilterChange, loadDashboardData, resetFilters, exportToExcel, exportToPDF, toggleExportMenu, closeExportMenu, openAnomalyModal, closeAnomalyModal, handleModalBackdropClick, filterToBrand, toggleConfidentialMode, switchDimension });
+
+    document.addEventListener('bilangchange', () => {
+      if (state.data) {
+        try { renderTodayCard(); } catch (e) {}
+        try { renderPlatformTableToggle(); } catch (e) {}
+        try { renderGroupChips(); } catch (e) {}
+        try { renderLeaderboard(); } catch (e) {}
+      }
+      // Refresh default multi-select dropdown labels when nothing is selected
+      if (state.selectedBrandGroups.size === 0 && $('brandGroupDropdownLabel')) {
+        $('brandGroupDropdownLabel').textContent = window.BII18n.t('common.all_brand_groups', 'All brand groups');
+      }
+      if (state.selectedBrands.size === 0 && $('brandDropdownLabel')) {
+        $('brandDropdownLabel').textContent = window.BII18n.t('common.all_brands', 'All brands');
+      }
+      if (state.selectedPlatforms.size === 0 && $('platformDropdownLabel')) {
+        $('platformDropdownLabel').textContent = window.BII18n.t('common.all_platforms', 'All platforms');
+      }
+    });
 
     document.addEventListener('DOMContentLoaded', () => {
       syncConfidentialUI();

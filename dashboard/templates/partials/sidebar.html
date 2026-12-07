@@ -16,18 +16,21 @@
       <div class="jc-nav-group-label" data-i18n="nav.group.brand">Brand Performance</div>
       <a href="/brand_performance_v2/"
          class="jc-nav-link {% if '/brand_performance_v2/' in request.path %}active{% endif %}"
+         {% if '/brand_performance_v2/' in request.path %}aria-current="page"{% endif %}
          title="Sales Dashboard">
         <i class="jc-nav-icon bi bi-bar-chart-line"></i>
         <span class="jc-nav-label" data-i18n="nav.sales">Sales Dashboard</span>
       </a>
       <a href="/double_date/"
          class="jc-nav-link {% if '/double_date/' in request.path %}active{% endif %}"
+         {% if '/double_date/' in request.path %}aria-current="page"{% endif %}
          title="Double Date Leaderboard">
         <i class="jc-nav-icon bi bi-trophy"></i>
         <span class="jc-nav-label" data-i18n="nav.double_date">Double Date Leaderboard</span>
       </a>
       <a href="/order_mart/"
          class="jc-nav-link {% if request.path == '/order_mart/' %}active{% endif %}"
+         {% if request.path == '/order_mart/' %}aria-current="page"{% endif %}
          title="Periodic Reports">
         <i class="jc-nav-icon bi bi-file-earmark-spreadsheet"></i>
         <span class="jc-nav-label" data-i18n="nav.periodic">Periodic Reports</span>
@@ -41,10 +44,17 @@
       <div class="jc-nav-group-label" data-i18n="nav.group.social">Social Commerce</div>
       <a href="/livestream/"
          class="jc-nav-link {% if '/livestream/' in request.path %}active{% endif %}"
+         {% if '/livestream/' in request.path %}aria-current="page"{% endif %}
          title="Livestream Performance">
         <i class="jc-nav-icon bi bi-broadcast"></i>
         <span class="jc-nav-label" data-i18n="nav.livestream">Livestream Performance</span>
-        <span class="jc-nav-badge">New</span>
+      </a>
+      <a href="/short_video_performance/"
+         class="jc-nav-link {% if '/short_video_performance/' in request.path %}active{% endif %}"
+         {% if '/short_video_performance/' in request.path %}aria-current="page"{% endif %}
+         title="Short Video Performance">
+        <i class="jc-nav-icon bi bi-play-btn"></i>
+        <span class="jc-nav-label" data-i18n="nav.short_video">Short Video Performance</span>
       </a>
     </div>
 
@@ -55,12 +65,14 @@
       <div class="jc-nav-group-label" data-i18n="nav.group.data">Data Management</div>
       <a href="/data_management/product_mapping/"
          class="jc-nav-link {% if '/data_management/product_mapping/' in request.path or request.path == '/data_management/' %}active{% endif %}"
+         {% if '/data_management/product_mapping/' in request.path or request.path == '/data_management/' %}aria-current="page"{% endif %}
          title="Product Mapping">
         <i class="jc-nav-icon bi bi-diagram-3"></i>
         <span class="jc-nav-label" data-i18n="nav.product_mapping">Product Mapping</span>
       </a>
       <a href="/data_management/target_management/"
          class="jc-nav-link {% if '/target_management/' in request.path %}active{% endif %}"
+         {% if '/target_management/' in request.path %}aria-current="page"{% endif %}
          title="Target Management">
         <i class="jc-nav-icon bi bi-bullseye"></i>
         <span class="jc-nav-label" data-i18n="nav.target_management">Target Management</span>

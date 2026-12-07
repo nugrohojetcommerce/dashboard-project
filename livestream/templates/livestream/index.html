@@ -649,12 +649,9 @@
     background: linear-gradient(90deg, var(--accent-2), var(--accent-2-light));
   }
 
-  .ls-kpi-card.accent-purple::before {
-    background: linear-gradient(90deg, var(--accent-3), var(--accent-3-light));
-  }
-
+  .ls-kpi-card.accent-purple::before,
   .ls-kpi-card.accent-green::before {
-    background: linear-gradient(90deg, var(--success), #34D399);
+    display: none;
   }
 
   .ls-kpi-top {
@@ -729,17 +726,17 @@
   }
 
   .ls-split-shopee {
-    background: #EE4D2D;
+    background: var(--primary);
     transition: width .35s ease;
   }
 
   .ls-split-tiktok {
-    background: #0F172A;
+    background: var(--orange-300);
     transition: width .35s ease;
   }
 
   [data-theme="dark"] .ls-split-tiktok {
-    background: #38BDF8;
+    background: var(--orange-700);
   }
 
   .ls-split-legend {
@@ -756,7 +753,7 @@
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: #EE4D2D;
+    background: var(--primary);
     margin-right: 4px;
   }
 
@@ -765,12 +762,12 @@
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: #0F172A;
+    background: var(--orange-300);
     margin-right: 4px;
   }
 
   [data-theme="dark"] .ls-dot-tiktok {
-    background: #38BDF8;
+    background: var(--orange-700);
   }
 
   /* ── Tone Pills / Badges ── */
@@ -782,15 +779,16 @@
     font-weight: 700;
     padding: 3px 9px;
     border-radius: 999px;
+    border: 0;
     white-space: nowrap;
     letter-spacing: .02em;
   }
 
-  .ls-pill.good { background: var(--success-bg); color: var(--success); }
-  .ls-pill.warn { background: var(--warn-bg); color: var(--warn); }
-  .ls-pill.bad  { background: var(--danger-bg); color: var(--danger); }
-  .ls-pill.info { background: color-mix(in srgb, var(--accent-2) 13%, transparent); color: var(--accent-2); }
-  .ls-pill.orange { background: var(--orange-dim); color: var(--orange-bright); }
+  .ls-pill.good { background: var(--positive-soft); color: var(--positive); }
+  .ls-pill.warn { background: var(--primary-soft); color: var(--primary); }
+  .ls-pill.bad  { background: var(--destructive-soft); color: var(--destructive); }
+  .ls-pill.info { background: var(--surface-muted); color: var(--text-primary); }
+  .ls-pill.orange { background: var(--primary-soft); color: var(--primary); }
   .ls-pill.muted { background: var(--surface-muted); color: var(--text-muted); }
 
   /* Platform Badges */
@@ -799,28 +797,28 @@
     align-items: center;
     gap: 4px;
     padding: 2px 8px;
-    border-radius: 6px;
+    border-radius: 999px;
     font-size: .68rem;
     font-weight: 700;
     white-space: nowrap;
   }
 
   .ls-plat-badge.shopee {
-    background: rgba(238, 77, 45, 0.12);
-    color: #EE4D2D;
-    border: 1px solid rgba(238, 77, 45, 0.22);
+    background: var(--primary-soft);
+    color: var(--primary);
+    border: 0;
   }
 
   .ls-plat-badge.tiktok {
-    background: rgba(15, 23, 42, 0.08);
-    color: #0F172A;
-    border: 1px solid rgba(15, 23, 42, 0.16);
+    background: var(--surface-muted);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
   }
 
   [data-theme="dark"] .ls-plat-badge.tiktok {
-    background: rgba(56, 189, 248, 0.14);
-    color: #38BDF8;
-    border-color: rgba(56, 189, 248, 0.28);
+    background: var(--surface-muted);
+    color: var(--text-primary);
+    border-color: var(--border);
   }
 
   /* ── Executive Verdict & Mitigation Strip ── */
@@ -839,27 +837,25 @@
   }
 
   .ls-verdict-card {
-    background: var(--card-bg);
-    border: 1px solid var(--glass-border);
-    border-left: 3px solid var(--orange);
-    border-radius: 12px;
-    padding: 14px 15px;
-    box-shadow: var(--shadow-sm);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    box-shadow: var(--shadow-card);
     display: flex;
     flex-direction: column;
     gap: 7px;
-    transition: border-color .15s, transform .15s;
+    transition: border-color .15s;
   }
 
   .ls-verdict-card:hover {
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-md);
+    border-color: var(--border-strong);
   }
 
-  .ls-verdict-card.tone-good { border-left-color: var(--success); }
-  .ls-verdict-card.tone-warn { border-left-color: var(--warn); }
-  .ls-verdict-card.tone-bad  { border-left-color: var(--danger); }
-  .ls-verdict-card.tone-info { border-left-color: var(--accent-2); }
+  .ls-verdict-card.tone-good,
+  .ls-verdict-card.tone-warn,
+  .ls-verdict-card.tone-bad,
+  .ls-verdict-card.tone-info { border-color: var(--border); }
 
   .ls-verdict-head {
     display: flex;
@@ -899,6 +895,166 @@
     letter-spacing: .05em;
     display: block;
     margin-bottom: 2px;
+  }
+
+  /* ── Editorial Graphic-Design Executive Verdict Cards (#verdictStrip) ── */
+  .ls-verdict-grid {
+    gap: 14px;
+  }
+  .ls-verdict-card.ls-verdict-graphic {
+    padding: 0 !important;
+    gap: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+  .ls-verdict-card.ls-verdict-graphic:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px -10px rgba(9, 9, 11, 0.16) !important;
+    border-color: var(--border-strong) !important;
+  }
+  .ls-vg-hero {
+    position: relative;
+    padding: 18px 18px 46px;
+    background: linear-gradient(135deg, #FF7D24 0%, #FF6B00 58%, #EA580C 100%);
+    color: #FFFFFF;
+    overflow: hidden;
+    min-height: 168px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+  .ls-verdict-graphic.tone-warn .ls-vg-hero {
+    background: linear-gradient(135deg, #FF8C32 0%, #F26400 55%, #C2410C 100%);
+  }
+  .ls-verdict-graphic.tone-bad .ls-vg-hero {
+    background: linear-gradient(135deg, #F0521A 0%, #DC2626 70%, #B91C1C 100%);
+  }
+  .ls-verdict-graphic.tone-info .ls-vg-hero {
+    background: linear-gradient(135deg, #FF7A1A 0%, #EA580C 62%, #C2410C 100%);
+  }
+  .ls-vg-wave {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.14;
+  }
+  .ls-vg-badge {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: #18181B;
+    color: #FFFFFF;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 6px rgba(9, 9, 11, 0.18);
+  }
+  .ls-vg-highlight {
+    position: relative;
+    z-index: 1;
+    font-family: var(--font-sans);
+    font-size: 1.65rem;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: #FFFFFF;
+    margin-bottom: 6px;
+    font-variant-numeric: tabular-nums;
+    word-break: break-word;
+  }
+  .ls-vg-subtitle {
+    position: relative;
+    z-index: 1;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.32;
+    color: rgba(255, 255, 255, 0.94);
+    letter-spacing: -0.01em;
+  }
+  .ls-vg-slash {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 34px;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .ls-vg-slash svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .ls-vg-slash-ribbon { fill: #18181B; }
+  [data-theme="dark"] .ls-vg-slash-ribbon { fill: #27272A; }
+  .ls-vg-slash-surface { fill: var(--card); }
+
+  .ls-vg-body {
+    padding: 12px 18px 16px;
+    background: var(--card);
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .ls-vg-desc {
+    font-size: 0.75rem;
+    line-height: 1.48;
+    color: var(--muted-foreground, var(--text-sub));
+  }
+  .ls-vg-mitigation {
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: var(--muted, var(--surface-muted));
+    font-size: 0.73rem;
+    line-height: 1.45;
+    color: var(--foreground, var(--text-primary));
+  }
+  .ls-vg-mitigation-lbl {
+    display: block;
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--primary);
+    margin-bottom: 3px;
+  }
+  .ls-vg-foot {
+    margin-top: auto;
+    padding-top: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  .ls-vg-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1.25px solid var(--primary);
+    background: transparent;
+    color: var(--primary);
+    font-size: 0.73rem;
+    font-weight: 600;
+    line-height: 1.1;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease;
+    white-space: nowrap;
+  }
+  .ls-vg-cta:hover {
+    background: var(--primary);
+    color: #FFFFFF;
   }
 
   /* ── Layout Rows & Chart Cards ── */
@@ -977,6 +1133,148 @@
   .ls-chart-box.sm { height: 220px; }
   .ls-chart-box.md { height: 270px; }
   .ls-chart-box.lg { height: 350px; }
+
+  /* Ensure left Daily Trend card expands vertically to match right Platform & Funnel card */
+  .ls-grid-65-35 {
+    align-items: stretch;
+  }
+  .ls-grid-65-35 > .ls-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .ls-grid-65-35 #chartDailyTrend {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 360px;
+  }
+  #modePlatformSplit,
+  #modeLiveFunnel {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+  }
+  #chartLiveFunnel {
+    width: 100%;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    padding: 4px 0;
+  }
+  .ls-sf-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 6px 8px;
+    border-radius: 10px;
+    transition: background-color 140ms ease;
+  }
+  .ls-sf-row:hover {
+    background: var(--muted, var(--surface-muted));
+  }
+  .ls-sf-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.75rem;
+    line-height: 1.3;
+  }
+  .ls-sf-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .ls-sf-step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    background: var(--muted, var(--surface-muted));
+    color: var(--muted-foreground, var(--text-muted));
+    font-size: 0.65rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .ls-sf-name {
+    font-weight: 600;
+    color: var(--foreground, var(--text-primary));
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ls-sf-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .ls-sf-rate {
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--muted, var(--surface-muted));
+    color: var(--muted-foreground, var(--text-muted));
+    font-size: 0.67rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .ls-sf-val {
+    font-weight: 700;
+    color: var(--foreground, var(--text-primary));
+    font-size: 0.76rem;
+  }
+  .ls-sf-pct {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--muted-foreground, var(--text-muted));
+    min-width: 40px;
+    text-align: right;
+  }
+  .ls-sf-track {
+    position: relative;
+    width: 100%;
+    height: 14px;
+    border-radius: 999px;
+    background: var(--muted, var(--surface-muted));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .ls-sf-bar {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 420ms cubic-bezier(0.22, 1, 0.36, 1), filter 160ms ease;
+  }
+  .ls-sf-row:hover .ls-sf-bar {
+    filter: brightness(1.06);
+  }
+  .ls-funnel-kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .ls-funnel-kpi-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 10px;
+    border-radius: var(--radius-sm, 8px);
+    background: var(--muted, var(--surface-muted));
+    border: 1px solid var(--border, var(--glass-border));
+    font-size: 0.72rem;
+    color: var(--muted-foreground, var(--text-muted));
+  }
+  .ls-funnel-kpi-chip strong {
+    color: var(--foreground, var(--text-primary));
+    font-weight: 700;
+  }
 
   /* Platform Comparison Mini Table */
   .ls-mini-table {
@@ -1563,56 +1861,22 @@
 <div class="ls-loading-bar" id="lsLoadingBar"></div>
 
 <div class="ls-page" id="lsApp">
-  <!-- ── TOP HEADER & TAB SWITCHER ── -->
-  <div class="ls-header-row">
-    <div class="ls-title-wrap">
-      <div class="ls-title-icon">
-        <i class="bi bi-broadcast"></i>
-      </div>
-      <div class="ls-title-text">
-        <h1>
-          Livestream Performance
-          <span class="ls-source-pill">
-            <span class="dot"></span>
-            Social Commerce • Shopee &amp; TikTok Live
-          </span>
-        </h1>
-        <div class="ls-subtitle">
-          <span id="lsPeriodLabel">Loading period...</span>
-          <span>•</span>
-          <span id="lsPortfolioLabel">0 Brands</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="ls-header-right">
-      <div class="ls-meta-chip d-none d-md-inline-flex">
-        <span>Currency: <strong>IDR (Rp)</strong></span>
-        <span class="ls-meta-sep"></span>
-        <span>Prior Compare: <strong id="lsPriorLabel" class="mono">—</strong></span>
-      </div>
-
+  <!-- ── SINGLE-ROW STICKY CONTROL & FILTER BAR (Sales Dashboard Parity) ── -->
+  <div class="ls-filter-bar">
+    <div class="bp2-topbar-filters">
       <!-- 2-Tab Switcher -->
       <div class="bp2-segment" role="tablist" aria-label="Livestream views">
-        <button type="button" class="bp2-segment-btn {% if active_tab != 'detail' %}active{% endif %}" data-tab="summary" id="tabBtnSummary">
-          <i class="bi bi-grid-1x2-fill"></i>
-          Summary (Daily &amp; Brand)
+        <button type="button" class="bp2-segment-btn {% if active_tab != 'detail' %}active{% endif %}" data-tab="summary" id="tabBtnSummary" data-i18n="ls.tab.summary">
+          Summary
         </button>
-        <button type="button" class="bp2-segment-btn {% if active_tab == 'detail' %}active{% endif %}" data-tab="detail" id="tabBtnDetail">
-          <i class="bi bi-person-video3"></i>
+        <button type="button" class="bp2-segment-btn {% if active_tab == 'detail' %}active{% endif %}" data-tab="detail" id="tabBtnDetail" data-i18n="ls.tab.detail">
           Creator Detail
         </button>
       </div>
-    </div>
-  </div>
 
-  <!-- ── STICKY UNIFIED FILTER BAR (100% Custom Styled — No Native Selects) ── -->
-  <div class="ls-filter-bar">
-    <div class="bp2-topbar-filters">
       <!-- Custom Brand Multi-Select Dropdown -->
       <div class="bp2-dropdown-wrap" id="brandDropdownWrap">
         <button type="button" class="bp2-filter-pill bp2-dropdown-trigger" id="brandDropdownTrigger">
-          <i class="bi bi-tags-fill" style="color:var(--orange);"></i>
           <span class="bp2-dropdown-label" id="brandDropdownLabel">All Brands</span>
           <span class="bp2-dropdown-badge d-none" id="brandDropdownBadge">0</span>
           <i class="bi bi-chevron-down bp2-dropdown-caret"></i>
@@ -1628,7 +1892,7 @@
           </div>
           <div class="bp2-dropdown-options" id="brandOptionsList"></div>
           <div class="bp2-dropdown-footer">
-            <button type="button" class="bp2-dropdown-apply-btn" id="brandApplyBtn">Apply</button>
+            <button type="button" class="bp2-dropdown-apply-btn" id="brandApplyBtn" data-i18n="common.done">Done</button>
           </div>
         </div>
       </div>
@@ -1636,72 +1900,69 @@
       <!-- Custom Date Range Popover -->
       <div class="bp2-dropdown-wrap" id="dateDropdownWrap">
         <button type="button" class="bp2-filter-pill bp2-dropdown-trigger" id="dateDropdownTrigger">
-          <i class="bi bi-calendar3" style="color:var(--orange);"></i>
+          <i class="bi bi-calendar3"></i>
           <span class="bp2-dropdown-label mono" id="dateDropdownLabel">{{ selected_start }} → {{ selected_end }}</span>
           <i class="bi bi-chevron-down bp2-dropdown-caret"></i>
         </button>
         <div class="bp2-dropdown-menu" style="min-width: 300px;" id="dateDropdownMenu">
-          <div style="font-size:.7rem; font-weight:800; color:var(--text-muted); text-transform:uppercase; letter-spacing:.06em; margin-bottom:4px;">
+          <div style="font-size:.75rem; font-weight:700; color:var(--text-muted); margin-bottom:6px;" data-i18n="ls.filter.date_range">
             Custom Date Range
           </div>
           <div class="ls-date-grid">
             <div class="ls-date-field">
-              <label for="inputStartDate">Start Date</label>
+              <label for="inputStartDate" data-i18n="common.start_date">Start Date</label>
               <input type="date" id="inputStartDate" class="ls-date-input" value="{{ selected_start }}">
             </div>
             <div class="ls-date-field">
-              <label for="inputEndDate">End Date</label>
+              <label for="inputEndDate" data-i18n="common.end_date">End Date</label>
               <input type="date" id="inputEndDate" class="ls-date-input" value="{{ selected_end }}">
             </div>
           </div>
           <div class="bp2-dropdown-footer">
-            <button type="button" class="bp2-dropdown-apply-btn" id="dateApplyBtn">Apply Range</button>
+            <button type="button" class="bp2-dropdown-apply-btn" id="dateApplyBtn" data-i18n="common.done">Done</button>
           </div>
         </div>
       </div>
 
-      <!-- Quick Date Presets -->
+      <!-- Quick Date Presets (Unified order: 7D / 14D / 30D / MTD) -->
       <div class="ls-preset-row">
-        <button type="button" class="ls-preset-btn active" data-preset="7d">Last 7D</button>
-        <button type="button" class="ls-preset-btn" data-preset="14d">Last 14D</button>
+        <button type="button" class="ls-preset-btn active" data-preset="7d">7D</button>
+        <button type="button" class="ls-preset-btn" data-preset="14d">14D</button>
+        <button type="button" class="ls-preset-btn" data-preset="30d">30D</button>
         <button type="button" class="ls-preset-btn" data-preset="mtd">MTD</button>
-        <button type="button" class="ls-preset-btn" data-preset="30d">Last 30D</button>
       </div>
 
       <!-- Custom Creator Type Dropdown (Visible on Tab 2) -->
       <div class="bp2-dropdown-wrap d-none" id="ctypeDropdownWrap">
         <button type="button" class="bp2-filter-pill bp2-dropdown-trigger" id="ctypeDropdownTrigger">
-          <i class="bi bi-person-badge" style="color:var(--orange);"></i>
-          <span class="bp2-dropdown-label" id="ctypeDropdownLabel">All Creator Types</span>
+          <span class="bp2-dropdown-label" id="ctypeDropdownLabel" data-i18n="ls.filter.all_creators">All Creator Types</span>
           <i class="bi bi-chevron-down bp2-dropdown-caret"></i>
         </button>
         <div class="bp2-dropdown-menu" id="ctypeDropdownMenu">
           <div class="bp2-dropdown-actions">
-            <button type="button" class="bp2-dropdown-action-btn" id="ctypeSelectAll">Select All</button>
-            <button type="button" class="bp2-dropdown-action-btn" id="ctypeClearAll">Clear</button>
+            <button type="button" class="bp2-dropdown-action-btn" id="ctypeSelectAll" data-i18n="common.select_all">Select All</button>
+            <button type="button" class="bp2-dropdown-action-btn" id="ctypeClearAll" data-i18n="common.clear">Clear</button>
           </div>
           <div class="bp2-dropdown-options" id="ctypeOptionsList"></div>
           <div class="bp2-dropdown-footer">
-            <button type="button" class="bp2-dropdown-apply-btn" id="ctypeApplyBtn">Apply</button>
+            <button type="button" class="bp2-dropdown-apply-btn" id="ctypeApplyBtn" data-i18n="common.done">Done</button>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Platform Segmented Filter + Reset -->
+    <!-- Platform Segmented Filter + Reset + Apply (Double-Apply Flow) -->
     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
       <div class="bp2-segment sm" id="platformSegment">
-        <button type="button" class="bp2-segment-btn active" data-platform="all">All Platforms</button>
-        <button type="button" class="bp2-segment-btn" data-platform="Shopee">
-          <span class="ls-dot-shopee"></span>Shopee
-        </button>
-        <button type="button" class="bp2-segment-btn" data-platform="TikTok">
-          <span class="ls-dot-tiktok"></span>TikTok
-        </button>
+        <button type="button" class="bp2-segment-btn active" data-platform="all" data-i18n="common.all">All</button>
+        <button type="button" class="bp2-segment-btn" data-platform="Shopee">Shopee</button>
+        <button type="button" class="bp2-segment-btn" data-platform="TikTok">TikTok</button>
       </div>
-      <button type="button" class="bp2-filter-reset" id="btnResetFilters" title="Reset all filters">
+      <button type="button" class="bp2-filter-reset" id="btnResetFilters" data-i18n-title="bp2.filter.reset" title="Reset all filters" aria-label="Reset all filters">
         <i class="bi bi-arrow-counterclockwise"></i>
-        Reset
+      </button>
+      <button type="button" class="ls-btn-primary" id="btnApplyLsFilters" style="height:32px; padding:0 14px;" title="Apply selected filters" data-i18n="bp2.filter.apply">
+        Apply
       </button>
     </div>
   </div>
@@ -1709,12 +1970,11 @@
   <!-- Active Single-Brand Drilldown Banner -->
   <div class="ls-drill-banner" id="lsDrillBanner">
     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-      <i class="bi bi-funnel-fill" style="color:var(--orange);"></i>
       <span>Drilling down into: <strong id="lsDrillBrandName"></strong></span>
     </div>
     <div style="display:flex; align-items:center; gap:8px;">
       <button type="button" class="ls-btn-secondary" id="btnDrillToCreators" style="height:28px; font-size:.71rem;">
-        <i class="bi bi-person-video3"></i> View Creators
+        View Creators
       </button>
       <button type="button" class="ls-btn-primary" id="btnClearDrill" style="height:28px; font-size:.71rem;">
         Clear Drilldown
@@ -1733,7 +1993,11 @@
         <span class="ls-act-step">01</span>
         <h2>Executive Pulse</h2>
       </div>
-      <span class="ls-act-lead">Ringkasan performa GMV, efisiensi tayang, monetisasi traffic, dan konversi live</span>
+      <span class="ls-act-lead">
+        <span id="lsPeriodLabel">Loading period...</span>
+        · <span id="lsPortfolioLabel">0 Brands</span>
+        · Prior: <strong id="lsPriorLabel" class="mono">—</strong>
+      </span>
     </div>
 
     <div class="ls-kpi-grid" id="kpiGrid">
@@ -1760,11 +2024,10 @@
       </div>
 
       <!-- Card 2: Total Live Hours -->
-      <div class="ls-kpi-card accent-purple">
+      <div class="ls-kpi-card">
         <div>
           <div class="ls-kpi-top">
             <span class="ls-kpi-label">Total Live Hours</span>
-            <span class="ls-kpi-icon-circle" style="color:var(--accent-3);"><i class="bi bi-clock-history"></i></span>
           </div>
           <div class="ls-kpi-value mono" id="kpiTotalHours">0 hrs</div>
           <div class="ls-kpi-sub" id="kpiAvgHoursDay">Avg 0 hrs / day</div>
@@ -1792,18 +2055,17 @@
       </div>
 
       <!-- Card 4: Views & Traffic Monetization (Replaces missing Impressions/ERR% with GPM + Watch Time) -->
-      <div class="ls-kpi-card accent-blue">
+      <div class="ls-kpi-card">
         <div>
           <div class="ls-kpi-top">
             <span class="ls-kpi-label">Total Views &amp; GPM</span>
-            <span class="ls-kpi-icon-circle" style="color:var(--accent-2);"><i class="bi bi-eye-fill"></i></span>
           </div>
           <div class="ls-kpi-value mono" id="kpiTotalViews">0</div>
           <div class="ls-kpi-sub" id="kpiViewersSub">0 unique viewers • Avg watch 0s</div>
         </div>
         <div class="ls-kpi-footer">
           <span>GPM (GMV / 1K Views)</span>
-          <strong class="mono" style="color:var(--accent-2);" id="kpiGpmVal">Rp 0</strong>
+          <strong class="mono" style="color:var(--primary);" id="kpiGpmVal">Rp 0</strong>
         </div>
       </div>
 
@@ -1844,9 +2106,9 @@
     <div class="ls-act-header">
       <div class="ls-act-title">
         <span class="ls-act-step">02</span>
-        <h2>Executive Verdict &amp; Mitigation</h2>
+        <h2 data-i18n="ls.sec.verdict">Executive Verdict &amp; Mitigation</h2>
       </div>
-      <span class="ls-act-lead">Diagnosis otomatis dan langkah aksi prioritas berdasarkan filter aktif</span>
+      <span class="ls-act-lead" data-i18n="ls.sec.verdict_desc">Automated diagnostics and prioritized action items based on active filters</span>
     </div>
     <div class="ls-verdict-grid" id="verdictStrip"></div>
 
@@ -1854,9 +2116,9 @@
     <div class="ls-act-header">
       <div class="ls-act-title">
         <span class="ls-act-step">03</span>
-        <h2>Daily Momentum &amp; Channel Dynamics</h2>
+        <h2 data-i18n="ls.sec.momentum">Daily Momentum &amp; Channel Dynamics</h2>
       </div>
-      <span class="ls-act-lead">Pergerakan GMV harian lintas platform dan alur konversi traffic menjadi net order</span>
+      <span class="ls-act-lead" data-i18n="ls.sec.momentum_desc">Daily cross-platform GMV movement and live traffic-to-order conversion funnel</span>
     </div>
 
     <div class="ls-grid-65-35">
@@ -1866,8 +2128,8 @@
           <div class="ls-card-title-group">
             <div class="chart-accent-bar"></div>
             <div>
-              <h3 class="ls-card-title">Daily Live GMV &amp; Broadcast Efficiency Trend</h3>
-              <div class="ls-card-sub">Stacked Shopee &amp; TikTok Live GMV (kiri) + metrik efisiensi overlay (kanan)</div>
+              <h3 class="ls-card-title" data-i18n="ls.chart.daily_title">Daily Live GMV &amp; Broadcast Efficiency Trend</h3>
+              <div class="ls-card-sub" data-i18n="ls.chart.daily_sub">Stacked Shopee &amp; TikTok Live GMV (left) with efficiency metric overlay (right)</div>
             </div>
           </div>
           <div class="bp2-segment sm" id="trendOverlayToggle">
@@ -1886,8 +2148,8 @@
           <div class="ls-card-title-group">
             <div class="chart-accent-bar"></div>
             <div>
-              <h3 class="ls-card-title">Platform &amp; Funnel</h3>
-              <div class="ls-card-sub">Komposisi channel &amp; alur konversi live</div>
+              <h3 class="ls-card-title" data-i18n="ls.chart.platform_title">Platform &amp; Funnel</h3>
+              <div class="ls-card-sub" data-i18n="ls.chart.platform_sub">Channel composition &amp; live conversion flow</div>
             </div>
           </div>
           <div class="bp2-segment sm" id="platformFunnelToggle">
@@ -1902,7 +2164,7 @@
             <thead>
               <tr>
                 <th>Metric</th>
-                <th style="color:#EE4D2D;">Shopee</th>
+                <th style="color:var(--primary);">Shopee</th>
                 <th id="thTiktokLabel">TikTok</th>
               </tr>
             </thead>
@@ -1911,9 +2173,9 @@
         </div>
 
         <div id="modeLiveFunnel" class="d-none">
-          <div class="ls-funnel-list" id="funnelList"></div>
+          <div id="chartLiveFunnel" aria-label="Live Conversion Funnel"></div>
+          <div class="ls-funnel-kpi-strip" id="funnelMetaStrip"></div>
           <div class="ls-verdict-footnote mt-3" id="funnelVerdictBox">
-            <i class="bi bi-lightbulb-fill"></i>
             <span id="funnelVerdictText">—</span>
           </div>
         </div>
@@ -1924,9 +2186,9 @@
     <div class="ls-act-header">
       <div class="ls-act-title">
         <span class="ls-act-step">04</span>
-        <h2>Order Quality, Stickiness &amp; Weekly Rhythm</h2>
+        <h2 data-i18n="ls.sec.quality">Order Quality, Stickiness &amp; Weekly Rhythm</h2>
       </div>
-      <span class="ls-act-lead">Memastikan kualitas order (anti cancel semu), daya tarik audiens, dan pola hari tayang terbaik</span>
+      <span class="ls-act-lead" data-i18n="ls.sec.quality_desc">Fulfillment quality, audience retention signals, and optimal broadcast days</span>
     </div>
 
     <div class="ls-grid-50-50">
@@ -1936,17 +2198,17 @@
           <div class="ls-card-title-group">
             <div class="chart-accent-bar"></div>
             <div>
-              <h3 class="ls-card-title">Order Quality &amp; Audience Stickiness</h3>
-              <div class="ls-card-sub">Kesehatan fulfillment order, basket size, dan sinyal algoritma engagement</div>
+              <h3 class="ls-card-title" data-i18n="ls.card.quality_title">Order Quality &amp; Audience Stickiness</h3>
+              <div class="ls-card-sub" data-i18n="ls.card.quality_sub">Order fulfillment health, basket size, and engagement algorithm signals</div>
             </div>
           </div>
           <span class="ls-pill muted mono" id="cancelRateBadge">Cancel 0%</span>
         </div>
 
-        <div class="ls-sub-block-title"><i class="bi bi-bag-check-fill" style="color:var(--orange);"></i> Order Quality &amp; Basket</div>
+        <div class="ls-sub-block-title" data-i18n="ls.sub.order_basket">Order Quality &amp; Basket</div>
         <div class="ls-stat-grid" id="orderQualityGrid"></div>
 
-        <div class="ls-sub-block-title"><i class="bi bi-heart-pulse-fill" style="color:var(--accent-3);"></i> Audience Engagement &amp; Retention</div>
+        <div class="ls-sub-block-title" data-i18n="ls.sub.engagement">Audience Engagement &amp; Retention</div>
         <div class="ls-stat-grid" id="engagementGrid"></div>
       </div>
 
@@ -1956,15 +2218,14 @@
           <div class="ls-card-title-group">
             <div class="chart-accent-bar"></div>
             <div>
-              <h3 class="ls-card-title">Day-of-Week Performance Pattern</h3>
-              <div class="ls-card-sub">Rata-rata jam tayang vs efisiensi GMV/Jam per hari (Senin–Minggu)</div>
+              <h3 class="ls-card-title" data-i18n="ls.card.dow_title">Day-of-Week Performance Pattern</h3>
+              <div class="ls-card-sub" data-i18n="ls.card.dow_sub">Average broadcast hours vs GMV/Hour efficiency by weekday (Mon–Sun)</div>
             </div>
           </div>
         </div>
         <div id="chartDowPattern" class="ls-chart-box md"></div>
         <div class="ls-verdict-footnote mt-2" id="dowVerdictBox">
-          <i class="bi bi-calendar2-check-fill"></i>
-          <span id="dowVerdictText">Pilih rentang minimal 2 hari untuk melihat pola efisiensi mingguan.</span>
+          <span id="dowVerdictText" data-i18n="ls.dow.empty_hint">Select a range of at least 2 days to inspect weekly efficiency patterns.</span>
         </div>
       </div>
     </div>
@@ -1973,9 +2234,9 @@
     <div class="ls-act-header">
       <div class="ls-act-title">
         <span class="ls-act-step">05</span>
-        <h2>Strategic Allocation — Brand Efficiency Matrix</h2>
+        <h2 data-i18n="ls.sec.matrix">Strategic Allocation — Brand Efficiency Matrix</h2>
       </div>
-      <span class="ls-act-lead">Peta kuadran Jam Tayang vs GMV/Jam untuk menentukan prioritas tambah jam atau evaluasi host</span>
+      <span class="ls-act-lead" data-i18n="ls.sec.matrix_desc">Broadcast Hours vs GMV/Hour quadrant to prioritize scale-up or host coaching</span>
     </div>
 
     <div class="ls-card">
@@ -1983,8 +2244,8 @@
         <div class="ls-card-title-group">
           <div class="chart-accent-bar"></div>
           <div>
-            <h3 class="ls-card-title">Live Hours vs GMV / Hour Quadrant</h3>
-            <div class="ls-card-sub">Ukuran gelembung = Total Live GMV • Garis putus-putus = Median portofolio • Klik brand untuk drill-down</div>
+            <h3 class="ls-card-title" data-i18n="ls.card.quad_title">Live Hours vs GMV / Hour Quadrant</h3>
+            <div class="ls-card-sub" data-i18n="ls.card.quad_sub">Bubble size = Total Live GMV · Dashed lines = Portfolio median · Click a brand to drill down</div>
           </div>
         </div>
         <span class="ls-pill orange mono" id="quadrantMedianBadge">Median: —</span>
@@ -1997,24 +2258,24 @@
     <div class="ls-act-header">
       <div class="ls-act-title">
         <span class="ls-act-step">06</span>
-        <h2>Brand Performance Leaderboard</h2>
+        <h2 data-i18n="ls.sec.leaderboard">Brand Performance Leaderboard</h2>
       </div>
-      <span class="ls-act-lead">Klik header kolom untuk sort • Klik baris brand untuk drill-down seluruh dashboard</span>
+      <span class="ls-act-lead" data-i18n="ls.sec.leaderboard_desc">Click column headers to sort · Click any brand row to drill down across the dashboard</span>
     </div>
 
     <div class="ls-card">
       <div class="ls-table-toolbar">
         <div style="display:flex; align-items:center; gap:8px;">
-          <h3 class="ls-card-title" style="margin:0;">All Brands</h3>
+          <h3 class="ls-card-title" style="margin:0;" data-i18n="common.all_brands">All Brands</h3>
           <span class="ls-pill orange mono" id="brandCountPill">0 brands</span>
         </div>
         <div class="ls-toolbar-controls">
           <div class="ls-search-box">
             <i class="bi bi-search"></i>
-            <input type="text" id="brandTableSearch" placeholder="Search brand...">
+            <input type="text" id="brandTableSearch" data-i18n-placeholder="common.search_brand" placeholder="Search brand...">
           </div>
-          <button type="button" class="ls-btn-primary" id="btnExportBrandCsv">
-            <i class="bi bi-download"></i> Export Brand CSV
+          <button type="button" class="ls-btn-secondary" id="btnExportBrandCsv">
+            <i class="bi bi-download"></i> <span data-i18n="ls.export_brand_csv">Export Brand CSV</span>
           </button>
         </div>
       </div>
@@ -2054,9 +2315,9 @@
     <div class="ls-act-header">
       <div class="ls-act-title">
         <span class="ls-act-step">01</span>
-        <h2>Creator Portfolio &amp; Concentration Risk</h2>
+        <h2 data-i18n="ls.sec.portfolio">Creator Portfolio &amp; Concentration Risk</h2>
       </div>
-      <span class="ls-act-lead">Komposisi tipe akun (Official vs Affiliate) dan tingkat ketergantungan GMV pada top creators</span>
+      <span class="ls-act-lead" data-i18n="ls.sec.portfolio_desc">Account tier mix (Official vs Affiliate) and GMV concentration on top creators</span>
     </div>
 
     <div class="ls-grid-55-45">
@@ -2066,37 +2327,37 @@
           <div class="ls-card-title-group">
             <div class="chart-accent-bar"></div>
             <div>
-              <h3 class="ls-card-title">Creator Type Breakdown</h3>
-              <div class="ls-card-sub">Performa akun berdasarkan <code>creator_type</code> &amp; channel</div>
+              <h3 class="ls-card-title" data-i18n="ls.card.ctype_title">Creator Type Breakdown</h3>
+              <div class="ls-card-sub" data-i18n="ls.card.ctype_sub">Account performance by Creator Type &amp; channel</div>
             </div>
           </div>
           <span class="ls-pill orange mono" id="detailTotalAccountsPill">0 accounts</span>
         </div>
         <div class="ls-ctype-grid" id="creatorTypeGrid"></div>
         <div class="ls-verdict-footnote" id="creatorTypeVerdictBox">
-          <i class="bi bi-people-fill"></i>
           <span id="creatorTypeVerdictText">—</span>
         </div>
       </div>
 
-      <!-- Right: Pareto / Concentration Risk -->
-      <div class="ls-card">
+      <!-- Right: Pareto / Concentration Risk (Orange Editorial Header Band) -->
+      <div class="ls-card ls-card-orange-head">
         <div class="ls-card-header">
           <div class="ls-card-title-group">
             <div class="chart-accent-bar"></div>
             <div>
-              <h3 class="ls-card-title">Pareto Concentration Risk (80/20)</h3>
-              <div class="ls-card-sub">Seberapa besar ketergantungan GMV pada Top 3 akun</div>
+              <h3 class="ls-card-title" data-i18n="ls.card.pareto_title">Pareto Concentration Risk (80/20)</h3>
+              <div class="ls-card-sub" data-i18n="ls.card.pareto_sub">GMV dependency on the Top 3 broadcast accounts</div>
             </div>
           </div>
           <span class="ls-pill muted" id="paretoRiskPill">—</span>
         </div>
-        <div id="chartPareto" class="ls-chart-box sm"></div>
-        <div class="ls-verdict-footnote mt-2" id="paretoVerdictBox">
-          <i class="bi bi-shield-exclamation"></i>
-          <div>
-            <div id="paretoVerdictText" style="font-weight:600; color:var(--text-primary); margin-bottom:2px;">—</div>
-            <div id="paretoMitigationText" style="font-size:.71rem; color:var(--text-muted);">—</div>
+        <div class="ls-card-orange-body">
+          <div id="chartPareto" class="ls-chart-box sm"></div>
+          <div class="ls-verdict-footnote mt-2" id="paretoVerdictBox">
+            <div>
+              <div id="paretoVerdictText" style="font-weight:600; color:var(--text-primary); margin-bottom:2px;">—</div>
+              <div id="paretoMitigationText" style="font-size:.75rem; color:var(--text-muted);">—</div>
+            </div>
           </div>
         </div>
       </div>
@@ -2106,9 +2367,9 @@
     <div class="ls-act-header">
       <div class="ls-act-title">
         <span class="ls-act-step">02</span>
-        <h2>Creator Auto-Diagnosis</h2>
+        <h2 data-i18n="ls.sec.diag">Creator Auto-Diagnosis</h2>
       </div>
-      <span class="ls-act-lead">Klik kategori diagnosis untuk langsung memfilter akun yang perlu di-scale atau di-coaching</span>
+      <span class="ls-act-lead" data-i18n="ls.sec.diag_desc">Click a diagnostic segment to filter accounts ready for scale-up or coaching</span>
     </div>
 
     <div class="ls-diag-pills" id="diagFilterPills"></div>
@@ -2117,9 +2378,9 @@
     <div class="ls-act-header">
       <div class="ls-act-title">
         <span class="ls-act-step">03</span>
-        <h2>Dual Efficiency Comparison (Time vs Traffic Monetization)</h2>
+        <h2 data-i18n="ls.sec.dual_eff">Dual Efficiency Comparison (Time vs Traffic Monetization)</h2>
       </div>
-      <span class="ls-act-lead">Bandingkan efisiensi waktu host (GMV/Jam) vs efisiensi monetisasi traffic (GPM)</span>
+      <span class="ls-act-lead" data-i18n="ls.sec.dual_eff_desc">Compare host time efficiency (GMV/Hour) against traffic monetization (GPM)</span>
     </div>
 
     <div class="ls-card">
@@ -2127,8 +2388,8 @@
         <div class="ls-card-title-group">
           <div class="chart-accent-bar"></div>
           <div>
-            <h3 class="ls-card-title">Top 10 Creators Efficiency Ranking</h3>
-            <div class="ls-card-sub">Klik bar untuk membuka deep-dive drawer &amp; rencana mitigasi akun tersebut</div>
+            <h3 class="ls-card-title" data-i18n="ls.card.top10_title">Top 10 Creators Efficiency Ranking</h3>
+            <div class="ls-card-sub" data-i18n="ls.card.top10_sub">Click any bar to open the deep-dive drawer &amp; mitigation playbook</div>
           </div>
         </div>
         <div class="bp2-segment sm" id="creatorChartMetricToggle">
@@ -2144,9 +2405,9 @@
     <div class="ls-act-header">
       <div class="ls-act-title">
         <span class="ls-act-step">04</span>
-        <h2>Creator &amp; Official Account Drilldown</h2>
+        <h2 data-i18n="ls.sec.drilldown">Creator &amp; Official Account Drilldown</h2>
       </div>
-      <span class="ls-act-lead">Klik baris akun mana saja untuk membuka tren harian, konsistensi live, dan playbook mitigasinya</span>
+      <span class="ls-act-lead" data-i18n="ls.sec.drilldown_desc">Click any account row to inspect daily trends, broadcast consistency, and playbook</span>
     </div>
 
     <div class="ls-card">
@@ -2216,7 +2477,7 @@
 
 <!-- ── SLIDE-OVER CREATOR DEEP-DIVE DRAWER ── -->
 <div class="ls-drawer-backdrop" id="creatorDrawerBackdrop"></div>
-<aside class="ls-drawer" id="creatorDrawer" aria-hidden="true">
+<aside class="ls-drawer" id="creatorDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerCreatorName" aria-hidden="true">
   <div class="ls-drawer-header">
     <div>
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
@@ -2231,18 +2492,34 @@
   </div>
 
   <div class="ls-drawer-body" id="drawerBody">
-    <!-- Verdict & 3-Point Mitigation Playbook -->
-    <div class="ls-verdict-card" id="drawerVerdictCard" style="margin:0;">
-      <div class="ls-verdict-head">
-        <span class="ls-pill orange" id="drawerVerdictTag">Diagnosis</span>
-        <span class="mono" style="font-size:.72rem; color:var(--text-muted);" id="drawerConsistencyMeta">—</span>
+    <!-- Verdict & 3-Point Mitigation Playbook (Editorial Graphic Card) -->
+    <article class="jc-gcard" id="drawerVerdictCard" style="margin:0;">
+      <div class="jc-gcard-hero" style="min-height: 142px; padding-bottom: 42px;">
+        <svg class="jc-gcard-wave" viewBox="0 0 320 180" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M-20,120 C60,40 160,150 340,30" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+          <path d="M-20,155 C90,75 190,175 340,68" fill="none" stroke="#FFFFFF" stroke-width="1.2"/>
+          <path d="M-20,60 C110,-10 210,95 340,12" fill="none" stroke="#FFFFFF" stroke-width="1"/>
+        </svg>
+        <div class="jc-gcard-top-row">
+          <span class="jc-gcard-badge" id="drawerVerdictTag">Diagnosis</span>
+        </div>
+        <div class="jc-gcard-val mono" id="drawerHeroGmvHour">—</div>
+        <div class="jc-gcard-sub" id="drawerConsistencyMeta">—</div>
+        <div class="jc-gcard-slash" aria-hidden="true">
+          <svg viewBox="0 0 400 34" preserveAspectRatio="none">
+            <polygon class="jc-gcard-slash-ribbon" points="0,17 400,2 400,14 0,32"></polygon>
+            <polygon class="jc-gcard-slash-surface" points="0,32 400,14 400,34 0,34"></polygon>
+          </svg>
+        </div>
       </div>
-      <div class="ls-verdict-body" id="drawerVerdictText">—</div>
-      <div class="ls-verdict-mitigation">
-        <strong>Actionable Mitigation Playbook</strong>
-        <ul class="ls-mitigation-list" id="drawerMitigationList"></ul>
+      <div class="jc-gcard-body">
+        <div class="jc-gcard-desc" id="drawerVerdictText" style="color: var(--foreground);">—</div>
+        <div class="ls-vg-mitigation">
+          <span class="ls-vg-mitigation-lbl">Actionable Mitigation Playbook</span>
+          <ul class="ls-mitigation-list" id="drawerMitigationList" style="margin:4px 0 0; padding-left:16px;"></ul>
+        </div>
       </div>
-    </div>
+    </article>
 
     <!-- KPI Mini Grid -->
     <div class="ls-stat-grid" id="drawerKpiGrid"></div>
@@ -2265,13 +2542,13 @@
 
     <!-- Order & Engagement Breakdown -->
     <div class="ls-card" style="padding:14px 16px;">
-      <div class="ls-sub-block-title"><i class="bi bi-activity" style="color:var(--orange);"></i> Order &amp; Engagement Detail</div>
+      <div class="ls-sub-block-title">Order &amp; Engagement Detail</div>
       <div class="ls-stat-grid" id="drawerEngGrid" style="margin-bottom:0;"></div>
     </div>
 
     <!-- Live Consistency Strip -->
     <div class="ls-card" style="padding:14px 16px;">
-      <div class="ls-sub-block-title"><i class="bi bi-calendar-check" style="color:var(--orange);"></i> Live Consistency Calendar</div>
+      <div class="ls-sub-block-title">Live Consistency Calendar</div>
       <div class="ls-consistency-strip" id="drawerConsistencyStrip"></div>
     </div>
   </div>
@@ -2366,22 +2643,22 @@
     const dark = (document.documentElement.getAttribute('data-theme') || 'light') === 'dark';
     return {
       dark,
-      text: dark ? '#CBD5E1' : '#334155',
-      muted: dark ? '#64748B' : '#64748B',
-      grid: dark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.06)',
-      tooltipBg: dark ? '#141B28' : '#FFFFFF',
-      tooltipBorder: dark ? 'rgba(255,255,255,0.12)' : '#E2E8F0',
-      tooltipText: dark ? '#F8FAFC' : '#0F172A',
-      orange: '#FF6B00',
-      orangeLight: '#FF9447',
-      shopee: '#EE4D2D',
-      tiktok: dark ? '#38BDF8' : '#0F172A',
-      accent2: dark ? '#38BDF8' : '#0284C7',
-      accent3: dark ? '#A855F7' : '#7C3AED',
-      good: '#10B981',
-      warn: '#F59E0B',
-      bad: '#F43F5E',
-      donutBorder: dark ? '#141B28' : '#FFFFFF',
+      text: dark ? '#A1A1AA' : '#52525B',
+      muted: dark ? '#71717A' : '#71717A',
+      grid: dark ? 'rgba(255,255,255,0.06)' : 'rgba(9,9,11,0.06)',
+      tooltipBg: dark ? '#18181B' : '#FFFFFF',
+      tooltipBorder: dark ? '#27272A' : '#E8EAEE',
+      tooltipText: dark ? '#FAFAFA' : '#09090B',
+      orange: dark ? '#FF7A1A' : '#FF6B00',
+      orangeLight: dark ? '#FDBA74' : '#FB923C',
+      shopee: dark ? '#FF7A1A' : '#FF6B00',
+      tiktok: dark ? '#EA580C' : '#C2410C',
+      accent2: dark ? '#FDBA74' : '#FB923C',
+      accent3: dark ? '#FED7AA' : '#9A3412',
+      good: dark ? '#22C55E' : '#15803D',
+      warn: dark ? '#FB923C' : '#EA580C',
+      bad: dark ? '#F87171' : '#DC2626',
+      donutBorder: dark ? '#111113' : '#FFFFFF',
     };
   }
 
@@ -2394,13 +2671,19 @@
     return charts[key];
   }
 
+  let _lsGlobalLoadingActive = false;
   function setLoading(on) {
     const bar = document.getElementById('lsLoadingBar');
-    if (!bar) return;
-    if (on) {
-      bar.classList.add('active');
-    } else {
-      bar.classList.remove('active');
+    if (bar) {
+      if (on) bar.classList.add('active');
+      else bar.classList.remove('active');
+    }
+    if (on && !_lsGlobalLoadingActive) {
+      _lsGlobalLoadingActive = true;
+      if (window.JCShowLoading) window.JCShowLoading('Loading livestream performance…');
+    } else if (!on && _lsGlobalLoadingActive) {
+      _lsGlobalLoadingActive = false;
+      if (window.JCHideLoading) window.JCHideLoading();
     }
   }
 
@@ -2539,7 +2822,7 @@
     });
   }
 
-  function applyPreset(presetKey) {
+  function applyPreset(presetKey, shouldRefresh = false) {
     const maxIso = FILTER_META.max_date || state.endDate;
     const endD = new Date(maxIso + 'T00:00:00');
     let startD = new Date(endD);
@@ -2563,7 +2846,7 @@
     state.endDate = fmtIso(endD);
     state.preset = presetKey;
     updateDateTriggerLabel();
-    refreshActiveTab(true);
+    if (shouldRefresh) refreshActiveTab(true);
   }
 
   // ── Data Fetching ──
@@ -2700,32 +2983,129 @@
     el.className = `ls-pill mono ${pct > 0 ? 'good' : pct < 0 ? 'bad' : 'muted'}`;
   }
 
+  function extractVerdictGraphicContent(v) {
+    const title = (v.title || '').trim();
+    const verdict = (v.verdict || '').trim();
+    const cat = (v.category || 'Insight').trim();
+    const catLow = cat.toLowerCase();
+
+    // Extract primary focal metric or punchy highlight from title/verdict for graphic hero
+    let highlight = '';
+    let subtitle = title;
+
+    const pctInTitle = title.match(/[+-]?\d+(?:[.,]\d+)?%/);
+    const ctorMatch = verdict.match(/CTOR\s+(?:masih\s+|di\s+)?(\d+(?:[.,]\d+)?%)/i);
+    const ctrMatch = verdict.match(/CTR\s+(?:kuat\s+di\s+|di\s+)?(\d+(?:[.,]\d+)?%)/i);
+    const rpHourMatch = verdict.match(/Rp\s?[\d.,]+[KMBT]?\/jam/i);
+    const sharePctMatch = verdict.match(/(\d+(?:[.,]\d+)?%)\s+total/i);
+    const anyPctMatch = verdict.match(/[+-]?\d+(?:[.,]\d+)?%/);
+
+    if (catLow.includes('funnel') && ctorMatch && title.toLowerCase().includes('closing')) {
+      highlight = `CTOR ${ctorMatch[1]}`;
+      subtitle = title;
+    } else if (catLow.includes('funnel') && ctrMatch && title.toLowerCase().includes('ctr')) {
+      highlight = `CTR ${ctrMatch[1]}`;
+      subtitle = title;
+    } else if (pctInTitle) {
+      highlight = pctInTitle[0];
+      subtitle = title.replace(/\s*\([^)]*\)\s*/g, ' ').replace(pctInTitle[0], '').replace(/\s{2,}/g, ' ').trim() || title;
+    } else if (sharePctMatch) {
+      highlight = sharePctMatch[1];
+      subtitle = title;
+    } else if (rpHourMatch) {
+      highlight = rpHourMatch[0];
+      subtitle = title;
+    } else if (anyPctMatch) {
+      highlight = anyPctMatch[0];
+      subtitle = title;
+    } else if (v.target_brand) {
+      highlight = v.target_brand;
+      subtitle = title.replace(v.target_brand, '').replace(/^[:\s-]+|[:\s-]+$/g, '').trim() || cat;
+    } else {
+      highlight = title;
+      subtitle = cat;
+    }
+
+    // Determine actionable pill CTA (mirrors graphic card bottom-right pill)
+    let ctaLabel = 'Inspect Section';
+    let ctaAttr = 'data-verdict-scroll="#chartDailyTrend"';
+    if (v.target_brand) {
+      ctaLabel = `Inspect ${v.target_brand}`;
+      ctaAttr = `data-drill-brand="${escHtml(v.target_brand)}"`;
+    } else if (catLow.includes('channel') || catLow.includes('platform')) {
+      ctaLabel = 'Platform Split';
+      ctaAttr = 'data-verdict-mode="split"';
+    } else if (catLow.includes('funnel')) {
+      ctaLabel = 'Open Live Funnel';
+      ctaAttr = 'data-verdict-mode="funnel"';
+    } else if (catLow.includes('order') || catLow.includes('leakage')) {
+      ctaLabel = 'Order Quality';
+      ctaAttr = 'data-verdict-scroll="#orderQualityGrid"';
+    }
+
+    return { highlight, subtitle, ctaLabel, ctaAttr };
+  }
+
   function renderVerdictStrip(verdicts) {
     const wrap = document.getElementById('verdictStrip');
     if (!wrap) return;
-    wrap.innerHTML = verdicts.map(v => {
+    wrap.innerHTML = verdicts.map((v, idx) => {
       const tone = v.tone || 'info';
-      const actionBtn = v.target_brand
-        ? `<button type="button" class="bp2-dropdown-action-btn" style="padding:0; font-size:.69rem;" data-drill-brand="${escHtml(v.target_brand)}">Inspect ${escHtml(v.target_brand)} →</button>`
-        : '';
+      const g = extractVerdictGraphicContent(v);
+      // Subtle varied organic contour lines per card so the 4-card strip looks custom-crafted
+      const waveOffset = idx * 14;
       return `
-        <div class="ls-verdict-card tone-${escHtml(tone)}">
-          <div class="ls-verdict-head">
-            <span class="ls-pill ${escHtml(tone)}"><i class="bi ${escHtml(v.icon || 'bi-lightning')}"></i> ${escHtml(v.category)}</span>
-            ${actionBtn}
+        <article class="ls-verdict-card ls-verdict-graphic tone-${escHtml(tone)}">
+          <div class="ls-vg-hero">
+            <svg class="ls-vg-wave" viewBox="0 0 320 180" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M-20,${120 - waveOffset} C60,${40 + waveOffset} 160,${150 - waveOffset} 340,${30 + waveOffset}" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+              <path d="M-20,${155 - waveOffset} C90,${75 + waveOffset} 190,${175 - waveOffset} 340,${68 + waveOffset}" fill="none" stroke="#FFFFFF" stroke-width="1.2"/>
+              <path d="M-20,${60 + waveOffset} C110,${-10 + waveOffset} 210,${95 - waveOffset} 340,${12 + waveOffset}" fill="none" stroke="#FFFFFF" stroke-width="1"/>
+            </svg>
+            <span class="ls-vg-badge">${escHtml(v.category)}</span>
+            <div class="ls-vg-highlight">${escHtml(g.highlight)}</div>
+            <div class="ls-vg-subtitle">${escHtml(g.subtitle)}</div>
+            <div class="ls-vg-slash" aria-hidden="true">
+              <svg viewBox="0 0 400 34" preserveAspectRatio="none">
+                <polygon class="ls-vg-slash-ribbon" points="0,17 400,2 400,14 0,32"></polygon>
+                <polygon class="ls-vg-slash-surface" points="0,32 400,14 400,34 0,34"></polygon>
+              </svg>
+            </div>
           </div>
-          <div class="ls-verdict-title">${escHtml(v.title)}</div>
-          <div class="ls-verdict-body">${escHtml(v.verdict)}</div>
-          <div class="ls-verdict-mitigation">
-            <strong>Mitigation</strong>
-            ${escHtml(v.mitigation)}
+          <div class="ls-vg-body">
+            <div class="ls-vg-desc">${escHtml(v.verdict)}</div>
+            <div class="ls-vg-mitigation">
+              <span class="ls-vg-mitigation-lbl">Mitigation</span>
+              ${escHtml(v.mitigation)}
+            </div>
+            <div class="ls-vg-foot">
+              <button type="button" class="ls-vg-cta" ${g.ctaAttr}>
+                <span>${escHtml(g.ctaLabel)}</span>
+                <i class="bi bi-arrow-right"></i>
+              </button>
+            </div>
           </div>
-        </div>
+        </article>
       `;
     }).join('');
 
     wrap.querySelectorAll('[data-drill-brand]').forEach(btn => {
       btn.addEventListener('click', () => drillDownBrand(btn.dataset.drillBrand));
+    });
+    wrap.querySelectorAll('[data-verdict-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.verdictMode;
+        const targetToggle = document.querySelector(`#platformFunnelToggle .bp2-segment-btn[data-mode="${mode}"]`);
+        if (targetToggle) targetToggle.click();
+        const card = document.getElementById('platformFunnelToggle')?.closest('.ls-card');
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    });
+    wrap.querySelectorAll('[data-verdict-scroll]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const el = document.querySelector(btn.dataset.verdictScroll);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
     });
   }
 
@@ -2826,6 +3206,7 @@
       ],
     };
     chart.setOption(option, true);
+    requestAnimationFrame(() => { try { chart.resize(); } catch (e) {} });
   }
 
   function renderPlatformSplitAndFunnel() {
@@ -2889,26 +3270,82 @@
       .map(([m, s, t]) => `<tr><td>${m}</td><td class="mono">${s}</td><td class="mono">${t}</td></tr>`)
       .join('');
 
-    // Funnel Tab
-    const funnel = data.funnel || [];
-    const maxVal = Math.max(1, ...funnel.map(f => f.value || 0));
-    document.getElementById('funnelList').innerHTML = funnel.map((step, idx) => {
-      const pctWidth = idx === 0 ? 100 : Math.max(6, Math.min(100, Math.round((Math.log10((step.value || 0) + 1) / Math.log10(maxVal + 1)) * 100)));
-      return `
-        <div class="ls-funnel-row">
-          <div class="ls-funnel-top">
-            <span class="ls-funnel-stage">${idx + 1}. ${escHtml(step.stage)}</span>
-            <span class="ls-funnel-meta">
-              <span class="ls-pill muted mono">${escHtml(step.rate_label)}</span>
-              <strong class="mono">${fmtNum(step.value)}</strong>
-            </span>
-          </div>
-          <div class="ls-funnel-track">
-            <div class="ls-funnel-fill" style="width:${pctWidth}%; opacity:${1 - idx * 0.08};"></div>
-          </div>
-        </div>
+    // Funnel Tab — Reorder so Unique Buyers sits at the very bottom & render Shadcn Rounded Proportional Funnel
+    const rawFunnel = data.funnel || [];
+    const stagePriority = {
+      'total views': 1,
+      'unique viewers': 2,
+      'est. product clicks': 3,
+      'gross orders': 4,
+      'net orders': 5,
+      'unique buyers': 6,
+    };
+    const orderedFunnel = [...rawFunnel].sort((a, b) => {
+      const pa = stagePriority[(a.stage || '').toLowerCase()] || 50;
+      const pb = stagePriority[(b.stage || '').toLowerCase()] || 50;
+      return pa - pb;
+    });
+
+    const funnelEl = document.getElementById('chartLiveFunnel');
+    if (funnelEl) {
+      if (orderedFunnel.length === 0) {
+        funnelEl.innerHTML = '<div class="text-muted text-center py-4" style="font-size:0.78rem;">No funnel data available</div>';
+      } else {
+        const topVal = Math.max(1, ...orderedFunnel.map(f => Number(f.value || 0)));
+        const orangeShades = c.dark
+          ? ['#FF7A1A', '#F97316', '#EA580C', '#D9520B', '#C2410C', '#9A3412']
+          : ['#FF6B00', '#F26400', '#EA580C', '#D44D0B', '#C2410C', '#9A3412'];
+
+        funnelEl.innerHTML = orderedFunnel.map((step, idx) => {
+          const val = Number(step.value || 0);
+          const truePct = topVal > 0 ? Math.min(100, Math.max(0, (val / topVal) * 100)) : 0;
+          const pctLabel = truePct >= 10
+            ? `${truePct.toFixed(1)}%`
+            : (truePct >= 1 ? `${truePct.toFixed(1)}%` : (val > 0 ? `${truePct.toFixed(2)}%` : '0%'));
+
+          const stageLow = (step.stage || '').toLowerCase();
+          const displayRate = stageLow === 'unique buyers' && kpi.orders_per_buyer
+            ? `${Number(kpi.orders_per_buyer).toFixed(2)}x ord/buyer`
+            : (step.rate_label || '');
+
+          const prevVal = idx > 0 ? Number(orderedFunnel[idx - 1].value || 0) : val;
+          const stepDropHint = idx > 0 && prevVal > 0
+            ? ` · ${(val / prevVal * 100).toFixed(1)}% from ${orderedFunnel[idx - 1].stage}`
+            : '';
+          const tooltipText = `${step.stage}: ${fmtNum(val)} (${pctLabel} of Total Views${stepDropHint})`;
+          const barColor = orangeShades[idx % orangeShades.length];
+          const minWidthCss = val > 0 ? 'min-width: 8px;' : 'min-width: 0;';
+
+          return `
+            <div class="ls-sf-row" title="${escHtml(tooltipText)}">
+              <div class="ls-sf-head">
+                <span class="ls-sf-left">
+                  <span class="ls-sf-step-num mono">${idx + 1}</span>
+                  <span class="ls-sf-name">${escHtml(step.stage)}</span>
+                </span>
+                <span class="ls-sf-right">
+                  ${displayRate ? `<span class="ls-sf-rate mono">${escHtml(displayRate)}</span>` : ''}
+                  <span class="ls-sf-val mono">${fmtNum(val)}</span>
+                  <span class="ls-sf-pct mono">${pctLabel}</span>
+                </span>
+              </div>
+              <div class="ls-sf-track">
+                <div class="ls-sf-bar" style="width:${truePct.toFixed(2)}%; ${minWidthCss} background:${barColor};"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    const metaStrip = document.getElementById('funnelMetaStrip');
+    if (metaStrip) {
+      const v2b = (kpi.views || 0) > 0 ? ((kpi.buyers || 0) / kpi.views * 100).toFixed(2) : '0.00';
+      metaStrip.innerHTML = `
+        <div class="ls-funnel-kpi-chip"><span>Views → Buyers</span><strong class="mono">${v2b}%</strong></div>
+        <div class="ls-funnel-kpi-chip"><span>Net Fulfillment</span><strong class="mono">${Number(kpi.net_order_rate_pct || 0).toFixed(1)}%</strong></div>
       `;
-    }).join('');
+    }
 
     const funnelV = (kpi.weighted_ctr_pct || 0) < 10
       ? 'Drop terbesar di tahap Views → Clicks (CTR di bawah 10%). Perkuat demo produk & frekuensi pin etalase.'
@@ -2916,7 +3353,7 @@
         ? 'Drop terbesar di tahap Clicks → Orders (CTOR di bawah 4%). Evaluasi voucher, harga, dan skrip closing host.'
         : (kpi.cancel_rate_pct || 0) > 15
           ? `Konversi klik→order baik, tetapi cancel rate tinggi (${(kpi.cancel_rate_pct || 0).toFixed(1)}%). Fokus perbaikan di fulfillment & order COD.`
-          : 'Alur funnel sehat dari Views hingga Net Orders — aman untuk ekspansi traffic live.';
+          : 'Alur funnel sehat dari Views hingga Unique Buyers — aman untuk ekspansi traffic live.';
     document.getElementById('funnelVerdictText').textContent = funnelV;
   }
 
@@ -3011,7 +3448,8 @@
           name: 'Avg Hours / Day',
           type: 'bar',
           barMaxWidth: 26,
-          itemStyle: { color: c.dark ? 'rgba(56,189,248,0.45)' : 'rgba(2,132,199,0.28)', borderRadius: [5, 5, 0, 0] },
+          itemStyle: { color: c.dark ? 'rgba(255, 122, 26, 0.34)' : 'rgba(255, 107, 0, 0.24)', borderRadius: [5, 5, 0, 0] },
+          emphasis: { itemStyle: { color: c.orange } },
           data: rows.map(r => r.avg_hours),
         },
         {
@@ -3019,8 +3457,9 @@
           type: 'line',
           yAxisIndex: 1,
           smooth: 0.35,
+          symbol: 'circle',
           symbolSize: 8,
-          itemStyle: { color: c.orange },
+          itemStyle: { color: c.tooltipBg, borderColor: c.orange, borderWidth: 2.2 },
           lineStyle: { color: c.orange, width: 2.5 },
           data: rows.map(r => r.gmv_per_hour),
         },
@@ -3336,18 +3775,17 @@
 
   function renderDiagPills(counts) {
     const defs = [
-      ['all', 'All Accounts', 'bi-grid-fill'],
-      ['top_performer', 'Top Performer', 'bi-trophy-fill'],
-      ['scale_candidate', 'Scale Candidate', 'bi-rocket-takeoff-fill'],
-      ['hook_issue', 'Hook / Product Issue', 'bi-eye-slash-fill'],
-      ['closing_issue', 'Closing Issue', 'bi-cart-x-fill'],
-      ['low_monetization', 'Low Monetization', 'bi-chat-heart-fill'],
-      ['needs_coaching', 'Needs Coaching', 'bi-mortarboard-fill'],
+      ['all', 'All Accounts'],
+      ['top_performer', 'Top Performer'],
+      ['scale_candidate', 'Scale Candidate'],
+      ['hook_issue', 'Hook / Product Issue'],
+      ['closing_issue', 'Closing Issue'],
+      ['low_monetization', 'Low Monetization'],
+      ['needs_coaching', 'Needs Coaching'],
     ];
     const wrap = document.getElementById('diagFilterPills');
-    wrap.innerHTML = defs.map(([key, label, icon]) => `
+    wrap.innerHTML = defs.map(([key, label]) => `
       <button type="button" class="ls-diag-pill-btn ${state.creatorDiagFilter === key ? 'active' : ''}" data-diag="${key}">
-        <i class="bi ${icon}"></i>
         <span>${label}</span>
         <span class="ls-diag-count">${counts[key] || 0}</span>
       </button>
@@ -3559,12 +3997,15 @@
     const daily = data.daily || [];
 
     const vCard = document.getElementById('drawerVerdictCard');
-    vCard.className = `ls-verdict-card tone-${cr.diag_tone || 'info'}`;
+    const drawerToneClass = cr.diag_tone === 'bad' ? 'tone-alert' : (cr.diag_tone === 'warn' ? 'tone-warm' : '');
+    vCard.className = `jc-gcard ${drawerToneClass}`.trim();
     const vTag = document.getElementById('drawerVerdictTag');
     vTag.textContent = cr.diag_label;
-    vTag.className = `ls-pill ${cr.diag_tone || 'info'}`;
+    vTag.className = 'jc-gcard-badge';
+    const heroGmvHr = document.getElementById('drawerHeroGmvHour');
+    if (heroGmvHr) heroGmvHr.textContent = `${fmtRpShort(cr.gmv_per_hour)}/jam`;
     document.getElementById('drawerConsistencyMeta').textContent =
-      `Active ${cr.active_days}/${cr.period_days}d (${cr.consistency_pct}%)`;
+      `Active ${cr.active_days}/${cr.period_days}d (${cr.consistency_pct}%) · Total ${fmtRpShort(cr.gmv)}`;
     document.getElementById('drawerVerdictText').textContent = cr.diag_verdict || '—';
     document.getElementById('drawerMitigationList').innerHTML = (cr.mitigations || [])
       .map(m => `<li>${escHtml(m)}</li>`).join('');
@@ -3727,10 +4168,9 @@
       state.brands = Array.from(document.querySelectorAll('#brandOptionsList input:checked')).map(cb => cb.value);
       updateBrandTriggerLabel();
       closeAllDropdowns();
-      refreshActiveTab(true);
     });
 
-    // Creator Type select / clear / apply
+    // Creator Type select / clear / done (double-apply)
     document.getElementById('ctypeSelectAll').addEventListener('click', () => {
       document.querySelectorAll('#ctypeOptionsList input[type="checkbox"]').forEach(cb => {
         cb.checked = true;
@@ -3747,10 +4187,9 @@
       state.creatorTypes = Array.from(document.querySelectorAll('#ctypeOptionsList input:checked')).map(cb => cb.value);
       updateCtypeTriggerLabel();
       closeAllDropdowns();
-      fetchCreators();
     });
 
-    // Date range apply + presets
+    // Date range done + presets (stage freely without reload until Apply)
     document.getElementById('dateApplyBtn').addEventListener('click', () => {
       const s = document.getElementById('inputStartDate').value;
       const e = document.getElementById('inputEndDate').value;
@@ -3760,22 +4199,30 @@
         state.preset = '';
         updateDateTriggerLabel();
         closeAllDropdowns();
-        refreshActiveTab(true);
       }
     });
     document.querySelectorAll('.ls-preset-btn').forEach(btn => {
-      btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+      btn.addEventListener('click', () => applyPreset(btn.dataset.preset, false));
     });
 
-    // Platform toggle pills
+    // Platform toggle pills (stage freely without reload until Apply)
     document.querySelectorAll('#platformSegment .bp2-segment-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('#platformSegment .bp2-segment-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         const pl = btn.dataset.platform;
         state.platforms = pl === 'all' ? [] : [pl];
-        refreshActiveTab(true);
       });
+    });
+
+    // Master Apply Filters CTA (Double-Apply Flow)
+    document.getElementById('btnApplyLsFilters').addEventListener('click', () => {
+      state.brands = Array.from(document.querySelectorAll('#brandOptionsList input:checked')).map(cb => cb.value);
+      state.creatorTypes = Array.from(document.querySelectorAll('#ctypeOptionsList input:checked')).map(cb => cb.value);
+      updateBrandTriggerLabel();
+      updateCtypeTriggerLabel();
+      closeAllDropdowns();
+      refreshActiveTab(true);
     });
 
     // Reset Filters
@@ -3789,7 +4236,7 @@
       document.querySelectorAll('#platformSegment .bp2-segment-btn').forEach(b => {
         b.classList.toggle('active', b.dataset.platform === 'all');
       });
-      applyPreset('7d');
+      applyPreset('7d', true);
     });
 
     // Drilldown Banner buttons
@@ -3818,9 +4265,10 @@
         state.platformMode = btn.dataset.mode;
         document.getElementById('modePlatformSplit').classList.toggle('d-none', state.platformMode !== 'split');
         document.getElementById('modeLiveFunnel').classList.toggle('d-none', state.platformMode !== 'funnel');
-        if (state.platformMode === 'split' && charts.platformDonut) {
-          setTimeout(() => charts.platformDonut.resize(), 30);
-        }
+        setTimeout(() => {
+          if (state.platformMode === 'split' && charts.platformDonut) charts.platformDonut.resize();
+          if (charts.dailyTrend) charts.dailyTrend.resize();
+        }, 30);
       });
     });
 
@@ -3923,7 +4371,7 @@
       }
     });
 
-    // Responsive Resize
+    // Responsive Resize + ResizeObserver for full-height Daily Trend fill
     window.addEventListener('resize', () => {
       Object.values(charts).forEach(ch => {
         if (ch) {
@@ -3931,6 +4379,17 @@
         }
       });
     });
+    if (typeof ResizeObserver !== 'undefined') {
+      const dailyTrendEl = document.getElementById('chartDailyTrend');
+      if (dailyTrendEl) {
+        const ro = new ResizeObserver(() => {
+          if (charts.dailyTrend) {
+            try { charts.dailyTrend.resize(); } catch (e) {}
+          }
+        });
+        ro.observe(dailyTrendEl);
+      }
+    }
   }
 
   // ── Boot ──

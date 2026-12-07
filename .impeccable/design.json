@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-07T03:10:00Z",
+  "generatedAt": "2026-12-07T05:10:00Z",
   "title": "Design System: Jetcommerce BI Dashboard",
   "extensions": {
     "colorMeta": {
@@ -8,13 +8,13 @@
         "role": "primary",
         "displayName": "Jetcommerce Signal Orange",
         "canonical": "#FF6B00",
-        "tonalRamp": ["#FFF7ED", "#FFEDD5", "#FDBA74", "#FF6B00", "#E55E00", "#CC4E00"]
+        "tonalRamp": ["#FFEDD5", "#FED7AA", "#FDBA74", "#FB923C", "#FF6B00", "#EA580C", "#C2410C", "#9A3412", "#7C2D12"]
       },
       "canvas-light": {
         "role": "neutral",
-        "displayName": "Zinc Paper",
-        "canonical": "#FAFAFA",
-        "tonalRamp": ["#FFFFFF", "#FAFAFA", "#F4F4F5", "#E4E4E7", "#71717A", "#09090B"]
+        "displayName": "Alabaster White Canvas",
+        "canonical": "#F7F8FA",
+        "tonalRamp": ["#FFFFFF", "#F7F8FA", "#F4F5F7", "#E8EAEE", "#71717A", "#09090B"]
       },
       "canvas-dark": {
         "role": "neutral",
@@ -24,21 +24,21 @@
       },
       "positive": {
         "role": "semantic",
-        "displayName": "Positive Emerald",
-        "canonical": "#059669",
-        "tonalRamp": ["rgba(5, 150, 105, 0.09)", "#10B981", "#059669"]
+        "displayName": "Up / Positive Green",
+        "canonical": "#15803D",
+        "tonalRamp": ["rgba(22, 163, 74, 0.11)", "#22C55E", "#15803D"]
       },
       "warning": {
         "role": "semantic",
         "displayName": "Warning Amber",
-        "canonical": "#D97706",
-        "tonalRamp": ["rgba(217, 119, 6, 0.09)", "#F59E0B", "#D97706"]
+        "canonical": "#B45309",
+        "tonalRamp": ["rgba(217, 119, 6, 0.11)", "#F59E0B", "#B45309"]
       },
       "destructive": {
         "role": "semantic",
-        "displayName": "Destructive Rose",
+        "displayName": "Down / Negative Red",
         "canonical": "#DC2626",
-        "tonalRamp": ["rgba(220, 38, 38, 0.08)", "#F43F5E", "#DC2626"]
+        "tonalRamp": ["rgba(220, 38, 38, 0.10)", "#F87171", "#DC2626"]
       }
     },
     "typographyMeta": {
@@ -48,12 +48,14 @@
       "metric": { "displayName": "Tabular Metric", "purpose": "Currency totals, percentages, and KPI figures." }
     },
     "shadows": [
-      { "name": "shadow-xs", "value": "0 1px 2px rgba(9, 9, 11, 0.04)", "purpose": "Crisp subtle separation on cards and active tab pills." },
-      { "name": "shadow-popover", "value": "0 10px 25px -5px rgba(9, 9, 11, 0.10), 0 4px 10px -6px rgba(9, 9, 11, 0.06)", "purpose": "Floating dropdowns, modals, and slide-over drawers." }
+      { "name": "shadow-card", "value": "0 1px 2px rgba(9, 9, 11, 0.025)", "purpose": "Whisper separation for pure white cards on #F7F8FA canvas." },
+      { "name": "shadow-xs", "value": "0 1px 2px rgba(9, 9, 11, 0.035)", "purpose": "Active tab pills and compact elevated triggers." },
+      { "name": "shadow-popover", "value": "0 12px 28px -6px rgba(9, 9, 11, 0.09), 0 4px 10px -6px rgba(9, 9, 11, 0.05)", "purpose": "Floating dropdowns, modals, and slide-over drawers." }
     ],
     "motion": [
       { "name": "sidebar-rail", "value": "180ms cubic-bezier(0.2, 0.8, 0.2, 1)", "purpose": "Docked sidebar width collapse/expand." },
-      { "name": "control-state", "value": "150ms ease", "purpose": "Hover, active, and focus state transitions on buttons and tabs." }
+      { "name": "control-state", "value": "140ms ease", "purpose": "Hover, active, and focus state transitions on buttons and tabs." },
+      { "name": "logo-loader", "value": "1.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite", "purpose": "Cardless rotating Jetcommerce mark during async data fetch." }
     ],
     "breakpoints": [
       { "name": "mobile", "value": "767.98px" },
@@ -68,56 +70,41 @@
       "refersTo": "button-primary",
       "description": "Single primary action per toolbar or dialog using Jetcommerce Signal Orange.",
       "html": "<button class=\"ui-btn ui-btn-primary\">Apply</button>",
-      "css": ".ui-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border-radius:8px;border:1px solid transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:background 150ms ease;}.ui-btn-primary{background:#FF6B00;color:#FFFFFF;}.ui-btn-primary:hover{background:#E55E00;}"
+      "css": ".ui-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 13px;border-radius:10px;border:1px solid transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;}.ui-btn-primary{background:#FF6B00;color:#FFFFFF;}.ui-btn-primary:hover{background:#E55E00;}"
     },
     {
-      "name": "Outline Button",
-      "kind": "button",
-      "refersTo": "button-outline",
-      "description": "Default neutral control for secondary toolbar actions, export menus, and toggles.",
-      "html": "<button class=\"ui-btn ui-btn-outline\">Export</button>",
-      "css": ".ui-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border-radius:8px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:background 150ms ease,border-color 150ms ease;}.ui-btn-outline{background:#FFFFFF;border:1px solid #E4E4E7;color:#09090B;}.ui-btn-outline:hover{background:#F4F4F5;border-color:#D4D4D8;}"
-    },
-    {
-      "name": "KPI Card",
+      "name": "Hairline KPI Strip",
       "kind": "card",
       "refersTo": "card-default",
-      "description": "Restrained shadcn metric container with crisp 1px border and tabular-nums figure.",
-      "html": "<div class=\"ui-kpi\"><div class=\"ui-kpi-label\">MTD Actual NMV</div><div class=\"ui-kpi-val\">Rp 1.42B</div><span class=\"ui-badge-pos\">+11.8% vs last MTD</span></div>",
-      "css": ".ui-kpi{background:#FFFFFF;border:1px solid #E4E4E7;border-radius:12px;padding:16px 18px;box-shadow:0 1px 2px rgba(9,9,11,0.04);font-family:'Plus Jakarta Sans',sans-serif;display:flex;flex-direction:column;gap:6px;}.ui-kpi-label{font-size:12px;font-weight:500;color:#71717A;}.ui-kpi-val{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:700;letter-spacing:-0.025em;color:#09090B;font-variant-numeric:tabular-nums;}.ui-badge-pos{width:fit-content;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(5,150,105,0.09);color:#059669;border:1px solid rgba(5,150,105,0.22);}"
-    },
-    {
-      "name": "Segmented Tabs",
-      "kind": "nav",
-      "refersTo": "card-default",
-      "description": "Shadcn TabsList for switching Summary/Analytics or Brand/Brand Group dimensions.",
-      "html": "<div class=\"ui-tabs\"><button class=\"ui-tab active\">Summary</button><button class=\"ui-tab\">Analytics</button></div>",
-      "css": ".ui-tabs{display:inline-flex;gap:2px;padding:3px;height:32px;border-radius:8px;background:#F4F4F5;border:1px solid #E4E4E7;font-family:'Plus Jakarta Sans',sans-serif;}.ui-tab{border:0;background:transparent;color:#71717A;font-size:12px;font-weight:500;padding:0 10px;border-radius:6px;cursor:pointer;}.ui-tab.active{background:#FFFFFF;color:#09090B;font-weight:600;box-shadow:0 1px 2px rgba(9,9,11,0.04);}"
+      "description": "Unified rounded container dividing sibling KPIs with 1px hairlines to eliminate card fatigue.",
+      "html": "<div class=\"jc-kpi-strip\"><div class=\"jc-kpi-cell\"><div class=\"jc-kpi-lbl\">MTD Actual NMV</div><div class=\"jc-kpi-val\">Rp 1.42B</div><span class=\"jc-chip up\">+11.8%</span></div></div>",
+      "css": ".jc-kpi-strip{display:grid;grid-template-columns:repeat(4,1fr);background:#FFFFFF;border:1px solid #E8EAEE;border-radius:18px;box-shadow:0 1px 2px rgba(9,9,11,0.025);overflow:hidden;}.jc-kpi-cell{padding:16px 20px;border-right:1px solid #E8EAEE;}.jc-chip.up{background:rgba(22,163,74,0.11);color:#15803D;border:0;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:600;}"
     }
   ],
   "narrative": {
     "northStar": "The Precision Operating Desk",
-    "overview": "Jetcommerce BI Dashboard is an internal e-commerce analytics and master-data operating system modeled directly on shadcn/ui (radix-nova) primitives adapted to Vanilla HTML/CSS/JS inside Django templates. Surfaces remain zinc-neutral so numbers, deltas, and domain sections lead, while Signal Orange (#FF6B00) acts strictly as a selective pointer for active state and primary actions.",
+    "overview": "Jetcommerce BI Dashboard is an internal e-commerce analytics and master-data operating system modeled directly on shadcn/ui (radix-nova) primitives adapted to Vanilla HTML/CSS/JS inside Django templates. Ultra-clean #F7F8FA canvas and #FFFFFF 18px-rounded cards let numbers lead, with strict Monochrome Signal Orange data visuals and borderless soft-fill green/red delta badges.",
     "keyCharacteristics": [
-      "Shadcn radix-nova 1px crisp border discipline and calm neutral layering",
-      "Selective Signal Orange (#FF6B00) primary accent with restrained semantic status chips",
-      "Cohesive domain-based page sectioning and narrative hierarchy",
-      "Docked collapsible sidebar, Light/Dark themes, and bilingual EN/ID switching"
+      "Ultra-clean #F7F8FA canvas with #FFFFFF 18px-rounded cards and crisp 1px #E8EAEE hairlines",
+      "Single Primary Signal Orange (#FF6B00) for bars, checklists, progress, and controls; Shades of Orange strictly for multi-category charts",
+      "Borderless soft-fill Green/Red exclusively for Up/Down delta badges",
+      "Hairline-divided KPI strips, cardless spinning-logo loader, zero decorative icons, Light/Dark & EN/ID parity"
     ],
     "rules": [
-      { "name": "The Selective Signal Rule", "body": "Signal Orange (#FF6B00) and semantic status colors carry meaning—never decoration.", "section": "colors" },
-      { "name": "The Tabular Figures Rule", "body": "Every currency amount, percentage, rank, and numeric column uses tabular-nums.", "section": "typography" },
-      { "name": "The Single-Border Rule", "body": "Declare containment once with a crisp 1px border; never add colored side/top bars or ghost shadows.", "section": "elevation" }
+      { "name": "Single Primary Orange Rule", "body": "Bar charts, checklist buttons, sliders, and progress indicators use only primary Signal Orange (#FF6B00)—never shades.", "section": "colors" },
+      { "name": "Shades of Orange Differentiation Rule", "body": "Only multi-category visuals (pies, donuts, multi-line trends, 4-quadrant scatter, 2-segment split bars) use stepped shades of Orange + neutral Zinc.", "section": "colors" },
+      { "name": "Borderless Up/Down Delta Rule", "body": "Growth/delta badges use soft-fill Green (up) and Red (down) with border: 0.", "section": "colors" },
+      { "name": "No Card Fatigue Rule", "body": "Sibling KPIs sit inside a single hairline-divided rounded strip rather than floating mini-cards.", "section": "layout" }
     ],
     "dos": [
-      "Do source component anatomy, spacing, states, and ARIA from design-reference/shadcn/.",
-      "Do group related analytics into clear domain sections with concise sentence-case headings.",
-      "Do verify Light/Dark mode parity and preserve UserBrand authorization and unmanaged DB models."
+      "Do use unified hairline strips, 18px outer card radius, and concentric inner radii.",
+      "Do keep segmented control labels on a single line (flex: 0 0 auto; white-space: nowrap).",
+      "Do wire data-i18n and Light/Dark tokens across every page while preserving UserBrand and unmanaged DB models."
     ],
     "donts": [
-      "Don't add colored left/top accent bars, gradient card washes, or rainbow icon tiles to KPI cards.",
-      "Don't place tracked all-caps eyebrow labels above headings.",
-      "Don't use raw native browser select styling or blur content behind the desktop sidebar."
+      "Don't use rainbow hues (indigo, blue, purple, pink, cyan, lime) in charts or UI.",
+      "Don't add decorative icons to KPI headers, section titles, tabs, or callouts.",
+      "Don't wrap loading spinners in modal cards or force-collapse the sidebar via legacy lte.sidebar.state."
     ]
   }
 }

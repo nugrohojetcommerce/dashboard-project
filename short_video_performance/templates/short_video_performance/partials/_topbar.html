@@ -1,0 +1,29 @@
+<div class="svp-topbar">
+  <div class="svp-topbar-left">
+    <!-- Page Navigation Tabs (Summary | Analytics) -->
+    <div class="svp-segment" role="tablist" aria-label="Short Video Performance Views">
+      <a href="{% url 'short_video_performance_summary' %}?dimension={{ dimension }}"
+         data-svp-nav-tab="summary" role="tab" aria-selected="{% if active_page == 'summary' %}true{% else %}false{% endif %}"
+         class="{% if active_page == 'summary' %}active{% endif %}" data-i18n="bp2.tab.summary">Summary</a>
+      <a href="{% url 'short_video_performance_analytics' %}?dimension={{ dimension }}"
+         data-svp-nav-tab="analytics" role="tab" aria-selected="{% if active_page == 'analytics' %}true{% else %}false{% endif %}"
+         class="{% if active_page == 'analytics' %}active{% endif %}" data-i18n="svp.tab.analytics">Analytics &amp; Creators</a>
+    </div>
+
+    <!-- Dimension Toggle (Brand | Brand Group) -->
+    <div class="svp-segment" id="svpDimensionToggle" role="group" aria-label="Dimension Toggle">
+      <button type="button" data-dimension="brand" class="{% if dimension == 'brand' %}active{% endif %}" data-i18n="bp2.dim.brand">Brand</button>
+      <button type="button" data-dimension="brand_group" class="{% if dimension == 'brand_group' %}active{% endif %}" data-i18n="bp2.dim.brand_group">Brand Group</button>
+    </div>
+  </div>
+
+  <div class="svp-topbar-right">
+    <span class="svp-section-meta" id="svpLastUpdatedMeta"></span>
+    <button type="button" class="svp-btn" id="svpExportBtn" title="Export current view to Excel">
+      <i class="bi bi-download"></i> <span data-i18n="bp2.filter.export">Export</span>
+    </button>
+    <button type="button" class="svp-btn" id="svpRefreshBtn" title="Refresh data" aria-label="Refresh data">
+      <i class="bi bi-arrow-clockwise"></i> <span data-i18n="common.refresh">Refresh</span>
+    </button>
+  </div>
+</div>

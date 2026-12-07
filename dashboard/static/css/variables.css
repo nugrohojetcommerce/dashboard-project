@@ -9,29 +9,29 @@
 [data-theme="light"] {
   color-scheme: light;
 
-  /* Core Neutral Surfaces (Zinc-based, clean & calm) */
-  --background:            #FAFAFA;
+  /* Core Neutral Surfaces (Whisper-tinted clean white canvas + Pure White cards) */
+  --background:            #F7F8FA;
   --foreground:            #09090B;
   --card:                  #FFFFFF;
   --card-foreground:       #09090B;
   --popover:               #FFFFFF;
   --popover-foreground:    #09090B;
 
-  /* Secondary / Muted Layers */
-  --secondary:             #F4F4F5;
+  /* Secondary / Muted Layers (Crisp subtle recess inside pure white cards) */
+  --secondary:             #F4F5F7;
   --secondary-foreground:  #18181B;
-  --muted:                 #F4F4F5;
+  --muted:                 #F4F5F7;
   --muted-foreground:      #71717A;
-  --accent:                #F4F4F5;
+  --accent:                #F1F2F5;
   --accent-foreground:     #18181B;
 
-  /* Sidebar Surface (slightly tinted neutral rail) */
+  /* Sidebar Surface (Pure clean white rail) */
   --sidebar:               #FFFFFF;
   --sidebar-foreground:    #3F3F46;
   --sidebar-muted:         #71717A;
-  --sidebar-accent:        #F4F4F5;
+  --sidebar-accent:        #F4F5F7;
   --sidebar-accent-fg:     #09090B;
-  --sidebar-border:        #E4E4E7;
+  --sidebar-border:        #ECEEF2;
   --sidebar-width:         248px;
   --sidebar-width-icon:    64px;
 
@@ -40,41 +40,64 @@
   --primary-hover:         #E55E00;
   --primary-foreground:    #FFFFFF;
   --primary-subtle:        rgba(255, 107, 0, 0.08);
+  --primary-soft:          var(--primary-subtle);
   --primary-subtle-border: rgba(255, 107, 0, 0.24);
 
-  /* Borders, Inputs & Focus Ring */
-  --border:                #E4E4E7;
-  --border-strong:         #D4D4D8;
-  --input:                 #E4E4E7;
-  --ring:                  rgba(255, 107, 0, 0.35);
+  /* Borders, Inputs & Focus Ring (Clean hairlines) */
+  --border:                #E8EAEE;
+  --border-strong:         #D7DBE2;
+  --input:                 #E5E7EB;
+  --ring:                  rgba(255, 107, 0, 0.30);
 
-  /* Restrained Semantic Status Tokens (used strictly for deltas & alerts) */
-  --positive:              #059669;
-  --positive-bg:           rgba(5, 150, 105, 0.09);
-  --positive-border:       rgba(5, 150, 105, 0.22);
-  --warning:               #D97706;
-  --warning-bg:            rgba(217, 119, 6, 0.09);
-  --warning-border:        rgba(217, 119, 6, 0.24);
+  /* Semantic Up/Down Status Tokens (Green = Up, Red = Down, borderless soft-fill) */
+  --positive:              #15803D;
+  --positive-bg:           rgba(22, 163, 74, 0.11);
+  --positive-soft:         var(--positive-bg);
+  --positive-border:       transparent;
+  --warning:               #B45309;
+  --warning-bg:            rgba(217, 119, 6, 0.11);
+  --warning-soft:          var(--warning-bg);
+  --warning-border:        transparent;
   --destructive:           #DC2626;
-  --destructive-bg:        rgba(220, 38, 38, 0.08);
-  --destructive-border:    rgba(220, 38, 38, 0.22);
-  --info:                  #0284C7;
-  --info-bg:               rgba(2, 132, 199, 0.08);
+  --destructive-bg:        rgba(220, 38, 38, 0.10);
+  --destructive-soft:      var(--destructive-bg);
+  --destructive-border:    transparent;
+  --info:                  #52525B;
+  --info-bg:               #F4F4F5;
 
-  /* Selective Data-Series Palette (restrained, high-legibility) */
-  --chart-1:               #FF6B00;
-  --chart-2:               #18181B;
-  --chart-3:               #0284C7;
-  --chart-4:               #059669;
-  --chart-5:               #71717A;
+  /* Monochrome Signal Orange Tonal Ramp (Only non-neutral key visual hue) */
+  --orange-900:            #7C2D12;
+  --orange-800:            #9A3412;
+  --orange-700:            #C2410C;
+  --orange-600:            #EA580C;
+  --orange-500:            #FF6B00;
+  --orange-400:            #FB923C;
+  --orange-300:            #FDBA74;
+  --orange-200:            #FED7AA;
+  --orange-100:            #FFEDD5;
 
-  /* Radius & Elevation (shadcn radix-nova: 1px ring/border, minimal shadow) */
-  --radius-xs:             6px;
-  --radius-sm:             8px;
-  --radius-md:             10px;
-  --radius-lg:             12px;
-  --shadow-xs:             0 1px 2px rgba(9, 9, 11, 0.04);
-  --shadow-popover:        0 10px 25px -5px rgba(9, 9, 11, 0.10), 0 4px 10px -6px rgba(9, 9, 11, 0.06);
+  --shade-orange:          var(--orange-500);
+  --shade-orange-deep:     var(--orange-700);
+  --shade-orange-warm:     var(--orange-400);
+  --shade-orange-soft:     var(--orange-300);
+  --shade-zinc:            #52525B;
+  --shade-green:           var(--orange-500);
+  --shade-magenta:         var(--orange-300);
+
+  --chart-1:               var(--orange-500);
+  --chart-2:               var(--orange-700);
+  --chart-3:               var(--orange-400);
+  --chart-4:               var(--orange-300);
+  --chart-5:               var(--orange-800);
+
+  /* Radius & Elevation (Concentric rounded executive geometry) */
+  --radius-xs:             7px;
+  --radius-sm:             10px;
+  --radius-md:             14px;
+  --radius-lg:             18px;
+  --shadow-xs:             0 1px 2px rgba(9, 9, 11, 0.035);
+  --shadow-card:           0 1px 2px rgba(9, 9, 11, 0.025);
+  --shadow-popover:        0 12px 28px -6px rgba(9, 9, 11, 0.09), 0 4px 10px -6px rgba(9, 9, 11, 0.05);
 
   /* Typography */
   --font-sans:             'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -93,9 +116,9 @@
   --orange-deep:           #CC4E00;
   --orange-light:          #FF9248;
   --accent-2:              var(--info);
-  --accent-2-light:        #38BDF8;
-  --accent-3:              #6D28D9;
-  --accent-3-light:        #A78BFA;
+  --accent-2-light:        var(--orange-400);
+  --accent-3:              var(--orange-700);
+  --accent-3-light:        var(--orange-300);
   --text-primary:          var(--foreground);
   --text-main:             var(--foreground);
   --text-sub:              #3F3F46;
@@ -149,7 +172,8 @@
   --primary:               #FF6B00;
   --primary-hover:         #FF8124;
   --primary-foreground:    #FFFFFF;
-  --primary-subtle:        rgba(255, 107, 0, 0.12);
+  --primary-subtle:        rgba(255, 107, 0, 0.14);
+  --primary-soft:          var(--primary-subtle);
   --primary-subtle-border: rgba(255, 107, 0, 0.34);
 
   /* Borders, Inputs & Focus Ring */
@@ -158,27 +182,49 @@
   --input:                 #27272A;
   --ring:                  rgba(255, 107, 0, 0.45);
 
-  /* Restrained Semantic Status Tokens */
-  --positive:              #10B981;
-  --positive-bg:           rgba(16, 185, 129, 0.12);
-  --positive-border:       rgba(16, 185, 129, 0.28);
+  /* Semantic Up/Down Status Tokens (Green = Up, Red = Down, borderless soft-fill) */
+  --positive:              #22C55E;
+  --positive-bg:           rgba(34, 197, 94, 0.14);
+  --positive-soft:         var(--positive-bg);
+  --positive-border:       transparent;
   --warning:               #F59E0B;
-  --warning-bg:            rgba(245, 158, 11, 0.12);
-  --warning-border:        rgba(245, 158, 11, 0.28);
-  --destructive:           #F43F5E;
-  --destructive-bg:        rgba(244, 63, 94, 0.12);
-  --destructive-border:    rgba(244, 63, 94, 0.28);
-  --info:                  #38BDF8;
-  --info-bg:               rgba(56, 189, 248, 0.12);
+  --warning-bg:            rgba(245, 158, 11, 0.14);
+  --warning-soft:          var(--warning-bg);
+  --warning-border:        transparent;
+  --destructive:           #F87171;
+  --destructive-bg:        rgba(248, 113, 113, 0.14);
+  --destructive-soft:      var(--destructive-bg);
+  --destructive-border:    transparent;
+  --info:                  #A1A1AA;
+  --info-bg:               #18181B;
 
-  /* Selective Data-Series Palette */
-  --chart-1:               #FF6B00;
-  --chart-2:               #E4E4E7;
-  --chart-3:               #38BDF8;
-  --chart-4:               #10B981;
-  --chart-5:               #A1A1AA;
+  /* Monochrome Signal Orange Tonal Ramp (Dark Mode — luminous stepped shades) */
+  --orange-900:            #7C2D12;
+  --orange-800:            #9A3412;
+  --orange-700:            #C2410C;
+  --orange-600:            #EA580C;
+  --orange-500:            #FF7A1A;
+  --orange-400:            #FB923C;
+  --orange-300:            #FDBA74;
+  --orange-200:            #FED7AA;
+  --orange-100:            #FFEDD5;
+
+  --shade-orange:          var(--orange-500);
+  --shade-orange-deep:     var(--orange-700);
+  --shade-orange-warm:     var(--orange-400);
+  --shade-orange-soft:     var(--orange-300);
+  --shade-zinc:            #A1A1AA;
+  --shade-green:           var(--orange-500);
+  --shade-magenta:         var(--orange-700);
+
+  --chart-1:               var(--orange-500);
+  --chart-2:               var(--orange-700);
+  --chart-3:               var(--orange-300);
+  --chart-4:               var(--orange-600);
+  --chart-5:               var(--orange-200);
 
   --shadow-xs:             0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-card:           none;
   --shadow-popover:        0 14px 32px -6px rgba(0, 0, 0, 0.60), 0 4px 10px -4px rgba(0, 0, 0, 0.40);
 
   /* ── Backward-Compatible Aliases ── */
@@ -194,9 +240,9 @@
   --orange-deep:           #EA580C;
   --orange-light:          #FDBA74;
   --accent-2:              var(--info);
-  --accent-2-light:        #7DD3FC;
-  --accent-3:              #A855F7;
-  --accent-3-light:        #C084FC;
+  --accent-2-light:        var(--orange-300);
+  --accent-3:              var(--orange-700);
+  --accent-3-light:        var(--orange-200);
   --text-primary:          var(--foreground);
   --text-main:             var(--foreground);
   --text-sub:              #D4D4D8;

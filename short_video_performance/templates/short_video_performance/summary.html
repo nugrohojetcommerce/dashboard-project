@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Short Video Performance — Executive Summary{% endblock %}
+
+{% block extra_css %}
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+<link rel="stylesheet" href="{% static 'short_video_performance/css/short_video.css' %}?v=5">
+{% endblock %}
+
+{% block content %}
+<div class="svp" id="svpApp"
+     data-page="summary"
+     data-api-summary="{% url 'short_video_performance_summary_api' %}"
+     data-dimension="{{ dimension }}">
+
+  {% include "short_video_performance/partials/_topbar.html" %}
+
+  <!-- Filter Bar -->
+  <div class="svp-filter-bar">
+    <div class="svp-filter-group">
+      <label class="svp-filter-label" for="svpAsOfDate">As-of Date</label>
+      <input type="date" id="svpAsOfDate" class="svp-input"
+             value="{{ as_of_date }}" min="{{ min_date }}" max="{{ latest_date }}">
+    </div>
+
+    <!-- Brand Multi-Select (shown when dimension == 'brand') -->
+    <div class="svp-filter-group" id="svpBrandFilterWrap" {% if dimension == 'brand_group' %}style="display:none"{% endif %}>
+      <label class="svp-filter-label">Brand</label>
+      <div class="svp-ms" data-ms="brand">
+        <button type="button" class="svp-ms-trigger">
+          <span class="svp-ms-trigger-text">All Brands</span>
+          <i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="svp-ms-panel">
+          <div class="svp-ms-search"><input type="text" placeholder="Search brand..."></div>
+          <div class="svp-ms-list">
+            {% for b in brands %}
+            <label class="svp-ms-item">
+              <input type="checkbox" value="{{ b }}" {% if b in selected_brands %}checked{% endif %}>
+              <span>{{ b }}</span>
+            </label>
+            {% endfor %}
+          </div>
+          <div class="svp-ms-footer">
+            <button type="button" data-ms-action="all">Select All</button>
+            <button type="button" data-ms-action="clear">Clear</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Brand Group Multi-Select (shown when dimension == 'brand_group') -->
+    <div class="svp-filter-group" id="svpBrandGroupFilterWrap" {% if dimension != 'brand_group' %}style="display:none"{% endif %}>
+      <label class="svp-filter-label">Brand Group</label>
+      <div class="svp-ms" data-ms="brand_group">
+        <button type="button" class="svp-ms-trigger">
+          <span class="svp-ms-trigger-text">All Brand Groups</span>
+          <i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="svp-ms-panel">
+          <div class="svp-ms-search"><input type="text" placeholder="Search brand group..."></div>
+          <div class="svp-ms-list">
+            {% for g in brand_groups %}
+            <label class="svp-ms-item">
+              <input type="checkbox" value="{{ g }}" {% if g in selected_brand_groups %}checked{% endif %}>
+              <span>{{ g|title }}</span>
+            </label>
+            {% endfor %}
+          </div>
+          <div class="svp-ms-footer">
+            <button type="button" data-ms-action="all">Select All</button>
+            <button type="button" data-ms-action="clear">Clear</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Platform Multi-Select -->
+    <div class="svp-filter-group">
+      <label class="svp-filter-label">Platform</label>
+      <div class="svp-ms" data-ms="platform">
+        <button type="button" class="svp-ms-trigger">
+          <span class="svp-ms-trigger-text">All Platforms</span>
+          <i class="bi bi-chevron-down"></i>
+        </button>
+        <div class="svp-ms-panel">
+          <div class="svp-ms-list">
+            {% for p in platforms %}
+            <label class="svp-ms-item">
+              <input type="checkbox" value="{{ p }}" {% if p in selected_platforms %}checked{% endif %}>
+              <span>{{ p }}</span>
+            </label>
+            {% endfor %}
+          </div>
+          <div class="svp-ms-footer">
+            <button type="button" data-ms-action="all">Select All</button>
+            <button type="button" data-ms-action="clear">Clear</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="svp-filter-group" style="min-width: auto; margin-left: auto;">
+      <button type="button" class="svp-btn" id="svpResetFilters" data-i18n-title="bp2.filter.reset" title="Reset all filters" aria-label="Reset all filters">
+        <i class="bi bi-arrow-counterclockwise"></i>
+      </button>
+      <button type="button" class="svp-btn svp-btn-primary" id="svpApplyFilters" data-i18n="bp2.filter.apply">Apply</button>
+    </div>
+  </div>
+
+  <!-- Headline MTD KPI Cards -->
+  <div class="svp-section-title">
+    <span data-i18n="svp.sec.snapshot">MTD Executive Snapshot</span>
+    <span class="svp-section-meta" id="svpMtdPeriodMeta">Loading period...</span>
+  </div>
+  <div class="svp-kpi-grid" id="svpKpiGrid">
+    <div class="svp-kpi"><div class="svp-skeleton" style="width:60%"></div><div class="svp-skeleton" style="height:28px"></div></div>
+    <div class="svp-kpi"><div class="svp-skeleton" style="width:60%"></div><div class="svp-skeleton" style="height:28px"></div></div>
+    <div class="svp-kpi"><div class="svp-skeleton" style="width:60%"></div><div class="svp-skeleton" style="height:28px"></div></div>
+    <div class="svp-kpi"><div class="svp-skeleton" style="width:60%"></div><div class="svp-skeleton" style="height:28px"></div></div>
+    <div class="svp-kpi"><div class="svp-skeleton" style="width:60%"></div><div class="svp-skeleton" style="height:28px"></div></div>
+    <div class="svp-kpi"><div class="svp-skeleton" style="width:60%"></div><div class="svp-skeleton" style="height:28px"></div></div>
+  </div>
+
+  <!-- Executive Graphic Highlights Strip (3 Editorial Cards) -->
+  <div class="jc-gcard-grid-3" id="svpSummaryHighlights" style="margin-bottom: 18px;"></div>
+
+  <!-- 30-Day Trend + Platform Comparison -->
+  <div class="svp-grid-2">
+    <div class="svp-card">
+      <div class="svp-card-header">
+        <div>
+          <h3 class="svp-card-title" data-i18n="svp.chart.trend">30-Day Performance Trend</h3>
+          <p class="svp-card-subtitle">Daily Video GMV vs. Views (rolling 30 days)</p>
+        </div>
+        <select id="svpTrendMetric" class="svp-select" style="height:30px;font-size:.74rem;">
+          <option value="views">Overlay: Views</option>
+          <option value="video_sku_orders">Overlay: Orders</option>
+          <option value="gpm">Overlay: GPM</option>
+        </select>
+      </div>
+      <div class="svp-card-body">
+        <div class="svp-chart-wrap"><canvas id="svpSummaryTrendChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="svp-card">
+      <div class="svp-card-header">
+        <div>
+          <h3 class="svp-card-title" data-i18n="svp.chart.platform">Platform Comparison (MTD)</h3>
+          <p class="svp-card-subtitle">TikTok vs. Shopee share &amp; efficiency</p>
+        </div>
+      </div>
+      <div class="svp-card-body" id="svpPlatformComparisonBody">
+        <div class="svp-skeleton" style="height:180px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Executive Multi-Period Matrix -->
+  <div class="svp-card">
+    <div class="svp-card-header">
+      <div>
+        <h3 class="svp-card-title" data-i18n="bp2.table.matrix">Executive Performance Matrix</h3>
+        <p class="svp-card-subtitle">Day (DoD) · WTD (WoW) · MTD (MoM &amp; YoY) · YTD (YoY)</p>
+      </div>
+    </div>
+    <div class="svp-table-wrap">
+      <table class="svp-table" id="svpMatrixTable">
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>Selected Day</th>
+            <th>DoD</th>
+            <th>WTD</th>
+            <th>WoW</th>
+            <th>MTD</th>
+            <th>MoM</th>
+            <th>MTD YoY</th>
+            <th>YTD</th>
+            <th>YTD YoY</th>
+          </tr>
+        </thead>
+        <tbody id="svpMatrixBody">
+          <tr><td colspan="10"><div class="svp-skeleton"></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Brand / Brand Group Breakdown Table -->
+  <div class="svp-card">
+    <div class="svp-card-header">
+      <div>
+        <h3 class="svp-card-title">
+          <span id="svpBreakdownTitle">Brand Breakdown (MTD)</span>
+        </h3>
+        <p class="svp-card-subtitle">Each metric paired with MoM % growth • Click headers to sort</p>
+      </div>
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <span class="svp-scroll-hint">Scrollable</span>
+        <input type="text" id="svpBreakdownSearch" class="svp-input" placeholder="Filter rows..." style="height:32px;width:190px;">
+      </div>
+    </div>
+    <div class="svp-table-wrap">
+      <table class="svp-table" id="svpBreakdownTable">
+        <thead>
+          <tr>
+            <th class="sortable" data-sort="label" id="svpBreakdownEntityCol">Brand</th>
+            <th class="sortable" data-sort="video_gmv">Video GMV</th>
+            <th class="svp-col-growth">MoM %</th>
+            <th>Share</th>
+            <th class="sortable" data-sort="video_sku_orders">Orders</th>
+            <th class="svp-col-growth">MoM %</th>
+            <th class="sortable" data-sort="views">Views</th>
+            <th class="svp-col-growth">MoM %</th>
+            <th class="sortable" data-sort="gpm">GPM</th>
+            <th class="svp-col-growth">MoM %</th>
+            <th class="sortable" data-sort="ctr">CTR %</th>
+            <th class="svp-col-growth">MoM %</th>
+            <th class="sortable" data-sort="ctor">CTOR %</th>
+            <th class="svp-col-growth">MoM %</th>
+            <th class="sortable" data-sort="engagement_rate">ER %</th>
+            <th class="svp-col-growth">MoM %</th>
+            <th class="sortable" data-sort="new_followers">Followers</th>
+            <th class="svp-col-growth">MoM %</th>
+            <th class="sortable" data-sort="video_with_sales">Vid w/ Sales</th>
+            <th class="svp-col-growth">MoM %</th>
+          </tr>
+        </thead>
+        <tbody id="svpBreakdownBody">
+          <tr><td colspan="20"><div class="svp-skeleton"></div></td></tr>
+        </tbody>
+        <tfoot id="svpBreakdownFoot"></tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'short_video_performance/js/summary.js' %}?v=7"></script>
+{% endblock %}

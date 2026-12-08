@@ -757,27 +757,7 @@
 {% block content %}
 <div class="pr-ledger">
 
-  <!-- ── Page Header Bar ── -->
-  <div class="pr-page-header">
-    <div class="pr-header-title-group">
-      <h1 class="pr-header-title">
-        <i class="bi bi-calendar-range"></i> Periodic Commercial Ledger
-      </h1>
-      <p class="pr-header-subtitle">
-        Multi-Period Sales Velocity, Promotional Subsidy Audit &amp; Channel Breakdown
-      </p>
-    </div>
-    <div class="pr-header-actions">
-      <button type="button" class="pr-btn" onclick="loadConsolidateSales()" title="Refresh Ledger Data">
-        <i class="bi bi-arrow-clockwise"></i> Refresh
-      </button>
-      <button type="button" class="pr-btn pr-btn-primary" data-bs-toggle="modal" data-bs-target="#customTableModal">
-        <i class="bi bi-plus-circle-fill"></i> Add Custom Table
-      </button>
-    </div>
-  </div>
-
-  <!-- ── Filter Control Dock ── -->
+  <!-- ── Filter Control Dock (Single-Row Control Bar) ── -->
   <form method="get" id="filterForm" onsubmit="return false;">
     <!-- Hidden native selects to maintain complete JS compatibility -->
     <select id="brandSelect" name="brand" multiple style="display:none;">
@@ -796,20 +776,20 @@
 
         <!-- Brand Filter Pill Dropdown -->
         <div class="pr-dropdown-wrap" id="brandDropdownWrap">
-          <div class="pr-filter-pill" id="brandDropdownTrigger" title="Filter Brands">
+          <button type="button" class="pr-filter-pill" id="brandDropdownTrigger" aria-haspopup="listbox" aria-expanded="false" title="Filter Brands">
             <i class="bi bi-tag text-muted"></i>
-            <span class="pr-dropdown-label" id="brandDropdownLabel">All Brands</span>
+            <span class="pr-dropdown-label" id="brandDropdownLabel" data-i18n="common.all_brands">All Brands</span>
             <span class="pr-dropdown-badge" id="brandDropdownBadge">{{ brands|length }}</span>
             <i class="bi bi-chevron-down pr-dropdown-caret"></i>
-          </div>
+          </button>
           <div class="pr-dropdown-menu" id="brandDropdownMenu">
             <div class="pr-dropdown-search">
               <i class="bi bi-search text-muted"></i>
-              <input type="text" id="brandSearchInput" placeholder="Search brands…" autocomplete="off">
+              <input type="text" id="brandSearchInput" data-i18n-placeholder="common.search_brands" placeholder="Search brands…" autocomplete="off">
             </div>
             <div class="pr-dropdown-actions">
-              <button type="button" class="pr-dropdown-action-btn" onclick="selectAllBrands()">Select all</button>
-              <button type="button" class="pr-dropdown-action-btn" onclick="clearBrands()">Clear</button>
+              <button type="button" class="pr-dropdown-action-btn" onclick="selectAllBrands()" data-i18n="common.select_all">Select all</button>
+              <button type="button" class="pr-dropdown-action-btn" onclick="clearBrands()" data-i18n="common.clear">Clear</button>
             </div>
             <div class="pr-dropdown-options" id="brandOptionsList">
               {% for brand in brands %}
@@ -821,25 +801,28 @@
               </label>
               {% endfor %}
             </div>
+            <div style="padding:8px; border-top:1px solid var(--border); display:flex; justify-content:flex-end;">
+              <button type="button" class="pr-btn pr-btn-primary" style="height:28px; padding:0 12px;" onclick="closeOrderMartDropdowns()" data-i18n="common.done">Done</button>
+            </div>
           </div>
         </div>
 
         <!-- Platform Filter Pill Dropdown -->
         <div class="pr-dropdown-wrap" id="platformDropdownWrap">
-          <div class="pr-filter-pill" id="platformDropdownTrigger" title="Filter Platforms">
+          <button type="button" class="pr-filter-pill" id="platformDropdownTrigger" aria-haspopup="listbox" aria-expanded="false" title="Filter Platforms">
             <i class="bi bi-shop text-muted"></i>
-            <span class="pr-dropdown-label" id="platformDropdownLabel">All Platforms</span>
+            <span class="pr-dropdown-label" id="platformDropdownLabel" data-i18n="common.all_platforms">All Platforms</span>
             <span class="pr-dropdown-badge" id="platformDropdownBadge">{{ platforms|length }}</span>
             <i class="bi bi-chevron-down pr-dropdown-caret"></i>
-          </div>
+          </button>
           <div class="pr-dropdown-menu" id="platformDropdownMenu">
             <div class="pr-dropdown-search">
               <i class="bi bi-search text-muted"></i>
-              <input type="text" id="platformSearchInput" placeholder="Search platforms…" autocomplete="off">
+              <input type="text" id="platformSearchInput" data-i18n-placeholder="common.search_platforms" placeholder="Search platforms…" autocomplete="off">
             </div>
             <div class="pr-dropdown-actions">
-              <button type="button" class="pr-dropdown-action-btn" onclick="selectAllPlatforms()">Select all</button>
-              <button type="button" class="pr-dropdown-action-btn" onclick="clearPlatforms()">Clear</button>
+              <button type="button" class="pr-dropdown-action-btn" onclick="selectAllPlatforms()" data-i18n="common.select_all">Select all</button>
+              <button type="button" class="pr-dropdown-action-btn" onclick="clearPlatforms()" data-i18n="common.clear">Clear</button>
             </div>
             <div class="pr-dropdown-options" id="platformOptionsList">
               {% for platform in platforms %}
@@ -851,6 +834,9 @@
               </label>
               {% endfor %}
             </div>
+            <div style="padding:8px; border-top:1px solid var(--border); display:flex; justify-content:flex-end;">
+              <button type="button" class="pr-btn pr-btn-primary" style="height:28px; padding:0 12px;" onclick="closeOrderMartDropdowns()" data-i18n="common.done">Done</button>
+            </div>
           </div>
         </div>
 
@@ -859,7 +845,7 @@
           <i class="bi bi-calendar-event text-muted"></i>
           <input type="date" id="startDate" name="start_date" value="{{ start_date }}">
         </div>
-        <span style="font-size: .8rem; color: var(--text-muted); font-weight: 700;">➔</span>
+        <span style="font-size: .75rem; color: var(--muted-foreground);">–</span>
         <div class="pr-filter-pill" title="End Date">
           <i class="bi bi-calendar-check text-muted"></i>
           <input type="date" id="endDate" name="end_date" value="{{ end_date }}">
@@ -871,204 +857,226 @@
           <button type="button" class="pr-preset-btn" onclick="setPresetDays(14, this)">14D</button>
           <button type="button" class="pr-preset-btn" onclick="setPresetDays(30, this)">30D</button>
           <button type="button" class="pr-preset-btn active" onclick="setPresetMTD(this)">MTD</button>
-          <button type="button" class="pr-preset-btn" onclick="setPresetLastMonth(this)">Last M</button>
+          <button type="button" class="pr-preset-btn" onclick="setPresetLastMonth(this)" data-i18n="common.last_month">Last M</button>
         </div>
 
       </div>
 
-      <div class="pr-dock-right">
-        <button type="button" class="pr-btn pr-btn-sm" onclick="resetFilters()" title="Reset All Filters">
-          <i class="bi bi-arrow-counterclockwise"></i> Reset
+      <div class="pr-dock-right" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+        <button type="button" class="pr-btn" onclick="resetFilters()" data-i18n-title="bp2.filter.reset" title="Reset All Filters" aria-label="Reset All Filters">
+          <i class="bi bi-arrow-counterclockwise"></i>
+        </button>
+        <button type="button" class="pr-btn pr-btn-primary" id="btnApplyOrderMartFilters" onclick="loadConsolidateSales()" title="Apply selected filters">
+          <span data-i18n="bp2.filter.apply">Apply</span>
+        </button>
+        <button type="button" class="pr-btn" data-bs-toggle="modal" data-bs-target="#customTableModal">
+          <i class="bi bi-plus-lg"></i> <span data-i18n="pr.add_custom">Add Custom Table</span>
         </button>
       </div>
     </div>
   </form>
 
-  <!-- ── Executive KPI & Target Pacing Strip ── -->
-  <div class="pr-kpi-grid" id="kpiCardsContainer">
+  <!-- ── SECTION 1: SALES SUMMARY & TARGET PACING ── -->
+  <section class="jc-sec-block is-first">
+    <div class="jc-sec-head">
+      <h2 data-i18n="pr.sec.summary">Sales Summary &amp; Target Pacing</h2>
+      <p data-i18n="pr.sec.summary_desc">Realized revenue, volume, unit economics, and interactive monthly goal pacing</p>
+    </div>
 
-    <!-- Hero Card: Total NMV -->
-    <div class="pr-kpi-card hero" style="--k-color: var(--orange);">
-      <div class="pr-kpi-top">
-        <span class="pr-kpi-label">TOTAL NET MERCHANDISE VALUE</span>
-        <div class="pr-kpi-icon"><i class="bi bi-cash-stack"></i></div>
+    <div class="pr-kpi-shell">
+      <!-- Left Graphic Hero Anchor: Total NMV -->
+      <article class="jc-gcard">
+        <div class="jc-gcard-hero" style="min-height: 152px;">
+          <svg class="jc-gcard-wave" viewBox="0 0 320 180" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M-20,120 C60,40 160,150 340,30" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+            <path d="M-20,155 C90,75 190,175 340,68" fill="none" stroke="#FFFFFF" stroke-width="1.2"/>
+            <path d="M-20,60 C110,-10 210,95 340,12" fill="none" stroke="#FFFFFF" stroke-width="1"/>
+          </svg>
+          <div class="jc-gcard-top-row">
+            <span class="jc-gcard-badge" data-i18n="bp2.pulse.total_nmv">Total NMV</span>
+          </div>
+          <div class="jc-gcard-val mono" id="kpiNmv">Rp 0</div>
+          <div class="jc-gcard-sub" data-i18n="pr.kpi.net_sales">Realized Net Revenue</div>
+          <div class="jc-gcard-slash" aria-hidden="true">
+            <svg viewBox="0 0 400 34" preserveAspectRatio="none">
+              <polygon class="jc-gcard-slash-ribbon" points="0,17 400,2 400,14 0,32"></polygon>
+              <polygon class="jc-gcard-slash-surface" points="0,32 400,14 400,34 0,34"></polygon>
+            </svg>
+          </div>
+        </div>
+        <div class="jc-gcard-body">
+          <div class="jc-gcard-meta-row">
+            <span data-i18n="pr.kpi.gross_vol">Gross-to-Net Realization</span>
+            <strong id="kpiRealizationRate" class="mono">0% conv.</strong>
+          </div>
+          <p class="jc-gcard-desc">Aggregated net merchandise value across active date range, brands, and channels.</p>
+          <div class="jc-gcard-foot align-end">
+            <button type="button" class="jc-gcard-cta" onclick="document.querySelector('.pr-table-card')?.scrollIntoView({behavior:'smooth', block:'start'})">
+              <span>Audit Ledger</span> <i class="bi bi-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Right 2x2 Operational Hairline Matrix -->
+      <div class="pr-kpi-grid" id="kpiCardsContainer">
+        <div class="pr-kpi-card">
+          <div class="pr-kpi-top">
+            <span class="pr-kpi-label" data-i18n="bp2.pulse.total_gmv">Total GMV</span>
+          </div>
+          <div class="pr-kpi-value mono" id="kpiGmv">Rp 0</div>
+          <div class="pr-kpi-sub">
+            <span data-i18n="pr.kpi.gross_vol">Gross Volume</span>
+          </div>
+        </div>
+
+        <div class="pr-kpi-card">
+          <div class="pr-kpi-top">
+            <span class="pr-kpi-label" data-i18n="bp2.pulse.net_orders">Net Orders &amp; Quantity</span>
+          </div>
+          <div class="pr-kpi-value mono" id="kpiOrders">0</div>
+          <div class="pr-kpi-sub">
+            <span>Units <b class="mono" id="kpiQty">0</b></span>
+            <span class="mono text-muted" id="kpiAbs">0 abs</span>
+          </div>
+        </div>
+
+        <div class="pr-kpi-card">
+          <div class="pr-kpi-top">
+            <span class="pr-kpi-label">Avg Order Value (AOV)</span>
+          </div>
+          <div class="pr-kpi-value mono" id="kpiAov">Rp 0</div>
+          <div class="pr-kpi-sub">
+            <span>ASP <b class="mono" id="kpiAsp">Rp 0</b></span>
+          </div>
+        </div>
+
+        <div class="pr-kpi-card">
+          <div class="pr-kpi-top">
+            <span class="pr-kpi-label" data-i18n="pr.kpi.target_pacing">What-If NMV Goal</span>
+            <span class="badge" id="targetBadge" style="background:var(--primary-subtle); color:var(--primary); border:0; border-radius:999px; font-size:.72rem;">
+              <span id="targetAchievedText">0.0%</span>
+            </span>
+          </div>
+          <div class="pr-progress-track">
+            <div class="pr-progress-fill" id="targetProgressBar" style="width: 0%;"></div>
+          </div>
+          <div class="pr-target-input-wrap" title="Client-side sandbox goal simulator (Rp)">
+            <span style="font-size:.72rem; color:var(--muted-foreground); font-weight:600;">Rp</span>
+            <input type="number" id="targetInput" value="10000000000" step="100000000" placeholder="Set What-If Goal (Rp)" aria-label="What-If NMV Goal in Rupiah">
+          </div>
+          <div class="pr-kpi-sub" style="margin-top:6px;">
+            <span style="font-size:.72rem;" data-i18n="bp2.kpi.gap_to_target">Gap to goal</span>
+            <b class="mono" id="targetGapVal" style="font-size:.75rem;">Rp 0</b>
+          </div>
+        </div>
       </div>
-      <div class="pr-kpi-value mono" id="kpiNmv">Rp 0</div>
-      <div class="pr-kpi-sub">
-        <span>Realized Net Revenue</span>
-        <span class="badge bg-success-subtle text-success" style="font-size:.68rem;">Net Sales</span>
+    </div>
+  </section>
+
+  <!-- ── SECTION 2: TRAJECTORY, CHANNEL & SUBSIDY AUDIT ── -->
+  <section class="jc-sec-block">
+    <div class="jc-sec-head">
+      <h2 data-i18n="pr.sec.visuals">Trajectory, Channel &amp; Subsidy Audit</h2>
+      <p data-i18n="pr.sec.visuals_desc">Daily revenue velocity, marketplace contribution, and promotional discount depth</p>
+    </div>
+
+    <div class="pr-chart-grid">
+      <div class="pr-card">
+        <div class="pr-card-header">
+          <div class="pr-card-title-group">
+            <h3 class="pr-card-title" data-i18n="pr.chart.traj">Daily Sales Trajectory &amp; Campaign Milestones</h3>
+            <p class="pr-card-subtitle" data-i18n="pr.chart.traj_desc">Daily progression of Net vs Gross revenue with Payday (25th) &amp; Twin-Date markers</p>
+          </div>
+        </div>
+        <div class="pr-card-body" style="padding: 12px 16px;">
+          <div id="trendChart" style="width: 100%; height: 340px;"></div>
+        </div>
+      </div>
+
+      <div class="pr-card">
+        <div class="pr-card-header">
+          <div class="pr-card-title-group">
+            <h3 class="pr-card-title" data-i18n="pr.chart.channel">Channel Contribution</h3>
+            <p class="pr-card-subtitle" data-i18n="pr.chart.channel_desc">Net Merchandise Value distribution across e-commerce marketplaces</p>
+          </div>
+        </div>
+        <div class="pr-card-body" style="padding: 12px 16px;">
+          <div id="platformChart" style="width: 100%; height: 340px;"></div>
+        </div>
       </div>
     </div>
 
-    <!-- Card 2: Total GMV -->
-    <div class="pr-kpi-card" style="--k-color: #6366F1;">
-      <div class="pr-kpi-top">
-        <span class="pr-kpi-label">TOTAL GROSS MERCHANDISE VALUE</span>
-        <div class="pr-kpi-icon"><i class="bi bi-wallet2"></i></div>
-      </div>
-      <div class="pr-kpi-value mono" id="kpiGmv">Rp 0</div>
-      <div class="pr-kpi-sub">
-        <span>Gross Volume</span>
-        <span id="kpiRealizationRate" class="mono text-muted">0% conv.</span>
-      </div>
-    </div>
-
-    <!-- Card 3: Net Orders & Volume -->
-    <div class="pr-kpi-card" style="--k-color: #10B981;">
-      <div class="pr-kpi-top">
-        <span class="pr-kpi-label">NET ORDERS &amp; QUANTITY</span>
-        <div class="pr-kpi-icon"><i class="bi bi-bag-check"></i></div>
-      </div>
-      <div class="pr-kpi-value mono" id="kpiOrders">0</div>
-      <div class="pr-kpi-sub">
-        <span>Units Sold: <b class="mono" id="kpiQty">0</b></span>
-        <span class="mono text-muted" id="kpiAbs">0 abs</span>
-      </div>
-    </div>
-
-    <!-- Card 4: Unit Economics (AOV & ASP) -->
-    <div class="pr-kpi-card" style="--k-color: #0EA5E9;">
-      <div class="pr-kpi-top">
-        <span class="pr-kpi-label">AVG ORDER VALUE (AOV)</span>
-        <div class="pr-kpi-icon"><i class="bi bi-cart-check"></i></div>
-      </div>
-      <div class="pr-kpi-value mono" id="kpiAov">Rp 0</div>
-      <div class="pr-kpi-sub">
-        <span>ASP: <b class="mono" id="kpiAsp">Rp 0</b></span>
-        <span class="text-muted" style="font-size:.68rem;">per unit</span>
-      </div>
-    </div>
-
-    <!-- Card 5: Target Pacing Simulator -->
-    <div class="pr-kpi-card" style="--k-color: #F59E0B;">
-      <div class="pr-kpi-top">
-        <span class="pr-kpi-label">NMV TARGET PACING</span>
-        <span class="badge" id="targetBadge" style="background:var(--orange-dim); color:var(--orange); font-size:.7rem;">
-          <span id="targetAchievedText">0.0%</span>
-        </span>
-      </div>
-      <div class="pr-progress-track">
-        <div class="pr-progress-fill" id="targetProgressBar" style="width: 0%;"></div>
-      </div>
-      <div class="pr-target-input-wrap">
-        <span style="font-size:.7rem; color:var(--text-muted); font-weight:700;">Goal:</span>
-        <input type="number" id="targetInput" value="10000000000" placeholder="Set Monthly Goal">
-      </div>
-      <div class="pr-kpi-sub" style="margin-top:6px;">
-        <span style="font-size:.68rem;">Gap to Target:</span>
-        <b class="mono" id="targetGapVal" style="font-size:.72rem;">Rp 0</b>
-      </div>
-    </div>
-
-  </div>
-
-  <!-- ── Visuals Row 1: Daily Velocity + Platform Contribution ── -->
-  <div class="pr-chart-grid">
-    <!-- Chart 1: Daily Velocity Trajectory -->
-    <div class="pr-card" style="margin-bottom:0;">
+    <div class="pr-card">
       <div class="pr-card-header">
         <div class="pr-card-title-group">
-          <h3 class="pr-card-title">
-            <i class="bi bi-graph-up-arrow"></i> Daily Sales Trajectory &amp; Campaign Milestones
-          </h3>
-          <p class="pr-card-subtitle">Daily progression of Net vs Gross revenue with Payday (25th) &amp; Twin-Date markers</p>
+          <h3 class="pr-card-title" data-i18n="pr.chart.subsidy">Promotional Subsidy &amp; Discount Depth Forensics</h3>
+          <p class="pr-card-subtitle" data-i18n="pr.chart.subsidy_desc">Breakdown of Seller vs Platform Discounts &amp; Vouchers against Total Discount Depth (% of GMV)</p>
         </div>
       </div>
       <div class="pr-card-body" style="padding: 12px 16px;">
-        <div id="trendChart" style="width: 100%; height: 340px;"></div>
+        <div id="discountChart" style="width: 100%; height: 320px;"></div>
       </div>
     </div>
-
-    <!-- Chart 2: Platform NMV Contribution -->
-    <div class="pr-card" style="margin-bottom:0;">
-      <div class="pr-card-header">
-        <div class="pr-card-title-group">
-          <h3 class="pr-card-title">
-            <i class="bi bi-pie-chart-fill"></i> Channel Contribution
-          </h3>
-          <p class="pr-card-subtitle">Net Merchandise Value distribution across e-commerce marketplaces</p>
-        </div>
-      </div>
-      <div class="pr-card-body" style="padding: 12px 16px;">
-        <div id="platformChart" style="width: 100%; height: 340px;"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ── Visuals Row 2: Promotional Subsidy & Discount Forensics ── -->
-  <div class="pr-card">
-    <div class="pr-card-header">
-      <div class="pr-card-title-group">
-        <h3 class="pr-card-title">
-          <i class="bi bi-ticket-perforated"></i> Promotional Subsidy &amp; Discount Depth Forensics
-        </h3>
-        <p class="pr-card-subtitle">
-          Breakdown of Seller vs Platform Discounts &amp; Vouchers against Total Discount Depth (% of GMV)
-        </p>
-      </div>
-    </div>
-    <div class="pr-card-body" style="padding: 12px 16px;">
-      <div id="discountChart" style="width: 100%; height: 320px;"></div>
-    </div>
-  </div>
+  </section>
 
   <!-- ── Container for Dynamic User-Added Custom Tables ── -->
   <div id="customTablesContainer"></div>
 
-  <!-- ── Table 1: Brand & Platform Multi-Period Audit Matrix ── -->
-  <div class="pr-card">
-    <div class="pr-card-header">
-      <div class="pr-card-title-group">
-        <h3 class="pr-card-title" id="periodTableTitle">
-          <i class="bi bi-table"></i> Brand &amp; Platform Period Aggregation Comparison
-        </h3>
-        <p class="pr-card-subtitle">Multi-period cross aggregation benchmarking Selected Timeframe vs Previous Period (MoM) vs Last Year (YoY)</p>
-      </div>
-      <div class="pr-header-actions">
-        <button type="button" class="pr-btn pr-btn-sm" id="copyPeriodBtn" title="Copy table to clipboard">
-          <i class="bi bi-clipboard"></i> Copy Table
-        </button>
-        <button type="button" class="pr-btn pr-btn-sm pr-btn-primary" id="exportPeriodExcelBtn" title="Export table to CSV">
-          <i class="bi bi-file-earmark-spreadsheet"></i> Export CSV
-        </button>
-      </div>
+  <!-- ── SECTION 3: PERIOD AGGREGATION & DAILY FACT LEDGER ── -->
+  <section class="jc-sec-block">
+    <div class="jc-sec-head">
+      <h2 data-i18n="pr.sec.tables">Period Aggregation &amp; Daily Fact Ledger</h2>
+      <p data-i18n="pr.sec.tables_desc">Multi-period MoM/YoY comparison and granular daily transactional ledger</p>
     </div>
-    <div class="pr-table-wrapper">
-      <div id="periodGrid" style="width: 100%;"></div>
-    </div>
-  </div>
 
-  <!-- ── Table 2: Consolidated Daily Fact Spreadsheet ── -->
-  <div class="pr-card">
-    <div class="pr-card-header">
-      <div class="pr-card-title-group">
-        <h3 class="pr-card-title">
-          <i class="bi bi-grid-3x3"></i> Consolidated Daily Fact Spreadsheet
-        </h3>
-        <p class="pr-card-subtitle">Granular daily transactional ledger with dynamic column visibility selector</p>
-      </div>
-      <div class="pr-header-actions">
-        <!-- Dynamic Column Selector Dropdown -->
-        <div class="dropdown">
-          <button class="pr-btn pr-btn-sm dropdown-toggle" type="button" id="globalMetricDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-            <i class="bi bi-sliders"></i> Visible Columns
-          </button>
-          <ul class="dropdown-menu p-3 shadow-lg" aria-labelledby="globalMetricDropdown" id="globalMetricSelector" style="width: 260px; max-height: 340px; overflow-y: auto; background: var(--pr-surface); border: 1px solid var(--pr-border);">
-            <!-- Populated via JS -->
-          </ul>
+    <div class="pr-card">
+      <div class="pr-card-header">
+        <div class="pr-card-title-group">
+          <h3 class="pr-card-title" id="periodTableTitle" data-i18n="pr.table.period">Brand &amp; Platform Period Aggregation Comparison</h3>
+          <p class="pr-card-subtitle" data-i18n="pr.table.period_desc">Multi-period cross aggregation benchmarking Selected Timeframe vs Previous Period (MoM) vs Last Year (YoY)</p>
         </div>
-        <button type="button" class="pr-btn pr-btn-sm" id="copyDailyBtn" title="Copy table to clipboard">
-          <i class="bi bi-clipboard"></i> Copy Table
-        </button>
-        <button type="button" class="pr-btn pr-btn-sm pr-btn-primary" id="exportDailyExcelBtn" title="Export table to CSV">
-          <i class="bi bi-file-earmark-spreadsheet"></i> Export CSV
-        </button>
+        <div class="pr-header-actions">
+          <button type="button" class="pr-btn pr-btn-sm" id="copyPeriodBtn" title="Copy table to clipboard">
+            <i class="bi bi-clipboard"></i> Copy
+          </button>
+          <button type="button" class="pr-btn pr-btn-sm pr-btn-primary" id="exportPeriodExcelBtn" title="Export table to CSV">
+            <i class="bi bi-download"></i> CSV
+          </button>
+        </div>
+      </div>
+      <div class="pr-table-wrapper">
+        <div id="periodGrid" style="width: 100%;"></div>
       </div>
     </div>
-    <div class="pr-table-wrapper">
-      <div id="spreadsheetGrid" style="width: 100%;"></div>
+
+    <div class="pr-card">
+      <div class="pr-card-header">
+        <div class="pr-card-title-group">
+          <h3 class="pr-card-title" data-i18n="pr.table.daily">Consolidated Daily Fact Spreadsheet</h3>
+          <p class="pr-card-subtitle" data-i18n="pr.table.daily_desc">Granular daily transactional ledger with dynamic column visibility selector</p>
+        </div>
+        <div class="pr-header-actions">
+          <div class="dropdown">
+            <button class="pr-btn pr-btn-sm dropdown-toggle" type="button" id="globalMetricDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="bi bi-sliders"></i> <span data-i18n="pr.table.columns">Visible Columns</span>
+            </button>
+            <ul class="dropdown-menu p-3 shadow-lg" aria-labelledby="globalMetricDropdown" id="globalMetricSelector" style="width: 260px; max-height: 340px; overflow-y: auto; background: var(--popover); border: 1px solid var(--border); border-radius: var(--radius-md);">
+            </ul>
+          </div>
+          <button type="button" class="pr-btn pr-btn-sm" id="copyDailyBtn" title="Copy table to clipboard">
+            <i class="bi bi-clipboard"></i> Copy
+          </button>
+          <button type="button" class="pr-btn pr-btn-sm pr-btn-primary" id="exportDailyExcelBtn" title="Export table to CSV">
+            <i class="bi bi-download"></i> CSV
+          </button>
+        </div>
+      </div>
+      <div class="pr-table-wrapper">
+        <div id="spreadsheetGrid" style="width: 100%;"></div>
+      </div>
     </div>
-  </div>
+  </section>
 
 </div>
 
@@ -1078,7 +1086,7 @@
     <div class="modal-content" style="background: var(--card-bg); border: 1px solid var(--glass-border); border-radius: 16px; box-shadow: var(--shadow-md);">
       <div class="modal-header" style="border-bottom: 1px solid var(--glass-border); padding: 18px 24px;">
         <h5 class="modal-title" id="customTableModalLabel" style="font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 8px;">
-          <i class="bi bi-table" style="color: var(--orange);"></i> Build On-Demand Custom Table
+          Build On-Demand Custom Table
         </h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
@@ -1150,7 +1158,7 @@
       <div class="modal-footer" style="border-top: 1px solid var(--glass-border); padding: 14px 24px;">
         <button type="button" class="pr-btn" data-bs-dismiss="modal">Cancel</button>
         <button type="button" class="pr-btn pr-btn-primary" onclick="buildCustomTable()">
-          <i class="bi bi-check2-circle"></i> Create Table
+          Create Table
         </button>
       </div>
     </div>
@@ -1191,7 +1199,7 @@
   const integerFormatter = (cell) => gridjs.html(`<div style="text-align: right; font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums;">${Number(cell || 0).toLocaleString('id-ID', { maximumFractionDigits: 0 })}</div>`);
   const percentFormatter = (cell) => {
     const num = Number(cell || 0);
-    const color = num > 0 ? '#10B981' : (num < 0 ? '#F43F5E' : 'inherit');
+    const color = num > 0 ? 'var(--positive)' : (num < 0 ? 'var(--destructive)' : 'inherit');
     const sign = num > 0 ? '+' : '';
     return gridjs.html(`<div style="text-align: right; font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; color: ${color}; font-weight: 700;">${sign}${num.toLocaleString('id-ID', { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 })}</div>`);
   };
@@ -1299,8 +1307,11 @@
     } else {
       $('#brandDropdownLabel').text(`${count} Brands selected`);
     }
+  }
 
-    debounceLoad();
+  function closeOrderMartDropdowns() {
+    $('#brandDropdownWrap, #platformDropdownWrap').removeClass('open');
+    $('#brandDropdownTrigger, #platformDropdownTrigger').attr('aria-expanded', 'false');
   }
 
   function selectAllBrands() {
@@ -1339,8 +1350,6 @@
     } else {
       $('#platformDropdownLabel').text(`${count} Platforms selected`);
     }
-
-    debounceLoad();
   }
 
   function selectAllPlatforms() {
@@ -1365,7 +1374,6 @@
 
     $('#startDate').val(start.toISOString().split('T')[0]);
     $('#endDate').val(end.toISOString().split('T')[0]);
-    loadConsolidateSales();
   }
 
   function setPresetMTD(btn) {
@@ -1378,7 +1386,6 @@
 
     $('#startDate').val(start.toISOString().split('T')[0]);
     $('#endDate').val(end.toISOString().split('T')[0]);
-    loadConsolidateSales();
   }
 
   function setPresetLastMonth(btn) {
@@ -1391,13 +1398,13 @@
 
     $('#startDate').val(start.toISOString().split('T')[0]);
     $('#endDate').val(end.toISOString().split('T')[0]);
-    loadConsolidateSales();
   }
 
   function resetFilters() {
     selectAllBrands();
     selectAllPlatforms();
     setPresetMTD($('.pr-preset-btn:contains("MTD")')[0]);
+    loadConsolidateSales();
   }
 
   // Target Pacing Logic
@@ -1419,18 +1426,13 @@
     }
 
     const $badge = $('#targetBadge');
+    $('#targetProgressBar').css('background', 'var(--primary)');
     if (progress >= 100) {
-      $badge.css({ background: 'rgba(16, 185, 129, 0.15)', color: '#10B981' });
-      $('#targetProgressBar').css('background', 'linear-gradient(90deg, #10B981, #059669)');
-    } else if (progress >= 80) {
-      $badge.css({ background: 'rgba(14, 165, 233, 0.15)', color: '#0EA5E9' });
-      $('#targetProgressBar').css('background', 'linear-gradient(90deg, #0EA5E9, #0284C7)');
-    } else if (progress >= 50) {
-      $badge.css({ background: 'rgba(245, 158, 11, 0.15)', color: '#F59E0B' });
-      $('#targetProgressBar').css('background', 'linear-gradient(90deg, #F59E0B, #D97706)');
+      $badge.css({ background: 'var(--positive-bg)', color: 'var(--positive)' });
+    } else if (progress >= 70) {
+      $badge.css({ background: 'var(--primary-subtle)', color: 'var(--primary)' });
     } else {
-      $badge.css({ background: 'rgba(244, 63, 94, 0.15)', color: '#F43F5E' });
-      $('#targetProgressBar').css('background', 'linear-gradient(90deg, #F43F5E, #E11D48)');
+      $badge.css({ background: 'var(--destructive-bg)', color: 'var(--destructive)' });
     }
   }
 
@@ -1451,7 +1453,7 @@
   // Export Grid.js Data to CSV or Clipboard
   function exportGridData(gridObj, filename, format = 'csv') {
     if (!gridObj || !gridObj.config || !gridObj.config.data || gridObj.config.data.length === 0) {
-      alert("No data available to export");
+      window.BIToast("No data available to export.", "warning");
       return;
     }
     const cols = gridObj.config.columns;
@@ -1492,9 +1494,9 @@
       }
     } else {
       navigator.clipboard.writeText(content).then(() => {
-        alert("Table copied to clipboard!");
+        window.BIToast("Table copied to clipboard.", "success");
       }).catch(err => {
-        alert("Failed to copy table: " + err);
+        window.BIToast("Failed to copy table: " + err, "error");
       });
     }
   }
@@ -1586,8 +1588,8 @@
           markPoint: {
             data: campaignData,
             symbol: 'pin',
-            symbolSize: 42,
-            itemStyle: { color: '#E11D48' },
+            symbolSize: 38,
+            itemStyle: { color: '#C2410C' },
             label: { fontSize: 10, fontWeight: 'bold', color: '#fff' }
           }
         },
@@ -1596,19 +1598,19 @@
           type: 'line',
           smooth: true,
           data: gmvSeries,
-          itemStyle: { color: '#6366F1' },
+          itemStyle: { color: themeColors.textMuted || '#71717A' },
           lineStyle: { width: 2, type: 'dashed' }
         }
       ]
     });
 
-    // 2. Platform NMV Donut Chart
+    // 2. Platform NMV Donut Chart (Shades of Orange)
     const pieData = platformData.map(item => ({
       name: item.platform,
       value: item.nmv
     }));
 
-    const platformColors = ['#FF6B00', '#0EA5E9', '#10B981', '#A855F7', '#F59E0B'];
+    const platformColors = themeColors.palette || ['#FF6B00', '#C2410C', '#FB923C', '#9A3412', '#FDBA74'];
 
     platformChartInstance.setOption({
       tooltip: {
@@ -1716,17 +1718,17 @@
           }
         ],
         series: [
-          { name: 'Seller Disc', type: 'bar', stack: 'total', data: sDiscSeries, itemStyle: { color: '#F97316' } },
-          { name: 'Platform Disc', type: 'bar', stack: 'total', data: pDiscSeries, itemStyle: { color: '#0EA5E9' } },
-          { name: 'Seller Vouc', type: 'bar', stack: 'total', data: sVoucSeries, itemStyle: { color: '#8B5CF6' } },
-          { name: 'Platform Vouc', type: 'bar', stack: 'total', data: pVoucSeries, itemStyle: { color: '#10B981' } },
+          { name: 'Seller Disc', type: 'bar', stack: 'total', data: sDiscSeries, itemStyle: { color: '#FF6B00' } },
+          { name: 'Platform Disc', type: 'bar', stack: 'total', data: pDiscSeries, itemStyle: { color: '#C2410C' } },
+          { name: 'Seller Vouc', type: 'bar', stack: 'total', data: sVoucSeries, itemStyle: { color: '#FB923C' } },
+          { name: 'Platform Vouc', type: 'bar', stack: 'total', data: pVoucSeries, itemStyle: { color: '#FDBA74' } },
           {
             name: 'Discount Depth %',
             type: 'line',
             yAxisIndex: 1,
             data: depthSeries,
-            itemStyle: { color: '#F43F5E' },
-            lineStyle: { width: 3 },
+            itemStyle: { color: document.documentElement.getAttribute('data-theme') === 'dark' ? '#E4E4E7' : '#18181B' },
+            lineStyle: { width: 2.5 },
             smooth: true,
             symbolSize: 6
           }
@@ -1835,7 +1837,7 @@
       }
     } catch (err) {
       console.error(err);
-      alert("Error loading periodic ledger: " + (err.message || err));
+      window.BIToast("Error loading periodic ledger: " + (err.message || err), "error");
     } finally {
       hideLoading();
     }
@@ -1882,38 +1884,51 @@
     });
   }
 
-  // Custom Table Builder Logic
-  async function buildCustomTable() {
-    const title = $("#customTableTitle").val();
-    const brand = $("#customTableBrand").val();
-    const platform = $("#customTablePlatform").val();
+  // Custom Table Builder Logic (with localStorage persistence)
+  const PR_CUSTOM_TABLES_KEY = 'jc_order_mart_custom_tables_v1';
+  const customTableConfigs = {};
+
+  function persistCustomTableConfigs() {
+    try {
+      localStorage.setItem(PR_CUSTOM_TABLES_KEY, JSON.stringify(Object.values(customTableConfigs)));
+    } catch (e) {}
+  }
+
+  async function buildCustomTable(savedCfg) {
+    const isRestore = !!(savedCfg && typeof savedCfg === 'object' && savedCfg.title);
+    const title = isRestore ? savedCfg.title : $("#customTableTitle").val();
+    const brand = isRestore ? savedCfg.brand : $("#customTableBrand").val();
+    const platform = isRestore ? savedCfg.platform : $("#customTablePlatform").val();
 
     if (!title || !brand || !platform) {
-      alert("Please fill Title, Brand, and Platform.");
+      window.BIToast("Please fill Title, Brand, and Platform.", "warning");
       return;
     }
 
-    const selectedMetrics = [];
-    $(".custom-metric-cb:checked").each(function () {
-      selectedMetrics.push($(this).val());
-    });
+    const selectedMetrics = isRestore ? (savedCfg.metrics || []) : [];
+    if (!isRestore) {
+      $(".custom-metric-cb:checked").each(function () {
+        selectedMetrics.push($(this).val());
+      });
+    }
 
     if (selectedMetrics.length === 0) {
-      alert("Please select at least one metric.");
+      window.BIToast("Please select at least one metric.", "warning");
       return;
     }
 
-    const startDate = $("#startDate").val();
-    const endDate = $("#endDate").val();
+    const startDate = isRestore ? (savedCfg.startDate || $("#startDate").val()) : $("#startDate").val();
+    const endDate = isRestore ? (savedCfg.endDate || $("#endDate").val()) : $("#endDate").val();
 
-    const modalEl = document.getElementById('customTableModal');
-    let modal = bootstrap.Modal.getInstance(modalEl);
-    if (!modal) {
-      modal = new bootstrap.Modal(modalEl);
+    if (!isRestore) {
+      const modalEl = document.getElementById('customTableModal');
+      let modal = bootstrap.Modal.getInstance(modalEl);
+      if (!modal) {
+        modal = new bootstrap.Modal(modalEl);
+      }
+      modal.hide();
+      showLoading();
     }
-    modal.hide();
-
-    showLoading();
 
     try {
       const params = new URLSearchParams();
@@ -1932,13 +1947,13 @@
         <div class="pr-card" id="card_${tableId}">
           <div class="pr-card-header">
             <div class="pr-card-title-group">
-              <h3 class="pr-card-title"><i class="bi bi-table"></i> ${title}</h3>
+              <h3 class="pr-card-title">${title}</h3>
               <p class="pr-card-subtitle">Filtered for ${brand} on ${platform} (${startDate} to ${endDate})</p>
             </div>
             <div class="pr-header-actions">
               <button type="button" class="pr-btn pr-btn-sm" onclick="copyCustomTable('${tableId}')"><i class="bi bi-clipboard"></i> Copy</button>
-              <button type="button" class="pr-btn pr-btn-sm pr-btn-primary" onclick="exportCustomTable('${tableId}', '${title}')"><i class="bi bi-file-earmark-spreadsheet"></i> Export CSV</button>
-              <button type="button" class="pr-btn pr-btn-sm text-danger" onclick="removeCustomTable('${tableId}')"><i class="bi bi-trash"></i> Remove</button>
+              <button type="button" class="pr-btn pr-btn-sm pr-btn-primary" onclick="exportCustomTable('${tableId}', '${title}')"><i class="bi bi-download"></i> CSV</button>
+              <button type="button" class="pr-btn pr-btn-sm" style="color: var(--destructive);" onclick="removeCustomTable('${tableId}')"><i class="bi bi-trash"></i> Remove</button>
             </div>
           </div>
           <div class="pr-table-wrapper">
@@ -1996,11 +2011,16 @@
       }).render(document.getElementById(tableId));
 
       customTables[tableId] = hot;
+      customTableConfigs[tableId] = { title, brand, platform, metrics: selectedMetrics, startDate, endDate };
+      if (!isRestore) {
+        persistCustomTableConfigs();
+        window.BIToast(`Custom table "${title}" added and saved.`, "success");
+      }
     } catch (err) {
       console.error(err);
-      alert("Failed to build custom table: " + err.message);
+      window.BIToast("Failed to build custom table: " + err.message, "error");
     } finally {
-      hideLoading();
+      if (!isRestore) hideLoading();
     }
   }
 
@@ -2008,7 +2028,12 @@
     if (customTables[tableId]) {
       delete customTables[tableId];
     }
+    if (customTableConfigs[tableId]) {
+      delete customTableConfigs[tableId];
+      persistCustomTableConfigs();
+    }
     $("#card_" + tableId).remove();
+    window.BIToast("Custom table removed.", "info");
   }
 
   function exportCustomTable(tableId, title) {
@@ -2035,11 +2060,14 @@
     setupFilterSearch('#brandSearchInput', '#brandOptionsList');
     setupFilterSearch('#platformSearchInput', '#platformOptionsList');
 
-    $('#startDate').on('change', loadConsolidateSales);
-    $('#endDate').on('change', loadConsolidateSales);
-
     initSpreadsheets();
     loadConsolidateSales();
+    try {
+      const savedTables = JSON.parse(localStorage.getItem(PR_CUSTOM_TABLES_KEY) || '[]');
+      if (Array.isArray(savedTables)) {
+        savedTables.forEach(cfg => buildCustomTable(cfg));
+      }
+    } catch (e) {}
   });
 </script>
 {% endblock %}

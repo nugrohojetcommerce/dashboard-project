@@ -8,10 +8,6 @@
 <script src="https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.8/dist/html2canvas-pro.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link
-  href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
-  rel="stylesheet">
 
 <style>
   /* =====================================================================
@@ -855,13 +851,44 @@
     border-color: rgba(99, 102, 241, .35);
   }
 
+  .prod-contrib-split-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 14px;
+    align-items: stretch;
+  }
+
+  .prod-contrib-split-grid > .bp2-card {
+    margin-bottom: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
   .prod-donut-wrap {
-    grid-template-columns: minmax(200px, 300px) minmax(0, 1fr);
-    max-width: 920px;
+    grid-template-columns: minmax(175px, 210px) minmax(0, 1fr);
+    max-width: none;
+    gap: 14px;
+    flex: 1 1 auto;
+    align-items: center;
   }
 
   .prod-donut-wrap .bp2-legend {
-    max-height: 220px;
+    max-height: 225px;
+  }
+
+  .prod-pareto-chart-wrap {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 225px;
+    height: 230px;
+    width: 100%;
+  }
+
+  @media (max-width: 1180px) {
+    .prod-contrib-split-grid {
+      grid-template-columns: 1fr;
+    }
   }
 
   @media (max-width: 900px) {
@@ -2432,19 +2459,19 @@
   }
 
   .scatter-mode-segment .bp2-segment-btn.active {
-    background: var(--c-indigo);
-    color: #FFFFFF;
-    font-weight: 700;
-    box-shadow: 0 2px 6px rgba(99, 102, 241, .25);
+    background: var(--card);
+    color: var(--primary);
+    font-weight: 600;
+    box-shadow: var(--shadow-xs);
   }
 
   .scatter-mode-segment .bp2-segment-btn.active .scatter-info-trigger {
-    color: rgba(255, 255, 255, .85);
+    color: var(--primary);
   }
 
   .scatter-mode-segment .bp2-segment-btn.active .scatter-info-trigger:hover {
-    color: #FFFFFF;
-    background: rgba(255, 255, 255, .25);
+    color: var(--primary-hover);
+    background: var(--primary-subtle);
   }
 
   .scatter-info-trigger {
@@ -3912,44 +3939,131 @@
     }
   }
 
-  /* Platform Vulnerability Row */
+  /* Platform Vulnerability Row (Compact Editorial Graphic Cards — Same Footprint) */
   .cancel-vuln-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 12px;
     margin-bottom: 20px;
+    align-items: stretch;
   }
 
   .cancel-vuln-card {
-    background: var(--bp2-surface);
-    border: 1px solid var(--bp2-border);
-    border-radius: 12px;
-    padding: 14px;
+    background: var(--card, var(--bp2-surface));
+    border: 1px solid var(--border, var(--bp2-border));
+    border-radius: 14px;
+    padding: 0;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    box-shadow: var(--shadow-card);
+    transition: transform .16s ease, border-color .16s ease;
+  }
+  .cancel-vuln-card:hover {
+    transform: translateY(-1px);
+    border-color: var(--border-strong, var(--bp2-border));
   }
 
+  .cancel-vuln-hero {
+    position: relative;
+    padding: 11px 14px 23px;
+    background: linear-gradient(135deg, #FF7D24 0%, #FF6B00 58%, #EA580C 100%);
+    color: #FFFFFF;
+    overflow: hidden;
+  }
+  .cancel-vuln-card.is-warn .cancel-vuln-hero {
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 60%, #C2410C 100%);
+  }
+  .cancel-vuln-card.is-high .cancel-vuln-hero {
+    background: linear-gradient(135deg, #F0521A 0%, #DC2626 70%, #B91C1C 100%);
+  }
+  .cancel-vuln-wave {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.14;
+  }
   .cancel-vuln-card-head {
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
   }
-
   .cancel-vuln-name {
-    font-size: .88rem;
-    font-weight: 700;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #18181B;
+    color: #FFFFFF !important;
+    font-size: .71rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    box-shadow: 0 2px 5px rgba(9, 9, 11, 0.22);
+  }
+  .cancel-vuln-name .platform-badge,
+  .cancel-vuln-name span {
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
+    color: #FFFFFF !important;
+    font-size: .71rem !important;
+    font-weight: 700 !important;
+  }
+  .cancel-vuln-gmv {
+    position: relative;
+    z-index: 1;
+    font-size: .96rem;
+    font-weight: 800;
+    color: #FFFFFF;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .cancel-vuln-slash {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 16px;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .cancel-vuln-slash svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .cancel-vuln-body {
+    padding: 8px 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1 1 auto;
+    background: var(--card, var(--bp2-surface));
   }
 
   .cancel-vuln-stat {
     display: flex;
     justify-content: space-between;
-    font-size: .75rem;
-    border-bottom: 1px dashed var(--bp2-border);
+    align-items: center;
+    font-size: .74rem;
+    border-bottom: 1px dashed var(--border, var(--bp2-border));
     padding-bottom: 4px;
+  }
+  .cancel-vuln-issue {
+    font-size: .71rem;
+    color: var(--muted-foreground, var(--text-muted));
+    line-height: 1.35;
+    margin-top: auto;
+    padding-top: 2px;
+  }
+  .cancel-vuln-issue strong {
+    color: var(--foreground, var(--text-primary));
   }
 
   /* Recovery Simulator Box */
@@ -4288,19 +4402,10 @@
     font-style: italic;
   }
 </style>
+<link rel="stylesheet" href="{% static 'css/bp2-shadcn.css' %}?v=11">
 {% endblock %}
 
 {% block content %}
-<!-- Early enforcement: ensure sidebar is collapsed & hidden by default on Brand Performance v2 -->
-<script>
-  (function() {
-    try { localStorage.setItem('lte.sidebar.state', 'sidebar-collapse'); } catch (e) {}
-    if (document.body) {
-      document.body.classList.add('sidebar-collapse', 'sidebar-mini');
-      document.body.classList.remove('sidebar-open');
-    }
-  })();
-</script>
 
 <!-- Full-Page Loading Overlay -->
 <div id="bp2LoadingOverlay" class="bp2-loading-overlay active" data-html2canvas-ignore="true" aria-live="polite"
@@ -4313,7 +4418,7 @@
       <img src="{% static 'jetcommerce.svg' %}?v=2" alt="Jetcommerce Loading" class="bp2-jc-logo-spin" />
     </div>
     <div class="bp2-loading-text-wrap">
-      <span class="bp2-loading-text">Preparing Dashboard Data <span class="bp2-loading-dot d1">.</span> <span
+      <span class="bp2-loading-text"><span data-i18n="common.loading_analytics">Preparing Analytics Data</span> <span class="bp2-loading-dot d1">.</span> <span
           class="bp2-loading-dot d2">.</span> <span class="bp2-loading-dot d3">.</span></span>
     </div>
     <div class="bp2-loading-bar-wrap">
@@ -4324,17 +4429,23 @@
 
 <div class="bp2 is-loading" id="analyticsDashboard">
 
-  <!-- ── Top bar: Navigation tabs, periodic date filters & actions ── -->
+  <!-- ── Top bar: Navigation tabs, dimension toggle, periodic date filters & actions ── -->
   <div class="bp2-topbar">
     <div class="bp2-topbar-left">
       <nav class="bp2-segment" aria-label="Page sections">
-        <a href="{% url 'brand_performance_v2' %}?dimension={{ dimension }}"><i class="bi bi-grid-1x2-fill"></i>
-          Summary</a>
-        <a href="{% url 'brand_performance_v2_analytics' %}?dimension={{ dimension }}" class="active"><i
-            class="bi bi-graph-up-arrow"></i> Analytics</a>
+        <a href="{% url 'brand_performance_v2' %}?dimension={{ dimension }}" data-i18n="bp2.tab.summary">Summary</a>
+        <a href="{% url 'brand_performance_v2_analytics' %}?dimension={{ dimension }}" class="active" data-i18n="bp2.tab.analytics">Analytics</a>
       </nav>
 
-      <!-- Topbar Filters (placed directly next to tabs on the left) -->
+      <!-- Inline Dimension Switcher (Brand vs Brand Group) -->
+      <div class="bp2-dim-inline" role="group" aria-label="Analysis Dimension" data-html2canvas-ignore="true">
+        <button type="button" class="bp2-dim-btn {% if dimension == 'brand' %}active{% endif %}" id="btnDimBrand"
+          onclick="switchDimension('brand')" data-i18n="bp2.dim.brand">Brand</button>
+        <button type="button" class="bp2-dim-btn {% if dimension == 'brand_group' %}active{% endif %}"
+          id="btnDimBrandGroup" onclick="switchDimension('brand_group')" data-i18n="bp2.dim.brand_group">Brand Group</button>
+      </div>
+
+      <!-- Topbar Filters -->
       <div class="bp2-topbar-filters" data-html2canvas-ignore="true">
         <!-- Date Range: Start & End -->
         <div class="bp2-filter-pill" title="Start Date">
@@ -4358,8 +4469,7 @@
             onclick="setPresetRange(30, this)">30D</button>
           <button type="button" class="bp2-preset-pill active" data-preset="mtd"
             onclick="setPresetThisMonth(this)">MTD</button>
-          <button type="button" class="bp2-preset-pill" data-preset="last_month" onclick="setPresetLastMonth(this)">Last
-            M</button>
+          <button type="button" class="bp2-preset-pill" data-preset="last_month" onclick="setPresetLastMonth(this)" data-i18n="common.last_month">Last M</button>
         </div>
 
         <!-- Single-select: Brand Group -->
@@ -4373,7 +4483,7 @@
           <div class="bp2-dropdown-menu" id="brandGroupDropdownMenu">
             <div class="bp2-dropdown-search">
               <i class="bi bi-search"></i>
-              <input type="text" id="brandGroupSearchInput" placeholder="Search brand group…" autocomplete="off">
+              <input type="text" id="brandGroupSearchInput" data-i18n-placeholder="common.search_brand_group" placeholder="Search brand group…" autocomplete="off">
             </div>
             <div class="bp2-dropdown-options" id="brandGroupOptionsList">
               {% for bg in brand_groups %}
@@ -4398,7 +4508,7 @@
           <div class="bp2-dropdown-menu" id="brandDropdownMenu">
             <div class="bp2-dropdown-search">
               <i class="bi bi-search"></i>
-              <input type="text" id="brandSearchInput" placeholder="Search brand…" autocomplete="off">
+              <input type="text" id="brandSearchInput" data-i18n-placeholder="common.search_brand" placeholder="Search brand…" autocomplete="off">
             </div>
             <div class="bp2-dropdown-options" id="brandOptionsList">
               {% for b in brands %}
@@ -4418,18 +4528,18 @@
           <button type="button" class="bp2-filter-pill bp2-dropdown-trigger" id="platformDropdownTrigger"
             aria-haspopup="true" aria-expanded="false" title="Filter platforms">
             <i class="bi bi-shop"></i>
-            <span class="bp2-dropdown-label" id="platformDropdownLabel">All platforms</span>
+            <span class="bp2-dropdown-label" id="platformDropdownLabel" data-i18n="common.all_platforms">All platforms</span>
             <span class="bp2-dropdown-badge" id="platformDropdownBadge" style="display:none">0</span>
             <i class="bi bi-chevron-down bp2-dropdown-caret"></i>
           </button>
           <div class="bp2-dropdown-menu" id="platformDropdownMenu">
             <div class="bp2-dropdown-search">
               <i class="bi bi-search"></i>
-              <input type="text" id="platformSearchInput" placeholder="Search platforms…" autocomplete="off">
+              <input type="text" id="platformSearchInput" data-i18n-placeholder="common.search_platforms" placeholder="Search platforms…" autocomplete="off">
             </div>
             <div class="bp2-dropdown-actions">
-              <button type="button" class="bp2-dropdown-action-btn" id="platformSelectAll">Select all</button>
-              <button type="button" class="bp2-dropdown-action-btn" id="platformClearAll">Clear</button>
+              <button type="button" class="bp2-dropdown-action-btn" id="platformSelectAll" data-i18n="common.select_all">Select all</button>
+              <button type="button" class="bp2-dropdown-action-btn" id="platformClearAll" data-i18n="common.clear">Clear</button>
             </div>
             <div class="bp2-dropdown-options" id="platformOptionsList">
               {% for p in platforms %}
@@ -4452,383 +4562,337 @@
               {% endfor %}
             </div>
             <div class="bp2-dropdown-footer">
-              <button type="button" class="bp2-dropdown-apply-btn" id="platformApplyBtn">Done</button>
+              <button type="button" class="bp2-dropdown-apply-btn" id="platformApplyBtn" data-i18n="common.done">Done</button>
             </div>
           </div>
         </div>
 
         <!-- Reset Filter Button -->
-        <button type="button" class="bp2-filter-reset" title="Reset all filters" onclick="resetFilters()">
+        <button type="button" class="bp2-filter-reset" id="btnResetFilters" data-i18n-title="bp2.filter.reset" title="Reset all filters" aria-label="Reset all filters" onclick="resetFilters()">
           <i class="bi bi-arrow-counterclockwise"></i>
         </button>
       </div>
       <button type="button" class="bp2-btn bp2-btn-apply" id="btnApplyFilters" onclick="applyFilters()" title="Apply filter changes">
-        <i class="bi bi-funnel-fill"></i>
-        <span>Apply Filter</span>
+        <span data-i18n="bp2.filter.apply">Apply</span>
       </button>
     </div>
 
     <!-- Export Actions -->
     <div class="bp2-actions" data-html2canvas-ignore="true">
       <button type="button" class="bp2-btn bp2-btn-confidential bp2-btn-icon-only" id="btnToggleConfidential"
-        onclick="toggleConfidentialMode()" title="Toggle Confidential Data Masking (Demo Mode)">
+        onclick="toggleConfidentialMode()" title="Toggle Confidential Data Masking (Demo Mode)" aria-label="Toggle Confidential Data Masking">
         <i class="bi bi-eye"></i>
       </button>
       <div class="bp2-dropdown-export" id="exportDropdownContainer">
         <button type="button" class="bp2-btn bp2-export-btn" id="btnExportDropdown" onclick="toggleExportMenu(event)" title="Export options">
           <i class="bi bi-download"></i>
-          <span>Export</span>
+          <span data-i18n="bp2.filter.export">Export</span>
           <i class="bi bi-chevron-down bp2-dropdown-arrow"></i>
         </button>
         <div class="bp2-export-menu" id="exportDropdownMenu">
           <button type="button" class="bp2-export-item" onclick="exportFullAnalyticsExcel(); closeExportMenu();">
-            <i class="bi bi-file-earmark-excel" style="color: #10B981;"></i>
-            <span>Export Excel (.xlsx)</span>
+            <i class="bi bi-file-earmark-excel"></i>
+            <span data-i18n="common.export_excel">Export Excel (.xlsx)</span>
           </button>
           <button type="button" class="bp2-export-item" onclick="exportFullAnalyticsPDF(); closeExportMenu();">
-            <i class="bi bi-file-earmark-pdf" style="color: #F43F5E;"></i>
-            <span>Export PDF (.pdf)</span>
+            <i class="bi bi-file-earmark-pdf"></i>
+            <span data-i18n="common.export_pdf">Export PDF (.pdf)</span>
           </button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ── Full-width Dimension Toggle (Brand vs Brand Group) ── -->
-  <div class="bp2-dimension-bar" data-html2canvas-ignore="true">
-    <div class="bp2-dimension-toggle" role="group" aria-label="Analysis Dimension">
-      <button type="button" class="bp2-dim-btn {% if dimension == 'brand' %}active{% endif %}" id="btnDimBrand"
-        onclick="switchDimension('brand')">
-        <i class="bi bi-tag-fill"></i>
-        <span>Brand Level Analytics</span>
+  <!-- Analytics Functional Sub-Tabs (Reduces vertical scroll & cognitive load) -->
+  <div class="bp2-analytics-subtabs" id="analyticsSubtabsBar" data-html2canvas-ignore="true">
+    <div class="bp2-analytics-subtabs-list" role="tablist" aria-label="Analytics sections">
+      <button type="button" class="bp2-ana-tab-btn active" role="tab" aria-selected="true" data-ana-trigger="overview" onclick="switchAnalyticsSubTab('overview')" data-i18n="bp2.ana.subtab.overview">
+        Overview &amp; Channels
       </button>
-      <button type="button" class="bp2-dim-btn {% if dimension == 'brand_group' %}active{% endif %}"
-        id="btnDimBrandGroup" onclick="switchDimension('brand_group')">
-        <i class="bi bi-collection-fill"></i>
-        <span>Brand Group Level Analytics</span>
+      <button type="button" class="bp2-ana-tab-btn" role="tab" aria-selected="false" data-ana-trigger="products" onclick="switchAnalyticsSubTab('products')" data-i18n="bp2.ana.subtab.products">
+        Product Analytics
+      </button>
+      <button type="button" class="bp2-ana-tab-btn" role="tab" aria-selected="false" data-ana-trigger="cancellation" onclick="switchAnalyticsSubTab('cancellation')" data-i18n="bp2.ana.subtab.cancellation">
+        Cancellation Forensics
+      </button>
+      <button type="button" class="bp2-ana-tab-btn" role="tab" aria-selected="false" data-ana-trigger="raw_daily" onclick="switchAnalyticsSubTab('raw_daily')" data-i18n="bp2.ana.subtab.raw_daily">
+        Daily Raw Data
       </button>
     </div>
+    <span class="bp2-ana-tab-hint" data-i18n="bp2.ana.subtab.hint">Filters apply across all sections</span>
   </div>
 
   <!-- =====================================================================
-       1. COMPREHENSIVE METRICS PERFORMANCE & GROWTH VS M-1 (BENTO HUB)
+       SECTION 1 — EXECUTIVE PERFORMANCE PULSE & GROWTH VS M-1
        ===================================================================== -->
-  <div class="bp2-bento-master">
-    <div class="bp2-card-header">
-      <div class="bp2-card-title-group">
-        <h2 class="bp2-card-title">
-          <i class="bi bi-speedometer2" style="color:var(--orange);"></i> Executive Performance Pulse &amp; Growth vs <span
-            id="bentoHeaderVs">Month-1 (M-1)</span>
-        </h2>
-        <p class="bp2-card-subtitle">Executive performance pulse comparing selected timeframe with preceding period of
-          identical duration</p>
-      </div>
-      <div class="bp2-card-actions">
-        <!-- View Toggle: Executive Hub vs Full Table -->
-        <div class="bp2-segment" id="compViewModeSegment" aria-label="Metrics view toggle">
-          <button type="button" class="active" id="btnCompModeCards" onclick="setCompMetricsViewMode('cards')">
-            <i class="bi bi-grid-1x2-fill"></i> Executive Hub
-          </button>
-          <button type="button" id="btnCompModeTable" onclick="setCompMetricsViewMode('table')">
-            <i class="bi bi-table"></i> Full Table
-          </button>
-        </div>
+  <section class="bp2-sec-block is-first" data-ana-tab="overview" aria-label="Executive Performance Pulse">
+    <div class="bp2-sec-head">
+      <div>
+        <h2 data-i18n="bp2.ana.sec.pulse">Executive Performance Pulse</h2>
+        <p data-i18n="bp2.ana.sec.pulse_desc">Selected timeframe commercial performance, unit economics, and promo investment vs comparison period</p>
       </div>
     </div>
 
-    <!-- BENTO CARDS CONTAINER (Default) -->
-    <div class="bp2-bento-body" id="compCardsContainer">
-      <!-- Row 1: Top 2-Column Split (Revenue Pulse + Economics) -->
-      <div class="bp2-bento-row-top">
-        <!-- Segment A: Revenue & Order Volume Pulse -->
-        <div class="bp2-bento-segment segment-revenue">
-          <div class="bp2-bento-seg-header">
-            <span><i class="bi bi-graph-up-arrow"></i> Revenue & Volume Pulse</span>
-            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-              <span class="bp2-bento-pill">Target: <b class="mono" id="kpiTargetNmv">Rp 0</b></span>
-              <span class="bp2-bento-pill">Ach: <b class="mono" id="kpiTargetAch">0.0%</b></span>
-              <span class="bp2-bento-pill">Realization: <b id="kpiRealizationRate">0%</b></span>
-            </div>
+    <div class="bp2-bento-master">
+      <div class="jc-pulse-top">
+        <svg class="jc-pulse-wave-bg" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M-20,18 Q600,136 1220,18" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
+          <path d="M-20,38 Q600,148 1220,38" fill="none" stroke="#FFFFFF" stroke-width="1.1"/>
+        </svg>
+        <span class="jc-pulse-title">
+          <span data-i18n="bp2.pulse.exec_title_prefix">Performance Pulse vs</span> <span id="bentoHeaderVs">Month-1 (M-1)</span>
+        </span>
+        <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+          <div class="jc-pulse-meta">
+            <span><span data-i18n="bp2.pulse.target">Target</span> <strong class="mono" id="kpiTargetNmv">Rp 0</strong></span>
+            <span><span data-i18n="bp2.pulse.achievement">Achievement</span> <strong class="mono" id="kpiTargetAch">0.0%</strong></span>
+            <span><span data-i18n="bp2.pulse.realization">Realization</span> <strong class="mono" id="kpiRealizationRate">0%</strong></span>
           </div>
+          <!-- View Toggle: Executive Hub vs Full Table -->
+          <div class="bp2-segment" id="compViewModeSegment" aria-label="Metrics view toggle">
+            <button type="button" class="active" id="btnCompModeCards" onclick="setCompMetricsViewMode('cards')" data-i18n="bp2.pulse.hub">Executive Hub</button>
+            <button type="button" id="btnCompModeTable" onclick="setCompMetricsViewMode('table')" data-i18n="bp2.pulse.full_table">Full Table</button>
+          </div>
+        </div>
+        <div class="jc-pulse-curve" aria-hidden="true">
+          <svg viewBox="0 0 1440 40" preserveAspectRatio="none">
+            <path class="jc-pulse-curve-ribbon" d="M0,2 Q720,50 1440,2 L1440,40 L0,40 Z"></path>
+            <path class="jc-pulse-curve-surface" d="M0,12 Q720,58 1440,12 L1440,40 L0,40 Z"></path>
+          </svg>
+        </div>
+      </div>
 
-          <div class="bento-rev-top">
-            <!-- NMV Hero Card -->
-            <div class="bento-hero-tile primary-nmv">
-              <div class="bento-tile-head">
-                <span class="bento-tile-label"><i class="bi bi-cash-stack" style="color:var(--orange);"></i> Total
-                  NMV</span>
-                <span id="badgeNmvGrowth" class="chip flat">—</span>
+      <!-- EXECUTIVE PULSE CONTAINER (Symmetrical 4-Axis Layout matching Summary Tab) -->
+      <div class="bp2-bento-body" id="compCardsContainer">
+        <!-- Symmetrical 50% / 50% Body: Sales & Volume | Traffic & Unit Economics -->
+        <div class="jc-pulse-main">
+          <!-- Segment 1: Sales & Volume -->
+          <div class="jc-pulse-seg jc-pulse-seg-sales">
+            <div class="jc-pulse-seg-label">
+              <span data-i18n="bp2.pulse.seg_sales">Sales &amp; Volume</span>
+            </div>
+
+            <div class="jc-pulse-hero-row">
+              <div>
+                <div class="jc-pulse-inline-head">
+                  <span class="jc-pulse-lbl" data-i18n="bp2.pulse.total_nmv">Total NMV</span>
+                  <span id="badgeNmvGrowth" class="chip flat">—</span>
+                </div>
+                <div class="jc-pulse-hero-num mono" id="kpiValNmv">Rp 0</div>
+                <div class="jc-pulse-sub">
+                  <span data-i18n="bp2.pulse.target">Target</span> <b class="mono" id="kpiHeroTargetNmv">Rp 0</b> (<span id="kpiHeroAch" style="color:var(--positive); font-weight:600;">0%</span>)
+                  · <span class="bp2-bento-comp-lbl">M-1:</span> <b class="mono" id="kpiPrevNmv">Rp 0</b>
+                </div>
               </div>
-              <div class="bento-tile-value lg mono" id="kpiValNmv">Rp 0</div>
-              <div class="bento-sub-metric"
-                style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between;">
-                <div><span>Target:</span> <b class="mono" id="kpiHeroTargetNmv">Rp 0</b> (<span id="kpiHeroAch"
-                    style="color:var(--c-emerald); font-weight:700;">0%</span>)</div>
-                <div><span class="bp2-bento-comp-lbl">Previous M-1:</span> <b class="mono" id="kpiPrevNmv">Rp 0</b>
+
+              <div>
+                <div class="jc-pulse-inline-head">
+                  <span class="jc-pulse-lbl" data-i18n="bp2.pulse.total_gmv">Total GMV</span>
+                  <span id="badgeGmvGrowth" class="chip flat">—</span>
+                </div>
+                <div class="jc-pulse-sec-num mono" id="kpiValGmv">Rp 0</div>
+                <div class="jc-pulse-sub">
+                  <span class="bp2-bento-comp-lbl">Previous M-1:</span> <b class="mono" id="kpiPrevGmv">Rp 0</b>
                 </div>
               </div>
             </div>
 
-            <!-- GMV Hero Card -->
-            <div class="bento-hero-tile">
-              <div class="bento-tile-head">
-                <span class="bento-tile-label"><i class="bi bi-wallet2" style="color:var(--c-indigo);"></i> Total
-                  GMV</span>
-                <span id="badgeGmvGrowth" class="chip flat">—</span>
+            <div class="jc-pulse-divider"></div>
+
+            <div class="jc-pulse-pair">
+              <div>
+                <div class="jc-pulse-inline-head">
+                  <span class="jc-pulse-lbl" data-i18n="bp2.pulse.net_orders">Net Orders</span>
+                  <span id="badgeOrdersGrowth" class="chip flat">—</span>
+                </div>
+                <div class="jc-pulse-stat-num mono" id="kpiValOrders">0</div>
+                <div class="jc-pulse-sub">
+                  <span data-i18n="bp2.pulse.gross">Gross</span> <b class="mono" id="kpiGrossOrders">0</b> · <span data-i18n="bp2.pulse.cancel_cr">Cancel (CR)</span> <b class="mono" id="kpiValCr">0%</b>
+                </div>
               </div>
-              <div class="bento-tile-value mono" id="kpiValGmv">Rp 0</div>
-              <div class="bento-sub-metric">
-                <span class="bp2-bento-comp-lbl">Previous M-1:</span>
-                <b class="mono" id="kpiPrevGmv">Rp 0</b>
+
+              <div>
+                <div class="jc-pulse-inline-head">
+                  <span class="jc-pulse-lbl" data-i18n="bp2.pulse.net_qty">Net Quantity</span>
+                  <span id="badgeQtyGrowth" class="chip flat">—</span>
+                </div>
+                <div class="jc-pulse-stat-num mono" id="kpiValQty">0</div>
+                <div class="jc-pulse-sub">
+                  <span data-i18n="bp2.pulse.gross">Gross</span> <b class="mono" id="kpiGrossQty">0</b> · <span data-i18n="bp2.pulse.basket">Basket (ABS)</span> <b class="mono" id="kpiValAbs">0</b>
+                </div>
               </div>
             </div>
           </div>
 
-          <!-- Bottom Micro Tiles: Net Orders & Net Quantity -->
-          <div class="bento-rev-bottom">
-            <div class="bento-mini-tile">
-              <div class="bento-mini-head">
-                <span class="bento-mini-label"><i class="bi bi-bag-check" style="color:var(--c-emerald);"></i> Net
-                  Orders</span>
-                <span id="badgeOrdersGrowth" class="chip flat">—</span>
+          <!-- Segment 2: Traffic & Unit Economics -->
+          <div class="jc-pulse-seg">
+            <div class="jc-pulse-seg-label">
+              <span data-i18n="bp2.pulse.seg_traffic">Traffic &amp; Unit Economics</span>
+            </div>
+
+            <div class="jc-pulse-pair">
+              <div>
+                <div class="jc-pulse-inline-head">
+                  <span class="jc-pulse-lbl" data-i18n="bp2.pulse.visitors">Visitors</span>
+                  <span id="badgeVisGrowth" class="chip flat">—</span>
+                </div>
+                <div class="jc-pulse-sec-num mono" id="kpiValVis">0</div>
+                <div class="jc-pulse-sub">
+                  <span data-i18n="bp2.pulse.pageviews">Pageviews</span> <b class="mono" id="kpiValPv">0</b>
+                </div>
               </div>
-              <div class="bento-mini-val mono" id="kpiValOrders">0</div>
-              <div class="bento-mini-sub">
-                Gross: <b class="mono" id="kpiGrossOrders">0</b> • Cancel (CR): <b class="mono" id="kpiValCr">0%</b>
+
+              <div>
+                <div class="jc-pulse-inline-head">
+                  <span class="jc-pulse-lbl" data-i18n="bp2.pulse.cvr">Conversion (CVR)</span>
+                  <span id="badgeCvrGrowth" class="chip flat">—</span>
+                </div>
+                <div class="jc-pulse-sec-num mono" id="kpiValCvr">0.00%</div>
+                <div class="jc-pulse-sub" data-i18n="bp2.pulse.orders_per_vis">Orders / Visitors</div>
               </div>
             </div>
 
-            <div class="bento-mini-tile">
-              <div class="bento-mini-head">
-                <span class="bento-mini-label"><i class="bi bi-box-seam" style="color:var(--c-sky);"></i> Net
-                  Quantity</span>
-                <span id="badgeQtyGrowth" class="chip flat">—</span>
-              </div>
-              <div class="bento-mini-val mono" id="kpiValQty">0</div>
-              <div class="bento-mini-sub">
-                Gross: <b class="mono" id="kpiGrossQty">0</b> • Basket (ABS): <b class="mono" id="kpiValAbs">0</b>
-              </div>
-            </div>
-          </div>
-        </div>
+            <div class="jc-pulse-divider"></div>
 
-        <!-- Segment B: Unit Economics, Efficiency & Traffic -->
-        <div class="bp2-bento-segment segment-economics">
-          <div class="bp2-bento-seg-header">
-            <span><i class="bi bi-speedometer2"></i> Unit Economics & Traffic</span>
-            <span class="bp2-bento-pill">Efficiency</span>
-          </div>
+            <div class="jc-pulse-pair">
+              <div>
+                <div class="jc-pulse-inline-head">
+                  <span class="jc-pulse-lbl">AOV</span>
+                  <span id="badgeAovGrowth" class="chip flat">—</span>
+                </div>
+                <div class="jc-pulse-stat-num mono" id="kpiValAov">Rp 0</div>
+                <div class="jc-pulse-sub">
+                  <span class="bp2-bento-comp-lbl">M-1:</span> <b class="mono" id="kpiPrevAov">Rp 0</b>
+                </div>
+              </div>
 
-          <div class="bento-econ-grid">
-            <!-- AOV -->
-            <div class="bento-econ-tile">
-              <div class="bento-mini-head">
-                <span class="bento-mini-label"><i class="bi bi-cart-check" style="color:var(--c-violet);"></i>
-                  AOV</span>
-                <span id="badgeAovGrowth" class="chip flat">—</span>
-              </div>
-              <div class="bento-mini-val mono" id="kpiValAov">Rp 0</div>
-              <div class="bento-mini-sub">
-                <span class="bp2-bento-comp-lbl">M-1:</span> <b class="mono" id="kpiPrevAov">Rp 0</b>
-              </div>
-            </div>
-
-            <!-- ASP -->
-            <div class="bento-econ-tile">
-              <div class="bento-mini-head">
-                <span class="bento-mini-label"><i class="bi bi-tag" style="color:var(--c-teal);"></i> ASP</span>
-                <span id="badgeAspGrowth" class="chip flat">—</span>
-              </div>
-              <div class="bento-mini-val mono" id="kpiValAsp">Rp 0</div>
-              <div class="bento-mini-sub">
-                <span class="bp2-bento-comp-lbl">M-1:</span> <b class="mono" id="kpiPrevAsp">Rp 0</b>
-              </div>
-            </div>
-
-            <!-- CVR -->
-            <div class="bento-econ-tile">
-              <div class="bento-mini-head">
-                <span class="bento-mini-label"><i class="bi bi-funnel" style="color:var(--c-amber);"></i> CVR</span>
-                <span id="badgeCvrGrowth" class="chip flat">—</span>
-              </div>
-              <div class="bento-mini-val mono" id="kpiValCvr">0.00%</div>
-              <div class="bento-mini-sub">
-                Orders / Visitors
-              </div>
-            </div>
-
-            <!-- Traffic / Visitors -->
-            <div class="bento-econ-tile">
-              <div class="bento-mini-head">
-                <span class="bento-mini-label"><i class="bi bi-eye" style="color:var(--c-rose);"></i> Visitors</span>
-                <span id="badgeVisGrowth" class="chip flat">—</span>
-              </div>
-              <div class="bento-mini-val mono" id="kpiValVis">0</div>
-              <div class="bento-mini-sub">
-                Pageviews: <b class="mono" id="kpiValPv">0</b>
+              <div>
+                <div class="jc-pulse-inline-head">
+                  <span class="jc-pulse-lbl">ASP</span>
+                  <span id="badgeAspGrowth" class="chip flat">—</span>
+                </div>
+                <div class="jc-pulse-stat-num mono" id="kpiValAsp">Rp 0</div>
+                <div class="jc-pulse-sub">
+                  <span class="bp2-bento-comp-lbl">M-1:</span> <b class="mono" id="kpiPrevAsp">Rp 0</b>
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Row 2: Bottom Horizontal Segment (Voucher & Discount Investments) -->
-      <div class="bp2-bento-segment segment-promo">
-        <div class="bp2-bento-seg-header">
-          <span><i class="bi bi-ticket-perforated"></i> Promo, Voucher & Discount Investments</span>
-          <span class="bp2-bento-pill" id="kpiSubsidySplit">Subsidy Split</span>
-        </div>
+        <!-- Segment 3: Rebate & Promo Investment (Recessed Footer Band, Aligned 4-Col + Full-Width Bar) -->
+        <div class="jc-pulse-rebate">
+          <div class="jc-pulse-rebate-head">
+            <span class="jc-pulse-seg-label" style="margin:0;" data-i18n="bp2.pulse.seg_rebate">Rebate &amp; Promo Investment</span>
+            <span class="jc-pulse-sub" id="kpiSubsidySplit" data-i18n="bp2.pulse.subsidy_split">Subsidy Split</span>
+          </div>
 
-        <div class="bento-promo-strip">
-          <!-- Platform Voucher -->
-          <div class="bento-promo-tile">
-            <div class="bento-mini-head">
-              <span class="bento-mini-label" style="color:#8B5CF6;"><i class="bi bi-ticket-perforated"></i> Platform
-                Voucher</span>
-              <span id="badgePlatVouchGrowth" class="chip flat">—</span>
+          <div class="jc-pulse-rebate-grid">
+            <div>
+              <div class="jc-pulse-inline-head">
+                <span class="jc-pulse-lbl" data-i18n="bp2.pulse.plat_vouch">Platform Voucher</span>
+                <span id="badgePlatVouchGrowth" class="chip flat">—</span>
+              </div>
+              <div class="jc-pulse-stat-num mono" id="kpiValPlatVouch">Rp 0</div>
+              <div class="jc-pulse-sub">
+                <span class="bp2-bento-comp-lbl">M-1:</span> <b class="mono" id="kpiPrevPlatVouch">Rp 0</b>
+              </div>
             </div>
-            <div class="bento-mini-val mono" id="kpiValPlatVouch">Rp 0</div>
-            <div class="bento-mini-sub">
-              <span class="bp2-bento-comp-lbl">M-1:</span> <b class="mono" id="kpiPrevPlatVouch">Rp 0</b>
+
+            <div>
+              <div class="jc-pulse-inline-head">
+                <span class="jc-pulse-lbl" data-i18n="bp2.pulse.seller_vouch">Seller Voucher</span>
+                <span id="badgeSellerVouchGrowth" class="chip flat">—</span>
+              </div>
+              <div class="jc-pulse-stat-num mono" id="kpiValSellerVouch">Rp 0</div>
+              <div class="jc-pulse-sub">
+                <span class="bp2-bento-comp-lbl">M-1:</span> <b class="mono" id="kpiPrevSellerVouch">Rp 0</b>
+              </div>
+            </div>
+
+            <div>
+              <div class="jc-pulse-inline-head">
+                <span class="jc-pulse-lbl" data-i18n="bp2.pulse.plat_disc">Platform Discount</span>
+                <span id="badgePlatDiscGrowth" class="chip flat">—</span>
+              </div>
+              <div class="jc-pulse-stat-num mono" id="kpiValPlatDisc">Rp 0</div>
+              <div class="jc-pulse-sub">
+                <span class="bp2-bento-comp-lbl">M-1:</span> <b class="mono" id="kpiPrevPlatDisc">Rp 0</b>
+              </div>
+            </div>
+
+            <div>
+              <div class="jc-pulse-inline-head">
+                <span class="jc-pulse-lbl" data-i18n="bp2.pulse.seller_disc">Seller Discount</span>
+                <span id="badgeSellerDiscGrowth" class="chip flat">—</span>
+              </div>
+              <div class="jc-pulse-stat-num mono" id="kpiValSellerDisc">Rp 0</div>
+              <div class="jc-pulse-sub">
+                <span class="bp2-bento-comp-lbl">M-1:</span> <b class="mono" id="kpiPrevSellerDisc">Rp 0</b>
+              </div>
             </div>
           </div>
 
-          <!-- Seller Voucher -->
-          <div class="bento-promo-tile">
-            <div class="bento-mini-head">
-              <span class="bento-mini-label" style="color:#EC4899;"><i class="bi bi-ticket-detailed"></i> Seller
-                Voucher</span>
-              <span id="badgeSellerVouchGrowth" class="chip flat">—</span>
+          <!-- Full-Width Platform vs Seller Subsidy Bar -->
+          <div class="jc-subsidy-bar-block">
+            <div class="jc-subsidy-track">
+              <div class="jc-subsidy-plat" id="subsidyBarPlat" style="width: 50%;"></div>
+              <div class="jc-subsidy-seller" id="subsidyBarSeller" style="width: 50%;"></div>
             </div>
-            <div class="bento-mini-val mono" id="kpiValSellerVouch">Rp 0</div>
-            <div class="bento-mini-sub">
-              <span class="bp2-bento-comp-lbl">M-1:</span> <b class="mono" id="kpiPrevSellerVouch">Rp 0</b>
+            <div class="jc-subsidy-legend">
+              <span><span class="jc-subsidy-dot" style="background:var(--orange-500);"></span><span data-i18n="bp2.pulse.plat_covered">Platform Covered</span> <b class="mono" id="txtSubsidyPlatPct">50.0%</b></span>
+              <span><span class="jc-subsidy-dot" style="background:var(--orange-300);"></span><span data-i18n="bp2.pulse.seller_funded">Seller Funded</span> <b class="mono" id="txtSubsidySellerPct">50.0%</b></span>
             </div>
-          </div>
-
-          <!-- Platform Discount -->
-          <div class="bento-promo-tile">
-            <div class="bento-mini-head">
-              <span class="bento-mini-label" style="color:#0EA5E9;"><i class="bi bi-percent"></i> Platform
-                Discount</span>
-              <span id="badgePlatDiscGrowth" class="chip flat">—</span>
-            </div>
-            <div class="bento-mini-val mono" id="kpiValPlatDisc">Rp 0</div>
-            <div class="bento-mini-sub">
-              <span class="bp2-bento-comp-lbl">M-1:</span> <b class="mono" id="kpiPrevPlatDisc">Rp 0</b>
-            </div>
-          </div>
-
-          <!-- Seller Discount -->
-          <div class="bento-promo-tile">
-            <div class="bento-mini-head">
-              <span class="bento-mini-label" style="color:#F59E0B;"><i class="bi bi-tags"></i> Seller Discount</span>
-              <span id="badgeSellerDiscGrowth" class="chip flat">—</span>
-            </div>
-            <div class="bento-mini-val mono" id="kpiValSellerDisc">Rp 0</div>
-            <div class="bento-mini-sub">
-              <span class="bp2-bento-comp-lbl">M-1:</span> <b class="mono" id="kpiPrevSellerDisc">Rp 0</b>
-            </div>
-          </div>
-        </div>
-
-        <!-- Mini Subsidy Proportion Bar -->
-        <div class="bento-subsidy-bar-wrap">
-          <div class="bento-subsidy-bar">
-            <div class="bento-sub-fill-plat" id="subsidyBarPlat" style="width: 50%;"></div>
-            <div class="bento-sub-fill-seller" id="subsidyBarSeller" style="width: 50%;"></div>
-          </div>
-          <div class="bento-subsidy-labels">
-            <span><i class="bi bi-circle-fill dot-plat"></i> Platform Covered: <b class="mono"
-                id="txtSubsidyPlatPct">50.0%</b></span>
-            <span><i class="bi bi-circle-fill dot-seller"></i> Seller Funded: <b class="mono"
-                id="txtSubsidySellerPct">50.0%</b></span>
           </div>
         </div>
       </div>
-    </div>
 
-    <!-- FULL TABLE CONTAINER (Optional Toggle) -->
-    <div class="table-wrapper" id="compTableContainer" style="display:none; border-top:1px solid var(--bp2-border);">
-      <table class="bp2-tbl" id="comprehensiveMetricsTable">
-        <thead>
-          <tr>
-            <th style="min-width: 220px;">Metric Name</th>
-            <th class="num" style="min-width: 180px;">Selected Period (<span id="colCurrPeriodLabel">-</span>)</th>
-            <th class="num" style="min-width: 150px;">Target</th>
-            <th class="num text-center" style="min-width: 120px;">Achievement</th>
-            <th class="num" style="min-width: 180px;">Previous Period (<span id="colPrevPeriodLabel">M-1</span>)</th>
-            <th class="num text-center" style="min-width: 120px;">Growth (%)</th>
-          </tr>
-        </thead>
-        <tbody id="comprehensiveMetricsBody">
-          <!-- Populated via JS -->
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- =====================================================================
-       2. MONTHLY BREAKDOWN PER PLATFORM
-       ===================================================================== -->
-  <div class="bp2-card">
-    <div class="bp2-card-header">
-      <div class="bp2-card-title-group">
-        <h2 class="bp2-card-title">
-          <i class="bi bi-shop" style="color:var(--orange);"></i> Monthly Breakdown per Platform
-        </h2>
-        <p class="bp2-card-subtitle">Values strictly from timeframe days broken down by calendar month</p>
+      <!-- FULL TABLE CONTAINER (Optional Toggle) -->
+      <div class="table-wrapper" id="compTableContainer" style="display:none; border-top:1px solid var(--border);">
+        <table class="bp2-tbl" id="comprehensiveMetricsTable">
+          <thead>
+            <tr>
+              <th style="min-width: 220px;">Metric Name</th>
+              <th class="num" style="min-width: 180px;">Selected Period (<span id="colCurrPeriodLabel">-</span>)</th>
+              <th class="num" style="min-width: 150px;">Target</th>
+              <th class="num text-center" style="min-width: 120px;">Achievement</th>
+              <th class="num" style="min-width: 180px;">Previous Period (<span id="colPrevPeriodLabel">M-1</span>)</th>
+              <th class="num text-center" style="min-width: 120px;">Growth (%)</th>
+            </tr>
+          </thead>
+          <tbody id="comprehensiveMetricsBody">
+            <!-- Populated via JS -->
+          </tbody>
+        </table>
       </div>
     </div>
-    <div class="table-wrapper">
-      <table class="bp2-tbl" id="monthlyPlatformTable">
-        <thead>
-          <tr>
-            <th>Month</th>
-            <th>Platform</th>
-            <th class="num">GMV</th>
-            <th class="num">NMV</th>
-            <th class="num">Gross Order</th>
-            <th class="num">Net Order</th>
-            <th class="num">Gross Qty</th>
-            <th class="num">Net Qty</th>
-            <th class="num">Platform Vouch</th>
-            <th class="num">Seller Vouch</th>
-            <th class="num">Platform Disc</th>
-            <th class="num">Seller Disc</th>
-            <th class="num">Pageviews</th>
-            <th class="num">Visitors</th>
-            <th class="num">AOV</th>
-            <th class="num">ASP</th>
-          </tr>
-        </thead>
-        <tbody id="monthlyPlatformBody">
-          <!-- Populated via JS -->
-        </tbody>
-      </table>
-    </div>
-  </div>
+  </section>
 
   <!-- =====================================================================
-       ROW: 3. DAILY TREND & 4. PLATFORM NMV SHARE TARGET
+       SECTION 2 — TRAJECTORY & CHANNEL PERFORMANCE
        ===================================================================== -->
-  <!-- =====================================================================
-       ROW: 3. DAILY TREND
-       ===================================================================== -->
-    <!-- 3. Daily Trend Line Chart -->
+  <section class="bp2-sec-block" data-ana-tab="overview" aria-label="Trajectory and Channel Performance">
+    <div class="bp2-sec-head">
+      <div>
+        <h2 data-i18n="bp2.ana.sec.trajectory">Trajectory &amp; Channel Performance</h2>
+        <p data-i18n="bp2.ana.sec.trajectory_desc">Daily velocity progression, marketplace contribution, target pacing, and monthly platform breakdown</p>
+      </div>
+    </div>
+
+    <!-- Daily Trend Line Chart -->
     <div class="bp2-card">
       <div class="bp2-card-header">
         <div class="bp2-card-title-group">
           <h2 class="bp2-card-title">
-            <i class="bi bi-graph-up" style="color:var(--orange);"></i> Daily Velocity Trajectory (Selected vs <span id="trendChartVs">M-1</span>)
+            <span data-i18n="bp2.ana.daily_traj">Daily Velocity Trajectory</span> (<span id="trendChartVs">M-1</span>)
           </h2>
-          <p class="bp2-card-subtitle">Day-over-day progression comparison across periods</p>
+          <p class="bp2-card-subtitle" data-i18n="bp2.ana.daily_traj_desc">Day-over-day progression comparison across periods</p>
         </div>
         <div class="bp2-card-actions">
           <div class="bp2-dropdown-wrap" id="trendLineDropdownWrap">
             <button type="button" class="bp2-filter-pill bp2-dropdown-trigger" id="trendLineDropdownTrigger"
               aria-haspopup="true" aria-expanded="false" title="Select trend lines to plot">
-              <i class="bi bi-graph-up"></i>
+              <i class="bi bi-sliders"></i>
               <span class="bp2-dropdown-label" id="trendLineDropdownLabel">NMV, Target</span>
               <span class="bp2-dropdown-badge" id="trendLineDropdownBadge">2</span>
               <i class="bi bi-chevron-down bp2-dropdown-caret"></i>
@@ -4872,740 +4936,884 @@
       </div>
     </div>
 
-  <!-- =====================================================================
-       ROW: 4 & 5. PLATFORM CONTRIBUTION + PLATFORM TARGET PACING
-       ===================================================================== -->
-  <div class="grid-2-col">
-    <!-- 5. Platform Share (NMV) -->
-    <div class="bp2-card" style="margin-bottom:0;">
-      <div class="bp2-card-header">
-        <div class="bp2-card-title-group">
-          <h2 class="bp2-card-title"><i class="bi bi-pie-chart" style="color:var(--orange);"></i> Platform Contribution (NMV)</h2>
-        </div>
-      </div>
-      <div class="bp2-donut-wrap">
-        <div class="bp2-chart-body sm">
-          <canvas id="platformDonutCanvas"></canvas>
-          <div class="bp2-donut-center">
-            <div>
-              <small>Total NMV</small>
-              <strong class="mono" id="platformDonutTotal">—</strong>
-            </div>
-          </div>
-        </div>
-        <div class="bp2-legend" id="platformDonutLegend"></div>
-      </div>
-    </div>
-
-    <!-- 4. Platform NMV Share Target Achievement -->
-    <div class="bp2-card" style="margin-bottom:0;">
-      <div class="bp2-card-header">
-        <div class="bp2-card-title-group">
-          <h2 class="bp2-card-title">
-            <i class="bi bi-bullseye" style="color:var(--orange);"></i> Platform Target Pacing
-          </h2>
-          <p class="bp2-card-subtitle">Platform distribution share vs target benchmark</p>
-        </div>
-      </div>
-      <div class="target-container" id="targetContainer">
-        <!-- Populated via JS -->
-      </div>
-    </div>
-  </div>
-
-  <!-- =====================================================================
-       PRODUCT ANALYTICS (UNIFIED SECTION) — one toggle: SKU level / Product Group level
-       Contains: Contribution Share, Efficiency Matrix, Price Analytics, Performance Breakdown
-       ===================================================================== -->
-  <section class="prod-unified" id="productSection">
-    <div class="prod-unified-head">
-      <div class="prod-unified-title">
-        <h2 class="bp2-card-title"><i class="bi bi-box-seam" style="color:var(--orange);"></i> Product Analytics</h2>
-        <p class="bp2-card-subtitle">Satu toggle mengatur level seluruh analisis produk di bawah ini</p>
-      </div>
-      <div class="prod-unified-controls">
-        <span class="prod-level-label"><i class="bi bi-layers"></i> Level analisis</span>
-        <div class="bp2-segment" id="productLevelToggle" role="tablist" aria-label="Level analisis produk">
-          <button type="button" class="active" data-level="sku" onclick="setProductLevel('sku')" title="Breakdown per SKU">
-            <i class="bi bi-upc-scan"></i> SKU
-          </button>
-          <button type="button" data-level="group" onclick="setProductLevel('group')" title="Breakdown per Product Group (hasil Product Mapping)">
-            <i class="bi bi-diagram-3"></i> Product Group
-          </button>
-        </div>
-        <a class="prod-mapping-link" href="/data_management/product_mapping/" title="Buka halaman Product Mapping">Kelola Product Mapping &rarr;</a>
-      </div>
-    </div>
-    <div class="prod-scope-note" id="prodScopeNote">
-      <div class="prod-scope-msg"><i class="bi bi-info-circle-fill"></i> <span id="prodScopeMsg"></span></div>
-      <div class="prod-scope-chips">
-        <a class="prod-chip" href="#prodContribBlock"><i class="bi bi-pie-chart"></i> Contribution</a>
-        <a class="prod-chip" href="#scatterMatrixCard"><i class="bi bi-grid-3x3-gap"></i> Efficiency Matrix</a>
-        <a class="prod-chip" href="#priceBlock"><i class="bi bi-tags"></i> Price Analytics</a>
-        <a class="prod-chip" href="#perfBlock"><i class="bi bi-calendar3-range"></i> Performance Breakdown</a>
-      </div>
-      <div class="prod-unmapped-warn" id="prodUnmappedWarn" style="display:none;"></div>
-    </div>
-
-    <!-- ── Block 1: Contribution Share (SKU: Top 20 SKUs | Product Group: mapped groups) ── -->
-    <div class="prod-block bp2-card" id="prodContribBlock">
-      <div class="bp2-card-header">
-        <div class="bp2-card-title-group">
-          <h2 class="bp2-card-title">
-            <i class="bi bi-pie-chart" style="color:var(--orange);"></i>
-            <span id="prodContribTitle">Leading SKU Contribution</span>
-            <span class="prod-level-badge" data-prod-level-badge>SKU</span>
-          </h2>
-          <p class="bp2-card-subtitle" id="prodContribSubtitle">Top 20 SKU berdasarkan NMV, sisanya digabung sebagai Others</p>
-        </div>
-      </div>
-      <div class="bp2-donut-wrap prod-donut-wrap">
-        <div class="bp2-chart-body sm">
-          <canvas id="productDonutCanvas"></canvas>
-          <div class="bp2-donut-center">
-            <div>
-              <small id="productDonutCenterLabel">Total Top SKUs (NMV)</small>
-              <strong class="mono" id="productDonutTotal">—</strong>
-            </div>
-          </div>
-        </div>
-        <div class="bp2-legend" id="productDonutLegend"></div>
-      </div>
-    </div>
-
-  <div class="prod-block bp2-card" id="scatterMatrixCard" style="position: relative;">
-    <div class="bp2-card-header">
-      <div class="bp2-card-title-group">
-        <h2 class="bp2-card-title" id="scatterCardTitle">
-          <i class="bi bi-grid-3x3-gap" style="color:var(--orange);"></i> Product Efficiency Matrix (NMV vs Total Discount)
-        </h2>
-        <p class="bp2-card-subtitle" id="scatterThresholdSubtitle">
-          4-Quadrant product portfolio matrix benchmarking Net Sales (NMV) vs Total Promo Diskon (Platform + Seller)
-        </p>
-      </div>
-      <div class="bp2-card-actions">
-        <span class="pill sm pill-flat" id="scatterThresholdBadge" style="font-size:.72rem;">
-          <i class="bi bi-crosshair"></i> Calculating benchmarks…
-        </span>
-      </div>
-    </div>
-
-    <!-- Analysis Mode Switcher Bar -->
-    <div class="scatter-mode-bar">
-      <div class="scatter-mode-bar-left">
-        <span class="scatter-mode-bar-label"><i class="bi bi-sliders2"></i> Evaluasi Mode:</span>
-        <div class="bp2-segment scatter-mode-segment" id="scatterModeToggle" role="tablist">
-          <button type="button" class="bp2-segment-btn active" data-mode="nominal" onclick="setScatterMode('nominal')">
-            <i class="bi bi-cash-stack"></i> <span>NMV vs Discount (Rp)</span>
-            <span class="scatter-info-trigger"
-              onclick="event.stopPropagation(); toggleScatterModeInfo('nominal', this);"
-              onmouseenter="hoverScatterModeInfo('nominal', this);" onmouseleave="leaveScatterModeInfo();"
-              title="Pelajari Mode Nominal Rp">
-              <i class="bi bi-question-circle-fill"></i>
-            </span>
-          </button>
-          <button type="button" class="bp2-segment-btn" data-mode="percentage" onclick="setScatterMode('percentage')">
-            <i class="bi bi-percent"></i> <span>NMV vs Discount %</span>
-            <span class="scatter-info-trigger"
-              onclick="event.stopPropagation(); toggleScatterModeInfo('percentage', this);"
-              onmouseenter="hoverScatterModeInfo('percentage', this);" onmouseleave="leaveScatterModeInfo();"
-              title="Pelajari Mode Discount %">
-              <i class="bi bi-question-circle-fill"></i>
-            </span>
-          </button>
-          <button type="button" class="bp2-segment-btn" data-mode="multiplier" onclick="setScatterMode('multiplier')">
-            <i class="bi bi-lightning-charge-fill"></i> <span>Promo Multiplier (x)</span>
-            <span class="scatter-info-trigger"
-              onclick="event.stopPropagation(); toggleScatterModeInfo('multiplier', this);"
-              onmouseenter="hoverScatterModeInfo('multiplier', this);" onmouseleave="leaveScatterModeInfo();"
-              title="Pelajari Mode Promo Multiplier">
-              <i class="bi bi-question-circle-fill"></i>
-            </span>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Floating Info Popover for Analysis Modes -->
-    <div class="scatter-mode-popover" id="scatterModePopover" style="display:none;" tabindex="-1">
-      <div class="scatter-popover-header">
-        <div class="scatter-popover-title-row">
-          <div class="scatter-popover-icon" id="popoverIcon"><i class="bi bi-info-circle-fill"></i></div>
-          <div>
-            <div class="scatter-popover-badge" id="popoverBadge">Analysis Mode</div>
-            <h4 class="scatter-popover-title" id="popoverTitle">Mode Title</h4>
-          </div>
-        </div>
-        <button type="button" class="scatter-popover-close" onclick="closeScatterModeInfo()"
-          aria-label="Tutup info">&times;</button>
-      </div>
-      <div id="popoverContent"></div>
-    </div>
-
-    <!-- 4 Quadrant Summary Cards -->
-    <div class="scatter-summary-cards">
-      <div class="scatter-quad-card q1" id="cardQ1" onclick="filterScatterByQuadrant('Q1')"
-        title="Klik untuk highlight dan lihat daftar Top produk Stars">
-        <div class="quad-header">
-          <span class="quad-title">Q1: Stars</span>
-          <span class="quad-count-badge" id="q1Count">0 SKUs</span>
-        </div>
-        <div class="quad-val-row">
-          <span class="quad-val" id="q1Nmv">Rp 0</span>
-          <span class="quad-share" id="q1Share">0%</span>
-        </div>
-        <div class="quad-desc" id="q1Desc">High NMV • Low Discount (Organik & Sangat Efisien)</div>
-      </div>
-
-      <div class="scatter-quad-card q2" id="cardQ2" onclick="filterScatterByQuadrant('Q2')"
-        title="Klik untuk highlight dan lihat daftar Top produk Promo Drivers">
-        <div class="quad-header">
-          <span class="quad-title">Q2: Promo Drivers</span>
-          <span class="quad-count-badge" id="q2Count">0 SKUs</span>
-        </div>
-        <div class="quad-val-row">
-          <span class="quad-val" id="q2Nmv">Rp 0</span>
-          <span class="quad-share" id="q2Share">0%</span>
-        </div>
-        <div class="quad-desc" id="q2Desc">High NMV • High Discount (Volume Driver, Pantau Margin)</div>
-      </div>
-
-      <div class="scatter-quad-card q3" id="cardQ3" onclick="filterScatterByQuadrant('Q3')"
-        title="Klik untuk highlight dan lihat daftar Top produk Sleepers">
-        <div class="quad-header">
-          <span class="quad-title">Q3: Sleepers</span>
-          <span class="quad-count-badge" id="q3Count">0 SKUs</span>
-        </div>
-        <div class="quad-val-row">
-          <span class="quad-val" id="q3Nmv">Rp 0</span>
-          <span class="quad-share" id="q3Share">0%</span>
-        </div>
-        <div class="quad-desc" id="q3Desc">Low NMV • Low Discount (Potensial Diberi Dorongan Promo)</div>
-      </div>
-
-      <div class="scatter-quad-card q4" id="cardQ4" onclick="filterScatterByQuadrant('Q4')"
-        title="Klik untuk highlight dan lihat daftar Top produk Inefficient">
-        <div class="quad-header">
-          <span class="quad-title">Q4: Inefficient</span>
-          <span class="quad-count-badge" id="q4Count">0 SKUs</span>
-        </div>
-        <div class="quad-val-row">
-          <span class="quad-val" id="q4Nmv">Rp 0</span>
-          <span class="quad-share" id="q4Share">0%</span>
-        </div>
-        <div class="quad-desc" id="q4Desc">Low NMV • High Discount (Promo Kurang Efektif / Perlu Evaluasi)</div>
-      </div>
-    </div>
-
-    <!-- Toolbar: Search SKU + Platform Filter Toggle + Reset Focus -->
-    <div class="table-toolbar">
-      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-        <div class="table-search" style="min-width: 260px;">
-          <i class="bi bi-search"></i>
-          <input type="text" id="scatterSearchInput" placeholder="Cari SKU atau nama produk…"
-            oninput="onScatterSearchInput()">
-        </div>
-        <div style="display:inline-flex; align-items:center; gap:6px;">
-          <span
-            style="font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted);"><i
-              class="bi bi-shop"></i> Platform:</span>
-          <div class="bp2-segment" id="scatterPlatformToggle" aria-label="Platform filter">
-            <!-- Dynamically populated via JS -->
-          </div>
-        </div>
-      </div>
-      <div style="display:flex; align-items:center; gap:8px;">
-        <button type="button" class="bp2-btn sm" id="scatterResetBtn" onclick="resetScatterFilters()"
-          style="display:none;">
-          <i class="bi bi-arrow-counterclockwise"></i> Reset View
-        </button>
-        <div class="table-info-count" id="scatterPointCount">Showing 0 SKUs</div>
-      </div>
-    </div>
-
-    <!-- Main Body: Chart + Detail Panel -->
-    <div class="scatter-body-layout">
-      <div class="scatter-chart-wrap">
-        <!-- Floating Zoom & Pan Controls -->
-        <div class="scatter-zoom-toolbar" data-html2canvas-ignore="true">
-          <div class="scatter-zoom-hint" title="Gunakan mouse wheel untuk zoom, drag untuk geser">
-            <i class="bi bi-arrows-move"></i> Drag to pan • Scroll to zoom
-          </div>
-          <div class="scatter-zoom-btn-group">
-            <button type="button" class="scatter-zoom-btn" onclick="zoomScatter(1.25)" title="Zoom In (+)">
-              <i class="bi bi-zoom-in"></i>
-            </button>
-            <button type="button" class="scatter-zoom-btn" onclick="zoomScatter(0.8)" title="Zoom Out (-)">
-              <i class="bi bi-zoom-out"></i>
-            </button>
-            <button type="button" class="scatter-zoom-btn" id="scatterZoomResetBtn" onclick="resetScatterZoom()"
-              title="Reset Zoom & Pan">
-              <i class="bi bi-arrows-angle-contract"></i>
-            </button>
-          </div>
-        </div>
-        <canvas id="productScatterChart"></canvas>
-      </div>
-
-      <!-- Detail Info Panel for Clicked SKU -->
-      <div class="scatter-detail-panel" id="scatterDetailPanel">
-        <div class="scatter-detail-empty" id="scatterDetailEmpty">
-          <i class="bi bi-cursor"></i>
-          <p>Klik salah satu kartu kuadran di atas untuk melihat Top SKU, atau klik titik produk pada chart untuk
-            rincian performa.</p>
-        </div>
-        <div class="scatter-detail-card-content" id="scatterDetailContent" style="display:none;">
-          <!-- Dynamically filled via JS -->
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="prod-block bp2-card" id="priceBlock">
-    <div class="bp2-card-header">
-      <div class="bp2-card-title-group">
-        <h2 class="bp2-card-title">
-          <i class="bi bi-tags" style="color:var(--orange);"></i> Product Price Analytics (Selected Timeframe)
-          <span class="prod-level-badge" data-prod-level-badge>SKU</span>
-        </h2>
-        <p class="bp2-card-subtitle" id="priceBlockSubtitle">RSP, Selling Price, Platform &amp; Seller Discount bounds from Product Mart</p>
-      </div>
-      <div class="bp2-card-actions">
-        <button type="button" class="bp2-btn"
-          onclick="exportTableToCSV('productPriceTable', 'Product_Price_Analytics.csv')">
-          <i class="bi bi-download"></i> CSV
-        </button>
-      </div>
-    </div>
-    <div class="table-toolbar">
-      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-        <div class="table-search">
-          <i class="bi bi-search"></i>
-          <input type="text" id="priceSearchInput" placeholder="Filter by SKU or product name…"
-            oninput="filterPriceTable()">
-        </div>
-        <div style="display:inline-flex; align-items:center; gap:6px;">
-          <span
-            style="font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted);"><i
-              class="bi bi-shop"></i> Platform:</span>
-          <div class="bp2-segment" id="pricePlatformToggle" aria-label="Platform filter">
-            <!-- Dynamically populated via JS -->
-          </div>
-        </div>
-      </div>
-      <div class="table-info-count" id="priceTableCount">Showing 0 SKUs</div>
-    </div>
-    <div class="table-wrapper">
-      <table class="bp2-tbl" id="productPriceTable">
-        <thead>
-          <tr>
-            <th class="cell-truncate-sku" id="thPriceCode">SKU</th>
-            <th class="cell-truncate-prod" id="thPriceName">Product Name</th>
-            <th class="cell-truncate-brand">Brand</th>
-            <th style="min-width: 140px;">Discount Share (Plat / Seller)</th>
-            <th class="num" style="min-width: 130px;">Total Plat Disc</th>
-            <th class="num" style="min-width: 130px;">Total Seller Disc</th>
-            <th class="num">Max RSP</th>
-            <th class="num">Min RSP</th>
-            <th class="num">Max Selling Price</th>
-            <th class="num">Min Selling Price</th>
-            <th class="num">Max Platform Disc</th>
-            <th class="num">Min Platform Disc</th>
-            <th class="num">Max Seller Disc</th>
-            <th class="num">Min Seller Disc</th>
-          </tr>
-        </thead>
-        <tbody id="productPriceBody">
-          <!-- Populated via JS -->
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  <div class="prod-block bp2-card" id="perfBlock">
-    <div class="bp2-card-header">
-      <div class="bp2-card-title-group">
-        <h2 class="bp2-card-title">
-          <i class="bi bi-calendar3-range" style="color:var(--orange);"></i> Product Performance Monthly Breakdown
-          <span class="prod-level-badge" data-prod-level-badge>SKU</span>
-        </h2>
-        <p class="bp2-card-subtitle" id="perfBlockSubtitle">Pivoted period metrics per SKU and product with clear color-coded period indicators
-        </p>
-      </div>
-      <div class="bp2-card-actions">
-        <!-- View Toggle: Monthly Breakdown vs Total Period -->
-        <div class="bp2-segment" id="prodBreakdownModeSegment" aria-label="Breakdown view toggle">
-          <button type="button" class="active" id="btnModeMonthly" onclick="setProductBreakdownMode('monthly')">
-            <i class="bi bi-calendar-month"></i> Monthly Breakdown
-          </button>
-          <button type="button" id="btnModeTotal" onclick="setProductBreakdownMode('total')">
-            <i class="bi bi-pie-chart"></i> Total Period
-          </button>
-        </div>
-        <button type="button" class="bp2-btn" onclick="exportProductPerformanceExcel()">
-          <i class="bi bi-download"></i> CSV
-        </button>
-      </div>
-    </div>
-    <div class="table-toolbar">
-      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-        <div class="table-search">
-          <i class="bi bi-search"></i>
-          <input type="text" id="prodSearchInput" placeholder="Filter by SKU or product name…"
-            oninput="filterProdTable()">
-        </div>
-        <div style="display:inline-flex; align-items:center; gap:6px;">
-          <span
-            style="font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted);"><i
-              class="bi bi-shop"></i> Platform:</span>
-          <div class="bp2-segment" id="prodPlatformToggle" aria-label="Platform filter">
-            <!-- Dynamically populated via JS -->
-          </div>
-        </div>
-        <!-- Month Multi-Select Dropdown -->
-        <div class="bp2-dropdown-wrap" id="monthDropdownWrap" style="display:none;">
-          <button type="button" class="bp2-filter-pill bp2-dropdown-trigger" id="monthDropdownTrigger"
-            aria-haspopup="true" aria-expanded="false" title="Filter months">
-            <i class="bi bi-calendar-range"></i>
-            <span class="bp2-dropdown-label" id="monthDropdownLabel">All months</span>
-            <span class="bp2-dropdown-badge" id="monthDropdownBadge" style="display:none">0</span>
-            <i class="bi bi-chevron-down bp2-dropdown-caret"></i>
-          </button>
-          <div class="bp2-dropdown-menu" id="monthDropdownMenu">
-            <div class="bp2-dropdown-actions">
-              <button type="button" class="bp2-dropdown-action-btn" id="monthSelectAll">Select all</button>
-              <button type="button" class="bp2-dropdown-action-btn" id="monthClearAll">Clear</button>
-            </div>
-            <div class="bp2-dropdown-options" id="monthOptionsList">
-              <!-- Dynamically populated via JS -->
-            </div>
-            <div class="bp2-dropdown-footer">
-              <button type="button" class="bp2-dropdown-apply-btn" id="monthApplyBtn">Apply</button>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="table-info-count" id="prodTableCount">Showing 0 rows</div>
-    </div>
-    <div class="table-wrapper">
-      <table class="bp2-tbl" id="productPerformanceTable">
-        <thead id="productPerformanceHead">
-          <!-- Dynamically populated with Period 1 and Period 2 badges and headers via JS -->
-        </thead>
-        <tbody id="productPerformanceBody">
-          <!-- Populated via JS -->
-        </tbody>
-      </table>
-    </div>
-  </div>
-  </section>
-
-  <!-- =====================================================================
-       11. CANCELLATION & ORDER LEAKAGE FORENSICS
-       ===================================================================== -->
-  <div class="bp2-card" id="cancellationForensicsCard">
-    <div class="bp2-card-header">
-      <div class="bp2-card-title-group">
-        <h2 class="bp2-card-title">
-          <i class="bi bi-shield-exclamation" style="color:#ef4444;"></i> Cancellation &amp; Order Leakage Forensics
-        </h2>
-        <p class="bp2-card-subtitle">
-          Root-cause diagnostic, daily leakage trajectory, platform vulnerability & mitigation action matrix
-        </p>
-      </div>
-      <div class="bp2-card-actions">
-        <button type="button" class="bp2-btn" onclick="exportCancelDiagnosticCSV()">
-          <i class="bi bi-download"></i> CSV
-        </button>
-      </div>
-    </div>
-
-    <!-- 1. Cancellation Scorecard KPIs (5 cards) -->
-    <div class="cancel-kpi-grid">
-      <!-- KPI 1: Total Lost GMV -->
-      <div class="cancel-kpi-card">
-        <div class="cancel-kpi-card-head">
-          <span class="cancel-kpi-card-title">Total Lost GMV</span>
-          <span class="cancel-kpi-card-icon" style="background: rgba(239, 68, 68, 0.12); color: #ef4444;"><i
-              class="bi bi-x-circle-fill"></i></span>
-        </div>
-        <div class="cancel-kpi-card-val mono text-rose" id="aCancelLostGmv">—</div>
-        <div class="cancel-kpi-card-sub">
-          <span class="bp2-bento-comp-lbl">vs Comp:</span>
-          <span class="chip" id="aCancelLostGmvDelta">—</span>
-        </div>
-      </div>
-
-      <!-- KPI 2: Cancelled Orders -->
-      <div class="cancel-kpi-card">
-        <div class="cancel-kpi-card-head">
-          <span class="cancel-kpi-card-title">Cancelled Orders</span>
-          <span class="cancel-kpi-card-icon" style="background: rgba(245, 158, 11, 0.12); color: #f59e0b;"><i
-              class="bi bi-bag-x-fill"></i></span>
-        </div>
-        <div class="cancel-kpi-card-val mono" id="aCancelLostOrders">—</div>
-        <div class="cancel-kpi-card-sub">
-          <span>Cancelled Units:</span>
-          <strong class="mono" id="aCancelLostQty">—</strong>
-        </div>
-      </div>
-
-      <!-- KPI 3: Avoidable Loss (Seller) -->
-      <div class="cancel-kpi-card"
-        style="border-color: rgba(239, 68, 68, 0.3); background: linear-gradient(180deg, var(--bp2-surface) 0%, rgba(239, 68, 68, 0.04) 100%);">
-        <div class="cancel-kpi-card-head">
-          <span class="cancel-kpi-card-title" style="color: #ef4444;">Avoidable Loss (Seller)</span>
-          <span class="cancel-kpi-card-icon" style="background: rgba(239, 68, 68, 0.18); color: #ef4444;"><i
-              class="bi bi-exclamation-triangle-fill"></i></span>
-        </div>
-        <div class="cancel-kpi-card-val mono text-rose" id="aCancelSellerLoss">—</div>
-        <div class="cancel-kpi-card-sub">
-          <span id="aCancelSellerShare">0.0% of Loss</span>
-          <span class="badge-fc-seller"
-            style="font-size: .65rem; padding: 1px 6px; border-radius: 4px; font-weight: 700;">Actionable</span>
-        </div>
-      </div>
-
-      <!-- KPI 4: Logistics / Courier Failures -->
-      <div class="cancel-kpi-card">
-        <div class="cancel-kpi-card-head">
-          <span class="cancel-kpi-card-title">Logistics Failure</span>
-          <span class="cancel-kpi-card-icon" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b;"><i
-              class="bi bi-truck"></i></span>
-        </div>
-        <div class="cancel-kpi-card-val mono" id="aCancelLogisticsLoss">—</div>
-        <div class="cancel-kpi-card-sub">
-          <span id="aCancelLogisticsShare">0.0% of Loss</span>
-          <span class="mono text-muted" id="aCancelLogisticsOrders">(0 ord)</span>
-        </div>
-      </div>
-
-      <!-- KPI 5: Order Cancellation Rate -->
-      <div class="cancel-kpi-card">
-        <div class="cancel-kpi-card-head">
-          <span class="cancel-kpi-card-title">Cancellation Rate</span>
-          <span class="cancel-kpi-card-icon" style="background: rgba(139, 92, 246, 0.12); color: #8b5cf6;"><i
-              class="bi bi-percent"></i></span>
-        </div>
-        <div class="cancel-kpi-card-val mono" id="aCancelRateOrders">—</div>
-        <div class="cancel-kpi-card-sub">
-          <span>GMV Loss Ratio:</span>
-          <strong class="mono text-muted" id="aCancelRateGmv">—</strong>
-        </div>
-      </div>
-    </div>
-
-    <!-- 2. Charts Split (Daily Trend & Top Reasons Pareto) -->
-    <div class="cancel-charts-row">
-      <!-- Left: Daily Cancellation Trend Chart -->
-      <div class="cancel-chart-panel">
-        <div class="cancel-chart-panel-head">
+    <!-- Platform Contribution + Platform Target Pacing -->
+    <div class="grid-2-col">
+      <!-- Platform Share (NMV) -->
+      <div class="bp2-card">
+        <div class="bp2-card-header">
           <div class="bp2-card-title-group">
-            <h3 class="cancel-chart-panel-title">
-              <i class="bi bi-graph-down text-rose"></i> Daily Cancellation Trajectory
-            </h3>
-            <p class="cancel-chart-panel-sub">Day-by-day Lost GMV progression by responsibility</p>
-          </div>
-          <div class="bp2-card-actions">
-            <div class="bp2-segment" id="cancelTrendMetricToggle" aria-label="Cancel trend metric">
-              <button type="button" class="active" data-metric="gmv" onclick="switchCancelTrendMetric('gmv')">Lost
-                GMV</button>
-              <button type="button" data-metric="orders" onclick="switchCancelTrendMetric('orders')">Orders</button>
-            </div>
+            <h2 class="bp2-card-title" data-i18n="bp2.ana.plat_contrib">Platform Contribution (NMV)</h2>
           </div>
         </div>
-        <div class="chart-box">
-          <canvas id="cancelTrendChartCanvas"></canvas>
+        <div class="bp2-donut-wrap">
+          <div class="bp2-chart-body sm">
+            <canvas id="platformDonutCanvas"></canvas>
+            <div class="bp2-donut-center">
+              <div>
+                <small data-i18n="bp2.pulse.total_nmv">Total NMV</small>
+                <strong class="mono" id="platformDonutTotal">—</strong>
+              </div>
+            </div>
+          </div>
+          <div class="bp2-legend" id="platformDonutLegend"></div>
         </div>
       </div>
 
-      <!-- Right: Top 10 Cancellation Reasons Pareto -->
-      <div class="cancel-chart-panel">
-        <div class="cancel-chart-panel-head">
+      <!-- Platform NMV Share Target Achievement -->
+      <div class="bp2-card">
+        <div class="bp2-card-header">
           <div class="bp2-card-title-group">
-            <h3 class="cancel-chart-panel-title">
-              <i class="bi bi-bar-chart-steps" style="color: #6366F1;"></i> Top Cancellation Reasons (Pareto)
-            </h3>
-            <p class="cancel-chart-panel-sub">Ranked by nominal lost value across period</p>
-          </div>
-          <div class="bp2-card-actions">
-            <span class="pill sm pill-flat" style="font-size: .72rem; font-weight: 700;">Top 10</span>
+            <h2 class="bp2-card-title" data-i18n="bp2.ana.plat_pacing">Platform Target Pacing</h2>
+            <p class="bp2-card-subtitle" data-i18n="bp2.ana.plat_pacing_desc">Platform distribution share vs target benchmark</p>
           </div>
         </div>
-        <div class="chart-box">
-          <canvas id="cancelParetoChartCanvas"></canvas>
+        <div class="target-container" id="targetContainer">
+          <!-- Populated via JS -->
         </div>
       </div>
     </div>
 
-    <!-- 3. Platform Vulnerability Cards -->
-    <div class="cancel-vuln-section">
-      <h3 style="font-size: .88rem; font-weight: 700; color: var(--text-primary); margin: 0 0 10px;">Platform
-        Vulnerability Matrix</h3>
-      <div class="cancel-vuln-grid" id="cancelPlatformVulnGrid">
-        <!-- Populated via JS -->
-      </div>
-    </div>
-
-    <!-- 4. Interactive Cancellation Diagnostic & Mitigation Table -->
-    <div style="margin-top: 18px;">
-      <div class="table-toolbar" style="padding: 12px 0 10px;">
-        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-          <div class="table-search">
-            <i class="bi bi-search"></i>
-            <input type="text" id="cancelDiagSearchInput" placeholder="Filter by reason or platform…"
-              oninput="filterCancelDiagTable()">
-          </div>
-          <div style="display: inline-flex; align-items: center; gap: 6px;">
-            <span
-              style="font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted);">
-              <i class="bi bi-funnel"></i> Category:
-            </span>
-            <div class="bp2-segment" id="cancelFaultFilter" aria-label="Fault category filter">
-              <button type="button" class="active" data-cat="all" onclick="filterCancelByFault('all')">All</button>
-              <button type="button" data-cat="seller" onclick="filterCancelByFault('seller')">Seller</button>
-              <button type="button" data-cat="buyer" onclick="filterCancelByFault('buyer')">Buyer</button>
-              <button type="button" data-cat="logistics" onclick="filterCancelByFault('logistics')">Logistics</button>
-              <button type="button" data-cat="system" onclick="filterCancelByFault('system')">System</button>
-            </div>
-          </div>
+    <!-- Monthly Breakdown per Platform -->
+    <div class="bp2-card">
+      <div class="bp2-card-header">
+        <div class="bp2-card-title-group">
+          <h2 class="bp2-card-title" data-i18n="bp2.ana.monthly_plat">Monthly Breakdown per Platform</h2>
+          <p class="bp2-card-subtitle" data-i18n="bp2.ana.monthly_plat_desc">Values strictly from timeframe days broken down by calendar month</p>
         </div>
-        <div class="table-info-count" id="cancelDiagCount">Showing 0 reasons</div>
       </div>
-
       <div class="table-wrapper">
-        <table class="bp2-tbl" id="cancelDiagnosticTable">
+        <table class="bp2-tbl" id="monthlyPlatformTable">
           <thead>
             <tr>
-              <th style="width: 40px; text-align: center;">#</th>
-              <th style="width: 130px;">Fault Category</th>
-              <th style="min-width: 220px;">Standardized Reason</th>
-              <th style="width: 100px;">Platform</th>
-              <th style="text-align: right; width: 95px;">Lost Orders</th>
-              <th style="text-align: right; width: 95px;">Lost Units</th>
-              <th style="text-align: right; width: 140px;">Lost GMV (IDR)</th>
-              <th style="text-align: right; width: 110px;">Avg Order Value</th>
-              <th style="width: 130px; text-align: right;">% of Loss</th>
-              <th style="min-width: 280px;">Mitigation Action Recommendation</th>
+              <th>Month</th>
+              <th>Platform</th>
+              <th class="num">GMV</th>
+              <th class="num">NMV</th>
+              <th class="num">Gross Order</th>
+              <th class="num">Net Order</th>
+              <th class="num">Gross Qty</th>
+              <th class="num">Net Qty</th>
+              <th class="num">Platform Vouch</th>
+              <th class="num">Seller Vouch</th>
+              <th class="num">Platform Disc</th>
+              <th class="num">Seller Disc</th>
+              <th class="num">Pageviews</th>
+              <th class="num">Visitors</th>
+              <th class="num">AOV</th>
+              <th class="num">ASP</th>
             </tr>
           </thead>
-          <tbody id="cancelDiagnosticTableBody">
+          <tbody id="monthlyPlatformBody">
             <!-- Populated via JS -->
           </tbody>
         </table>
       </div>
     </div>
-
-    <!-- 5. Avoidable Revenue Recovery Simulator Box -->
-    <div class="cancel-recovery-box">
-      <div class="cancel-recovery-left">
-        <div class="cancel-recovery-icon"><i class="bi bi-lightbulb-fill"></i></div>
-        <div>
-          <div class="cancel-recovery-title">Avoidable Revenue Recovery Simulator</div>
-          <div class="cancel-recovery-desc">
-            Simulasi potensi omset bersih yang dapat diselamatkan jika brand berhasil memangkas kelalaian internal
-            seller (Late Shipment & Out of Stock) melalui perbaikan SLA gudang dan sinkronisasi stok fisik.
-          </div>
-        </div>
-      </div>
-      <div class="cancel-recovery-right">
-        <div class="cancel-sim-slider-container">
-          <div class="cancel-sim-slider-header">
-            <span class="cancel-sim-slider-title">Reduction Target</span>
-            <span class="cancel-sim-slider-badge mono" id="aCancelSimPctBadge">50% Cut</span>
-          </div>
-          <div class="cancel-sim-slider-wrap">
-            <input type="range" id="aCancelSimSlider" min="0" max="100" value="50" step="1"
-              class="cancel-sim-range-input" oninput="updateRecoverySim(this.value)">
-          </div>
-          <div class="cancel-sim-slider-scale">
-            <span>0%</span>
-            <span>25%</span>
-            <span>50%</span>
-            <span>75%</span>
-            <span>100%</span>
-          </div>
-        </div>
-        <div style="text-align: right;">
-          <div style="font-size: .72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">
-            Potential Recovered Revenue</div>
-          <div class="cancel-recovery-amount mono" id="aCancelSimVal">—</div>
-        </div>
-      </div>
-    </div>
-  </div>
+  </section>
 
   <!-- =====================================================================
-       12. RAW DATA EXPORT: DAILY ALL METRICS LEVEL (FROM ORDER MART SUMMARY)
+       SECTION 3 — PRODUCT ANALYTICS (UNIFIED SKU / PRODUCT GROUP)
        ===================================================================== -->
-  <div class="bp2-card">
-    <div class="bp2-card-header">
-      <div class="bp2-card-title-group">
-        <h2 class="bp2-card-title">
-          <i class="bi bi-file-earmark-arrow-down" style="color:var(--orange);"></i> Raw Data Export: Daily All Metrics Level
-        </h2>
-        <p class="bp2-card-subtitle">Granular daily order-mart facts with performance ratios (CVR, CR, ABS, AOV, ASP)
-        </p>
-      </div>
-      <div class="bp2-card-actions">
-        <button type="button" class="bp2-btn"
-          onclick="exportTableToCSV('dailyRawMetricsTable', 'Daily_All_Metrics_Raw_Data.csv')">
-          <i class="bi bi-file-earmark-spreadsheet"></i> CSV
-        </button>
-        <button type="button" class="bp2-btn" onclick="exportRawMetricsExcel()">
-          <i class="bi bi-file-earmark-excel"></i> Excel
-        </button>
+  <section class="bp2-sec-block bp2-ana-hidden is-first" data-ana-tab="products" aria-label="Product Analytics">
+    <div class="bp2-sec-head">
+      <div>
+        <h2 data-i18n="bp2.ana.sec.product">Product Analytics</h2>
+        <p data-i18n="bp2.ana.sec.product_desc">SKU and product group contribution share, promo efficiency matrix, pricing bounds, and monthly breakdown</p>
       </div>
     </div>
-    <div class="table-toolbar">
-      <div class="table-search">
-        <i class="bi bi-search"></i>
-        <input type="text" id="rawSearchInput" placeholder="Search daily facts by brand, platform, or date…"
-          oninput="filterRawDailyTable()">
+
+    <div class="prod-unified" id="productSection">
+      <div class="prod-unified-head">
+        <div class="prod-unified-title">
+          <h2 class="bp2-card-title" data-i18n="bp2.ana.granularity">Analysis Granularity</h2>
+          <p class="bp2-card-subtitle" data-i18n="bp2.ana.granularity_desc">Single toggle controls all product analyses below</p>
+        </div>
+        <div class="prod-unified-controls">
+          <span class="prod-level-label" data-i18n="bp2.ana.analysis_level">Analysis level</span>
+          <div class="bp2-segment" id="productLevelToggle" role="tablist" aria-label="Level analisis produk">
+            <button type="button" class="active" data-level="sku" onclick="setProductLevel('sku')" title="Breakdown per SKU">SKU</button>
+            <button type="button" data-level="group" onclick="setProductLevel('group')" title="Breakdown per Product Group" data-i18n="bp2.ana.product_group">Product Group</button>
+          </div>
+          <a class="prod-mapping-link" href="/data_management/product_mapping/" data-i18n="bp2.ana.manage_mapping">Manage Product Mapping →</a>
+        </div>
       </div>
-      <div class="table-info-count" id="rawTableCount">Showing 0 records</div>
+      <div class="prod-scope-note" id="prodScopeNote">
+        <div class="prod-scope-msg"><span id="prodScopeMsg"></span></div>
+        <div class="prod-scope-chips">
+          <a class="prod-chip" href="#prodContribBlock" data-i18n="bp2.ana.chip_contrib">Contribution</a>
+          <a class="prod-chip" href="#scatterMatrixCard" data-i18n="bp2.ana.chip_matrix">Efficiency Matrix</a>
+          <a class="prod-chip" href="#priceBlock" data-i18n="bp2.ana.chip_price">Price Analytics</a>
+          <a class="prod-chip" href="#perfBlock" data-i18n="bp2.ana.chip_perf">Performance Breakdown</a>
+        </div>
+        <div class="prod-unmapped-warn" id="prodUnmappedWarn" style="display:none;"></div>
+      </div>
+
+      <!-- Product Executive Spotlight Strip (3 Editorial Graphic Cards) -->
+      <div class="jc-gcard-grid-3" id="prodSpotlightStrip" style="margin-bottom: 14px;">
+        <article class="jc-gcard">
+          <div class="jc-gcard-hero">
+            <svg class="jc-gcard-wave" viewBox="0 0 320 180" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M-20,120 C60,40 160,150 340,30" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+              <path d="M-20,155 C90,75 190,175 340,68" fill="none" stroke="#FFFFFF" stroke-width="1.2"/>
+              <path d="M-20,60 C110,-10 210,95 340,12" fill="none" stroke="#FFFFFF" stroke-width="1"/>
+            </svg>
+            <div class="jc-gcard-top-row">
+              <span class="jc-gcard-badge">#1 Hero Contributor</span>
+            </div>
+            <div class="jc-gcard-val mono" id="prodSpotLeaderVal">—</div>
+            <div class="jc-gcard-sub" id="prodSpotLeaderName">Loading top SKU…</div>
+            <div class="jc-gcard-slash" aria-hidden="true">
+              <svg viewBox="0 0 400 34" preserveAspectRatio="none">
+                <polygon class="jc-gcard-slash-ribbon" points="0,17 400,2 400,14 0,32"></polygon>
+                <polygon class="jc-gcard-slash-surface" points="0,32 400,14 400,34 0,34"></polygon>
+              </svg>
+            </div>
+          </div>
+          <div class="jc-gcard-body">
+            <div class="jc-gcard-meta-row">
+              <span>Portfolio Share</span>
+              <strong class="mono" id="prodSpotLeaderShare">—</strong>
+            </div>
+            <p class="jc-gcard-desc" id="prodSpotLeaderDesc">Top NMV contributor across active timeframe &amp; filters.</p>
+            <div class="jc-gcard-foot align-end">
+              <a href="#perfBlock" class="jc-gcard-cta">
+                <span>Performance Table</span> <i class="bi bi-arrow-right"></i>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <article class="jc-gcard tone-warm">
+          <div class="jc-gcard-hero">
+            <svg class="jc-gcard-wave" viewBox="0 0 320 180" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M-20,104 C70,56 170,136 340,46" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+              <path d="M-20,142 C100,88 200,162 340,82" fill="none" stroke="#FFFFFF" stroke-width="1.2"/>
+              <path d="M-20,74 C120,4 210,82 340,26" fill="none" stroke="#FFFFFF" stroke-width="1"/>
+            </svg>
+            <div class="jc-gcard-top-row">
+              <span class="jc-gcard-badge">Pareto 80/20 Concentration</span>
+            </div>
+            <div class="jc-gcard-val mono" id="prodSpotParetoVal">—</div>
+            <div class="jc-gcard-sub" id="prodSpotParetoSub">Top 5 Revenue Share</div>
+            <div class="jc-gcard-slash" aria-hidden="true">
+              <svg viewBox="0 0 400 34" preserveAspectRatio="none">
+                <polygon class="jc-gcard-slash-ribbon" points="0,17 400,2 400,14 0,32"></polygon>
+                <polygon class="jc-gcard-slash-surface" points="0,32 400,14 400,34 0,34"></polygon>
+              </svg>
+            </div>
+          </div>
+          <div class="jc-gcard-body">
+            <div class="jc-gcard-meta-row">
+              <span>Top 10 Cumulative</span>
+              <strong class="mono" id="prodSpotParetoTop10">—</strong>
+            </div>
+            <p class="jc-gcard-desc" id="prodSpotParetoDesc">Measures revenue dependency on top-selling catalog leaders.</p>
+            <div class="jc-gcard-foot align-end">
+              <a href="#prodParetoCard" class="jc-gcard-cta">
+                <span>View Pareto</span> <i class="bi bi-arrow-right"></i>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <article class="jc-gcard tone-alert">
+          <div class="jc-gcard-hero">
+            <svg class="jc-gcard-wave" viewBox="0 0 320 180" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M-20,90 C80,70 180,122 340,60" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+              <path d="M-20,130 C110,102 210,148 340,94" fill="none" stroke="#FFFFFF" stroke-width="1.2"/>
+              <path d="M-20,86 C130,18 220,70 340,38" fill="none" stroke="#FFFFFF" stroke-width="1"/>
+            </svg>
+            <div class="jc-gcard-top-row">
+              <span class="jc-gcard-badge">Promo Efficiency Watch</span>
+            </div>
+            <div class="jc-gcard-val mono" id="prodSpotBurnVal">—</div>
+            <div class="jc-gcard-sub" id="prodSpotBurnSub">Q4 · High Discount, Low NMV</div>
+            <div class="jc-gcard-slash" aria-hidden="true">
+              <svg viewBox="0 0 400 34" preserveAspectRatio="none">
+                <polygon class="jc-gcard-slash-ribbon" points="0,17 400,2 400,14 0,32"></polygon>
+                <polygon class="jc-gcard-slash-surface" points="0,32 400,14 400,34 0,34"></polygon>
+              </svg>
+            </div>
+          </div>
+          <div class="jc-gcard-body">
+            <div class="jc-gcard-meta-row">
+              <span>Organic Heroes (Q1)</span>
+              <strong class="mono" id="prodSpotQ1Count">—</strong>
+            </div>
+            <p class="jc-gcard-desc" id="prodSpotBurnDesc">Items burning promo budget with sub-median NMV — audit discount depth.</p>
+            <div class="jc-gcard-foot align-end">
+              <button type="button" class="jc-gcard-cta" onclick="filterScatterByQuadrant('q4'); document.getElementById('scatterMatrixCard')?.scrollIntoView({behavior:'smooth', block:'start'});">
+                <span>Filter Q4 Matrix</span> <i class="bi bi-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Block 1: Contribution Share (Donut) + Companion SKU Concentration Pareto (80/20) -->
+      <div class="prod-contrib-split-grid" id="prodContribBlock">
+        <div class="prod-block bp2-card">
+          <div class="bp2-card-header">
+            <div class="bp2-card-title-group">
+              <h2 class="bp2-card-title">
+                <span id="prodContribTitle">Leading SKU Contribution</span>
+                <span class="prod-level-badge" data-prod-level-badge>SKU</span>
+              </h2>
+              <p class="bp2-card-subtitle" id="prodContribSubtitle">Top 20 SKU berdasarkan NMV, sisanya digabung sebagai Others</p>
+            </div>
+          </div>
+          <div class="bp2-donut-wrap prod-donut-wrap">
+            <div class="bp2-chart-body sm">
+              <canvas id="productDonutCanvas"></canvas>
+              <div class="bp2-donut-center">
+                <div>
+                  <small id="productDonutCenterLabel">Total Top SKUs (NMV)</small>
+                  <strong class="mono" id="productDonutTotal">—</strong>
+                </div>
+              </div>
+            </div>
+            <div class="bp2-legend" id="productDonutLegend"></div>
+          </div>
+        </div>
+
+        <div class="prod-block bp2-card" id="prodParetoCard">
+          <div class="bp2-card-header">
+            <div class="bp2-card-title-group">
+              <h2 class="bp2-card-title">
+                <span id="prodParetoTitle">SKU Concentration Pareto (80/20)</span>
+                <span class="prod-level-badge" data-prod-level-badge>SKU</span>
+              </h2>
+              <p class="bp2-card-subtitle" id="prodParetoSubtitle">Top 10 SKU berdasarkan NMV dengan kurva kontribusi kumulatif (%)</p>
+            </div>
+            <div class="bp2-card-actions">
+              <span class="pill sm pill-flat mono" id="prodParetoInsightPill">—</span>
+            </div>
+          </div>
+          <div class="prod-pareto-chart-wrap">
+            <canvas id="productParetoCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Block 2: Product Efficiency Matrix -->
+      <div class="prod-block bp2-card" id="scatterMatrixCard" style="position: relative;">
+        <div class="bp2-card-header">
+          <div class="bp2-card-title-group">
+            <h2 class="bp2-card-title" id="scatterCardTitle">
+              Product Efficiency Matrix (NMV vs Total Discount)
+            </h2>
+            <p class="bp2-card-subtitle" id="scatterThresholdSubtitle">
+              4-Quadrant product portfolio matrix benchmarking Net Sales (NMV) vs Total Promo Diskon (Platform + Seller)
+            </p>
+          </div>
+          <div class="bp2-card-actions">
+            <span class="pill sm pill-flat" id="scatterThresholdBadge">Calculating benchmarks…</span>
+          </div>
+        </div>
+
+        <!-- Analysis Mode Switcher Bar -->
+        <div class="scatter-mode-bar">
+          <div class="scatter-mode-bar-left">
+            <span class="scatter-mode-bar-label" data-i18n="bp2.ana.eval_mode">Evaluation Mode:</span>
+            <div class="bp2-segment scatter-mode-segment" id="scatterModeToggle" role="tablist">
+              <button type="button" class="bp2-segment-btn active" data-mode="nominal" onclick="setScatterMode('nominal')">
+                <span>NMV vs Discount (Rp)</span>
+                <span class="scatter-info-trigger"
+                  onclick="event.stopPropagation(); toggleScatterModeInfo('nominal', this);"
+                  onmouseenter="hoverScatterModeInfo('nominal', this);" onmouseleave="leaveScatterModeInfo();"
+                  title="Pelajari Mode Nominal Rp">
+                  <i class="bi bi-question-circle"></i>
+                </span>
+              </button>
+              <button type="button" class="bp2-segment-btn" data-mode="percentage" onclick="setScatterMode('percentage')">
+                <span>NMV vs Discount %</span>
+                <span class="scatter-info-trigger"
+                  onclick="event.stopPropagation(); toggleScatterModeInfo('percentage', this);"
+                  onmouseenter="hoverScatterModeInfo('percentage', this);" onmouseleave="leaveScatterModeInfo();"
+                  title="Pelajari Mode Discount %">
+                  <i class="bi bi-question-circle"></i>
+                </span>
+              </button>
+              <button type="button" class="bp2-segment-btn" data-mode="multiplier" onclick="setScatterMode('multiplier')">
+                <span>Promo Multiplier (x)</span>
+                <span class="scatter-info-trigger"
+                  onclick="event.stopPropagation(); toggleScatterModeInfo('multiplier', this);"
+                  onmouseenter="hoverScatterModeInfo('multiplier', this);" onmouseleave="leaveScatterModeInfo();"
+                  title="Pelajari Mode Promo Multiplier">
+                  <i class="bi bi-question-circle"></i>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating Info Popover for Analysis Modes -->
+        <div class="scatter-mode-popover" id="scatterModePopover" style="display:none;" tabindex="-1">
+          <div class="scatter-popover-header">
+            <div class="scatter-popover-title-row">
+              <div class="scatter-popover-icon" id="popoverIcon"><i class="bi bi-info-circle"></i></div>
+              <div>
+                <div class="scatter-popover-badge" id="popoverBadge">Analysis Mode</div>
+                <h4 class="scatter-popover-title" id="popoverTitle">Mode Title</h4>
+              </div>
+            </div>
+            <button type="button" class="scatter-popover-close" onclick="closeScatterModeInfo()"
+              aria-label="Tutup info">&times;</button>
+          </div>
+          <div id="popoverContent"></div>
+        </div>
+
+        <!-- 4 Quadrant Summary Strip (Hairline-Divided) -->
+        <div class="scatter-summary-cards">
+          <div class="scatter-quad-card q1" id="cardQ1" role="button" tabindex="0" aria-pressed="false"
+            onclick="filterScatterByQuadrant('Q1')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterScatterByQuadrant('Q1');}"
+            title="Filter Stars quadrant">
+            <div class="quad-header">
+              <span class="quad-title">Q1: Stars</span>
+              <span class="quad-count-badge" id="q1Count">0 SKUs</span>
+            </div>
+            <div class="quad-val-row">
+              <span class="quad-val" id="q1Nmv">Rp 0</span>
+              <span class="quad-share" id="q1Share">0%</span>
+            </div>
+            <div class="quad-desc" id="q1Desc" data-i18n="bp2.ana.q1_desc">High NMV · Low Discount (Organic &amp; Efficient)</div>
+          </div>
+
+          <div class="scatter-quad-card q2" id="cardQ2" role="button" tabindex="0" aria-pressed="false"
+            onclick="filterScatterByQuadrant('Q2')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterScatterByQuadrant('Q2');}"
+            title="Filter Promo Drivers quadrant">
+            <div class="quad-header">
+              <span class="quad-title">Q2: Promo Drivers</span>
+              <span class="quad-count-badge" id="q2Count">0 SKUs</span>
+            </div>
+            <div class="quad-val-row">
+              <span class="quad-val" id="q2Nmv">Rp 0</span>
+              <span class="quad-share" id="q2Share">0%</span>
+            </div>
+            <div class="quad-desc" id="q2Desc" data-i18n="bp2.ana.q2_desc">High NMV · High Discount (Volume Driver, Monitor Margin)</div>
+          </div>
+
+          <div class="scatter-quad-card q3" id="cardQ3" role="button" tabindex="0" aria-pressed="false"
+            onclick="filterScatterByQuadrant('Q3')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterScatterByQuadrant('Q3');}"
+            title="Filter Sleepers quadrant">
+            <div class="quad-header">
+              <span class="quad-title">Q3: Sleepers</span>
+              <span class="quad-count-badge" id="q3Count">0 SKUs</span>
+            </div>
+            <div class="quad-val-row">
+              <span class="quad-val" id="q3Nmv">Rp 0</span>
+              <span class="quad-share" id="q3Share">0%</span>
+            </div>
+            <div class="quad-desc" id="q3Desc" data-i18n="bp2.ana.q3_desc">Low NMV · Low Discount (Promo Upside Potential)</div>
+          </div>
+
+          <div class="scatter-quad-card q4" id="cardQ4" role="button" tabindex="0" aria-pressed="false"
+            onclick="filterScatterByQuadrant('Q4')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();filterScatterByQuadrant('Q4');}"
+            title="Filter Inefficient quadrant">
+            <div class="quad-header">
+              <span class="quad-title">Q4: Inefficient</span>
+              <span class="quad-count-badge" id="q4Count">0 SKUs</span>
+            </div>
+            <div class="quad-val-row">
+              <span class="quad-val" id="q4Nmv">Rp 0</span>
+              <span class="quad-share" id="q4Share">0%</span>
+            </div>
+            <div class="quad-desc" id="q4Desc" data-i18n="bp2.ana.q4_desc">Low NMV · High Discount (Needs Promo Evaluation)</div>
+          </div>
+        </div>
+
+        <!-- Toolbar: Search SKU + Platform Filter Toggle + Reset Focus -->
+        <div class="table-toolbar">
+          <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+            <div class="table-search" style="min-width: 260px;">
+              <i class="bi bi-search"></i>
+              <input type="text" id="scatterSearchInput" data-i18n-placeholder="common.search_sku" placeholder="Filter by SKU or product name…"
+                oninput="onScatterSearchInput()">
+            </div>
+            <div style="display:inline-flex; align-items:center; gap:6px;">
+              <span style="font-size: .75rem; font-weight: 500; color: var(--muted-foreground);" data-i18n="common.platform">Platform:</span>
+              <div class="bp2-segment" id="scatterPlatformToggle" aria-label="Platform filter">
+                <!-- Dynamically populated via JS -->
+              </div>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button type="button" class="bp2-btn sm" id="scatterResetBtn" onclick="resetScatterFilters()"
+              style="display:none;">
+              <i class="bi bi-arrow-counterclockwise"></i> <span data-i18n="common.reset_view">Reset View</span>
+            </button>
+            <div class="table-info-count" id="scatterPointCount">Showing 0 SKUs</div>
+          </div>
+        </div>
+
+        <!-- Main Body: Chart + Detail Panel -->
+        <div class="scatter-body-layout">
+          <div class="scatter-chart-wrap">
+            <!-- Floating Zoom & Pan Controls -->
+            <div class="scatter-zoom-toolbar" data-html2canvas-ignore="true">
+              <div class="scatter-zoom-hint" data-i18n="bp2.ana.pan_zoom">
+                Drag to pan · Scroll to zoom
+              </div>
+              <div class="scatter-zoom-btn-group">
+                <button type="button" class="scatter-zoom-btn" onclick="zoomScatter(1.25)" title="Zoom In (+)">
+                  <i class="bi bi-zoom-in"></i>
+                </button>
+                <button type="button" class="scatter-zoom-btn" onclick="zoomScatter(0.8)" title="Zoom Out (-)">
+                  <i class="bi bi-zoom-out"></i>
+                </button>
+                <button type="button" class="scatter-zoom-btn" id="scatterZoomResetBtn" onclick="resetScatterZoom()"
+                  title="Reset Zoom & Pan">
+                  <i class="bi bi-arrows-angle-contract"></i>
+                </button>
+              </div>
+            </div>
+            <canvas id="productScatterChart"></canvas>
+          </div>
+
+          <!-- Detail Info Panel for Clicked SKU -->
+          <div class="scatter-detail-panel" id="scatterDetailPanel">
+            <div class="scatter-detail-empty" id="scatterDetailEmpty">
+              <p data-i18n="bp2.ana.scatter_empty">Click a quadrant above to view top SKUs, or click any point on the chart for detailed performance.</p>
+            </div>
+            <div class="scatter-detail-card-content" id="scatterDetailContent" style="display:none;">
+              <!-- Dynamically filled via JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Block 3: Product Price Analytics -->
+      <div class="prod-block bp2-card" id="priceBlock">
+        <div class="bp2-card-header">
+          <div class="bp2-card-title-group">
+            <h2 class="bp2-card-title">
+              <span data-i18n="bp2.ana.price_title">Product Price Analytics (Selected Timeframe)</span>
+              <span class="prod-level-badge" data-prod-level-badge>SKU</span>
+            </h2>
+            <p class="bp2-card-subtitle" id="priceBlockSubtitle" data-i18n="bp2.ana.price_desc">RSP, Selling Price, Platform &amp; Seller Discount bounds from Product Mart</p>
+          </div>
+          <div class="bp2-card-actions">
+            <button type="button" class="bp2-btn"
+              onclick="exportTableToCSV('productPriceTable', 'Product_Price_Analytics.csv')">
+              <i class="bi bi-download"></i> CSV
+            </button>
+          </div>
+        </div>
+        <div class="table-toolbar">
+          <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+            <div class="table-search">
+              <i class="bi bi-search"></i>
+              <input type="text" id="priceSearchInput" data-i18n-placeholder="common.search_sku" placeholder="Filter by SKU or product name…"
+                oninput="filterPriceTable()">
+            </div>
+            <div style="display:inline-flex; align-items:center; gap:6px;">
+              <span style="font-size: .75rem; font-weight: 500; color: var(--muted-foreground);" data-i18n="common.platform">Platform:</span>
+              <div class="bp2-segment" id="pricePlatformToggle" aria-label="Platform filter">
+                <!-- Dynamically populated via JS -->
+              </div>
+            </div>
+          </div>
+          <div class="table-info-count" id="priceTableCount">Showing 0 SKUs</div>
+        </div>
+        <div class="table-wrapper">
+          <table class="bp2-tbl" id="productPriceTable">
+            <thead>
+              <tr>
+                <th class="cell-truncate-sku" id="thPriceCode">SKU</th>
+                <th class="cell-truncate-prod" id="thPriceName">Product Name</th>
+                <th class="cell-truncate-brand">Brand</th>
+                <th style="min-width: 140px;">Discount Share (Plat / Seller)</th>
+                <th class="num" style="min-width: 130px;">Total Plat Disc</th>
+                <th class="num" style="min-width: 130px;">Total Seller Disc</th>
+                <th class="num">Max RSP</th>
+                <th class="num">Min RSP</th>
+                <th class="num">Max Selling Price</th>
+                <th class="num">Min Selling Price</th>
+                <th class="num">Max Platform Disc</th>
+                <th class="num">Min Platform Disc</th>
+                <th class="num">Max Seller Disc</th>
+                <th class="num">Min Seller Disc</th>
+              </tr>
+            </thead>
+            <tbody id="productPriceBody">
+              <!-- Populated via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Block 4: Product Performance Monthly Breakdown -->
+      <div class="prod-block bp2-card" id="perfBlock">
+        <div class="bp2-card-header">
+          <div class="bp2-card-title-group">
+            <h2 class="bp2-card-title">
+              <span data-i18n="bp2.ana.perf_title">Product Performance Monthly Breakdown</span>
+              <span class="prod-level-badge" data-prod-level-badge>SKU</span>
+            </h2>
+            <p class="bp2-card-subtitle" id="perfBlockSubtitle" data-i18n="bp2.ana.perf_desc">Pivoted period metrics per SKU and product with clear period indicators</p>
+          </div>
+          <div class="bp2-card-actions">
+            <!-- View Toggle: Monthly Breakdown vs Total Period -->
+            <div class="bp2-segment" id="prodBreakdownModeSegment" aria-label="Breakdown view toggle">
+              <button type="button" class="active" id="btnModeMonthly" onclick="setProductBreakdownMode('monthly')" data-i18n="bp2.ana.monthly_mode">Monthly Breakdown</button>
+              <button type="button" id="btnModeTotal" onclick="setProductBreakdownMode('total')" data-i18n="bp2.ana.total_mode">Total Period</button>
+            </div>
+            <button type="button" class="bp2-btn" onclick="exportProductPerformanceExcel()" title="Export Excel (.xlsx)">
+              <i class="bi bi-download"></i> Excel
+            </button>
+          </div>
+        </div>
+        <div class="table-toolbar">
+          <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+            <div class="table-search">
+              <i class="bi bi-search"></i>
+              <input type="text" id="prodSearchInput" data-i18n-placeholder="common.search_sku" placeholder="Filter by SKU or product name…"
+                oninput="filterProdTable()">
+            </div>
+            <div style="display:inline-flex; align-items:center; gap:6px;">
+              <span style="font-size: .75rem; font-weight: 500; color: var(--muted-foreground);" data-i18n="common.platform">Platform:</span>
+              <div class="bp2-segment" id="prodPlatformToggle" aria-label="Platform filter">
+                <!-- Dynamically populated via JS -->
+              </div>
+            </div>
+            <!-- Month Multi-Select Dropdown -->
+            <div class="bp2-dropdown-wrap" id="monthDropdownWrap" style="display:none;">
+              <button type="button" class="bp2-filter-pill bp2-dropdown-trigger" id="monthDropdownTrigger"
+                aria-haspopup="true" aria-expanded="false" title="Filter months">
+                <i class="bi bi-calendar-range"></i>
+                <span class="bp2-dropdown-label" id="monthDropdownLabel" data-i18n="common.all_months">All months</span>
+                <span class="bp2-dropdown-badge" id="monthDropdownBadge" style="display:none">0</span>
+                <i class="bi bi-chevron-down bp2-dropdown-caret"></i>
+              </button>
+              <div class="bp2-dropdown-menu" id="monthDropdownMenu">
+                <div class="bp2-dropdown-actions">
+                  <button type="button" class="bp2-dropdown-action-btn" id="monthSelectAll" data-i18n="common.select_all">Select all</button>
+                  <button type="button" class="bp2-dropdown-action-btn" id="monthClearAll" data-i18n="common.clear">Clear</button>
+                </div>
+                <div class="bp2-dropdown-options" id="monthOptionsList">
+                  <!-- Dynamically populated via JS -->
+                </div>
+                <div class="bp2-dropdown-footer">
+                  <button type="button" class="bp2-dropdown-apply-btn" id="monthApplyBtn" data-i18n="common.apply">Apply</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="table-info-count" id="prodTableCount">Showing 0 rows</div>
+        </div>
+        <div class="table-wrapper">
+          <table class="bp2-tbl" id="productPerformanceTable">
+            <thead id="productPerformanceHead">
+              <!-- Dynamically populated with Period 1 and Period 2 badges and headers via JS -->
+            </thead>
+            <tbody id="productPerformanceBody">
+              <!-- Populated via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
-    <div class="table-wrapper">
-      <table class="bp2-tbl" id="dailyRawMetricsTable">
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th class="cell-truncate-brand">Brand</th>
-            <th class="cell-truncate-brand">Brand Group</th>
-            <th>Platform</th>
-            <th class="num">NMV</th>
-            <th class="num">Net Order</th>
-            <th class="num">Net Qty</th>
-            <th class="num">ABS</th>
-            <th class="num">AOV</th>
-            <th class="num">ASP</th>
-            <th class="num">GMV</th>
-            <th class="num">Gross Order</th>
-            <th class="num">Gross Qty</th>
-            <th class="num">Pageviews</th>
-            <th class="num">Visitors</th>
-            <th class="num">CVR</th>
-            <th class="num">CR</th>
-            <th class="num">Voucher Platform</th>
-            <th class="num">Voucher Seller</th>
-            <th class="num">Discount Platform</th>
-            <th class="num">Discount Seller</th>
-          </tr>
-        </thead>
-        <tbody id="dailyRawMetricsBody">
+  </section>
+
+  <!-- =====================================================================
+       SECTION 4 — CANCELLATION & ORDER LEAKAGE FORENSICS
+       ===================================================================== -->
+  <section class="bp2-sec-block bp2-ana-hidden is-first" data-ana-tab="cancellation" aria-label="Cancellation and Order Leakage Forensics">
+    <div class="bp2-sec-head">
+      <div>
+        <h2 data-i18n="bp2.ana.sec.cancel">Cancellation &amp; Order Leakage Forensics</h2>
+        <p data-i18n="bp2.ana.sec.cancel_desc">Root-cause diagnostics, daily leakage trajectory, platform vulnerability, and recovery simulator</p>
+      </div>
+    </div>
+
+    <div class="bp2-card" id="cancellationForensicsCard">
+      <div class="bp2-card-header">
+        <div class="bp2-card-title-group">
+          <h2 class="bp2-card-title" data-i18n="bp2.ana.cancel_head">Leakage Scorecard &amp; Diagnostics</h2>
+          <p class="bp2-card-subtitle" data-i18n="bp2.ana.cancel_head_desc">Root-cause diagnostic, daily leakage trajectory, platform vulnerability &amp; mitigation matrix</p>
+        </div>
+        <div class="bp2-card-actions">
+          <button type="button" class="bp2-btn" onclick="exportCancelDiagnosticCSV()">
+            <i class="bi bi-download"></i> CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- 1. Cancellation Scorecard KPIs (Unified 5-Column Hairline Strip, Zero Decorative Icons) -->
+      <div class="cancel-kpi-grid">
+        <div class="cancel-kpi-card">
+          <div class="cancel-kpi-card-head">
+            <span class="cancel-kpi-card-title" data-i18n="bp2.cancel.lost_gmv">Total Lost GMV</span>
+          </div>
+          <div class="cancel-kpi-card-val mono text-rose" id="aCancelLostGmv">—</div>
+          <div class="cancel-kpi-card-sub">
+            <span class="bp2-bento-comp-lbl">vs Comp:</span>
+            <span class="chip" id="aCancelLostGmvDelta">—</span>
+          </div>
+        </div>
+
+        <div class="cancel-kpi-card">
+          <div class="cancel-kpi-card-head">
+            <span class="cancel-kpi-card-title" data-i18n="bp2.cancel.orders">Cancelled Orders</span>
+          </div>
+          <div class="cancel-kpi-card-val mono" id="aCancelLostOrders">—</div>
+          <div class="cancel-kpi-card-sub">
+            <span data-i18n="bp2.cancel.units">Cancelled Units</span>:
+            <strong class="mono" id="aCancelLostQty">—</strong>
+          </div>
+        </div>
+
+        <div class="cancel-kpi-card">
+          <div class="cancel-kpi-card-head">
+            <span class="cancel-kpi-card-title" data-i18n="bp2.cancel.seller">Avoidable Loss (Seller)</span>
+          </div>
+          <div class="cancel-kpi-card-val mono text-rose" id="aCancelSellerLoss">—</div>
+          <div class="cancel-kpi-card-sub">
+            <span id="aCancelSellerShare">0.0% of Loss</span>
+            <span class="badge-fc-seller" data-i18n="bp2.cancel.actionable">Actionable</span>
+          </div>
+        </div>
+
+        <div class="cancel-kpi-card">
+          <div class="cancel-kpi-card-head">
+            <span class="cancel-kpi-card-title" data-i18n="bp2.cancel.logistics">Logistics Failure</span>
+          </div>
+          <div class="cancel-kpi-card-val mono" id="aCancelLogisticsLoss">—</div>
+          <div class="cancel-kpi-card-sub">
+            <span id="aCancelLogisticsShare">0.0% of Loss</span>
+            <span class="mono text-muted" id="aCancelLogisticsOrders">(0 ord)</span>
+          </div>
+        </div>
+
+        <div class="cancel-kpi-card">
+          <div class="cancel-kpi-card-head">
+            <span class="cancel-kpi-card-title" data-i18n="bp2.cancel.rate">Cancellation Rate</span>
+          </div>
+          <div class="cancel-kpi-card-val mono" id="aCancelRateOrders">—</div>
+          <div class="cancel-kpi-card-sub">
+            <span data-i18n="bp2.cancel.gmv_ratio">GMV Loss Ratio</span>:
+            <strong class="mono text-muted" id="aCancelRateGmv">—</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Charts Split (Daily Trend & Top Reasons Pareto) -->
+      <div class="cancel-charts-row">
+        <div class="cancel-chart-panel">
+          <div class="cancel-chart-panel-head">
+            <div class="bp2-card-title-group">
+              <h3 class="cancel-chart-panel-title" data-i18n="bp2.ana.cancel_traj">Daily Cancellation Trajectory</h3>
+              <p class="cancel-chart-panel-sub" data-i18n="bp2.ana.cancel_traj_desc">Day-by-day Lost GMV progression by responsibility</p>
+            </div>
+            <div class="bp2-card-actions">
+              <div class="bp2-segment" id="cancelTrendMetricToggle" aria-label="Cancel trend metric">
+                <button type="button" class="active" data-metric="gmv" onclick="switchCancelTrendMetric('gmv')" data-i18n="bp2.ana.lost_gmv_tab">Lost GMV</button>
+                <button type="button" data-metric="orders" onclick="switchCancelTrendMetric('orders')" data-i18n="bp2.ana.orders_tab">Orders</button>
+              </div>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="cancelTrendChartCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="cancel-chart-panel">
+          <div class="cancel-chart-panel-head">
+            <div class="bp2-card-title-group">
+              <h3 class="cancel-chart-panel-title" data-i18n="bp2.ana.cancel_pareto">Top Cancellation Reasons (Pareto)</h3>
+              <p class="cancel-chart-panel-sub" data-i18n="bp2.ana.cancel_pareto_desc">Ranked by nominal lost value across period</p>
+            </div>
+            <div class="bp2-card-actions">
+              <span class="pill sm pill-flat">Top 10</span>
+            </div>
+          </div>
+          <div class="chart-box">
+            <canvas id="cancelParetoChartCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Platform Vulnerability Matrix -->
+      <div class="cancel-vuln-section">
+        <h3 style="font-size: .875rem; font-weight: 600; color: var(--foreground); margin: 0 0 10px;" data-i18n="bp2.ana.cancel_vuln">Platform Vulnerability Matrix</h3>
+        <div class="cancel-vuln-grid" id="cancelPlatformVulnGrid">
           <!-- Populated via JS -->
-        </tbody>
-      </table>
-    </div>
-    <!-- Client-side pagination for raw metrics table -->
-    <div class="table-pagination">
-      <span id="rawPaginationInfo">Page 1 of 1</span>
-      <div class="table-pagination-btns">
-        <button type="button" class="page-btn" id="btnRawPrev" onclick="changeRawPage(-1)" disabled>Previous</button>
-        <button type="button" class="page-btn" id="btnRawNext" onclick="changeRawPage(1)" disabled>Next</button>
+        </div>
+      </div>
+
+      <!-- 4. Interactive Cancellation Diagnostic & Mitigation Table -->
+      <div style="margin-top: 16px;">
+        <div class="table-toolbar">
+          <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <div class="table-search">
+              <i class="bi bi-search"></i>
+              <input type="text" id="cancelDiagSearchInput" data-i18n-placeholder="common.search_reason" placeholder="Filter by reason or platform…"
+                oninput="filterCancelDiagTable()">
+            </div>
+            <div style="display: inline-flex; align-items: center; gap: 6px;">
+              <span style="font-size: .75rem; font-weight: 500; color: var(--muted-foreground);" data-i18n="common.category">Category:</span>
+              <div class="bp2-segment" id="cancelFaultFilter" aria-label="Fault category filter">
+                <button type="button" class="active" data-cat="all" onclick="filterCancelByFault('all')" data-i18n="common.all">All</button>
+                <button type="button" data-cat="seller" onclick="filterCancelByFault('seller')">Seller</button>
+                <button type="button" data-cat="buyer" onclick="filterCancelByFault('buyer')">Buyer</button>
+                <button type="button" data-cat="logistics" onclick="filterCancelByFault('logistics')">Logistics</button>
+                <button type="button" data-cat="system" onclick="filterCancelByFault('system')">System</button>
+              </div>
+            </div>
+          </div>
+          <div class="table-info-count" id="cancelDiagCount">Showing 0 reasons</div>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="bp2-tbl" id="cancelDiagnosticTable">
+            <thead>
+              <tr>
+                <th style="width: 40px; text-align: center;">#</th>
+                <th style="width: 130px;">Fault Category</th>
+                <th style="min-width: 220px;">Standardized Reason</th>
+                <th style="width: 100px;">Platform</th>
+                <th style="text-align: right; width: 95px;">Lost Orders</th>
+                <th style="text-align: right; width: 95px;">Lost Units</th>
+                <th style="text-align: right; width: 140px;">Lost GMV (IDR)</th>
+                <th style="text-align: right; width: 110px;">Avg Order Value</th>
+                <th style="width: 130px; text-align: right;">% of Loss</th>
+                <th style="min-width: 280px;">Mitigation Action Recommendation</th>
+              </tr>
+            </thead>
+            <tbody id="cancelDiagnosticTableBody">
+              <!-- Populated via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 5. Avoidable Revenue Recovery Simulator (Editorial Split Graphic Card) -->
+      <div class="jc-gcard is-split" style="margin-top: 16px;">
+        <div class="jc-gcard-hero">
+          <svg class="jc-gcard-wave" viewBox="0 0 320 180" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M-20,120 C60,40 160,150 340,30" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+            <path d="M-20,155 C90,75 190,175 340,68" fill="none" stroke="#FFFFFF" stroke-width="1.2"/>
+            <path d="M-20,60 C110,-10 210,95 340,12" fill="none" stroke="#FFFFFF" stroke-width="1"/>
+          </svg>
+          <span class="jc-gcard-badge" style="margin-bottom: 12px;">Recovery Simulator</span>
+          <div class="jc-gcard-val mono" id="aCancelSimVal">—</div>
+          <div class="jc-gcard-sub" data-i18n="bp2.ana.sim_potential">Potential Recovered Revenue</div>
+          <div class="jc-gcard-slash-v" aria-hidden="true">
+            <svg viewBox="0 0 36 220" preserveAspectRatio="none">
+              <polygon class="jc-gcard-slash-ribbon" points="18,0 32,0 14,220 0,220"></polygon>
+              <polygon class="jc-gcard-slash-surface" points="32,0 36,0 36,220 14,220"></polygon>
+            </svg>
+          </div>
+        </div>
+        <div class="jc-gcard-body">
+          <div>
+            <div class="cancel-recovery-title" data-i18n="bp2.ana.sim_title" style="margin-bottom: 4px;">Avoidable Revenue Recovery Simulator</div>
+            <div class="cancel-recovery-desc" data-i18n="bp2.ana.sim_desc">
+              Simulate potential net revenue saved by cutting internal seller faults (Late Shipment &amp; Out of Stock) via warehouse SLA &amp; inventory sync improvements.
+            </div>
+          </div>
+          <div class="cancel-sim-slider-container" style="margin-top: 6px; width: 100%; max-width: 100%;">
+            <div class="cancel-sim-slider-header">
+              <span class="cancel-sim-slider-title" data-i18n="bp2.ana.sim_target">Reduction Target</span>
+              <span class="cancel-sim-slider-badge mono" id="aCancelSimPctBadge">50% Cut</span>
+            </div>
+            <div class="cancel-sim-slider-wrap">
+              <input type="range" id="aCancelSimSlider" min="0" max="100" value="50" step="1"
+                class="cancel-sim-range-input" oninput="updateRecoverySim(this.value)">
+            </div>
+            <div class="cancel-sim-slider-scale">
+              <span>0%</span>
+              <span>25%</span>
+              <span>50%</span>
+              <span>75%</span>
+              <span>100%</span>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
-  </div>
+  </section>
+
+  <!-- =====================================================================
+       SECTION 5 — DAILY RAW DATA EXPORT (AGGREGATED DAILY LEVEL)
+       ===================================================================== -->
+  <section class="bp2-sec-block bp2-ana-hidden is-first" data-ana-tab="raw_daily" aria-label="Daily Raw Data Export">
+    <div class="bp2-sec-head">
+      <div>
+        <h2 data-i18n="bp2.ana.sec.raw">Daily Raw Data Export</h2>
+        <p data-i18n="bp2.ana.sec.raw_desc">Daily aggregated order-mart data (per day × brand × platform — not order-level transactions)</p>
+      </div>
+    </div>
+
+    <div class="bp2-card">
+      <div class="bp2-card-header">
+        <div class="bp2-card-title-group">
+          <h2 class="bp2-card-title" data-i18n="bp2.ana.raw_head">Daily Aggregated Metrics (Daily Level)</h2>
+          <p class="bp2-card-subtitle" data-i18n="bp2.ana.raw_head_desc">Daily-level order-mart summary with CVR, CR, ABS, AOV, and ASP ratios — not individual order IDs</p>
+        </div>
+        <div class="bp2-card-actions">
+          <button type="button" class="bp2-btn" id="btnCopyRawDaily" onclick="copyRawDailyTable()" title="Copy filtered daily rows (Tab-separated for Excel / Sheets)">
+            <i class="bi bi-clipboard"></i> <span>Copy</span>
+          </button>
+          <button type="button" class="bp2-btn"
+            onclick="exportTableToCSV('dailyRawMetricsTable', 'Daily_All_Metrics_Raw_Data.csv')">
+            <i class="bi bi-download"></i> CSV
+          </button>
+          <button type="button" class="bp2-btn" onclick="exportRawMetricsExcel()">
+            <i class="bi bi-download"></i> Excel
+          </button>
+        </div>
+      </div>
+      <div class="table-toolbar">
+        <div class="table-search">
+          <i class="bi bi-search"></i>
+          <input type="text" id="rawSearchInput" data-i18n-placeholder="common.search_raw" placeholder="Search daily facts by brand, platform, or date…"
+            oninput="filterRawDailyTable()">
+        </div>
+        <div class="table-info-count" id="rawTableCount">Showing 0 records</div>
+      </div>
+      <div class="table-wrapper">
+        <table class="bp2-tbl" id="dailyRawMetricsTable">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th class="cell-truncate-brand">Brand</th>
+              <th class="cell-truncate-brand">Brand Group</th>
+              <th>Platform</th>
+              <th class="num">NMV</th>
+              <th class="num">Net Order</th>
+              <th class="num">Net Qty</th>
+              <th class="num">ABS</th>
+              <th class="num">AOV</th>
+              <th class="num">ASP</th>
+              <th class="num">GMV</th>
+              <th class="num">Gross Order</th>
+              <th class="num">Gross Qty</th>
+              <th class="num">Pageviews</th>
+              <th class="num">Visitors</th>
+              <th class="num">CVR</th>
+              <th class="num">CR</th>
+              <th class="num">Voucher Platform</th>
+              <th class="num">Voucher Seller</th>
+              <th class="num">Discount Platform</th>
+              <th class="num">Discount Seller</th>
+            </tr>
+          </thead>
+          <tbody id="dailyRawMetricsBody">
+            <!-- Populated via JS -->
+          </tbody>
+        </table>
+      </div>
+      <!-- Client-side pagination for raw metrics table -->
+      <div class="table-pagination">
+        <span id="rawPaginationInfo">Page 1 of 1</span>
+        <div class="table-pagination-btns">
+          <button type="button" class="page-btn" id="btnRawPrev" onclick="changeRawPage(-1)" disabled data-i18n="common.previous">Previous</button>
+          <button type="button" class="page-btn" id="btnRawNext" onclick="changeRawPage(1)" disabled data-i18n="common.next">Next</button>
+        </div>
+      </div>
+    </div>
+  </section>
 
 </div>
 {% endblock %}
@@ -5666,6 +5874,7 @@
   let trendChartInstance = null;
   let platformDonutInstance = null;
   let productDonutInstance = null;
+  let productParetoInstance = null;
   // Product analytics level: 'sku' (default) | 'group' (Product Group from Product Mapping)
   let productLevel = (() => {
     try { return localStorage.getItem('bp2_product_level') === 'group' ? 'group' : 'sku'; } catch (e) { return 'sku'; }
@@ -5945,18 +6154,24 @@
       .replace(/'/g, '&#39;');
   }
 
-  const PALETTE = ['#6366F1', '#F59E0B', '#14B8A6', '#F43F5E', '#0EA5E9', '#8B5CF6', '#84CC16', '#EC4899', '#94A3B8'];
-  const PLATFORM_COLORS = {
-    shopee: '#EE4D2D', tokopedia: '#03AC0E', tiktok: '#14B8A6', 'tiktok shop': '#14B8A6',
-    lazada: '#4F46E5', blibli: '#0095DA', bukalapak: '#E31E52',
-  };
+  /* Monochrome Signal Orange Tonal Ramp + Zinc Base (zero rainbow hues) */
+  const PALETTE_LIGHT = ['#FF6B00', '#C2410C', '#FB923C', '#9A3412', '#FDBA74', '#EA580C', '#FED7AA', '#7C2D12'];
+  const PALETTE_DARK  = ['#FF7A1A', '#C2410C', '#FDBA74', '#EA580C', '#FED7AA', '#9A3412', '#FB923C', '#FFEDD5'];
+  const PALETTE = PALETTE_LIGHT;
+
+  function getActivePalette() {
+    return isDarkMode() ? PALETTE_DARK : PALETTE_LIGHT;
+  }
 
   function colorFor(label, i) {
+    const dark = isDarkMode();
     const k = String(label || '').toLowerCase();
-    for (const [pk, col] of Object.entries(PLATFORM_COLORS)) {
-      if (k.includes(pk)) return col;
-    }
-    return PALETTE[i % PALETTE.length];
+    if (k.includes('shopee')) return dark ? '#FF7A1A' : '#FF6B00';
+    if (k.includes('tiktok')) return dark ? '#EA580C' : '#C2410C';
+    if (k.includes('tokopedia') || k.includes('toped')) return dark ? '#FDBA74' : '#FB923C';
+    if (k.includes('lazada')) return dark ? '#FED7AA' : '#FDBA74';
+    const pal = getActivePalette();
+    return pal[i % pal.length];
   }
 
   function getPlatformLogoUrl(platform) {
@@ -6009,13 +6224,21 @@
   window.switchDimension = switchDimension;
 
   document.addEventListener('DOMContentLoaded', () => {
-    document.body.classList.add('sidebar-collapse', 'sidebar-mini');
-    document.body.classList.remove('sidebar-open');
-    try { localStorage.setItem('lte.sidebar.state', 'sidebar-collapse'); } catch (e) {}
     syncConfidentialUI();
     setupMultiSelectDropdowns();
     syncActivePresetPill();
     loadAnalyticsData();
+  });
+
+  document.addEventListener('bilangchange', () => {
+    const platLabel = document.getElementById('platformDropdownLabel');
+    if (platLabel && (!selectedPlatforms || selectedPlatforms.size === 0)) {
+      platLabel.textContent = window.BII18n.t('common.all_platforms', 'All platforms');
+    }
+    const monthLabel = document.getElementById('monthDropdownLabel');
+    if (monthLabel && (!selectedMonths || selectedMonths.size === 0)) {
+      monthLabel.textContent = window.BII18n.t('common.all_months', 'All months');
+    }
   });
 
   document.addEventListener('bithemechange', () => {
@@ -7100,17 +7323,25 @@
 
     const ctx = canvas.getContext('2d');
 
-    // Subtle gradient for primary NMV
+    // Subtle Jetcommerce Signal Orange gradient for primary NMV (Monochrome Orange + Zinc)
+    const dark = isDarkMode();
+    const cOrange     = dark ? '#FF7A1A' : '#FF6B00';
+    const cOrangeDeep = dark ? '#EA580C' : '#C2410C';
+    const cOrangeWarm = dark ? '#FB923C' : '#FB923C';
+    const cOrangeSoft = dark ? '#FED7AA' : '#FDBA74';
+    const cOrangeDark = dark ? '#C2410C' : '#9A3412';
+    const cZincSub    = dark ? '#A1A1AA' : '#71717A';
+
     const gradientNmv = ctx.createLinearGradient(0, 0, 0, 300);
-    gradientNmv.addColorStop(0, 'rgba(99, 102, 241, 0.28)');
-    gradientNmv.addColorStop(1, 'rgba(99, 102, 241, 0.00)');
+    gradientNmv.addColorStop(0, dark ? 'rgba(255, 122, 26, 0.22)' : 'rgba(255, 107, 0, 0.16)');
+    gradientNmv.addColorStop(1, dark ? 'rgba(255, 122, 26, 0.00)' : 'rgba(255, 107, 0, 0.00)');
 
     const compType = globalAnalyticsData?.comp_type || 'M-1';
     const lineDefinitions = {
       'nmv_curr': {
         label: `NMV Actual (${globalAnalyticsData.period_label})`,
         data: series.nmv?.current || [],
-        borderColor: '#6366F1',
+        borderColor: cOrange,
         backgroundColor: gradientNmv,
         borderWidth: 2.5,
         tension: 0.3,
@@ -7122,7 +7353,7 @@
       'nmv_target': {
         label: 'NMV Target',
         data: series.target?.current || [],
-        borderColor: '#10B981',
+        borderColor: cOrangeDeep,
         borderDash: [5, 5],
         borderWidth: 2,
         tension: 0.2,
@@ -7134,7 +7365,7 @@
       'nmv_prev': {
         label: `NMV ${compType} (${globalAnalyticsData.prev_period_label})`,
         data: series.nmv?.previous || [],
-        borderColor: '#94A3B8',
+        borderColor: cZincSub,
         borderDash: [5, 5],
         borderWidth: 2,
         tension: 0.3,
@@ -7146,7 +7377,7 @@
       'gmv_curr': {
         label: 'GMV Actual',
         data: series.gmv?.current || [],
-        borderColor: '#0EA5E9',
+        borderColor: cOrangeDark,
         borderWidth: 2,
         tension: 0.3,
         fill: false,
@@ -7157,7 +7388,7 @@
       'gmv_prev': {
         label: `GMV ${compType}`,
         data: series.gmv?.previous || [],
-        borderColor: '#7DD3FC',
+        borderColor: cZincSub,
         borderDash: [4, 4],
         borderWidth: 1.8,
         tension: 0.3,
@@ -7169,7 +7400,7 @@
       'orders_curr': {
         label: 'Net Orders Actual',
         data: series.net_order?.current || [],
-        borderColor: '#F59E0B',
+        borderColor: cOrangeWarm,
         borderWidth: 2,
         tension: 0.3,
         fill: false,
@@ -7180,7 +7411,7 @@
       'orders_prev': {
         label: `Net Orders ${compType}`,
         data: series.net_order?.previous || [],
-        borderColor: '#FCD34D',
+        borderColor: cOrangeSoft,
         borderDash: [4, 4],
         borderWidth: 1.8,
         tension: 0.3,
@@ -7192,7 +7423,7 @@
       'views_curr': {
         label: 'Pageviews Actual',
         data: series.pageviews?.current || [],
-        borderColor: '#EC4899',
+        borderColor: cOrangeSoft,
         borderWidth: 2,
         tension: 0.3,
         fill: false,
@@ -7203,7 +7434,7 @@
       'views_prev': {
         label: `Pageviews ${compType}`,
         data: series.pageviews?.previous || [],
-        borderColor: '#F472B6',
+        borderColor: cZincSub,
         borderDash: [4, 4],
         borderWidth: 1.8,
         tension: 0.3,
@@ -7215,7 +7446,7 @@
       'visitors_curr': {
         label: 'Visitors Actual',
         data: series.visitors?.current || [],
-        borderColor: '#14B8A6',
+        borderColor: cOrangeDeep,
         borderWidth: 2,
         tension: 0.3,
         fill: false,
@@ -7226,7 +7457,7 @@
       'visitors_prev': {
         label: `Visitors ${compType}`,
         data: series.visitors?.previous || [],
-        borderColor: '#5EEAD4',
+        borderColor: cZincSub,
         borderDash: [4, 4],
         borderWidth: 1.8,
         tension: 0.3,
@@ -7609,6 +7840,10 @@
     setText('prodContribSubtitle', isGroup
       ? 'Kontribusi NMV per product group (hasil Product Mapping)'
       : 'Top 20 SKU berdasarkan NMV, sisanya digabung sebagai Others');
+    setText('prodParetoTitle', isGroup ? 'Product Group Pareto (80/20)' : 'SKU Concentration Pareto (80/20)');
+    setText('prodParetoSubtitle', isGroup
+      ? 'Top 10 product group berdasarkan NMV dengan kurva kontribusi kumulatif (%)'
+      : 'Top 10 SKU berdasarkan NMV dengan kurva kontribusi kumulatif (%)');
     setText('productDonutCenterLabel', isGroup ? 'Total Group (NMV)' : 'Total Top SKUs (NMV)');
     setText('priceBlockSubtitle', isGroup
       ? 'RSP, Selling Price, Platform & Seller Discount per product group (Min/Max = batas terendah/tertinggi antar SKU dalam group)'
@@ -7676,13 +7911,8 @@
     const items = ((isGroup ? cachedDonutData.group_share : cachedDonutData.sku_share) || []).filter(s => s.value > 0);
     const labels = items.map(s => s.name);
     const values = items.map(s => s.value);
-    const PRODUCT_PALETTE = [
-      '#6366F1', '#F59E0B', '#10B981', '#0EA5E9', '#8B5CF6',
-      '#EC4899', '#F97316', '#14B8A6', '#3B82F6', '#84CC16',
-      '#A855F7', '#E11D48', '#06B6D4', '#EAB308', '#D946EF',
-      '#22C55E', '#38BDF8', '#FB923C', '#64748B', '#0284C7'
-    ];
-    const colors = items.map((s, i) => (s.name === 'Others' || s.name === UNMAPPED_GROUP) ? '#94A3B8' : PRODUCT_PALETTE[i % PRODUCT_PALETTE.length]);
+    const PRODUCT_PALETTE = getActivePalette();
+    const colors = items.map((s, i) => (s.name === 'Others' || s.name === UNMAPPED_GROUP) ? (isDarkMode() ? '#52525B' : '#D4D4D8') : PRODUCT_PALETTE[i % PRODUCT_PALETTE.length]);
     const total = values.reduce((a, b) => a + b, 0);
 
     const totalEl = document.getElementById('productDonutTotal');
@@ -7731,6 +7961,185 @@
                 return (!isGroup && item && item.product_name && item.product_name !== '-') ? item.product_name : '';
               },
               label: (c) => ` NMV: ${formatCurrency(c.raw)} (${isConfidentialActive() ? '•••%' : (total ? (c.raw / total * 100).toFixed(1) : 0) + '%'})`
+            }
+          }
+        }
+      }
+    });
+
+    renderProductPareto(items, total, isGroup);
+  }
+
+  function renderProductPareto(items, total, isGroup) {
+    if (productParetoInstance) { productParetoInstance.destroy(); productParetoInstance = null; }
+    const canvas = document.getElementById('productParetoCanvas');
+    const pillEl = document.getElementById('prodParetoInsightPill');
+    if (!canvas) return;
+
+    // Exclude aggregate 'Others' bucket for crisp Pareto ranking of actual top SKUs / Product Groups
+    const ranked = (items || [])
+      .filter(s => s.name !== 'Others' && s.value > 0)
+      .sort((a, b) => b.value - a.value)
+      .slice(0, 10);
+
+    if (!ranked.length || total <= 0) {
+      if (pillEl) pillEl.textContent = 'No data';
+      return;
+    }
+
+    let running = 0;
+    const cumPct = ranked.map(s => {
+      running += s.value;
+      return Math.min(100, Number(((running / total) * 100).toFixed(1)));
+    });
+
+    const topN = Math.min(5, ranked.length);
+    const topNPct = cumPct[topN - 1] || 0;
+    const top10Pct = cumPct[cumPct.length - 1] || 0;
+    const unitLbl = isGroup ? 'Groups' : 'SKUs';
+    if (pillEl) {
+      pillEl.textContent = isConfidentialActive()
+        ? `Top ${topN} ${unitLbl} = •••%`
+        : `Top ${topN} ${unitLbl} = ${topNPct.toFixed(1)}% NMV`;
+    }
+
+    // Update Product Executive Spotlight Cards #1 (Hero Leader) & #2 (Pareto Concentration)
+    const leader = ranked[0];
+    const leaderShare = total > 0 ? (leader.value / total * 100) : 0;
+    const elLeaderVal = document.getElementById('prodSpotLeaderVal');
+    const elLeaderName = document.getElementById('prodSpotLeaderName');
+    const elLeaderShare = document.getElementById('prodSpotLeaderShare');
+    if (elLeaderVal) elLeaderVal.textContent = formatCompactCurrency(leader.value);
+    if (elLeaderName) {
+      const fullName = isGroup ? leader.name : ((leader.product_name && leader.product_name !== '-') ? leader.product_name : (leader.sku_code || leader.name));
+      elLeaderName.textContent = fullName.length > 42 ? fullName.slice(0, 41) + '…' : fullName;
+      elLeaderName.title = fullName;
+    }
+    if (elLeaderShare) elLeaderShare.textContent = isConfidentialActive() ? '•••%' : `${leaderShare.toFixed(1)}% of NMV`;
+
+    const elParetoVal = document.getElementById('prodSpotParetoVal');
+    const elParetoSub = document.getElementById('prodSpotParetoSub');
+    const elParetoTop10 = document.getElementById('prodSpotParetoTop10');
+    if (elParetoVal) elParetoVal.textContent = isConfidentialActive() ? '•••%' : `${topNPct.toFixed(1)}%`;
+    if (elParetoSub) elParetoSub.textContent = `Top ${topN} ${unitLbl} Revenue Share`;
+    if (elParetoTop10) elParetoTop10.textContent = isConfidentialActive() ? '•••%' : `${top10Pct.toFixed(1)}% NMV`;
+
+    const dark = isDarkMode();
+    const barColor = dark ? '#FF7A1A' : '#FF6B00';
+    const lineColor = dark ? '#FDBA74' : '#9A3412';
+    const gridColor = dark ? 'rgba(255,255,255,0.06)' : 'rgba(9,9,11,0.06)';
+    const textMuted = dark ? '#A1A1AA' : '#71717A';
+
+    const shortLabels = ranked.map(s => {
+      const raw = (isGroup ? s.name : (s.sku_code || s.name)) || '';
+      return raw.length > 13 ? raw.slice(0, 12) + '…' : raw;
+    });
+
+    productParetoInstance = new Chart(canvas.getContext('2d'), {
+      data: {
+        labels: shortLabels,
+        datasets: [
+          {
+            type: 'bar',
+            label: 'NMV',
+            data: ranked.map(s => s.value),
+            backgroundColor: ranked.map((_, idx) => idx < 3 ? barColor : (dark ? 'rgba(255, 122, 26, 0.55)' : 'rgba(255, 107, 0, 0.55)')),
+            hoverBackgroundColor: barColor,
+            borderRadius: 5,
+            maxBarThickness: 28,
+            yAxisID: 'y',
+            order: 2,
+          },
+          {
+            type: 'line',
+            label: 'Cumulative %',
+            data: cumPct,
+            borderColor: lineColor,
+            backgroundColor: dark ? '#18181B' : '#FFFFFF',
+            borderWidth: 2,
+            pointRadius: 3.5,
+            pointHoverRadius: 5,
+            pointBorderColor: lineColor,
+            pointBorderWidth: 2,
+            tension: 0.3,
+            yAxisID: 'y1',
+            order: 1,
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: {
+            display: true,
+            position: 'top',
+            align: 'end',
+            labels: {
+              boxWidth: 10,
+              boxHeight: 10,
+              usePointStyle: true,
+              color: textMuted,
+              font: { size: 11, family: 'Plus Jakarta Sans', weight: '600' },
+              padding: 10,
+            }
+          },
+          tooltip: {
+            ...getChartTooltipConfig(),
+            callbacks: {
+              title: (tt) => {
+                const item = ranked[tt[0].dataIndex];
+                return item ? (isGroup ? item.name : (item.sku_code || item.name)) : '';
+              },
+              afterTitle: (tt) => {
+                const item = ranked[tt[0].dataIndex];
+                return (!isGroup && item && item.product_name && item.product_name !== '-') ? item.product_name : '';
+              },
+              label: (ctx) => {
+                if (ctx.dataset.yAxisID === 'y1') {
+                  return ` Cumulative Share: ${isConfidentialActive() ? '•••%' : ctx.raw + '%'}`;
+                }
+                const pct = total ? (ctx.raw / total * 100).toFixed(1) : '0.0';
+                return ` NMV: ${formatCurrency(ctx.raw)} (${isConfidentialActive() ? '•••%' : pct + '%'})`;
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: {
+              color: textMuted,
+              font: { size: 10.5, family: 'Plus Jakarta Sans' },
+              maxRotation: 25,
+              minRotation: 0,
+            },
+            border: { display: false },
+          },
+          y: {
+            position: 'left',
+            beginAtZero: true,
+            grid: { color: gridColor, drawTicks: false },
+            border: { display: false },
+            ticks: {
+              color: textMuted,
+              font: { size: 10.5, family: 'JetBrains Mono' },
+              maxTicksLimit: 5,
+              callback: (v) => isConfidentialActive() ? '•••' : formatCompactCurrency(v),
+            }
+          },
+          y1: {
+            position: 'right',
+            min: 0,
+            max: 100,
+            grid: { display: false },
+            border: { display: false },
+            ticks: {
+              color: lineColor,
+              font: { size: 10.5, family: 'JetBrains Mono' },
+              stepSize: 25,
+              callback: (v) => v + '%',
             }
           }
         }
@@ -8368,6 +8777,12 @@
     document.getElementById('q4Nmv').textContent = formatCompactCurrency(q4NmvVal);
     document.getElementById('q4Share').textContent = isConfidentialActive() ? '•••%' : (totalNmv > 0 ? `${((q4NmvVal / totalNmv) * 100).toFixed(1)}%` : '0%');
 
+    // Sync Product Executive Spotlight Card #3 (Promo Efficiency Watch)
+    const burnValEl = document.getElementById('prodSpotBurnVal');
+    const q1SpotEl = document.getElementById('prodSpotQ1Count');
+    if (burnValEl) burnValEl.textContent = isConfidentialActive() ? `••• ${prodLabels().unit}` : `${q4List.length} ${prodLabels().unit}`;
+    if (q1SpotEl) q1SpotEl.textContent = isConfidentialActive() ? `••• ${prodLabels().unit}` : `${q1List.length} ${prodLabels().unit} (${totalNmv > 0 ? ((q1NmvVal / totalNmv) * 100).toFixed(1) : '0.0'}%)`;
+
     // Update dynamic card descriptions
     const q1DescEl = document.getElementById('q1Desc');
     const q2DescEl = document.getElementById('q2Desc');
@@ -8442,11 +8857,11 @@
       if (isSelected) {
         r = 13;
         borderWidth = 3;
-        borderColor = isDark ? '#38BDF8' : '#0F172A';
+        borderColor = isDark ? '#FF7A1A' : '#18181B';
       } else if (q && isSearchMatch) {
         r = 10;
         borderWidth = 2.5;
-        borderColor = isDark ? '#38BDF8' : '#0F172A';
+        borderColor = isDark ? '#FF7A1A' : '#18181B';
       } else if (q && !isSearchMatch) {
         r = 3.5;
       }
@@ -8504,8 +8919,8 @@
       {
         label: labelQ1,
         data: q1Points,
-        backgroundColor: isDark ? `rgba(52, 211, 153, ${getAlpha('Q1')})` : `rgba(16, 185, 129, ${getAlpha('Q1')})`,
-        borderColor: isDark ? '#34D399' : '#059669',
+        backgroundColor: isDark ? `rgba(255, 122, 26, ${getAlpha('Q1')})` : `rgba(255, 107, 0, ${getAlpha('Q1')})`,
+        borderColor: isDark ? '#FF7A1A' : '#FF6B00',
         pointRadius: q1Points.map(p => p.pointRadius),
         pointHoverRadius: q1Points.map(p => p.pointHoverRadius),
         pointBorderWidth: q1Points.map(p => p.pointBorderWidth),
@@ -8514,8 +8929,8 @@
       {
         label: labelQ2,
         data: q2Points,
-        backgroundColor: isDark ? `rgba(129, 140, 248, ${getAlpha('Q2')})` : `rgba(99, 102, 241, ${getAlpha('Q2')})`,
-        borderColor: isDark ? '#818CF8' : '#4F46E5',
+        backgroundColor: isDark ? `rgba(234, 88, 12, ${getAlpha('Q2')})` : `rgba(194, 65, 12, ${getAlpha('Q2')})`,
+        borderColor: isDark ? '#EA580C' : '#C2410C',
         pointRadius: q2Points.map(p => p.pointRadius),
         pointHoverRadius: q2Points.map(p => p.pointHoverRadius),
         pointBorderWidth: q2Points.map(p => p.pointBorderWidth),
@@ -8524,8 +8939,8 @@
       {
         label: labelQ3,
         data: q3Points,
-        backgroundColor: isDark ? `rgba(251, 191, 36, ${getAlpha('Q3')})` : `rgba(245, 158, 11, ${getAlpha('Q3')})`,
-        borderColor: isDark ? '#FBBF24' : '#D97706',
+        backgroundColor: isDark ? `rgba(253, 186, 116, ${getAlpha('Q3')})` : `rgba(251, 146, 60, ${getAlpha('Q3')})`,
+        borderColor: isDark ? '#FDBA74' : '#FB923C',
         pointRadius: q3Points.map(p => p.pointRadius),
         pointHoverRadius: q3Points.map(p => p.pointHoverRadius),
         pointBorderWidth: q3Points.map(p => p.pointBorderWidth),
@@ -8534,8 +8949,8 @@
       {
         label: labelQ4,
         data: q4Points,
-        backgroundColor: isDark ? `rgba(251, 113, 133, ${getAlpha('Q4')})` : `rgba(244, 63, 94, ${getAlpha('Q4')})`,
-        borderColor: isDark ? '#FB7185' : '#E11D48',
+        backgroundColor: isDark ? `rgba(161, 161, 170, ${getAlpha('Q4')})` : `rgba(113, 113, 122, ${getAlpha('Q4')})`,
+        borderColor: isDark ? '#A1A1AA' : '#52525B',
         pointRadius: q4Points.map(p => p.pointRadius),
         pointHoverRadius: q4Points.map(p => p.pointHoverRadius),
         pointBorderWidth: q4Points.map(p => p.pointBorderWidth),
@@ -8979,8 +9394,8 @@
 
     if (isZoomed) {
       resetBtn.classList.add('active');
-      resetBtn.style.color = '#3B82F6';
-      resetBtn.style.borderColor = '#3B82F6';
+      resetBtn.style.color = 'var(--primary)';
+      resetBtn.style.borderColor = 'var(--primary)';
     } else {
       resetBtn.classList.remove('active');
       resetBtn.style.color = '';
@@ -9203,15 +9618,15 @@
         </div>
         <div class="scatter-metric-item">
           <div class="scatter-metric-label">Total Discount</div>
-          <div class="scatter-metric-value" style="color:#F43F5E;">${formatCurrency(totalDisc)}</div>
+          <div class="scatter-metric-value" style="color:var(--foreground);">${formatCurrency(totalDisc)}</div>
         </div>
         <div class="scatter-metric-item">
           <div class="scatter-metric-label">Disc / GMV Rate</div>
-          <div class="scatter-metric-value" style="color:#F59E0B;">${isConfidentialActive() ? '•••%' : discGmvPct + '%'}</div>
+          <div class="scatter-metric-value" style="color:var(--primary);">${isConfidentialActive() ? '•••%' : discGmvPct + '%'}</div>
         </div>
         <div class="scatter-metric-item">
           <div class="scatter-metric-label">Promo ROI Multiplier</div>
-          <div class="scatter-metric-value" style="color:#10B981;">${isConfidentialActive() ? '•••' : (item.is_organic ? '∞ (Organik)' : (Number.isFinite(item.promo_multiplier) ? item.promo_multiplier.toFixed(1) + 'x' : '0.0x'))}</div>
+          <div class="scatter-metric-value" style="color:var(--primary);">${isConfidentialActive() ? '•••' : (item.is_organic ? '∞ (Organik)' : (Number.isFinite(item.promo_multiplier) ? item.promo_multiplier.toFixed(1) + 'x' : '0.0x'))}</div>
         </div>
         <div class="scatter-metric-item">
           <div class="scatter-metric-label">Net Quantity</div>
@@ -9223,7 +9638,7 @@
         </div>
         <div class="scatter-metric-item">
           <div class="scatter-metric-label">Cancel / Return (CR)</div>
-          <div class="scatter-metric-value" style="color:${item.cr > 15 ? '#F43F5E' : 'inherit'};">${isConfidentialActive() ? '•••%' : item.cr.toFixed(1) + '%'}</div>
+          <div class="scatter-metric-value" style="color:${item.cr > 15 ? 'var(--orange-700)' : 'inherit'};">${isConfidentialActive() ? '•••%' : item.cr.toFixed(1) + '%'}</div>
         </div>
         <div class="scatter-metric-item">
           <div class="scatter-metric-label">Avg Selling Price</div>
@@ -9668,7 +10083,7 @@
   /* =====================================================================
      9. PRODUCT PERFORMANCE MONTHLY BREAKDOWN (PIVOTED PERIODS & TOTAL TOGGLE)
      ===================================================================== */
-  const MONTH_COLORS = ['#6366F1', '#F59E0B', '#14B8A6', '#F43F5E', '#0EA5E9', '#8B5CF6', '#84CC16', '#EC4899', '#94A3B8'];
+  const MONTH_COLORS = ['#FF6B00', '#C2410C', '#FB923C', '#9A3412', '#FDBA74', '#EA580C', '#FED7AA', '#7C2D12'];
   let selectedMonths = new Set();
   let currentProdPlatform = 'All';
 
@@ -10138,12 +10553,13 @@
   let cancelDiagCurrentFault = 'all';
 
   function getCancelFaultColor(name) {
+    const dark = isDarkMode();
     const l = (name || '').toLowerCase();
-    if (l.includes('seller')) return '#ef4444';
-    if (l.includes('buyer')) return '#3b82f6';
-    if (l.includes('logistics')) return '#f59e0b';
-    if (l.includes('system')) return '#8b5cf6';
-    return '#64748b';
+    if (l.includes('seller')) return dark ? '#FF7A1A' : '#FF6B00';
+    if (l.includes('logistics')) return dark ? '#EA580C' : '#C2410C';
+    if (l.includes('system')) return dark ? '#FDBA74' : '#FB923C';
+    if (l.includes('buyer')) return dark ? '#A1A1AA' : '#71717A';
+    return dark ? '#52525B' : '#A1A1AA';
   }
 
   function getCancelFaultBadgeClass(name) {
@@ -10255,13 +10671,18 @@
     const gridColor = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(148, 163, 184, 0.15)';
 
     const ctx = canvas.getContext('2d');
+    const cOrange      = isDark ? '#FF7A1A' : '#FF6B00';
+    const cOrangeDeep  = isDark ? '#EA580C' : '#C2410C';
+    const cOrangeWarm  = isDark ? '#FDBA74' : '#FB923C';
+    const cZincMuted   = isDark ? '#A1A1AA' : '#71717A';
+
     const gradLost = ctx.createLinearGradient(0, 0, 0, 300);
-    gradLost.addColorStop(0, 'rgba(239, 68, 68, 0.22)');
-    gradLost.addColorStop(1, 'rgba(239, 68, 68, 0.00)');
+    gradLost.addColorStop(0, isDark ? 'rgba(255, 122, 26, 0.22)' : 'rgba(255, 107, 0, 0.16)');
+    gradLost.addColorStop(1, 'rgba(255, 107, 0, 0.00)');
 
     const gradOrders = ctx.createLinearGradient(0, 0, 0, 300);
-    gradOrders.addColorStop(0, 'rgba(245, 158, 11, 0.24)');
-    gradOrders.addColorStop(1, 'rgba(245, 158, 11, 0.00)');
+    gradOrders.addColorStop(0, isDark ? 'rgba(255, 122, 26, 0.22)' : 'rgba(255, 107, 0, 0.16)');
+    gradOrders.addColorStop(1, 'rgba(255, 107, 0, 0.00)');
 
     let datasets = [];
     if (isGmv) {
@@ -10269,7 +10690,7 @@
         {
           label: 'Total Lost GMV',
           data: trend.map(t => t.lost_gmv),
-          borderColor: '#EF4444',
+          borderColor: cOrange,
           backgroundColor: gradLost,
           borderWidth: 2.5,
           tension: 0.35,
@@ -10280,7 +10701,7 @@
         {
           label: 'Buyer Fault',
           data: trend.map(t => t.buyer_gmv),
-          borderColor: '#3B82F6',
+          borderColor: cZincMuted,
           borderWidth: 1.8,
           borderDash: [4, 4],
           tension: 0.35,
@@ -10291,7 +10712,7 @@
         {
           label: 'Seller Fault (Avoidable)',
           data: trend.map(t => t.seller_gmv),
-          borderColor: '#F43F5E',
+          borderColor: cOrangeDeep,
           borderWidth: 1.8,
           tension: 0.35,
           fill: false,
@@ -10301,7 +10722,7 @@
         {
           label: 'Logistics Failure',
           data: trend.map(t => t.logistics_gmv),
-          borderColor: '#F59E0B',
+          borderColor: cOrangeWarm,
           borderWidth: 1.8,
           tension: 0.35,
           fill: false,
@@ -10314,7 +10735,7 @@
         {
           label: 'Lost Orders',
           data: trend.map(t => t.lost_orders),
-          borderColor: '#F59E0B',
+          borderColor: cOrange,
           backgroundColor: gradOrders,
           borderWidth: 2.5,
           tension: 0.35,
@@ -10406,7 +10827,8 @@
       return s.length > 25 ? s.substring(0, 23) + '…' : s;
     });
     const values = pareto.map(r => r.lost_gmv);
-    const colors = pareto.map(r => getCancelFaultColor(r.fault_category));
+    const barOrange = isDark ? '#FF7A1A' : '#FF6B00';
+    const colors = pareto.map(() => barOrange);
 
     cancelParetoChart = new Chart(canvas, {
       type: 'bar',
@@ -10475,35 +10897,49 @@
       return;
     }
 
-    container.innerHTML = platforms.map(p => {
+    container.innerHTML = platforms.map((p, idx) => {
       const gmvStr = formatCurrency(p.lost_gmv);
       const ordStr = `${formatNumber(p.lost_orders)} ord`;
       const sPct = isConfidentialActive() ? '•••%' : `${p.seller_pct}%`;
       const lPct = isConfidentialActive() ? '•••%' : `${p.logistics_pct}%`;
+      const toneCls = (Number(p.seller_pct) || 0) >= 35 ? 'is-high' : ((Number(p.seller_pct) || 0) >= 20 ? 'is-warn' : '');
+      const waveOff = (idx % 3) * 10;
       return `
-        <div class="cancel-vuln-card">
-          <div class="cancel-vuln-card-head">
-            <span class="cancel-vuln-name">${renderPlatformBadge(p.platform)}</span>
-            <strong class="mono text-rose" style="font-size: .84rem;">${gmvStr}</strong>
+        <article class="cancel-vuln-card ${toneCls}">
+          <div class="cancel-vuln-hero">
+            <svg class="cancel-vuln-wave" viewBox="0 0 260 72" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M-10,${48 - waveOff} C70,${10 + waveOff} 160,${62 - waveOff} 270,${16 + waveOff}" fill="none" stroke="#FFFFFF" stroke-width="1.4"/>
+              <path d="M-10,${64 - waveOff} C90,${26 + waveOff} 180,${70 - waveOff} 270,${32 + waveOff}" fill="none" stroke="#FFFFFF" stroke-width="1"/>
+            </svg>
+            <div class="cancel-vuln-card-head">
+              <span class="cancel-vuln-name">${renderPlatformIcon(p.platform, 13)} <span>${escapeHtml(p.platform)}</span></span>
+              <strong class="cancel-vuln-gmv mono">${gmvStr}</strong>
+            </div>
+            <div class="cancel-vuln-slash" aria-hidden="true">
+              <svg viewBox="0 0 320 18" preserveAspectRatio="none">
+                <polygon class="jc-gcard-slash-ribbon" points="0,10 320,1 320,8 0,17"></polygon>
+                <polygon class="jc-gcard-slash-surface" points="0,17 320,8 320,18 0,18"></polygon>
+              </svg>
+            </div>
           </div>
-          <div style="display: flex; flex-direction: column; gap: 4px;">
+          <div class="cancel-vuln-body">
             <div class="cancel-vuln-stat">
-              <span class="text-muted">Lost Orders:</span>
+              <span class="text-muted">Lost Orders</span>
               <strong class="mono">${ordStr}</strong>
             </div>
             <div class="cancel-vuln-stat">
-              <span style="color: #ef4444;"><i class="bi bi-shop"></i> Seller-Fault:</span>
-              <strong class="mono text-rose">${sPct}</strong>
+              <span style="color: var(--destructive); font-weight: 500;">Seller-Fault</span>
+              <strong class="mono" style="color: var(--destructive);">${sPct}</strong>
             </div>
             <div class="cancel-vuln-stat">
-              <span style="color: #f59e0b;"><i class="bi bi-truck"></i> Courier / Delivery:</span>
-              <strong class="mono" style="color: #f59e0b;">${lPct}</strong>
+              <span style="color: var(--primary); font-weight: 500;">Courier / Delivery</span>
+              <strong class="mono" style="color: var(--primary);">${lPct}</strong>
+            </div>
+            <div class="cancel-vuln-issue">
+              <span>Top Issue:</span> <strong>${escapeHtml(p.top_reason || '—')}</strong>
             </div>
           </div>
-          <div style="font-size: .7rem; color: var(--text-muted); line-height: 1.35; margin-top: 2px;">
-            <strong>Top Issue:</strong> <span style="color: var(--text-primary);">${p.top_reason}</span>
-          </div>
-        </div>
+        </article>
       `;
     }).join('');
   }
@@ -10565,13 +11001,13 @@
           <td>${renderPlatformBadge(r.platform)}</td>
           <td class="num mono">${formatNumber(r.lost_orders)}</td>
           <td class="num mono text-muted">${formatNumber(r.lost_qty)}</td>
-          <td class="num mono text-rose font-weight-bold"><b>${formatCurrency(r.lost_gmv)}</b></td>
+          <td class="num mono font-weight-bold" style="color: var(--foreground);"><b>${formatCurrency(r.lost_gmv)}</b></td>
           <td class="num mono text-muted">${formatCurrency(r.aov)}</td>
           <td class="num mono">
             <div style="display: flex; align-items: center; justify-content: flex-end; gap: 6px;">
               <span style="font-size: .75rem; font-weight: 600;">${share}</span>
-              <div style="width: 38px; height: 4px; background: var(--bp2-border); border-radius: 999px; overflow: hidden;">
-                <div style="width: ${barW}%; height: 100%; background: ${color};"></div>
+              <div style="width: 38px; height: 4px; background: var(--muted); border-radius: 999px; overflow: hidden;">
+                <div style="width: ${barW}%; height: 100%; background: var(--primary);"></div>
               </div>
             </div>
           </td>
@@ -10597,8 +11033,9 @@
     }
     if (slider) {
       const isDark = typeof isDarkMode === 'function' ? isDarkMode() : false;
-      const trackBase = isDark ? '#334155' : '#CBD5E1';
-      slider.style.background = `linear-gradient(to right, #10B981 ${pct}%, ${trackBase} ${pct}%)`;
+      const trackBase = isDark ? '#27272A' : '#E4E4E7';
+      const trackFill = isDark ? '#FF7A1A' : '#FF6B00';
+      slider.style.background = `linear-gradient(to right, ${trackFill} ${pct}%, ${trackBase} ${pct}%)`;
     }
 
     const badge = document.getElementById('aCancelSimPctBadge');
@@ -10616,7 +11053,7 @@
 
   function exportCancelDiagnosticCSV() {
     if (!cancelDiagTableFiltered || cancelDiagTableFiltered.length === 0) {
-      alert('No cancellation data to export.');
+      window.BIToast('No cancellation data to export.', 'warning');
       return;
     }
 
@@ -10742,9 +11179,68 @@
     URL.revokeObjectURL(url);
   }
 
+  function copyRawDailyTable() {
+    const rows = (rawDailyFiltered && rawDailyFiltered.length > 0) ? rawDailyFiltered : rawDailyFullList;
+    if (!rows || rows.length === 0) {
+      if (window.BIToast) window.BIToast('No daily raw data to copy.', 'warning');
+      return;
+    }
+    const headers = [
+      'Date', 'Brand', 'Brand Group', 'Platform', 'NMV', 'Net Order', 'Net Qty',
+      'ABS', 'AOV', 'ASP', 'GMV', 'Gross Order', 'Gross Qty', 'Pageviews',
+      'Visitors', 'CVR (%)', 'CR (%)', 'Platform Voucher', 'Seller Voucher',
+      'Platform Discount', 'Seller Discount'
+    ];
+    const cleanCell = (v) => String(v === null || v === undefined ? '' : v).replace(/[\t\r\n]+/g, ' ');
+    const lines = [headers.join('\t')];
+    rows.forEach(r => {
+      lines.push([
+        r.date, r.brand, r.brand_group, r.platform,
+        r.nmv, r.net_order, r.net_quantity, r.abs, r.aov, r.asp,
+        r.gmv, r.gross_order, r.gross_quantity, r.page_views, r.visitors,
+        r.cvr, r.cr, r.voucher_paid_by_platform, r.voucher_paid_by_seller,
+        r.discount_from_platform, r.discount_from_seller
+      ].map(cleanCell).join('\t'));
+    });
+    const tsv = lines.join('\n');
+
+    const onSuccess = () => {
+      if (window.BIToast) window.BIToast(`Copied ${rows.length} daily records (ready to paste into Excel / Sheets).`, 'success');
+      const btn = document.getElementById('btnCopyRawDaily');
+      if (btn) {
+        const orig = btn.innerHTML;
+        btn.innerHTML = '<i class="bi bi-check2"></i> <span>Copied!</span>';
+        setTimeout(() => { btn.innerHTML = orig; }, 1800);
+      }
+    };
+
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(tsv).then(onSuccess).catch(() => fallbackCopyText(tsv, onSuccess));
+    } else {
+      fallbackCopyText(tsv, onSuccess);
+    }
+  }
+
+  function fallbackCopyText(text, onSuccess) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (onSuccess) onSuccess();
+    } catch (e) {
+      console.error('Copy failed:', e);
+      if (window.BIToast) window.BIToast('Could not copy to clipboard.', 'error');
+    }
+  }
+
   function exportRawMetricsExcel() {
     if (!rawDailyFullList || rawDailyFullList.length === 0) {
-      alert('No data to export.');
+      window.BIToast('No data to export.', 'warning');
       return;
     }
     const ws = XLSX.utils.json_to_sheet(rawDailyFullList);
@@ -10758,7 +11254,7 @@
     if (currentProductMode === 'monthly') {
       const activeSlices = (prodMonthlyListFull || []).filter(s => selectedMonths.has(s.month_label));
       if (activeSlices.length === 0) {
-        alert('Please select at least one month to export.');
+        window.BIToast('Please select at least one month to export.', 'warning');
         return;
       }
 
@@ -10905,7 +11401,7 @@
     }
 
     if (!rowsToExport || rowsToExport.length === 0) {
-      alert('No product data to export.');
+      window.BIToast('No product data to export.', 'warning');
       return;
     }
     const ws = XLSX.utils.json_to_sheet(rowsToExport);
@@ -10918,7 +11414,7 @@
 
   function exportFullAnalyticsExcel() {
     if (!globalAnalyticsData) {
-      alert('Data is still loading.');
+      window.BIToast('Data is still loading.', 'info');
       return;
     }
     const wb = XLSX.utils.book_new();
@@ -11009,11 +11505,53 @@
       pdf.save(`Executive_Analytics_${globalAnalyticsData?.start_date}_to_${globalAnalyticsData?.end_date}.pdf`);
     } catch (err) {
       console.error('PDF export failed:', err);
-      alert('Could not export PDF. Please try again.');
+      window.BIToast('Could not export PDF. Please try again.', 'error');
     } finally {
       if (originalLoading) element.classList.add('is-loading');
     }
   }
+
+  /* ── Analytics Functional Sub-Tab Controller (Overview | Products | Cancellation | Daily Raw Data) ── */
+  const ANA_SUBTAB_KEY = 'bp2_analytics_subtab';
+  function switchAnalyticsSubTab(tabKey) {
+    const valid = ['overview', 'products', 'cancellation', 'raw_daily'];
+    const active = valid.includes(tabKey) ? tabKey : 'overview';
+    try { sessionStorage.setItem(ANA_SUBTAB_KEY, active); } catch (e) {}
+
+    document.querySelectorAll('[data-ana-trigger]').forEach(btn => {
+      const isAct = btn.getAttribute('data-ana-trigger') === active;
+      btn.classList.toggle('active', isAct);
+      btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
+    });
+
+    document.querySelectorAll('section[data-ana-tab]').forEach(sec => {
+      const match = sec.getAttribute('data-ana-tab') === active;
+      sec.classList.toggle('bp2-ana-hidden', !match);
+    });
+
+    requestAnimationFrame(() => {
+      try {
+        if (typeof Chart !== 'undefined' && Chart.instances) {
+          Object.values(Chart.instances).forEach(ch => { try { ch.resize(); } catch (e) {} });
+        }
+        if (typeof echarts !== 'undefined') {
+          document.querySelectorAll('section[data-ana-tab="' + active + '"] [_echarts_instance_]').forEach(el => {
+            try {
+              const inst = echarts.getInstanceByDom(el);
+              if (inst) inst.resize();
+            } catch (e) {}
+          });
+        }
+        window.dispatchEvent(new Event('resize'));
+      } catch (e) {}
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    let saved = 'overview';
+    try { saved = sessionStorage.getItem(ANA_SUBTAB_KEY) || 'overview'; } catch (e) {}
+    switchAnalyticsSubTab(saved);
+  });
 
   function toggleExportMenu(e) {
     if (e) e.stopPropagation();

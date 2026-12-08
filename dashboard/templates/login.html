@@ -15,37 +15,37 @@
 
     <style>
       :root, [data-theme="light"] {
-        --bg-page:        #F8FAFC;
+        --bg-page:        #F7F8FA;
         --card-bg:        #FFFFFF;
-        --brand-pane-bg:  #0F172A;
-        --glass-border:   #E2E8F0;
+        --brand-pane-bg:  #09090B;
+        --glass-border:   #E8EAEE;
         --glass-border-h: #FF6B00;
         --orange:         #FF6B00;
-        --orange-bright:  #E05300;
+        --orange-bright:  #E55E00;
         --orange-dim:     rgba(255, 107, 0, 0.08);
-        --orange-glow:    rgba(255, 107, 0, 0.18);
-        --text-primary:   #0F172A;
-        --text-sub:       #334155;
-        --text-muted:     #64748B;
-        --surface-muted:  #F1F5F9;
-        --shadow-subtle:  0 10px 30px -4px rgba(15, 23, 42, 0.06);
+        --orange-glow:    rgba(255, 107, 0, 0.16);
+        --text-primary:   #09090B;
+        --text-sub:       #3F3F46;
+        --text-muted:     #71717A;
+        --surface-muted:  #F4F5F7;
+        --shadow-subtle:  0 1px 2px rgba(9, 9, 11, 0.03);
       }
 
       [data-theme="dark"] {
-        --bg-page:        #0D111A;
-        --card-bg:        #141B28;
-        --brand-pane-bg:  #080C14;
-        --glass-border:   rgba(255, 255, 255, 0.08);
+        --bg-page:        #09090B;
+        --card-bg:        #111113;
+        --brand-pane-bg:  #0C0C0E;
+        --glass-border:   #27272A;
         --glass-border-h: rgba(255, 107, 0, 0.55);
         --orange:         #FF6B00;
-        --orange-bright:  #FF7D1A;
+        --orange-bright:  #FF8124;
         --orange-dim:     rgba(255, 107, 0, 0.14);
-        --orange-glow:    rgba(255, 107, 0, 0.28);
-        --text-primary:   #F8FAFC;
-        --text-sub:       #94A3B8;
-        --text-muted:     #64748B;
-        --surface-muted:  #172030;
-        --shadow-subtle:  0 16px 40px -4px rgba(0, 0, 0, 0.55);
+        --orange-glow:    rgba(255, 107, 0, 0.24);
+        --text-primary:   #FAFAFA;
+        --text-sub:       #D4D4D8;
+        --text-muted:     #A1A1AA;
+        --surface-muted:  #18181B;
+        --shadow-subtle:  none;
       }
 
       * {
@@ -83,41 +83,11 @@
         overflow: hidden;
       }
 
-      /* Ambient Background Glows */
-      .ambient-glow-orange {
-        position: absolute;
-        top: -15%;
-        left: -10%;
-        width: 600px;
-        height: 600px;
-        border-radius: 50%;
-        background: radial-gradient(circle, rgba(255, 107, 0, 0.18) 0%, transparent 70%);
-        pointer-events: none;
-        z-index: 0;
-      }
-
-      .ambient-glow-blue {
-        position: absolute;
-        bottom: -20%;
-        right: -10%;
-        width: 650px;
-        height: 650px;
-        border-radius: 50%;
-        background: radial-gradient(circle, rgba(2, 132, 199, 0.12) 0%, transparent 70%);
-        pointer-events: none;
-        z-index: 0;
-      }
-
-      /* Subtle Grid Background Pattern */
+      /* Ambient Background Glows & Grid Removed per Precision Operating Desk */
+      .ambient-glow-orange,
+      .ambient-glow-blue,
       .brand-grid-pattern {
-        position: absolute;
-        inset: 0;
-        background-image: 
-          linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-        background-size: 40px 40px;
-        pointer-events: none;
-        z-index: 0;
+        display: none;
       }
 
       /* Jetcommerce Watermark Silhouette (from dashboard sidebar) */
@@ -210,9 +180,7 @@
       }
 
       .brand-hero-heading span.accent {
-        background: linear-gradient(135deg, #FF6B00 0%, #FFA05C 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
+        color: #FF6B00;
       }
 
       .brand-hero-description {
@@ -243,18 +211,16 @@
         letter-spacing: -0.2px;
       }
       .stat-label {
-        font-size: 0.72rem;
-        text-transform: uppercase;
-        color: #64748B;
-        letter-spacing: 0.06em;
-        font-weight: 600;
+        font-size: 0.75rem;
+        color: #A1A1AA;
+        font-weight: 500;
       }
 
       .brand-pane-footer {
         position: relative;
         z-index: 2;
         font-size: 0.75rem;
-        color: #64748B;
+        color: #A1A1AA;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -297,7 +263,6 @@
       .theme-btn-corner:hover {
         color: var(--orange);
         border-color: var(--orange);
-        transform: translateY(-1px);
       }
 
       .auth-box {
@@ -331,12 +296,10 @@
       }
 
       .form-label-custom {
-        font-size: 0.74rem;
-        font-weight: 700;
+        font-size: 0.78rem;
+        font-weight: 600;
         color: var(--text-muted);
         margin-bottom: 6px;
-        text-transform: uppercase;
-        letter-spacing: .06em;
         display: block;
       }
 
@@ -388,8 +351,8 @@
 
       .btn-login-submit {
         width: 100%;
-        background: var(--orange);
-        border: 1px solid var(--orange);
+        background: #FF6B00;
+        border: 1px solid #FF6B00;
         color: #ffffff;
         font-weight: 700;
         font-size: 0.94rem;
@@ -400,26 +363,24 @@
         justify-content: center;
         gap: 8px;
         cursor: pointer;
-        transition: all 0.18s ease;
-        margin-top: 26px;
-        box-shadow: 0 4px 14px var(--orange-dim);
+        transition: background 0.16s ease, border-color 0.16s ease;
+        margin-top: 24px;
       }
       .btn-login-submit:hover {
-        background: var(--orange-bright);
-        transform: translateY(-1px);
-        box-shadow: 0 6px 20px var(--orange-glow);
+        background: #E55E00;
+        border-color: #E55E00;
       }
 
       .security-footer-note {
-        margin-top: 32px;
-        padding-top: 20px;
+        margin-top: 28px;
+        padding-top: 18px;
         border-top: 1px solid var(--glass-border);
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         gap: 10px;
-        font-size: 0.74rem;
+        font-size: 0.78rem;
         color: var(--text-muted);
-        line-height: 1.45;
+        line-height: 1.5;
       }
       .security-footer-note i {
         font-size: 1.1rem;
@@ -447,25 +408,10 @@
           flex-direction: column;
         }
         .brand-showcase-pane {
-          flex: none;
-          padding: 36px 24px 28px;
-        }
-        .brand-watermark {
           display: none;
         }
-        .brand-pane-content {
-          margin: 20px 0;
-        }
-        .brand-hero-heading {
-          font-size: 1.55rem;
-        }
-        .brand-hero-description {
-          font-size: 0.88rem;
-          margin-bottom: 20px;
-        }
-        .brand-stats-row {
-          padding-top: 16px;
-          gap: 20px;
+        .auth-mobile-brand {
+          display: flex;
         }
         .auth-form-pane {
           flex: 1;
@@ -566,7 +512,7 @@
                 <!-- Authentication Errors -->
                 {% if form.errors %}
                     <div class="alert alert-danger py-2 px-3 mb-3 d-flex align-items-center gap-2" role="alert"
-                         style="font-size: 0.82rem; border-radius: 8px; background: rgba(244, 63, 94, 0.12); color: #F43F5E; border: 1px solid rgba(244, 63, 94, 0.25);">
+                         style="font-size: 0.82rem; border-radius: 10px; background: #FEF2F2; color: #B91C1C; border: 1px solid rgba(185, 28, 28, 0.2);">
                         <i class="bi bi-exclamation-triangle-fill flex-shrink-0"></i>
                         <div>
                             {% for error in form.non_field_errors %}
@@ -606,7 +552,7 @@
                             <i class="bi bi-lock input-icon"></i>
                             <input type="password" name="password" autocomplete="current-password"
                                    required id="id_password" class="form-control-custom" placeholder="Enter password">
-                            <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility()" aria-label="Toggle password visibility" tabindex="-1">
+                            <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility()" aria-label="Toggle password visibility">
                                 <i id="passwordEyeIcon" class="bi bi-eye"></i>
                             </button>
                         </div>
@@ -619,10 +565,9 @@
                     </button>
                 </form>
 
-                <!-- Security Assurance Footer -->
+                <!-- Recovery & Security Assurance Footer -->
                 <div class="security-footer-note">
-                    <i class="bi bi-shield-check"></i>
-                    <span>Access is restricted to authorized personnel. Data and brand visibility are configured per user account.</span>
+                    <span>Access is restricted to authorized personnel. Need a password reset or brand scope update? Contact the <strong>BI Team Administrator</strong>.</span>
                 </div>
 
             </div>

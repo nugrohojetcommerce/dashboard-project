@@ -35,11 +35,13 @@ if (app) {
     groupWrap: document.getElementById('svpBrandGroupFilterWrap'),
     dimToggle: document.getElementById('svpDimensionToggle'),
     applyBtn: document.getElementById('svpApplyFilters'),
+    resetBtn: document.getElementById('svpResetFilters'),
     refreshBtn: document.getElementById('svpRefreshBtn'),
     exportBtn: document.getElementById('svpExportBtn'),
     lastUpdated: document.getElementById('svpLastUpdatedMeta'),
     mtdMeta: document.getElementById('svpMtdPeriodMeta'),
     kpiGrid: document.getElementById('svpKpiGrid'),
+    highlights: document.getElementById('svpSummaryHighlights'),
     trendMetric: document.getElementById('svpTrendMetric'),
     platBody: document.getElementById('svpPlatformComparisonBody'),
     matrixBody: document.getElementById('svpMatrixBody'),
@@ -70,6 +72,11 @@ if (app) {
     const label = state.dimension === 'brand_group' ? 'Brand Group' : 'Brand';
     if (els.breakdownTitle) els.breakdownTitle.textContent = `${label} Breakdown (MTD)`;
     if (els.breakdownEntityCol) els.breakdownEntityCol.textContent = label;
+    document.querySelectorAll('a[data-svp-nav-tab]').forEach((a) => {
+      const url = new URL(a.href, window.location.origin);
+      url.searchParams.set('dimension', state.dimension);
+      a.href = url.pathname + url.search;
+    });
   }
 
   function renderKpis(data) {
@@ -82,19 +89,18 @@ if (app) {
     }
 
     const cards = [
-      { label: 'Video GMV (MTD)', val: fmtCompactCurrency(mtd.video_gmv), title: fmtCurrency(mtd.video_gmv), icon: 'bi-currency-dollar', mom: mom.video_gmv, yoy: yoy.video_gmv },
-      { label: 'Total Views', val: fmtCompactNumber(mtd.views), title: fmtNumber(mtd.views), icon: 'bi-eye-fill', mom: mom.views, yoy: yoy.views },
-      { label: 'Video Orders', val: fmtNumber(mtd.video_sku_orders), title: `${fmtNumber(mtd.video_items_sold)} items sold`, icon: 'bi-cart-check-fill', mom: mom.video_sku_orders, yoy: yoy.video_sku_orders },
-      { label: 'GPM (per 1K Views)', val: fmtCompactCurrency(mtd.gpm), title: fmtCurrency(mtd.gpm), icon: 'bi-lightning-charge-fill', mom: mom.gpm, yoy: yoy.gpm },
-      { label: 'CTR / CTOR', val: `${fmtPercent(mtd.ctr)}`, title: `CTOR: ${fmtPercent(mtd.ctor)}`, icon: 'bi-cursor-fill', mom: mom.ctr, sub: `CTOR ${fmtPercent(mtd.ctor)}` },
-      { label: 'Engagement Rate', val: fmtPercent(mtd.engagement_rate), title: `${fmtNumber(mtd.engagements)} engagements`, icon: 'bi-heart-fill', mom: mom.engagement_rate, sub: `${fmtCompactNumber(mtd.new_followers)} followers` },
+      { label: 'Video GMV (MTD)', val: fmtCompactCurrency(mtd.video_gmv), title: fmtCurrency(mtd.video_gmv), mom: mom.video_gmv, yoy: yoy.video_gmv },
+      { label: 'Total Views', val: fmtCompactNumber(mtd.views), title: fmtNumber(mtd.views), mom: mom.views, yoy: yoy.views },
+      { label: 'Video Orders', val: fmtNumber(mtd.video_sku_orders), title: `${fmtNumber(mtd.video_items_sold)} items sold`, mom: mom.video_sku_orders, yoy: yoy.video_sku_orders },
+      { label: 'GPM (per 1K Views)', val: fmtCompactCurrency(mtd.gpm), title: fmtCurrency(mtd.gpm), mom: mom.gpm, yoy: yoy.gpm },
+      { label: 'CTR / CTOR', val: `${fmtPercent(mtd.ctr)}`, title: `CTOR: ${fmtPercent(mtd.ctor)}`, mom: mom.ctr, sub: `CTOR ${fmtPercent(mtd.ctor)}` },
+      { label: 'Engagement Rate', val: fmtPercent(mtd.engagement_rate), title: `${fmtNumber(mtd.engagements)} engagements`, mom: mom.engagement_rate, sub: `${fmtCompactNumber(mtd.new_followers)} followers` },
     ];
 
     els.kpiGrid.innerHTML = cards.map((c) => `
       <div class="svp-kpi" title="${escapeHtml(c.title)}">
         <div class="svp-kpi-head">
           <span class="svp-kpi-label">${escapeHtml(c.label)}</span>
-          <span class="svp-kpi-icon"><i class="bi ${c.icon}"></i></span>
         </div>
         <div class="svp-kpi-value mono">${escapeHtml(c.val)}</div>
         <div class="svp-kpi-foot">
@@ -109,10 +115,10 @@ if (app) {
     const trend = data.daily_trend || [];
     const overlayKey = els.trendMetric?.value || 'views';
     const overlayMeta = {
-      views: { label: 'Views', color: '#0EA5E9', fmt: fmtCompactNumber },
-      video_sku_orders: { label: 'Orders', color: '#10B981', fmt: fmtNumber },
-      gpm: { label: 'GPM (Rp)', color: '#8B5CF6', fmt: fmtCompactCurrency },
-    }[overlayKey] || { label: 'Views', color: '#0EA5E9', fmt: fmtCompactNumber };
+      views: { label: 'Views', color: '#C2410C', fmt: fmtCompactNumber },
+      video_sku_orders: { label: 'Orders', color: '#EA580C', fmt: fmtNumber },
+      gpm: { label: 'GPM (Rp)', color: '#9A3412', fmt: fmtCompactCurrency },
+    }[overlayKey] || { label: 'Views', color: '#C2410C', fmt: fmtCompactNumber };
 
     charts.render('svpSummaryTrendChart', (colors) => ({
       type: 'bar',
@@ -186,11 +192,10 @@ if (app) {
     els.platBody.innerHTML = items.map((item) => {
       const m = item.metrics || {};
       const cls = item.platform.toLowerCase() === 'tiktok' ? 'tiktok' : 'shopee';
-      const icon = cls === 'tiktok' ? 'bi-tiktok' : 'bi-bag-fill';
       return `
         <div class="mb-3 pb-3" style="border-bottom: 1px solid var(--svp-border);">
           <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="svp-plat-badge ${cls}"><i class="bi ${icon}"></i> ${escapeHtml(item.platform)}</span>
+            <span class="svp-plat-badge ${cls}">${escapeHtml(item.platform)}</span>
             <div class="d-flex align-items-center gap-2">
               <span class="svp-section-meta">GMV Share: <strong class="mono">${item.gmv_share}%</strong></span>
               ${renderGrowthPill(item.mom_growth?.video_gmv, 'MoM')}
@@ -325,7 +330,14 @@ if (app) {
   }
 
   function exportExcel() {
-    if (!state.lastData || typeof window.XLSX === 'undefined') return;
+    if (!state.lastData) {
+      if (window.BIToast) window.BIToast('Data is still loading. Please wait a moment.', 'info');
+      return;
+    }
+    if (typeof window.XLSX === 'undefined') {
+      if (window.BIToast) window.BIToast('Excel export library is still loading. Try again shortly.', 'warning');
+      return;
+    }
     const wb = window.XLSX.utils.book_new();
     const matrixSheet = (state.lastData.executive_matrix || []).map((r) => ({
       Metric: r.label,
@@ -365,13 +377,132 @@ if (app) {
     window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.json_to_sheet(matrixSheet), 'Executive Matrix');
     window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.json_to_sheet(breakdownSheet), 'Breakdown');
     window.XLSX.writeFile(wb, `short_video_summary_${state.lastData.meta?.as_of_date || 'export'}.xlsx`);
+    if (window.BIToast) window.BIToast('Short Video Summary exported to Excel.', 'success');
+  }
+
+  function renderHighlights(data) {
+    if (!els.highlights) return;
+    const mtd = data.kpis?.mtd || {};
+    const plats = [...(data.platform_comparison || [])].sort((a, b) => (b.metrics?.video_gmv || 0) - (a.metrics?.video_gmv || 0));
+    const breakdown = [...(data.breakdown || [])].sort((a, b) => (b.metrics?.video_gmv || 0) - (a.metrics?.video_gmv || 0));
+    const topPlat = plats[0];
+    const secPlat = plats[1];
+    const topEnt = breakdown[0];
+    const dimLabel = state.dimension === 'brand_group' ? 'Brand Group' : 'Brand';
+
+    const waveSvg = (off) => `
+      <svg class="jc-gcard-wave" viewBox="0 0 320 180" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M-20,${120 - off} C60,${40 + off} 160,${150 - off} 340,${30 + off}" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+        <path d="M-20,${155 - off} C90,${75 + off} 190,${175 - off} 340,${68 + off}" fill="none" stroke="#FFFFFF" stroke-width="1.2"/>
+        <path d="M-20,${60 + off} C110,${-10 + off} 210,${95 - off} 340,${12 + off}" fill="none" stroke="#FFFFFF" stroke-width="1"/>
+      </svg>`;
+    const slashSvg = `
+      <div class="jc-gcard-slash" aria-hidden="true">
+        <svg viewBox="0 0 400 34" preserveAspectRatio="none">
+          <polygon class="jc-gcard-slash-ribbon" points="0,17 400,2 400,14 0,32"></polygon>
+          <polygon class="jc-gcard-slash-surface" points="0,32 400,14 400,34 0,34"></polygon>
+        </svg>
+      </div>`;
+
+    const c1Val = topPlat ? `${Number(topPlat.gmv_share || 0).toFixed(1)}%` : '—';
+    const c1Sub = topPlat ? `${topPlat.platform} Leading Share` : 'No platform split';
+    const c1Desc = topPlat
+      ? `${topPlat.platform} drives ${fmtCompactCurrency(topPlat.metrics?.video_gmv)} (GPM ${fmtCompactCurrency(topPlat.metrics?.gpm)})${secPlat ? ` vs ${secPlat.platform} at ${fmtCompactCurrency(secPlat.metrics?.gpm)}` : ''}.`
+      : 'Apply filters to inspect channel leadership.';
+
+    const c2Val = topEnt ? fmtCompactCurrency(topEnt.metrics?.video_gmv) : '—';
+    const c2Sub = topEnt ? topEnt.label : `No top ${dimLabel.toLowerCase()}`;
+    const c2Meta = topEnt ? `${topEnt.gmv_share}% GMV Share` : '—';
+    const c2Desc = topEnt
+      ? `${fmtNumber(topEnt.metrics?.video_sku_orders)} orders from ${fmtCompactNumber(topEnt.metrics?.views)} views (GPM ${fmtCompactCurrency(topEnt.metrics?.gpm)}).`
+      : 'No entity breakdown available.';
+
+    const c3Val = fmtCompactCurrency(mtd.gpm);
+    const c3Sub = `MTD GPM · CTR ${fmtPercent(mtd.ctr)}`;
+    const c3Desc = `CTOR at ${fmtPercent(mtd.ctor)} across ${fmtNumber(mtd.video_with_sales)} revenue-generating videos (${fmtPercent(mtd.engagement_rate)} ER).`;
+
+    els.highlights.innerHTML = `
+      <article class="jc-gcard">
+        <div class="jc-gcard-hero">
+          ${waveSvg(0)}
+          <div class="jc-gcard-top-row"><span class="jc-gcard-badge">Channel Winner</span></div>
+          <div class="jc-gcard-val mono">${escapeHtml(c1Val)}</div>
+          <div class="jc-gcard-sub">${escapeHtml(c1Sub)}</div>
+          ${slashSvg}
+        </div>
+        <div class="jc-gcard-body">
+          <div class="jc-gcard-meta-row">
+            <span>MoM Momentum</span>
+            ${topPlat ? renderGrowthPill(topPlat.mom_growth?.video_gmv, 'MoM') : '<strong>—</strong>'}
+          </div>
+          <p class="jc-gcard-desc">${escapeHtml(c1Desc)}</p>
+          <div class="jc-gcard-foot align-end">
+            <button type="button" class="jc-gcard-cta" data-svp-scroll="#svpPlatformComparisonBody">
+              <span>Platform Split</span> <i class="bi bi-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <article class="jc-gcard tone-warm">
+        <div class="jc-gcard-hero">
+          ${waveSvg(14)}
+          <div class="jc-gcard-top-row"><span class="jc-gcard-badge">#1 Top ${escapeHtml(dimLabel)}</span></div>
+          <div class="jc-gcard-val mono">${escapeHtml(c2Val)}</div>
+          <div class="jc-gcard-sub">${escapeHtml(c2Sub)}</div>
+          ${slashSvg}
+        </div>
+        <div class="jc-gcard-body">
+          <div class="jc-gcard-meta-row">
+            <span>${escapeHtml(c2Meta)}</span>
+            ${topEnt ? renderGrowthPill(topEnt.mom_growth?.video_gmv, 'MoM') : '<strong>—</strong>'}
+          </div>
+          <p class="jc-gcard-desc">${escapeHtml(c2Desc)}</p>
+          <div class="jc-gcard-foot align-end">
+            <button type="button" class="jc-gcard-cta" data-svp-scroll="#svpBreakdownTable">
+              <span>View Breakdown</span> <i class="bi bi-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <article class="jc-gcard tone-deep">
+        <div class="jc-gcard-hero">
+          ${waveSvg(26)}
+          <div class="jc-gcard-top-row"><span class="jc-gcard-badge">Monetization Pulse</span></div>
+          <div class="jc-gcard-val mono">${escapeHtml(c3Val)}</div>
+          <div class="jc-gcard-sub">${escapeHtml(c3Sub)}</div>
+          ${slashSvg}
+        </div>
+        <div class="jc-gcard-body">
+          <div class="jc-gcard-meta-row">
+            <span>New Followers (MTD)</span>
+            <strong class="mono">${escapeHtml(fmtCompactNumber(mtd.new_followers))}</strong>
+          </div>
+          <p class="jc-gcard-desc">${escapeHtml(c3Desc)}</p>
+          <div class="jc-gcard-foot align-end">
+            <button type="button" class="jc-gcard-cta" data-svp-scroll="#svpMatrixTable">
+              <span>Executive Matrix</span> <i class="bi bi-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </article>
+    `;
+
+    els.highlights.querySelectorAll('[data-svp-scroll]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelector(btn.dataset.svpScroll)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    });
   }
 
   async function loadSummary() {
+    if (window.JCShowLoading) window.JCShowLoading('Loading short video summary…');
     try {
       const data = await api.getJson('summary', state.apiSummary, getParams());
       state.lastData = data;
       renderKpis(data);
+      renderHighlights(data);
       renderTrendChart(data);
       renderPlatformComparison(data);
       renderMatrix(data);
@@ -383,6 +514,8 @@ if (app) {
       if (err.name === 'AbortError') return;
       console.error('Summary load error:', err);
       els.matrixBody.innerHTML = `<tr><td colspan="10" class="svp-empty text-danger">${escapeHtml(err.message)}</td></tr>`;
+    } finally {
+      if (window.JCHideLoading) window.JCHideLoading();
     }
   }
 
@@ -397,7 +530,16 @@ if (app) {
 
   els.applyBtn?.addEventListener('click', loadSummary);
   els.refreshBtn?.addEventListener('click', loadSummary);
-  els.asOfDate?.addEventListener('change', loadSummary);
+  els.resetBtn?.addEventListener('click', () => {
+    app.querySelectorAll('.svp-ms input[type="checkbox"]').forEach((cb) => { cb.checked = false; });
+    app.querySelectorAll('.svp-ms').forEach((w) => {
+      const lbl = w.querySelector('.svp-ms-trigger-text');
+      const k = w.dataset.ms;
+      if (lbl) lbl.textContent = k === 'platform' ? 'All Platforms' : (k === 'brand_group' ? 'All Brand Groups' : 'All Brands');
+    });
+    if (els.asOfDate && els.asOfDate.max) els.asOfDate.value = els.asOfDate.max;
+    loadSummary();
+  });
   els.trendMetric?.addEventListener('change', () => {
     if (state.lastData) renderTrendChart(state.lastData);
   });

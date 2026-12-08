@@ -1,11 +1,8 @@
 {% load static brand_tags %}
 <!-- ── PROFILE CARD MODAL OVERLAY ── -->
 <div id="profileCardBackdrop" class="profile-card-backdrop" aria-hidden="true">
-  <div id="profileCardModal" class="profile-card-modal shadow-lg" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+  <div id="profileCardModal" class="profile-card-modal" role="dialog" aria-modal="true" aria-labelledby="profileModalFullName">
     
-    <!-- Top accent highlight line -->
-    <div class="profile-card-top-bar"></div>
-
     <!-- Header -->
     <div class="profile-card-header">
       <div class="d-flex align-items-center gap-3">
@@ -37,19 +34,16 @@
     </div>
 
     <!-- Tab navigation -->
-    <div class="profile-card-tabs">
-      <button type="button" class="profile-tab-btn active" data-tab="brands" onclick="switchProfileTab('brands')">
-        <i class="bi bi-shield-check"></i>
-        <span>Brands</span>
+    <div class="profile-card-tabs" role="tablist">
+      <button type="button" class="profile-tab-btn active" role="tab" aria-selected="true" data-tab="brands" onclick="switchProfileTab('brands')">
+        <span data-i18n="profile.tab.brands">Brands</span>
         <span class="profile-tab-badge" id="profileBrandsCountBadge">{{ request.user.brands.count }}</span>
       </button>
-      <button type="button" class="profile-tab-btn" data-tab="profile" onclick="switchProfileTab('profile')">
-        <i class="bi bi-person"></i>
-        <span>Edit Profile</span>
+      <button type="button" class="profile-tab-btn" role="tab" aria-selected="false" data-tab="profile" onclick="switchProfileTab('profile')">
+        <span data-i18n="profile.tab.edit">Edit Profile</span>
       </button>
-      <button type="button" class="profile-tab-btn" data-tab="password" onclick="switchProfileTab('password')">
-        <i class="bi bi-key"></i>
-        <span>Password</span>
+      <button type="button" class="profile-tab-btn" role="tab" aria-selected="false" data-tab="password" onclick="switchProfileTab('password')">
+        <span data-i18n="profile.tab.password">Password</span>
       </button>
     </div>
 
@@ -124,7 +118,7 @@
 
           <div class="d-flex align-items-center justify-content-end gap-2 mt-4">
             <button type="submit" class="btn btn-sm btn-primary profile-btn-primary" id="profileSaveBtn">
-              <span class="btn-text"><i class="bi bi-check2 me-1"></i> Save Changes</span>
+              <span class="btn-text" data-i18n="account.save_changes">Save Changes</span>
               <span class="spinner-border spinner-border-sm d-none" role="status"></span>
             </button>
           </div>
@@ -159,11 +153,23 @@
 
           <div class="d-flex align-items-center justify-content-end gap-2 mt-3">
             <button type="submit" class="btn btn-sm btn-primary profile-btn-primary" id="passwordSaveBtn">
-              <span class="btn-text"><i class="bi bi-shield-lock me-1"></i> Update Password</span>
+              <span class="btn-text" data-i18n="account.update_password">Update Password</span>
               <span class="spinner-border spinner-border-sm d-none" role="status"></span>
             </button>
           </div>
         </form>
+      </div>
+
+      <!-- Language Preference Bar -->
+      <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+        <div>
+          <div style="font-size: 0.8125rem; font-weight: 600; color: var(--foreground);" data-i18n="profile.language">Interface Language</div>
+          <div style="font-size: 0.72rem; color: var(--muted-foreground);" data-i18n="profile.language_desc">Switch dashboard labels between English and Bahasa Indonesia</div>
+        </div>
+        <div class="jc-lang-toggle" role="group" aria-label="Profile language switcher">
+          <button type="button" class="jc-lang-btn active" data-lang-choice="en" onclick="BII18n.apply('en')">EN</button>
+          <button type="button" class="jc-lang-btn" data-lang-choice="id" onclick="BII18n.apply('id')">ID</button>
+        </div>
       </div>
 
     </div>
@@ -211,15 +217,15 @@
 .profile-card-modal {
   width: 100%;
   max-width: 520px;
-  background: var(--card-bg, #ffffff);
-  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.12));
-  border-radius: 16px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-popover);
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transform: scale(0.96) translateY(10px);
-  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: scale(0.97) translateY(8px);
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .profile-card-backdrop.active .profile-card-modal {
@@ -227,33 +233,31 @@
 }
 
 .profile-card-top-bar {
-  height: 4px;
-  width: 100%;
-  background: linear-gradient(90deg, #FF7A00 0%, #FF9500 50%, #FF5500 100%);
+  display: none;
 }
 
 .profile-card-header {
   padding: 16px 20px;
-  border-bottom: 1px solid var(--glass-border);
+  border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
 .profile-modal-avatar {
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #FF7A00 0%, #FF9500 100%);
-  color: #ffffff;
+  background: var(--primary);
+  color: #FFFFFF;
   font-weight: 700;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  letter-spacing: 0.5px;
-  box-shadow: 0 4px 12px rgba(255, 122, 0, 0.32);
+  letter-spacing: 0.4px;
+  box-shadow: none;
 }
 
 .profile-modal-user-meta {
@@ -428,9 +432,8 @@
 }
 
 .brand-item-card:hover {
-  border-color: var(--glass-border-h);
-  background: var(--glass-hover);
-  transform: translateY(-1px);
+  border-color: var(--border-strong);
+  background: var(--muted);
 }
 
 .brand-item-dot {
@@ -438,8 +441,7 @@
   height: 7px;
   min-width: 7px;
   border-radius: 50%;
-  background: var(--orange);
-  box-shadow: 0 0 6px rgba(255, 122, 0, 0.5);
+  background: var(--primary);
 }
 
 .brand-item-text {

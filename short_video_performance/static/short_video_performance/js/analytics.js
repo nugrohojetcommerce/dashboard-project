@@ -43,10 +43,12 @@ if (app) {
     groupWrap: document.getElementById('svpBrandGroupFilterWrap'),
     dimToggle: document.getElementById('svpDimensionToggle'),
     applyBtn: document.getElementById('svpApplyFilters'),
+    resetBtn: document.getElementById('svpResetFilters'),
     refreshBtn: document.getElementById('svpRefreshBtn'),
     exportBtn: document.getElementById('svpExportBtn'),
     compMeta: document.getElementById('svpCompPeriodMeta'),
     kpiGrid: document.getElementById('svpAnalyticsKpiGrid'),
+    highlights: document.getElementById('svpAnalyticsHighlights'),
     trendMetric: document.getElementById('svpAnalyticsTrendMetric'),
     trendSubtitle: document.getElementById('svpTrendSubtitle'),
     funnelBody: document.getElementById('svpFunnelBody'),
@@ -119,6 +121,11 @@ if (app) {
     const label = state.dimension === 'brand_group' ? 'Brand Group' : 'Brand';
     if (els.entityTitle) els.entityTitle.textContent = `${label} Performance Breakdown`;
     if (els.entityCol) els.entityCol.textContent = label;
+    document.querySelectorAll('a[data-svp-nav-tab]').forEach((a) => {
+      const url = new URL(a.href, window.location.origin);
+      url.searchParams.set('dimension', state.dimension);
+      a.href = url.pathname + url.search;
+    });
   }
 
   function renderKpis(data) {
@@ -130,19 +137,18 @@ if (app) {
     }
 
     const cards = [
-      { label: 'Video GMV', val: fmtCompactCurrency(c.video_gmv), title: fmtCurrency(c.video_gmv), icon: 'bi-currency-dollar', gr: g.video_gmv },
-      { label: 'Total Views', val: fmtCompactNumber(c.views), title: fmtNumber(c.views), icon: 'bi-eye-fill', gr: g.views },
-      { label: 'Video Orders', val: fmtNumber(c.video_sku_orders), title: `${fmtNumber(c.video_items_sold)} items sold`, icon: 'bi-cart-check-fill', gr: g.video_sku_orders },
-      { label: 'GPM (per 1K Views)', val: fmtCompactCurrency(c.gpm), title: fmtCurrency(c.gpm), icon: 'bi-lightning-charge-fill', gr: g.gpm },
-      { label: 'CTR', val: fmtPercent(c.ctr), title: `CTOR: ${fmtPercent(c.ctor)}`, icon: 'bi-cursor-fill', gr: g.ctr, sub: `CTOR ${fmtPercent(c.ctor)}` },
-      { label: 'Engagement Rate', val: fmtPercent(c.engagement_rate), title: `${fmtNumber(c.engagements)} engagements`, icon: 'bi-heart-fill', gr: g.engagement_rate, sub: `${fmtCompactNumber(c.new_followers)} followers` },
+      { label: 'Video GMV', val: fmtCompactCurrency(c.video_gmv), title: fmtCurrency(c.video_gmv), gr: g.video_gmv },
+      { label: 'Total Views', val: fmtCompactNumber(c.views), title: fmtNumber(c.views), gr: g.views },
+      { label: 'Video Orders', val: fmtNumber(c.video_sku_orders), title: `${fmtNumber(c.video_items_sold)} items sold`, gr: g.video_sku_orders },
+      { label: 'GPM (per 1K Views)', val: fmtCompactCurrency(c.gpm), title: fmtCurrency(c.gpm), gr: g.gpm },
+      { label: 'CTR', val: fmtPercent(c.ctr), title: `CTOR: ${fmtPercent(c.ctor)}`, gr: g.ctr, sub: `CTOR ${fmtPercent(c.ctor)}` },
+      { label: 'Engagement Rate', val: fmtPercent(c.engagement_rate), title: `${fmtNumber(c.engagements)} engagements`, gr: g.engagement_rate, sub: `${fmtCompactNumber(c.new_followers)} followers` },
     ];
 
     els.kpiGrid.innerHTML = cards.map((card) => `
       <div class="svp-kpi" title="${escapeHtml(card.title)}">
         <div class="svp-kpi-head">
           <span class="svp-kpi-label">${escapeHtml(card.label)}</span>
-          <span class="svp-kpi-icon"><i class="bi ${card.icon}"></i></span>
         </div>
         <div class="svp-kpi-value mono">${escapeHtml(card.val)}</div>
         <div class="svp-kpi-foot">
@@ -347,7 +353,7 @@ if (app) {
   function renderCreatorLink(item) {
     if (item.creator_url) {
       return `<a href="${escapeHtml(item.creator_url)}" target="_blank" rel="noopener noreferrer" class="svp-tt-link" title="Open TikTok profile">
-        <i class="bi bi-tiktok"></i>@${escapeHtml(item.creator_name)} <i class="bi bi-box-arrow-up-right"></i>
+        @${escapeHtml(item.creator_name)} <i class="bi bi-box-arrow-up-right"></i>
       </a>`;
     }
     return `<span class="mono" style="color:var(--text-muted)">${escapeHtml(item.creator_name)}</span>`;
@@ -456,11 +462,129 @@ if (app) {
     els.nextPage.disabled = (pag.page || 1) >= (pag.total_pages || 1);
   }
 
+  function renderAnalyticsHighlights() {
+    if (!els.highlights || !state.analyticsData) return;
+    const data = state.analyticsData;
+    const c = data.kpis?.current || {};
+    const g = data.kpis?.growth || {};
+    const meta = data.meta || {};
+    const entities = [...(data.entity_breakdown || [])].sort((a, b) => (b.current?.video_gmv || 0) - (a.current?.video_gmv || 0));
+    const topEnt = entities[0];
+    const dimLabel = state.dimension === 'brand_group' ? 'Brand Group' : 'Brand';
+    const topCreator = state.creatorData?.items?.[0] || null;
+
+    const waveSvg = (off) => `
+      <svg class="jc-gcard-wave" viewBox="0 0 320 180" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M-20,${120 - off} C60,${40 + off} 160,${150 - off} 340,${30 + off}" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+        <path d="M-20,${155 - off} C90,${75 + off} 190,${175 - off} 340,${68 + off}" fill="none" stroke="#FFFFFF" stroke-width="1.2"/>
+        <path d="M-20,${60 + off} C110,${-10 + off} 210,${95 - off} 340,${12 + off}" fill="none" stroke="#FFFFFF" stroke-width="1"/>
+      </svg>`;
+    const slashSvg = `
+      <div class="jc-gcard-slash" aria-hidden="true">
+        <svg viewBox="0 0 400 34" preserveAspectRatio="none">
+          <polygon class="jc-gcard-slash-ribbon" points="0,17 400,2 400,14 0,32"></polygon>
+          <polygon class="jc-gcard-slash-surface" points="0,32 400,14 400,34 0,34"></polygon>
+        </svg>
+      </div>`;
+
+    const c1Val = topEnt ? fmtCompactCurrency(topEnt.current?.video_gmv) : '—';
+    const c1Sub = topEnt ? topEnt.label : `No top ${dimLabel.toLowerCase()}`;
+    const c1Desc = topEnt
+      ? `Contributes ${topEnt.gmv_share}% of period Video GMV with ${fmtNumber(topEnt.current?.video_sku_orders)} orders & ${fmtCompactCurrency(topEnt.current?.gpm)} GPM.`
+      : 'No breakdown data for this range.';
+
+    const c2Val = topCreator ? fmtCompactCurrency(topCreator.video_gmv) : '—';
+    const c2Sub = topCreator ? (topCreator.creator_name || 'Top Creator') : 'Loading top TikTok creator…';
+    const c2Desc = topCreator
+      ? `${fmtNumber(topCreator.video_sku_orders)} orders across ${fmtCompactNumber(topCreator.views)} views (GPM ${fmtCompactCurrency(topCreator.gpm)} · Finish ${fmtPercent(topCreator.finish_rate)}).`
+      : 'Ranked by Video GMV for the active periodic window.';
+
+    const c3Val = fmtPercent(c.ctor);
+    const c3Sub = `CTOR · CTR ${fmtPercent(c.ctr)}`;
+    const c3Desc = `${fmtNumber(c.video_sku_orders)} video orders converted from ${fmtCompactNumber(c.views)} views (${fmtCompactCurrency(c.gpm)} GPM).`;
+
+    els.highlights.innerHTML = `
+      <article class="jc-gcard">
+        <div class="jc-gcard-hero">
+          ${waveSvg(0)}
+          <div class="jc-gcard-top-row"><span class="jc-gcard-badge">#1 ${escapeHtml(dimLabel)} Leader</span></div>
+          <div class="jc-gcard-val mono">${escapeHtml(c1Val)}</div>
+          <div class="jc-gcard-sub">${escapeHtml(c1Sub)}</div>
+          ${slashSvg}
+        </div>
+        <div class="jc-gcard-body">
+          <div class="jc-gcard-meta-row">
+            <span>Period Growth</span>
+            ${topEnt ? renderGrowthPill(topEnt.growth?.video_gmv, meta.comp_type || '') : '<strong>—</strong>'}
+          </div>
+          <p class="jc-gcard-desc">${escapeHtml(c1Desc)}</p>
+          <div class="jc-gcard-foot align-end">
+            <button type="button" class="jc-gcard-cta" data-svp-scroll="#svpAnalyticsEntityBody">
+              <span>Entity Breakdown</span> <i class="bi bi-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <article class="jc-gcard tone-warm">
+        <div class="jc-gcard-hero">
+          ${waveSvg(14)}
+          <div class="jc-gcard-top-row"><span class="jc-gcard-badge">#1 TikTok Creator</span></div>
+          <div class="jc-gcard-val mono">${escapeHtml(c2Val)}</div>
+          <div class="jc-gcard-sub">${escapeHtml(c2Sub)}</div>
+          ${slashSvg}
+        </div>
+        <div class="jc-gcard-body">
+          <div class="jc-gcard-meta-row">
+            <span>Active Videos</span>
+            <strong class="mono">${topCreator ? escapeHtml(fmtNumber(topCreator.video_count || 1)) : '—'}</strong>
+          </div>
+          <p class="jc-gcard-desc">${escapeHtml(c2Desc)}</p>
+          <div class="jc-gcard-foot align-end">
+            <button type="button" class="jc-gcard-cta" data-svp-scroll="#svpCreatorTable">
+              <span>Creator Drilldown</span> <i class="bi bi-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <article class="jc-gcard tone-deep">
+        <div class="jc-gcard-hero">
+          ${waveSvg(26)}
+          <div class="jc-gcard-top-row"><span class="jc-gcard-badge">Conversion Pulse</span></div>
+          <div class="jc-gcard-val mono">${escapeHtml(c3Val)}</div>
+          <div class="jc-gcard-sub">${escapeHtml(c3Sub)}</div>
+          ${slashSvg}
+        </div>
+        <div class="jc-gcard-body">
+          <div class="jc-gcard-meta-row">
+            <span>CTOR Change</span>
+            ${renderGrowthPill(g.ctor, meta.comp_type || '')}
+          </div>
+          <p class="jc-gcard-desc">${escapeHtml(c3Desc)}</p>
+          <div class="jc-gcard-foot align-end">
+            <button type="button" class="jc-gcard-cta" data-svp-scroll="#svpFunnelBody">
+              <span>View Funnel</span> <i class="bi bi-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </article>
+    `;
+
+    els.highlights.querySelectorAll('[data-svp-scroll]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelector(btn.dataset.svpScroll)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    });
+  }
+
   async function loadAnalytics() {
+    if (window.JCShowLoading) window.JCShowLoading('Loading short video analytics…');
     try {
       const data = await api.getJson('analytics', state.apiAnalytics, getBaseParams());
       state.analyticsData = data;
       renderKpis(data);
+      renderAnalyticsHighlights();
       renderTrendChart(data);
       renderFunnel(data);
       renderPlatformSpecifics(data);
@@ -468,12 +592,15 @@ if (app) {
     } catch (err) {
       if (err.name === 'AbortError') return;
       console.error('Analytics load error:', err);
-      els.entityBody.innerHTML = `<tr><td colspan="10" class="svp-empty text-danger">${escapeHtml(err.message)}</td></tr>`;
+      els.entityBody.innerHTML = `<tr><td colspan="18" class="svp-empty text-danger">${escapeHtml(err.message)}</td></tr>`;
+    } finally {
+      if (window.JCHideLoading) window.JCHideLoading();
     }
   }
 
   async function loadCreators() {
     els.creatorBody.innerHTML = '<tr><td colspan="12"><div class="svp-skeleton"></div></td></tr>';
+    if (window.JCShowLoading) window.JCShowLoading('Loading creator performance…');
     try {
       const base = getBaseParams();
       const data = await api.getJson('creators', state.apiCreators, {
@@ -490,10 +617,15 @@ if (app) {
       });
       state.creatorData = data;
       renderCreatorTable(data);
+      if (state.creatorTab === 'creators' && state.creatorPage === 1 && !state.creatorSearch) {
+        renderAnalyticsHighlights();
+      }
     } catch (err) {
       if (err.name === 'AbortError') return;
       console.error('Creators load error:', err);
       els.creatorBody.innerHTML = `<tr><td colspan="12" class="svp-empty text-danger">${escapeHtml(err.message)}</td></tr>`;
+    } finally {
+      if (window.JCHideLoading) window.JCHideLoading();
     }
   }
 
@@ -504,7 +636,14 @@ if (app) {
   }
 
   function exportExcel() {
-    if (!state.analyticsData || typeof window.XLSX === 'undefined') return;
+    if (!state.analyticsData) {
+      if (window.BIToast) window.BIToast('Data is still loading. Please wait a moment.', 'info');
+      return;
+    }
+    if (typeof window.XLSX === 'undefined') {
+      if (window.BIToast) window.BIToast('Excel export library is still loading. Try again shortly.', 'warning');
+      return;
+    }
     const wb = window.XLSX.utils.book_new();
     const entities = (state.analyticsData.entity_breakdown || []).map((r) => ({
       [state.dimension === 'brand_group' ? 'Brand Group' : 'Brand']: r.label,
@@ -541,11 +680,22 @@ if (app) {
         'CTR %': item.ctr,
         'Finish Rate %': item.finish_rate,
       }));
-      window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.json_to_sheet(drill), state.creatorTab === 'videos' ? 'Top Videos' : 'Top Creators');
+      const sheetName = state.creatorTab === 'videos'
+        ? `Top Videos (Page ${state.creatorPage})`
+        : `Top Creators (Page ${state.creatorPage})`;
+      window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.json_to_sheet(drill), sheetName);
     }
 
     const meta = state.analyticsData.meta || {};
     window.XLSX.writeFile(wb, `short_video_analytics_${meta.start_date || ''}_to_${meta.end_date || ''}.xlsx`);
+    const totalCreators = state.creatorData?.pagination?.total || 0;
+    const exportedCount = state.creatorData?.items?.length || 0;
+    if (window.BIToast) {
+      const note = totalCreators > exportedCount
+        ? ` (Creators sheet includes page ${state.creatorPage}: ${exportedCount} of ${totalCreators} rows)`
+        : '';
+      window.BIToast(`Short Video Analytics exported to Excel${note}.`, 'success');
+    }
   }
 
   // Event listeners
@@ -561,7 +711,6 @@ if (app) {
     const btn = e.target.closest('.svp-preset-btn[data-preset]');
     if (!btn) return;
     applyPreset(btn.dataset.preset);
-    loadAll();
   });
 
   [els.startDate, els.endDate].forEach((input) => {
@@ -573,6 +722,16 @@ if (app) {
 
   els.applyBtn?.addEventListener('click', loadAll);
   els.refreshBtn?.addEventListener('click', loadAll);
+  els.resetBtn?.addEventListener('click', () => {
+    app.querySelectorAll('.svp-ms input[type="checkbox"]').forEach((cb) => { cb.checked = false; });
+    app.querySelectorAll('.svp-ms').forEach((w) => {
+      const lbl = w.querySelector('.svp-ms-trigger-text');
+      const k = w.dataset.ms;
+      if (lbl) lbl.textContent = k === 'platform' ? 'All Platforms' : (k === 'brand_group' ? 'All Brand Groups' : 'All Brands');
+    });
+    applyPreset('mtd');
+    loadAll();
+  });
   els.exportBtn?.addEventListener('click', exportExcel);
   els.trendMetric?.addEventListener('change', () => {
     if (state.analyticsData) renderTrendChart(state.analyticsData);

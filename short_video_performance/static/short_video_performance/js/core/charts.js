@@ -5,6 +5,7 @@ export class ChartManager {
   constructor() {
     this.instances = new Map();
     this.renderCallbacks = new Map();
+    this.observers = new Map();
 
     document.addEventListener('bithemechange', () => {
       this.renderCallbacks.forEach((cb) => {
@@ -36,6 +37,20 @@ export class ChartManager {
       const config = configFactory(colors);
       const chart = new window.Chart(canvas.getContext('2d'), config);
       this.instances.set(canvasId, chart);
+
+      if (typeof ResizeObserver !== 'undefined' && canvas.parentElement) {
+        const prevObs = this.observers.get(canvasId);
+        if (prevObs) prevObs.disconnect();
+        const obs = new ResizeObserver(() => {
+          const inst = this.instances.get(canvasId);
+          if (inst) {
+            try { inst.resize(); } catch (_) { /* ignore */ }
+          }
+        });
+        obs.observe(canvas.parentElement);
+        this.observers.set(canvasId, obs);
+      }
+
       return chart;
     };
 

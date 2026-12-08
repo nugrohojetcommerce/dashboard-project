@@ -5,21 +5,21 @@
    ============================================================================ */
 
 .svp {
-  --svp-indigo: #6366F1;
-  --svp-violet: #8B5CF6;
-  --svp-sky: #0EA5E9;
-  --svp-teal: #14B8A6;
-  --svp-amber: #F59E0B;
-  --svp-rose: #F43F5E;
-  --svp-emerald: #10B981;
-  --svp-tiktok: #FE2C55;
-  --svp-shopee: #EE4D2D;
-  --svp-radius: 14px;
-  --svp-radius-sm: 8px;
-  --svp-border: var(--glass-border);
-  --svp-surface: var(--card-bg);
+  --svp-indigo: var(--primary);
+  --svp-violet: var(--orange-700);
+  --svp-sky: var(--orange-400);
+  --svp-teal: var(--orange-600);
+  --svp-amber: var(--orange-300);
+  --svp-rose: var(--destructive);
+  --svp-emerald: var(--positive);
+  --svp-tiktok: var(--orange-700);
+  --svp-shopee: var(--primary);
+  --svp-radius: var(--radius-lg, 18px);
+  --svp-radius-sm: var(--radius-sm, 10px);
+  --svp-border: var(--border);
+  --svp-surface: var(--card);
   --svp-surface-2: var(--surface-muted);
-  --svp-shadow: var(--shadow-sm);
+  --svp-shadow: var(--shadow-card);
 
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   color: var(--text-primary);
@@ -89,44 +89,44 @@
   box-shadow: 0 1px 3px rgba(16, 24, 40, 0.10), 0 0 0 1px var(--svp-border);
 }
 
-/* ── Filter Bar ── */
+/* ── Filter Bar (Compact Single-Row Sales Dashboard Parity) ── */
 .svp-filter-bar {
   display: flex;
-  align-items: flex-end;
-  gap: 12px;
+  align-items: center;
+  gap: 8px;
   flex-wrap: wrap;
-  padding: 14px 18px;
+  padding: 10px 14px;
   background: var(--svp-surface);
   border: 1px solid var(--svp-border);
   border-radius: var(--svp-radius);
   box-shadow: var(--svp-shadow);
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
 .svp-filter-group {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  min-width: 150px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: auto;
 }
 
 .svp-filter-label {
-  font-size: 0.68rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 0.72rem;
+  font-weight: 600;
   color: var(--text-muted);
+  white-space: nowrap;
+  margin: 0;
 }
 
 .svp-input,
 .svp-select {
-  height: 36px;
-  padding: 0 11px;
+  height: 32px;
+  padding: 0 10px;
   border-radius: var(--svp-radius-sm);
   border: 1px solid var(--svp-border);
-  background: var(--svp-surface-2);
+  background: var(--svp-surface);
   color: var(--text-primary);
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   font-weight: 500;
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -134,26 +134,26 @@
 
 .svp-input:focus,
 .svp-select:focus {
-  border-color: var(--orange);
-  box-shadow: 0 0 0 3px var(--orange-dim);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
 }
 
 /* Custom Multi-Select Dropdown */
 .svp-ms {
   position: relative;
-  min-width: 185px;
+  min-width: 150px;
 }
 
 .svp-ms-trigger {
   width: 100%;
-  height: 36px;
-  padding: 0 11px;
+  height: 32px;
+  padding: 0 10px;
   border-radius: var(--svp-radius-sm);
   border: 1px solid var(--svp-border);
-  background: var(--svp-surface-2);
+  background: var(--svp-surface);
   color: var(--text-primary);
-  font-size: 0.8rem;
-  font-weight: 500;
+  font-size: 0.76rem;
+  font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -262,38 +262,39 @@
 }
 
 .svp-preset-btn {
-  height: 36px;
+  height: 32px;
   padding: 0 10px;
   border-radius: var(--svp-radius-sm);
   border: 1px solid var(--svp-border);
-  background: var(--svp-surface-2);
+  background: var(--svp-surface);
   color: var(--text-muted);
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
+  white-space: nowrap;
 }
 
 .svp-preset-btn:hover {
   color: var(--text-primary);
-  border-color: var(--orange);
+  border-color: var(--primary);
 }
 
 .svp-preset-btn.active {
-  background: var(--orange-dim);
-  color: var(--orange);
-  border-color: var(--orange);
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-color: color-mix(in srgb, var(--primary) 30%, transparent);
 }
 
 /* Buttons */
 .svp-btn {
-  height: 36px;
-  padding: 0 14px;
+  height: 32px;
+  padding: 0 12px;
   border-radius: var(--svp-radius-sm);
   border: 1px solid var(--svp-border);
-  background: var(--svp-surface-2);
+  background: var(--svp-surface);
   color: var(--text-primary);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
@@ -304,20 +305,20 @@
 }
 
 .svp-btn:hover {
-  border-color: var(--orange);
-  color: var(--orange);
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 .svp-btn-primary {
-  background: var(--orange);
-  border-color: var(--orange);
-  color: #ffffff;
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #FFFFFF;
 }
 
 .svp-btn-primary:hover {
-  background: var(--orange-bright);
-  border-color: var(--orange-bright);
-  color: #ffffff;
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+  color: #FFFFFF;
 }
 
 /* ── Section Header & Cards ── */
@@ -415,11 +416,9 @@
 }
 
 .svp-kpi-label {
-  font-size: 0.73rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 .svp-kpi-icon {
@@ -464,18 +463,21 @@
 }
 
 .svp-pill.pos {
-  background: var(--success-bg);
-  color: var(--success);
+  background: var(--positive-soft);
+  color: var(--positive);
+  border: 0;
 }
 
 .svp-pill.neg {
-  background: var(--danger-bg);
-  color: var(--danger);
+  background: var(--destructive-soft);
+  color: var(--destructive);
+  border: 0;
 }
 
 .svp-pill.neutral {
   background: var(--svp-surface-2);
   color: var(--text-muted);
+  border: 0;
 }
 
 /* Platform Badges */
@@ -490,13 +492,15 @@
 }
 
 .svp-plat-badge.tiktok {
-  background: rgba(254, 44, 85, 0.12);
-  color: var(--svp-tiktok);
+  background: var(--surface-muted);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
 }
 
 .svp-plat-badge.shopee {
-  background: rgba(238, 77, 45, 0.12);
-  color: var(--svp-shopee);
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 0;
 }
 
 /* ── Grid Layouts ── */
@@ -504,6 +508,21 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
+  align-items: stretch;
+  margin-bottom: 18px;
+}
+
+.svp-grid-2 > .svp-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  margin-bottom: 0;
+}
+
+.svp-grid-2 > .svp-card > .svp-card-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
 }
 
 .svp-grid-3 {
@@ -524,6 +543,17 @@
   position: relative;
   height: 310px;
   width: 100%;
+}
+
+.svp-grid-2 .svp-chart-wrap {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 310px;
+}
+
+.svp-grid-2 .svp-chart-wrap > canvas {
+  position: absolute;
+  inset: 0;
 }
 
 .svp-chart-wrap.sm {
@@ -783,7 +813,7 @@
 .svp-funnel-bar {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--orange) 0%, var(--orange-light) 100%);
+  background: var(--primary);
   transition: width 0.35s ease;
 }
 
@@ -799,7 +829,7 @@
 }
 
 .svp-tt-link:hover {
-  color: var(--svp-tiktok);
+  color: var(--primary);
   text-decoration: underline;
 }
 
@@ -823,19 +853,19 @@
   align-items: center;
   gap: 4px;
   padding: 3px 8px;
-  border-radius: 6px;
+  border-radius: 999px;
   font-size: 0.7rem;
   font-weight: 600;
-  background: rgba(254, 44, 85, 0.10);
-  color: var(--svp-tiktok);
+  background: var(--primary-soft);
+  color: var(--primary);
   text-decoration: none;
   white-space: nowrap;
   transition: background 0.15s ease, color 0.15s ease;
 }
 
 .svp-watch-btn:hover {
-  background: var(--svp-tiktok);
-  color: #ffffff;
+  background: var(--primary);
+  color: #FFFFFF;
 }
 
 /* ── Pagination & Loading Skeletons ── */

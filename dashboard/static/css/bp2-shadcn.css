@@ -1,0 +1,1770 @@
+/* ==========================================================================
+   BRAND PERFORMANCE V2 — EXECUTIVE SHADCN/UI (Serious, Restrained, Flat)
+   Zinc-neutral surfaces + single Jetcommerce Signal Orange (#FF6B00) pointer.
+   Uses hairline-divided metric strips instead of separate floating cards to
+   eliminate card fatigue and decorative clutter.
+   ========================================================================== */
+
+.bp2 {
+  --bp2-surface: var(--card);
+  --bp2-surface-2: var(--muted);
+  --bp2-border: var(--border);
+  --bp2-border-strong: var(--border-strong);
+  --bp2-shadow: none;
+  --bp2-shadow-md: var(--shadow-popover);
+  --bp2-radius: var(--radius-lg);
+  --c-emerald: var(--positive);
+  --c-rose: var(--destructive);
+  --c-amber: var(--warning);
+  --c-sky: var(--muted-foreground);
+  --c-violet: var(--muted-foreground);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+/* ── Topbar & Filters (Single Quiet Control Bar) ── */
+.bp2 .bp2-topbar {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 8px 14px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bp2 .bp2-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bp2 .bp2-segment,
+.bp2-dim-inline {
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 2px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.bp2 .bp2-segment a,
+.bp2 .bp2-segment button,
+.bp2-dim-inline .bp2-dim-btn {
+  flex: 0 0 auto !important;
+  height: 26px;
+  padding: 0 11px;
+  border-radius: var(--radius-xs);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap !important;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.bp2 .bp2-segment a:hover,
+.bp2 .bp2-segment button:hover,
+.bp2-dim-inline .bp2-dim-btn:hover {
+  color: var(--foreground);
+}
+
+.bp2 .bp2-segment a.active,
+.bp2 .bp2-segment button.active,
+.bp2-dim-inline .bp2-dim-btn.active {
+  background: var(--card);
+  color: var(--foreground);
+  font-weight: 600;
+  box-shadow: var(--shadow-xs);
+}
+
+.bp2 .bp2-topbar-filters {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  gap: 6px;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.bp2 .bp2-filter-pill {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--foreground);
+  font-size: 0.75rem;
+  font-weight: 500;
+  gap: 6px;
+  box-shadow: none;
+}
+
+.bp2 .bp2-filter-pill:hover {
+  background: var(--muted);
+  border-color: var(--border-strong);
+}
+
+.bp2 .bp2-filter-pill:focus-within,
+.bp2 .bp2-dropdown-wrap.open .bp2-dropdown-trigger {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+.bp2 .bp2-filter-pill i {
+  color: var(--muted-foreground);
+}
+
+.bp2 .bp2-dropdown-menu,
+.bp2 .bp2-export-menu {
+  background: var(--popover);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-popover);
+}
+
+.bp2 .bp2-dropdown-badge {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.bp2 .bp2-dropdown-apply-btn,
+.bp2 .bp2-btn-apply {
+  background: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+  border: 1px solid var(--primary) !important;
+  border-radius: var(--radius-sm) !important;
+  height: 32px;
+  padding: 0 13px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  box-shadow: none !important;
+}
+
+.bp2 .bp2-dropdown-apply-btn:hover,
+.bp2 .bp2-btn-apply:hover {
+  background: var(--primary-hover) !important;
+  border-color: var(--primary-hover) !important;
+  transform: none !important;
+}
+
+.bp2 .bp2-btn,
+.bp2 .bp2-export-btn,
+.bp2 .bp2-btn-confidential,
+.bp2 .bp2-filter-reset {
+  height: 32px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 0.75rem;
+  font-weight: 500;
+  box-shadow: none;
+}
+
+.bp2 .bp2-btn:hover,
+.bp2 .bp2-export-btn:hover,
+.bp2 .bp2-btn-confidential:hover,
+.bp2 .bp2-filter-reset:hover {
+  background: var(--muted);
+  border-color: var(--border-strong);
+  color: var(--foreground);
+  transform: none;
+}
+
+/* ── Section Grouping Headers ── */
+.bp2-sec-block {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 28px;
+}
+
+.bp2-sec-block.is-first {
+  margin-top: 0;
+}
+
+.bp2-sec-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.bp2-sec-head h2 {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--foreground);
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.bp2-sec-head p {
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+  margin: 0;
+}
+
+/* ── Unified Hairline-Divided Metric Strips (Eliminates Card Fatigue!) ── */
+.bp2 .bp2-kpi-grid,
+.bp2 .bp2-cancel-kpi-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 0 !important;
+  background: var(--card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-lg) !important;
+  overflow: hidden;
+  box-shadow: var(--shadow-card) !important;
+}
+
+@media (max-width: 1199.98px) {
+  .bp2 .bp2-kpi-grid,
+  .bp2 .bp2-cancel-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 639.98px) {
+  .bp2 .bp2-kpi-grid,
+  .bp2 .bp2-cancel-kpi-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+.bp2 .bp2-kpi-grid .bp2-kpi,
+.bp2 .bp2-cancel-kpi-grid .bp2-cancel-kpi-card {
+  background: transparent !important;
+  border: 0 !important;
+  border-right: 1px solid var(--border) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 16px 20px !important;
+  gap: 6px;
+}
+
+.bp2 .bp2-kpi-grid .bp2-kpi:last-child,
+.bp2 .bp2-cancel-kpi-grid .bp2-cancel-kpi-card:last-child {
+  border-right: 0 !important;
+}
+
+@media (max-width: 1199.98px) {
+  .bp2 .bp2-kpi-grid .bp2-kpi,
+  .bp2 .bp2-cancel-kpi-grid .bp2-cancel-kpi-card {
+    border-bottom: 1px solid var(--border) !important;
+  }
+  .bp2 .bp2-kpi-grid .bp2-kpi:nth-child(2n),
+  .bp2 .bp2-cancel-kpi-grid .bp2-cancel-kpi-card:nth-child(2n) {
+    border-right: 0 !important;
+  }
+  .bp2 .bp2-kpi-grid .bp2-kpi:nth-last-child(-n+2),
+  .bp2 .bp2-cancel-kpi-grid .bp2-cancel-kpi-card:nth-last-child(-n+2) {
+    border-bottom: 0 !important;
+  }
+}
+
+/* Strip decorative pseudo-elements & hover bounces */
+.bp2 .bp2-card::before,
+.bp2 .bp2-card::after,
+.bp2 .bp2-kpi::before,
+.bp2 .bp2-kpi::after,
+.bp2 .bp2-kpi-hero::before,
+.bp2 .bp2-kpi-hero::after,
+.bp2 .bp2-cancel-kpi-card::before,
+.bp2 .bp2-cancel-kpi-card::after {
+  display: none !important;
+  content: none !important;
+}
+
+.bp2 .bp2-card,
+.bp2 .bp2-bento-master {
+  background: var(--card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-card) !important;
+  background-image: none !important;
+}
+
+.bp2 .bp2-card > .bp2-card-header:first-child {
+  border-top-left-radius: calc(var(--radius-lg) - 1px);
+  border-top-right-radius: calc(var(--radius-lg) - 1px);
+}
+
+.bp2 .bp2-card > .table-pagination:last-child,
+.bp2 .bp2-card > .table-wrapper:last-child {
+  border-bottom-left-radius: calc(var(--radius-lg) - 1px);
+  border-bottom-right-radius: calc(var(--radius-lg) - 1px);
+}
+
+.bp2 .bp2-card.hoverable:hover,
+.bp2 .bp2-kpi:hover,
+.bp2 .bp2-cancel-kpi-card:hover {
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.bp2 .bp2-kpi-label,
+.bp2 .bp2-cancel-kpi-title {
+  font-size: 0.75rem !important;
+  font-weight: 500 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  color: var(--muted-foreground) !important;
+}
+
+.bp2 .bp2-kpi-value,
+.bp2 .bp2-cancel-kpi-val {
+  font-size: 1.5rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.025em !important;
+  color: var(--foreground) !important;
+  font-family: var(--font-mono) !important;
+  line-height: 1.15;
+}
+
+.bp2 .bp2-kpi-hero .bp2-kpi-value {
+  color: var(--foreground) !important;
+}
+
+.bp2 .bp2-cancel-kpi-val.text-rose {
+  color: var(--foreground) !important;
+}
+
+.bp2 .bp2-kpi-foot,
+.bp2 .bp2-cancel-kpi-sub,
+.bp2 .bp2-leakage-head p,
+.bp2 .bp2-chart-head p,
+.bp2 .bp2-performer-tag {
+  font-size: 0.75rem !important;
+  line-height: 1.4;
+}
+
+.bp2 .bp2-progress {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--muted);
+  margin: 4px 0;
+}
+
+.bp2 .bp2-progress > span {
+  background: var(--primary) !important;
+}
+
+/* ── Editorial 3-Segment Today's Commercial Pulse (Airy, Hierarchical, Non-Matrix) ── */
+.bp2 .bp2-bento-master {
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+.bp2 .bp2-bento-body {
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+}
+
+.jc-pulse-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+}
+
+.jc-pulse-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--foreground);
+  letter-spacing: -0.015em;
+}
+
+.jc-pulse-meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+.jc-pulse-meta strong {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.jc-pulse-main {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 1080px) {
+  .jc-pulse-main {
+    grid-template-columns: 1fr;
+  }
+}
+
+.jc-pulse-seg {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.jc-pulse-seg-sales {
+  border-right: 1px solid var(--border);
+}
+
+@media (max-width: 1080px) {
+  .jc-pulse-seg-sales {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+.jc-pulse-seg-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.jc-pulse-hero-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 639.98px) {
+  .jc-pulse-hero-row {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
+.jc-pulse-hero-num {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--foreground);
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  margin: 4px 0 6px;
+}
+
+.jc-pulse-sec-num {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--foreground);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin: 4px 0 6px;
+}
+
+.jc-pulse-stat-num {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--foreground);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin: 3px 0 4px;
+}
+
+.jc-pulse-lbl {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+.jc-pulse-sub {
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+  line-height: 1.4;
+}
+
+.jc-pulse-sub b {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.jc-pulse-inline-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.jc-pulse-divider {
+  height: 1px;
+  background: var(--border);
+  opacity: 0.75;
+}
+
+.jc-pulse-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+@media (max-width: 575.98px) {
+  .jc-pulse-pair {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
+/* Recessed Bottom Band: Rebate & Promo Investment (Aligned 4-Col Axis + Full-Width Bar) */
+.jc-pulse-rebate {
+  padding: 16px 20px 18px;
+  border-top: 1px solid var(--border);
+  background: var(--muted);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.jc-pulse-rebate-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.jc-pulse-rebate-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+@media (max-width: 1080px) {
+  .jc-pulse-rebate-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 575.98px) {
+  .jc-pulse-rebate-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.jc-subsidy-bar-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 4px;
+}
+
+.jc-subsidy-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+  display: flex;
+}
+
+.jc-subsidy-plat {
+  background: var(--orange-500);
+  height: 100%;
+}
+
+.jc-subsidy-seller {
+  background: var(--orange-300);
+  height: 100%;
+}
+
+[data-theme="dark"] .jc-subsidy-seller {
+  background: var(--orange-800);
+}
+
+.jc-subsidy-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+.jc-subsidy-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+
+/* ── Unified Spotlight Row (3-Column Single Container) ── */
+.bp2 .bp2-spot-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 0 !important;
+  background: var(--card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: var(--shadow-card) !important;
+  overflow: hidden;
+}
+
+@media (max-width: 1199.98px) {
+  .bp2 .bp2-spot-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+.bp2 .bp2-spot-grid > .bp2-card {
+  border: 0 !important;
+  border-right: 1px solid var(--border) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 16px 18px !important;
+}
+
+.bp2 .bp2-spot-grid > .bp2-card:last-child {
+  border-right: 0 !important;
+}
+
+@media (max-width: 1199.98px) {
+  .bp2 .bp2-spot-grid > .bp2-card {
+    border-right: 0 !important;
+    border-bottom: 1px solid var(--border) !important;
+  }
+  .bp2 .bp2-spot-grid > .bp2-card:last-child {
+    border-bottom: 0 !important;
+  }
+}
+
+/* Borderless Soft-Fill Semantic Chips */
+.bp2 .chip {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 2px 8px;
+  border: 0 !important;
+}
+.bp2 .chip.up, .bp2 .chip.good { background: var(--positive-bg) !important; color: var(--positive) !important; border: 0 !important; }
+.bp2 .chip.down, .bp2 .chip.bad { background: var(--destructive-bg) !important; color: var(--destructive) !important; border: 0 !important; }
+.bp2 .chip.warn { background: var(--warning-bg) !important; color: var(--warning) !important; border: 0 !important; }
+.bp2 .chip.flat { background: var(--muted) !important; color: var(--muted-foreground) !important; border: 0 !important; }
+
+.bp2 .bp2-performer-tag {
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--muted-foreground);
+}
+
+.bp2 .bp2-avatar {
+  background: var(--muted) !important;
+  color: var(--foreground) !important;
+  border: 1px solid var(--border) !important;
+}
+
+/* Quiet Recovery Callout (No decorative icon tile) */
+.bp2 .bp2-recovery-banner {
+  background: var(--muted) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-md) !important;
+  padding: 11px 16px !important;
+  color: var(--foreground) !important;
+  font-size: 0.8125rem;
+}
+
+/* Anomaly rows inside Spotlight */
+.bp2 .bp2-alert {
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--border) !important;
+  border-radius: 0 !important;
+  padding: 9px 4px !important;
+}
+.bp2 .bp2-alert:last-child {
+  border-bottom: 0 !important;
+}
+.bp2 .bp2-alert:hover {
+  background: var(--muted) !important;
+  transform: none !important;
+}
+
+/* ── Charts & Metric Switchers ── */
+.bp2 .bp2-chart-head h3 {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--foreground);
+  letter-spacing: -0.015em;
+}
+
+.bp2 .bp2-multiseg {
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 2px;
+  gap: 2px;
+}
+
+.bp2 .bp2-multiseg button {
+  border-radius: var(--radius-xs);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  padding: 4px 9px;
+}
+
+.bp2 .bp2-multiseg button.active {
+  background: var(--card);
+  color: var(--foreground);
+  font-weight: 600;
+  box-shadow: var(--shadow-xs);
+}
+
+/* ── Tables (Clean Executive Data Table, Zero Playful Podium/Rainbow Tags) ── */
+.bp2 .bp2-podium {
+  display: none !important;
+}
+
+.bp2 .bp2-tag {
+  background: var(--muted) !important;
+  color: var(--muted-foreground) !important;
+  border: 1px solid var(--border) !important;
+}
+
+.bp2 .bp2-tag::before {
+  display: none !important;
+}
+
+.bp2 .bp2-rank {
+  background: transparent !important;
+  color: var(--muted-foreground) !important;
+  border: 0 !important;
+  font-weight: 600;
+}
+.bp2 .bp2-rank.r1 {
+  color: var(--primary) !important;
+  font-weight: 700;
+}
+
+.bp2 .bp2-share > div > span {
+  background: var(--primary) !important;
+}
+
+.bp2 .bp2-table-card {
+  padding: 0 !important;
+  overflow: hidden;
+}
+
+.bp2 .bp2-table-toolbar {
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+}
+
+.bp2 .bp2-search {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  border: 1px solid var(--input);
+  color: var(--foreground);
+}
+
+.bp2 .bp2-search:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+.bp2 .bp2-table-wrap {
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+
+.bp2 table.bp2-table thead th {
+  background: var(--muted) !important;
+  color: var(--muted-foreground) !important;
+  border-color: var(--border) !important;
+  font-size: 0.72rem !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+
+.bp2 table.bp2-table tbody td {
+  border-color: var(--border) !important;
+  color: var(--foreground);
+  font-size: 0.8125rem;
+}
+
+.bp2 table.bp2-table tbody tr:hover td {
+  background: var(--muted) !important;
+}
+
+/* ── Modal (shadcn Dialog) ── */
+.bp2 .bp2-modal {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-popover);
+}
+
+.bp2 .bp2-modal-head,
+.bp2 .bp2-modal-foot {
+  border-color: var(--border);
+  background: var(--card);
+}
+
+/* ==========================================================================
+   ANALYTICS TAB — SHARED SHADCN OVERRIDES (4-Shade Executive System)
+   ========================================================================== */
+
+/* ── Topbar Preset Pills (7D / 14D / 30D / MTD / Last M) ── */
+.bp2 .bp2-preset-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 32px;
+  padding: 2px;
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.bp2 .bp2-preset-pill {
+  height: 26px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 0.72rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.bp2 .bp2-preset-pill:hover {
+  color: var(--foreground);
+}
+
+.bp2 .bp2-preset-pill.active {
+  background: var(--card);
+  color: var(--foreground);
+  font-weight: 600;
+  box-shadow: var(--shadow-xs);
+}
+
+/* ── Card Headers (Flat, Quiet, Icon-Free) ── */
+.bp2 .bp2-card-header {
+  padding: 14px 20px !important;
+  border-bottom: 1px solid var(--border) !important;
+  background: var(--card) !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.bp2 .bp2-card-title {
+  font-size: 0.9375rem !important;
+  font-weight: 600 !important;
+  color: var(--foreground) !important;
+  letter-spacing: -0.015em !important;
+  margin: 0 !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bp2 .bp2-card-subtitle {
+  font-size: 0.75rem !important;
+  color: var(--muted-foreground) !important;
+  margin: 2px 0 0 !important;
+  line-height: 1.4;
+}
+
+/* ── Borderless Soft-Fill Semantic Pills & Fault Badges ── */
+.bp2 .pill {
+  border: 0 !important;
+  border-radius: 999px !important;
+  font-size: 0.6875rem !important;
+  font-weight: 600 !important;
+  padding: 2px 8px !important;
+}
+
+.bp2 .pill-up {
+  background: var(--positive-bg) !important;
+  color: var(--positive) !important;
+}
+
+.bp2 .pill-down {
+  background: var(--destructive-bg) !important;
+  color: var(--destructive) !important;
+}
+
+.bp2 .pill-flat {
+  background: var(--muted) !important;
+  color: var(--muted-foreground) !important;
+}
+
+.bp2 .badge-fc-seller,
+.bp2 .badge-fc-buyer,
+.bp2 .badge-fc-logistics,
+.bp2 .badge-fc-system {
+  border: 0 !important;
+  border-radius: 999px !important;
+  padding: 2px 8px !important;
+  font-size: 0.6875rem !important;
+  font-weight: 600 !important;
+}
+
+.bp2 .badge-fc-seller {
+  background: var(--primary-subtle) !important;
+  color: var(--primary) !important;
+}
+
+.bp2 .badge-fc-buyer {
+  background: var(--muted) !important;
+  color: var(--muted-foreground) !important;
+}
+
+.bp2 .badge-fc-logistics {
+  background: var(--muted) !important;
+  color: var(--foreground) !important;
+}
+
+.bp2 .badge-fc-system {
+  background: var(--muted) !important;
+  color: var(--muted-foreground) !important;
+}
+
+/* Marketplace Badges (Neutral Zinc Soft-Fill — logos provide brand cue, zero color noise) */
+.bp2 .bp2-plat-badge,
+.bp2 .badge-platform-shopee,
+.bp2 .badge-platform-tokopedia,
+.bp2 .badge-platform-tiktok,
+.bp2 .badge-platform-lazada,
+.bp2 .badge-platform-blibli,
+.bp2 .badge-platform-bukalapak,
+.bp2 .badge-platform-default {
+  border: 0 !important;
+  border-radius: 999px !important;
+  font-size: 0.72rem !important;
+  font-weight: 600 !important;
+  padding: 2px 8px !important;
+  background: var(--muted) !important;
+  color: var(--foreground) !important;
+}
+
+/* Checklist & Checkbox Controls: Unified Primary Signal Orange (#FF6B00) ONLY */
+.bp2 .bp2-dropdown-option input:checked + .bp2-custom-check {
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
+}
+
+.bp2 .bp2-chip-check-item {
+  background: var(--card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-sm) !important;
+  color: var(--muted-foreground) !important;
+  box-shadow: none !important;
+}
+
+.bp2 .bp2-chip-check-item:hover {
+  border-color: var(--border-strong) !important;
+  color: var(--foreground) !important;
+}
+
+.bp2 .bp2-chip-check-item.active {
+  background: var(--card) !important;
+  border-color: var(--border-strong) !important;
+  color: var(--foreground) !important;
+  box-shadow: none !important;
+}
+
+.bp2 .bp2-chip-check-item.active .bp2-chip-box {
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
+}
+
+.bp2 .prod-level-badge {
+  background: var(--muted) !important;
+  color: var(--muted-foreground) !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  font-size: 0.6875rem !important;
+  font-weight: 600 !important;
+  padding: 2px 8px !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+
+/* ── Product Analytics Wrapper (Flatten Nested Card-in-Card) ── */
+.bp2 .prod-unified {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bp2 .prod-unified-head {
+  background: var(--card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-lg) !important;
+  padding: 12px 18px !important;
+  margin: 0 !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.bp2 .prod-level-label {
+  font-size: 0.75rem !important;
+  font-weight: 500 !important;
+  color: var(--muted-foreground) !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+
+.bp2 .prod-mapping-link {
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  color: var(--primary) !important;
+  text-decoration: none;
+}
+
+.bp2 .prod-mapping-link:hover {
+  text-decoration: underline;
+}
+
+.bp2 .prod-scope-note {
+  background: var(--muted) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-md) !important;
+  padding: 10px 14px !important;
+  margin: 0 !important;
+  font-size: 0.75rem !important;
+  color: var(--muted-foreground) !important;
+}
+
+.bp2 .prod-chip {
+  background: var(--card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-sm) !important;
+  color: var(--foreground) !important;
+  font-size: 0.72rem !important;
+  font-weight: 500 !important;
+  padding: 4px 10px !important;
+  text-decoration: none;
+}
+
+.bp2 .prod-chip:hover {
+  background: var(--muted) !important;
+  border-color: var(--border-strong) !important;
+  color: var(--foreground) !important;
+}
+
+.bp2 .prod-block {
+  margin: 0 !important;
+}
+
+/* ── Scatter Efficiency Matrix: Unified 4-Col Quadrant Strip ── */
+.bp2 .scatter-mode-bar {
+  background: var(--muted) !important;
+  border-bottom: 1px solid var(--border) !important;
+  padding: 10px 20px !important;
+}
+
+.bp2 .scatter-mode-bar-label {
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  color: var(--muted-foreground) !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+
+.bp2 .scatter-summary-cards {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 0 !important;
+  margin: 16px 20px 0 !important;
+  padding: 0 !important;
+  background: var(--card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-md) !important;
+  overflow: hidden;
+}
+
+@media (max-width: 1199.98px) {
+  .bp2 .scatter-summary-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 639.98px) {
+  .bp2 .scatter-summary-cards {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+.bp2 .scatter-quad-card {
+  background: transparent !important;
+  border: 0 !important;
+  border-right: 1px solid var(--border) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 14px 16px !important;
+  transition: background 140ms ease !important;
+}
+
+.bp2 .scatter-quad-card::before,
+.bp2 .scatter-quad-card::after {
+  display: none !important;
+  content: none !important;
+}
+
+.bp2 .scatter-quad-card:last-child {
+  border-right: 0 !important;
+}
+
+.bp2 .scatter-quad-card:hover {
+  transform: none !important;
+  box-shadow: none !important;
+  background: var(--muted) !important;
+}
+
+.bp2 .scatter-quad-card.active {
+  background: var(--muted) !important;
+  box-shadow: inset 0 -2px 0 var(--primary) !important;
+}
+
+@media (max-width: 1199.98px) {
+  .bp2 .scatter-quad-card {
+    border-bottom: 1px solid var(--border) !important;
+  }
+  .bp2 .scatter-quad-card:nth-child(2n) {
+    border-right: 0 !important;
+  }
+  .bp2 .scatter-quad-card:nth-last-child(-n+2) {
+    border-bottom: 0 !important;
+  }
+}
+
+.bp2 .scatter-quad-card .quad-title {
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bp2 .scatter-quad-card .quad-title::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.bp2 .scatter-quad-card.q1 .quad-title { color: var(--foreground) !important; }
+.bp2 .scatter-quad-card.q1 .quad-title::before { background: var(--orange-500); }
+
+.bp2 .scatter-quad-card.q2 .quad-title { color: var(--foreground) !important; }
+.bp2 .scatter-quad-card.q2 .quad-title::before { background: var(--orange-700); }
+
+.bp2 .scatter-quad-card.q3 .quad-title { color: var(--foreground) !important; }
+.bp2 .scatter-quad-card.q3 .quad-title::before { background: var(--orange-300); }
+
+.bp2 .scatter-quad-card.q4 .quad-title { color: var(--foreground) !important; }
+.bp2 .scatter-quad-card.q4 .quad-title::before { background: var(--muted-foreground); }
+
+.bp2 .scatter-quad-card .quad-count-badge {
+  background: var(--muted) !important;
+  color: var(--muted-foreground) !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  font-size: 0.6875rem !important;
+  font-weight: 600 !important;
+  padding: 2px 8px !important;
+}
+
+.bp2 .scatter-quad-card .quad-val {
+  font-size: 1.125rem !important;
+  font-weight: 700 !important;
+  font-family: var(--font-mono) !important;
+  color: var(--foreground) !important;
+  letter-spacing: -0.02em;
+}
+
+.bp2 .scatter-quad-card .quad-share {
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  color: var(--muted-foreground) !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+
+.bp2 .scatter-quad-card .quad-desc {
+  font-size: 0.72rem !important;
+  color: var(--muted-foreground) !important;
+  line-height: 1.4;
+}
+
+.bp2 .scatter-chart-wrap,
+.bp2 .scatter-detail-panel {
+  background: var(--card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: none !important;
+}
+
+/* ── Cancellation Forensics: Unified 5-Column Hairline Strip ── */
+.bp2 .cancel-kpi-grid {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 0 !important;
+  margin: 16px 20px 0 !important;
+  padding: 0 !important;
+  background: var(--card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-md) !important;
+  overflow: hidden;
+}
+
+@media (max-width: 1279.98px) {
+  .bp2 .cancel-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 639.98px) {
+  .bp2 .cancel-kpi-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+.bp2 .cancel-kpi-grid .cancel-kpi-card {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-right: 1px solid var(--border) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 15px 16px !important;
+  gap: 5px;
+}
+
+.bp2 .cancel-kpi-grid .cancel-kpi-card:last-child {
+  border-right: 0 !important;
+}
+
+.bp2 .cancel-kpi-grid .cancel-kpi-card:hover {
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+@media (max-width: 1279.98px) {
+  .bp2 .cancel-kpi-grid .cancel-kpi-card {
+    border-bottom: 1px solid var(--border) !important;
+  }
+  .bp2 .cancel-kpi-grid .cancel-kpi-card:nth-child(2n) {
+    border-right: 0 !important;
+  }
+  .bp2 .cancel-kpi-grid .cancel-kpi-card:last-child {
+    border-bottom: 0 !important;
+  }
+}
+
+.bp2 .cancel-kpi-card-title {
+  font-size: 0.75rem !important;
+  font-weight: 500 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  color: var(--muted-foreground) !important;
+}
+
+.bp2 .cancel-kpi-card-val {
+  font-size: 1.375rem !important;
+  font-weight: 700 !important;
+  font-family: var(--font-mono) !important;
+  color: var(--foreground) !important;
+  letter-spacing: -0.025em !important;
+  line-height: 1.15;
+}
+
+.bp2 .cancel-kpi-card-val.text-rose {
+  color: var(--foreground) !important;
+}
+
+.bp2 .cancel-kpi-card-sub {
+  font-size: 0.75rem !important;
+  color: var(--muted-foreground) !important;
+  line-height: 1.4;
+}
+
+.bp2 .cancel-charts-row {
+  padding: 16px 20px 0 !important;
+  margin: 0 !important;
+  gap: 14px !important;
+}
+
+.bp2 .cancel-chart-panel {
+  background: var(--card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: none !important;
+  padding: 16px 18px !important;
+}
+
+.bp2 .cancel-chart-panel-title {
+  font-size: 0.875rem !important;
+  font-weight: 600 !important;
+  color: var(--foreground) !important;
+  letter-spacing: -0.015em;
+}
+
+.bp2 .cancel-chart-panel-sub {
+  font-size: 0.75rem !important;
+  color: var(--muted-foreground) !important;
+}
+
+.bp2 .cancel-vuln-section {
+  padding: 16px 20px 0 !important;
+  margin: 0 !important;
+}
+
+.bp2 .cancel-vuln-card {
+  background: var(--card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: none !important;
+}
+
+.bp2 .cancel-vuln-card:hover {
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.bp2 .cancel-recovery-box {
+  background: var(--muted) !important;
+  background-image: none !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-md) !important;
+  margin: 16px 20px 20px !important;
+  padding: 16px 20px !important;
+  box-shadow: none !important;
+}
+
+.bp2 .cancel-recovery-title {
+  font-size: 0.875rem !important;
+  font-weight: 600 !important;
+  color: var(--foreground) !important;
+}
+
+.bp2 .cancel-recovery-desc {
+  font-size: 0.75rem !important;
+  color: var(--muted-foreground) !important;
+}
+
+.bp2 .cancel-recovery-amount {
+  color: var(--primary) !important;
+  font-size: 1.375rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.025em;
+}
+
+.bp2 .cancel-sim-slider-badge {
+  background: var(--primary-subtle) !important;
+  color: var(--primary) !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  padding: 2px 8px !important;
+  font-size: 0.6875rem !important;
+  font-weight: 600 !important;
+}
+
+/* Unified Single Signal Orange Progress Bars & 2-Shade Orange Split Bars */
+.bp2 .progress-bar-bg {
+  background: var(--muted) !important;
+  border-radius: 999px !important;
+}
+
+.bp2 .progress-bar-fill,
+.bp2 .progress-bar-fill.bg-shopee,
+.bp2 .progress-bar-fill.bg-tiktok,
+.bp2 .progress-bar-fill.bg-tokopedia,
+.bp2 .progress-bar-fill.bg-lazada,
+.bp2 .progress-bar-fill.bg-blibli,
+.bp2 .progress-bar-fill.bg-default {
+  background: var(--primary) !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+}
+
+.bp2 .bp2-split-bar-track {
+  background: var(--border) !important;
+}
+
+.bp2 .bp2-split-bar-fill.plat {
+  background: var(--orange-500) !important;
+}
+
+.bp2 .bp2-split-bar-fill.seller {
+  background: var(--orange-300) !important;
+}
+
+[data-theme="dark"] .bp2 .bp2-split-bar-fill.seller {
+  background: var(--orange-800) !important;
+}
+
+.bp2 .bp2-split-bar-text .plat-txt {
+  color: var(--orange-600) !important;
+}
+
+[data-theme="dark"] .bp2 .bp2-split-bar-text .plat-txt {
+  color: var(--orange-400) !important;
+}
+
+.bp2 .bp2-split-bar-text .seller-txt {
+  color: var(--muted-foreground) !important;
+}
+
+/* ── Analytics Tables & Toolbars (Match Summary Data Table) ── */
+.bp2 .table-toolbar {
+  padding: 12px 20px !important;
+  border-bottom: 1px solid var(--border) !important;
+  background: var(--card) !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.bp2 .table-search {
+  height: 32px !important;
+  padding: 0 10px !important;
+  border-radius: var(--radius-sm) !important;
+  background: var(--card) !important;
+  border: 1px solid var(--input) !important;
+  color: var(--foreground) !important;
+  box-shadow: none !important;
+}
+
+.bp2 .table-search:focus-within {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 3px var(--ring) !important;
+}
+
+.bp2 .table-info-count {
+  font-size: 0.75rem !important;
+  color: var(--muted-foreground) !important;
+}
+
+.bp2 table.bp2-tbl thead th {
+  background: var(--muted) !important;
+  color: var(--muted-foreground) !important;
+  border-color: var(--border) !important;
+  font-size: 0.72rem !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+
+.bp2 table.bp2-tbl tbody td {
+  border-color: var(--border) !important;
+  color: var(--foreground);
+  font-size: 0.8125rem;
+}
+
+.bp2 table.bp2-tbl tbody tr:hover td {
+  background: var(--muted) !important;
+}
+
+.bp2 .table-pagination {
+  padding: 10px 20px !important;
+  border-top: 1px solid var(--border) !important;
+  background: var(--card) !important;
+}
+
+.bp2 .page-btn {
+  border-radius: var(--radius-sm) !important;
+  border: 1px solid var(--border) !important;
+  background: var(--card) !important;
+  color: var(--foreground) !important;
+  font-size: 0.75rem !important;
+}
+
+.bp2 .page-btn.active {
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+}
+
+/* Target Pacing Progress Bars (4-Shade Clean) */
+.bp2 .target-container {
+  padding: 16px 20px !important;
+}
+
+.bp2 .target-bar-bg {
+  background: var(--muted) !important;
+  border-radius: 999px !important;
+  height: 6px !important;
+}
+
+/* Grid 2-Col Spacing */
+.bp2 .grid-2-col {
+  gap: 14px !important;
+  margin-bottom: 0 !important;
+}
+
+.bp2 .bp2-card {
+  margin-bottom: 0 !important;
+}
+
+/* ==========================================================================
+   CARDLESS EXECUTIVE LOADING OVERLAY (Overrides legacy modal card loader)
+   Floating mark + hairline spinner + slim progress track over frosted canvas.
+   ========================================================================== */
+.bp2-loading-overlay {
+  transition: opacity 220ms ease, visibility 220ms ease !important;
+}
+
+.bp2-loading-backdrop {
+  background: rgba(255, 255, 255, 0.84) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+}
+
+[data-theme="dark"] .bp2-loading-backdrop {
+  background: rgba(9, 9, 11, 0.80) !important;
+}
+
+/* Remove card box, border, radius, and heavy shadow completely */
+.bp2-loading-card,
+[data-theme="dark"] .bp2-loading-card {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  width: auto !important;
+  max-width: 280px !important;
+  gap: 14px;
+  animation: jcLoaderFadeIn 200ms ease-out both !important;
+}
+
+@keyframes jcLoaderFadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Compact 56px container: spinning Jetcommerce logo without outer spinner ring */
+.bp2-logo-loader-box {
+  width: 56px !important;
+  height: 56px !important;
+  margin: 0 auto !important;
+}
+
+.bp2-logo-glow,
+.bp2-logo-ring {
+  display: none !important;
+}
+
+/* Smoothly rotating Jetcommerce logo mark — clean, cardless, no blur glow */
+.bp2-jc-logo-spin {
+  width: 48px !important;
+  height: 48px !important;
+  filter: none !important;
+  animation: jcLogoRotate 1.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite !important;
+  opacity: 0.98;
+}
+
+@keyframes jcLogoRotate {
+  0%   { transform: rotate(0deg) scale(0.95); }
+  50%  { transform: rotate(180deg) scale(1.03); }
+  100% { transform: rotate(360deg) scale(0.95); }
+}
+
+.bp2-loading-text-wrap {
+  margin-top: 0 !important;
+}
+
+.bp2-loading-text {
+  font-family: var(--font-sans) !important;
+  font-size: 0.8125rem !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.01em !important;
+  color: var(--muted-foreground) !important;
+}
+
+.bp2-loading-dot {
+  animation: jcDotFade 1.2s infinite ease-in-out both !important;
+}
+
+@keyframes jcDotFade {
+  0%, 80%, 100% { opacity: 0.25; }
+  40% { opacity: 0.9; }
+}
+
+/* Slim 2px hairline progress track */
+.bp2-loading-bar-wrap {
+  width: 148px !important;
+  height: 2px !important;
+  margin-top: 0 !important;
+  background: var(--border) !important;
+  border-radius: 999px !important;
+}
+
+.bp2-loading-bar-indeterminate {
+  width: 40% !important;
+  background: var(--primary) !important;
+  border-radius: 999px !important;
+  animation: bp2LoadingBarSlide 1.15s cubic-bezier(0.65, 0, 0.35, 1) infinite !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bp2-jc-logo-spin,
+  .bp2-loading-dot,
+  .bp2-loading-bar-indeterminate {
+    animation-duration: 3s !important;
+  }
+}
+
+/* ── Analytics Sub-Tab Navigation Strip (Overview | Product Analytics | Cancellation & Raw) ── */
+.bp2-analytics-subtabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  padding: 6px 10px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+.bp2-analytics-subtabs-list {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.bp2-ana-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 140ms ease, color 140ms ease;
+}
+.bp2-ana-tab-btn:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+.bp2-ana-tab-btn.active {
+  background: var(--primary-subtle);
+  color: var(--primary);
+  font-weight: 600;
+}
+.bp2-ana-tab-hint {
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+.bp2-ana-hidden {
+  display: none !important;
+}
+
+/* ── Accessible Checkbox Focusability + Monochrome Scatter Segment + Type Floors ── */
+.bp2 .bp2-dropdown-option {
+  position: relative;
+}
+.bp2 .bp2-dropdown-option input[type="checkbox"] {
+  display: block !important;
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none;
+}
+.bp2 .bp2-dropdown-option:focus-within {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.bp2 .scatter-mode-segment .bp2-segment-btn.active {
+  background: var(--card) !important;
+  color: var(--primary) !important;
+  font-weight: 600 !important;
+  box-shadow: var(--shadow-xs) !important;
+}
+.bp2 .scatter-mode-segment .bp2-segment-btn.active .scatter-info-trigger {
+  color: var(--primary) !important;
+}
+.bp2 .scatter-quad-card {
+  cursor: pointer;
+}
+.bp2 .scatter-quad-card:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+.bp2 .quad-desc {
+  line-height: 1.45 !important;
+  font-size: 0.75rem !important;
+}
+.bp2 .bp2-card-subtitle,
+.bp2 .bp2-sec-head p {
+  font-size: 0.75rem !important;
+  line-height: 1.45 !important;
+}
+.bp2 .prod-level-badge,
+.bp2 .scatter-popover-badge,
+.bp2 .cancel-sim-ticks span {
+  font-size: 0.72rem !important;
+}

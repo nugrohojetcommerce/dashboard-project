@@ -5,11 +5,11 @@
 
 {% block extra_css %}
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
-<link rel="stylesheet" href="{% static 'short_video_performance/css/short_video.css' %}?v=2">
+<link rel="stylesheet" href="{% static 'short_video_performance/css/short_video.css' %}?v=5">
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid py-3 svp" id="svpApp"
+<div class="svp" id="svpApp"
      data-page="summary"
      data-api-summary="{% url 'short_video_performance_summary_api' %}"
      data-dimension="{{ dimension }}">
@@ -101,16 +101,17 @@
       </div>
     </div>
 
-    <div class="svp-filter-group" style="min-width: auto;">
-      <button type="button" class="svp-btn svp-btn-primary" id="svpApplyFilters">
-        <i class="bi bi-funnel-fill"></i> Apply
+    <div class="svp-filter-group" style="min-width: auto; margin-left: auto;">
+      <button type="button" class="svp-btn" id="svpResetFilters" data-i18n-title="bp2.filter.reset" title="Reset all filters" aria-label="Reset all filters">
+        <i class="bi bi-arrow-counterclockwise"></i>
       </button>
+      <button type="button" class="svp-btn svp-btn-primary" id="svpApplyFilters" data-i18n="bp2.filter.apply">Apply</button>
     </div>
   </div>
 
   <!-- Headline MTD KPI Cards -->
   <div class="svp-section-title">
-    <span><i class="bi bi-speedometer2 me-1"></i> MTD Executive Snapshot</span>
+    <span data-i18n="svp.sec.snapshot">MTD Executive Snapshot</span>
     <span class="svp-section-meta" id="svpMtdPeriodMeta">Loading period...</span>
   </div>
   <div class="svp-kpi-grid" id="svpKpiGrid">
@@ -119,14 +120,18 @@
     <div class="svp-kpi"><div class="svp-skeleton" style="width:60%"></div><div class="svp-skeleton" style="height:28px"></div></div>
     <div class="svp-kpi"><div class="svp-skeleton" style="width:60%"></div><div class="svp-skeleton" style="height:28px"></div></div>
     <div class="svp-kpi"><div class="svp-skeleton" style="width:60%"></div><div class="svp-skeleton" style="height:28px"></div></div>
+    <div class="svp-kpi"><div class="svp-skeleton" style="width:60%"></div><div class="svp-skeleton" style="height:28px"></div></div>
   </div>
+
+  <!-- Executive Graphic Highlights Strip (3 Editorial Cards) -->
+  <div class="jc-gcard-grid-3" id="svpSummaryHighlights" style="margin-bottom: 18px;"></div>
 
   <!-- 30-Day Trend + Platform Comparison -->
   <div class="svp-grid-2">
     <div class="svp-card">
       <div class="svp-card-header">
         <div>
-          <h3 class="svp-card-title"><i class="bi bi-activity text-warning"></i> 30-Day Performance Trend</h3>
+          <h3 class="svp-card-title" data-i18n="svp.chart.trend">30-Day Performance Trend</h3>
           <p class="svp-card-subtitle">Daily Video GMV vs. Views (rolling 30 days)</p>
         </div>
         <select id="svpTrendMetric" class="svp-select" style="height:30px;font-size:.74rem;">
@@ -143,7 +148,7 @@
     <div class="svp-card">
       <div class="svp-card-header">
         <div>
-          <h3 class="svp-card-title"><i class="bi bi-layers text-primary"></i> Platform Comparison (MTD)</h3>
+          <h3 class="svp-card-title" data-i18n="svp.chart.platform">Platform Comparison (MTD)</h3>
           <p class="svp-card-subtitle">TikTok vs. Shopee share &amp; efficiency</p>
         </div>
       </div>
@@ -157,8 +162,8 @@
   <div class="svp-card">
     <div class="svp-card-header">
       <div>
-        <h3 class="svp-card-title"><i class="bi bi-table text-info"></i> Executive Performance Matrix</h3>
-        <p class="svp-card-subtitle">Day (DoD) • WTD (WoW) • MTD (MoM &amp; YoY) • YTD (YoY)</p>
+        <h3 class="svp-card-title" data-i18n="bp2.table.matrix">Executive Performance Matrix</h3>
+        <p class="svp-card-subtitle">Day (DoD) · WTD (WoW) · MTD (MoM &amp; YoY) · YTD (YoY)</p>
       </div>
     </div>
     <div class="svp-table-wrap">
@@ -189,13 +194,12 @@
     <div class="svp-card-header">
       <div>
         <h3 class="svp-card-title">
-          <i class="bi bi-bar-chart-steps text-success"></i>
           <span id="svpBreakdownTitle">Brand Breakdown (MTD)</span>
         </h3>
         <p class="svp-card-subtitle">Each metric paired with MoM % growth • Click headers to sort</p>
       </div>
       <div class="d-flex align-items-center gap-2 flex-wrap">
-        <span class="svp-scroll-hint"><i class="bi bi-arrows-expand-vertical" style="transform:rotate(90deg)"></i> Scrollable</span>
+        <span class="svp-scroll-hint">Scrollable</span>
         <input type="text" id="svpBreakdownSearch" class="svp-input" placeholder="Filter rows..." style="height:32px;width:190px;">
       </div>
     </div>
@@ -236,5 +240,5 @@
 {% endblock %}
 
 {% block extra_js %}
-<script type="module" src="{% static 'short_video_performance/js/summary.js' %}?v=2"></script>
+<script type="module" src="{% static 'short_video_performance/js/summary.js' %}?v=7"></script>
 {% endblock %}

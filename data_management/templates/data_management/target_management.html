@@ -139,18 +139,13 @@
 
   /* Hero Card: Total Target (Aggregate Goal) */
   .tm-stat-card-hero {
-    background: linear-gradient(145deg, var(--card-bg), color-mix(in srgb, var(--orange) 5%, var(--card-bg)));
-    border-color: color-mix(in srgb, var(--orange) 35%, var(--glass-border));
-    box-shadow: 0 4px 18px -2px rgba(255, 107, 0, 0.10), var(--shadow-sm);
+    background: var(--card);
+    border-color: var(--border);
+    box-shadow: var(--shadow-card);
     position: relative;
   }
   .tm-stat-card-hero::before {
-    content: "";
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    height: 3px;
-    background: linear-gradient(90deg, var(--orange), var(--orange-bright), #FFB703);
-    border-radius: var(--radius) var(--radius) 0 0;
+    display: none;
   }
 
   .tm-hero-top {
@@ -248,10 +243,10 @@
     transition: width 0.4s ease;
   }
   .tm-progress-bar-hero {
-    background: linear-gradient(90deg, var(--orange), var(--orange-bright));
+    background: var(--primary);
   }
   .tm-progress-bar-purple {
-    background: linear-gradient(90deg, #8B5CF6, #A78BFA);
+    background: var(--primary);
   }
 
   /* Secondary Cards & Icons */
@@ -271,21 +266,14 @@
   }
 
   .tm-stat-icon {
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1rem;
-    background: var(--surface-muted);
-    color: var(--text-muted);
-    flex-shrink: 0;
+    display: none;
   }
-  .tm-stat-icon.orange { background: var(--orange-dim); color: var(--orange); }
-  .tm-stat-icon.green  { background: var(--success-bg); color: var(--success); }
-  .tm-stat-icon.blue   { background: rgba(2, 132, 199, 0.12); color: var(--accent-2); }
-  .tm-stat-icon.purple { background: rgba(139, 92, 246, 0.12); color: #8B5CF6; }
+  .tm-stat-icon.orange,
+  .tm-stat-icon.green,
+  .tm-stat-icon.blue,
+  .tm-stat-icon.purple {
+    display: none;
+  }
 
   .tm-stat-value {
     font-size: 1.55rem;
@@ -318,13 +306,13 @@
     font-size: 0.71rem;
     font-weight: 600;
     padding: 2px 8px;
-    border-radius: 6px;
+    border-radius: 999px;
     margin-top: 10px;
     align-self: flex-start;
   }
-  .tm-card-tag-pill.green  { background: var(--success-bg); color: var(--success); }
-  .tm-card-tag-pill.purple { background: rgba(139, 92, 246, 0.12); color: #8B5CF6; }
-  .tm-card-tag-pill.warn   { background: var(--warn-bg); color: var(--warn); }
+  .tm-card-tag-pill.green  { background: var(--surface-muted); color: var(--text-muted); }
+  .tm-card-tag-pill.purple { background: var(--primary-soft); color: var(--primary); }
+  .tm-card-tag-pill.warn   { background: var(--surface-muted); color: var(--text-muted); }
 
   /* Portfolio mini chips */
   .tm-portfolio-chips {
@@ -617,8 +605,11 @@
 
   .tm-table-responsive {
     overflow-x: auto;
+    overflow-y: auto;
+    max-height: 480px;
     width: 100%;
     min-height: 200px;
+    scrollbar-width: thin;
   }
 
   .tm-table {
@@ -629,6 +620,9 @@
   }
 
   .tm-table th {
+    position: sticky;
+    top: 0;
+    z-index: 4;
     background: var(--surface-muted);
     color: var(--text-muted);
     font-size: 0.69rem;
@@ -1261,9 +1255,9 @@
     border: 1px solid var(--glass-border);
     margin-bottom: 12px;
   }
-  .tm-td-seg-bau    { background: linear-gradient(90deg, #0284C7, #38BDF8); transition: width 0.25s ease; }
-  .tm-td-seg-dd     { background: linear-gradient(90deg, #FF6B00, #FF9447); transition: width 0.25s ease; }
-  .tm-td-seg-payday { background: linear-gradient(90deg, #10B981, #34D399); transition: width 0.25s ease; }
+  .tm-td-seg-bau    { background: var(--orange-700); transition: width 0.25s ease; }
+  .tm-td-seg-dd     { background: var(--primary); transition: width 0.25s ease; }
+  .tm-td-seg-payday { background: var(--orange-300); transition: width 0.25s ease; }
 
   /* 3 Bucket Cards */
   .tm-td-bucket-grid {
@@ -1275,9 +1269,9 @@
     .tm-td-bucket-grid { grid-template-columns: 1fr; }
   }
   .tm-td-bucket-card {
-    background: var(--card-bg);
-    border: 1px solid var(--glass-border);
-    border-radius: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md, 14px);
     padding: 11px 12px;
     display: flex;
     flex-direction: column;
@@ -1291,9 +1285,9 @@
     top: 0; left: 0; right: 0;
     height: 3px;
   }
-  .tm-td-bucket-card.bau::before    { background: #0284C7; }
-  .tm-td-bucket-card.dd::before     { background: var(--orange); }
-  .tm-td-bucket-card.payday::before { background: #10B981; }
+  .tm-td-bucket-card.bau::before    { background: var(--orange-700); }
+  .tm-td-bucket-card.dd::before     { background: var(--primary); }
+  .tm-td-bucket-card.payday::before { background: var(--orange-300); }
 
   .tm-td-bucket-head {
     display: flex;
@@ -1405,78 +1399,92 @@
     </div>
   </div>
 
-  <!-- ── 2. KPI Summary Cards (Asymmetric Hierarchy) ── -->
-  <div class="tm-stats-grid">
-    <!-- Hero Card: Total Target Terjadwal -->
-    <div class="tm-stat-card tm-stat-card-hero">
-      <div class="tm-hero-top">
-        <span class="tm-hero-kpi-pill"><i class="bi bi-bullseye"></i> AGGREGATE TARGET</span>
-        <span class="tm-hero-period-chip" id="kpiPeriodPill"><i class="bi bi-calendar3"></i> Semua Periode</span>
+  <!-- ── 2. KPI Summary Shell: Graphic Hero Anchor + 3-Col Hairline Strip ── -->
+  <div class="tm-kpi-shell">
+    <!-- Left Graphic Hero Anchor: Aggregate Target -->
+    <article class="jc-gcard">
+      <div class="jc-gcard-hero" style="min-height: 146px;">
+        <svg class="jc-gcard-wave" viewBox="0 0 320 180" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M-20,120 C60,40 160,150 340,30" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+          <path d="M-20,155 C90,75 190,175 340,68" fill="none" stroke="#FFFFFF" stroke-width="1.2"/>
+          <path d="M-20,60 C110,-10 210,95 340,12" fill="none" stroke="#FFFFFF" stroke-width="1"/>
+        </svg>
+        <div class="jc-gcard-top-row">
+          <span class="jc-gcard-badge" id="kpiPeriodPill">Semua Periode</span>
+        </div>
+        <div class="jc-gcard-val tm-mono">
+          <span style="font-size: 0.95rem; font-weight: 700; opacity: 0.88; margin-right: 4px;">Rp</span><span id="kpiTotalTarget">0</span>
+        </div>
+        <div class="jc-gcard-sub">Aggregate Target Terjadwal</div>
+        <div class="jc-gcard-slash" aria-hidden="true">
+          <svg viewBox="0 0 400 34" preserveAspectRatio="none">
+            <polygon class="jc-gcard-slash-ribbon" points="0,17 400,2 400,14 0,32"></polygon>
+            <polygon class="jc-gcard-slash-surface" points="0,32 400,14 400,34 0,34"></polygon>
+          </svg>
+        </div>
       </div>
-      <div class="tm-hero-val-wrap">
-        <span class="tm-hero-prefix">Rp</span>
-        <span class="tm-hero-val tm-mono" id="kpiTotalTarget">0</span>
-      </div>
-      <div class="tm-hero-sub tm-mono" id="kpiTotalTargetDesc">Rp 0 total target aktif</div>
-      <div class="tm-hero-progress-section">
+      <div class="jc-gcard-body">
+        <div class="jc-gcard-meta-row">
+          <span class="tm-mono" id="kpiTotalTargetDesc">Rp 0 total target aktif</span>
+          <strong class="tm-mono" id="kpiTargetDistributedPct">100% Scheduled</strong>
+        </div>
         <div class="tm-progress-track">
           <div class="tm-progress-bar tm-progress-bar-hero" id="kpiTargetMeterFill" style="width: 100%;"></div>
         </div>
-        <div class="tm-hero-micro-meta">
-          <span><i class="bi bi-speedometer2"></i> Run-Rate Pace Aktif</span>
-          <span class="tm-mono font-weight-bold" id="kpiTargetDistributedPct">100% Scheduled</span>
+        <div class="jc-gcard-foot align-end">
+          <button type="button" class="jc-gcard-cta" onclick="openDistributeModal()">
+            <span>Target Calculator</span> <i class="bi bi-arrow-right"></i>
+          </button>
         </div>
       </div>
-    </div>
+    </article>
 
-    <!-- Card 2: Daily Run-Rate -->
-    <div class="tm-stat-card">
-      <div>
-        <div class="tm-stat-top">
-          <span class="tm-stat-label">Daily Run-Rate</span>
-          <div class="tm-stat-icon green"><i class="bi bi-lightning-charge-fill"></i></div>
+    <!-- Right 3-Col Operational Hairline Strip -->
+    <div class="tm-stats-grid">
+      <!-- Card 2: Daily Run-Rate -->
+      <div class="tm-stat-card">
+        <div>
+          <div class="tm-stat-top">
+            <span class="tm-stat-label">Daily Run-Rate</span>
+          </div>
+          <div class="tm-stat-value tm-mono" id="kpiDailyAvg">Rp 0</div>
+          <div class="tm-stat-desc" id="kpiDailyAvgDesc">Pace penjualan harian</div>
         </div>
-        <div class="tm-stat-value tm-mono" id="kpiDailyAvg">Rp 0</div>
-        <div class="tm-stat-desc" id="kpiDailyAvgDesc">Pace penjualan harian</div>
+        <div class="tm-stat-desc" style="margin-top: 8px;">Target Rata-Rata / Hari</div>
       </div>
-      <div class="tm-card-tag-pill green">
-        <i class="bi bi-arrow-up-right-circle-fill"></i> Target Rata-Rata / Hari
-      </div>
-    </div>
 
-    <!-- Card 3: Portfolio Scope -->
-    <div class="tm-stat-card">
-      <div>
-        <div class="tm-stat-top">
-          <span class="tm-stat-label">Portfolio Scope</span>
-          <div class="tm-stat-icon blue"><i class="bi bi-diagram-3-fill"></i></div>
+      <!-- Card 3: Portfolio Scope -->
+      <div class="tm-stat-card">
+        <div>
+          <div class="tm-stat-top">
+            <span class="tm-stat-label">Portfolio Scope</span>
+          </div>
+          <div class="tm-stat-value tm-mono">
+            <span id="kpiComboCount">0</span>
+            <span class="tm-unit-badge">Pasang</span>
+          </div>
+          <div class="tm-portfolio-chips">
+            <span class="tm-sub-chip"><strong id="kpiUniqueBrands">0</strong> Brand</span>
+            <span class="tm-sub-chip"><strong id="kpiUniquePlatforms">0</strong> Platform</span>
+          </div>
         </div>
-        <div class="tm-stat-value tm-mono">
-          <span id="kpiComboCount">0</span>
-          <span class="tm-unit-badge">Pasang</span>
-        </div>
-        <div class="tm-portfolio-chips">
-          <span class="tm-sub-chip"><i class="bi bi-tag-fill" style="color:var(--orange);"></i> <strong id="kpiUniqueBrands">0</strong> Brand</span>
-          <span class="tm-sub-chip"><i class="bi bi-shop" style="color:#0284C7;"></i> <strong id="kpiUniquePlatforms">0</strong> Platform</span>
-        </div>
+        <div class="tm-stat-desc" id="kpiComboDesc" style="margin-top: 8px;">Kombinasi aktif terdaftar</div>
       </div>
-      <div class="tm-stat-desc" id="kpiComboDesc" style="margin-top: 8px;">Kombinasi aktif terdaftar</div>
-    </div>
 
-    <!-- Card 4: Schedule Coverage -->
-    <div class="tm-stat-card">
-      <div>
-        <div class="tm-stat-top">
-          <span class="tm-stat-label">Schedule Coverage</span>
-          <div class="tm-stat-icon purple"><i class="bi bi-calendar2-check-fill"></i></div>
+      <!-- Card 4: Schedule Coverage -->
+      <div class="tm-stat-card">
+        <div>
+          <div class="tm-stat-top">
+            <span class="tm-stat-label">Schedule Coverage</span>
+          </div>
+          <div class="tm-stat-value tm-mono" id="kpiDayCount">0 Hari</div>
+          <div class="tm-progress-track" style="margin-top: 10px;">
+            <div class="tm-progress-bar tm-progress-bar-purple" id="kpiCoverageBar" style="width: 100%;"></div>
+          </div>
         </div>
-        <div class="tm-stat-value tm-mono" id="kpiDayCount">0 Hari</div>
-        <div class="tm-progress-track" style="margin-top: 10px;">
-          <div class="tm-progress-bar tm-progress-bar-purple" id="kpiCoverageBar" style="width: 100%;"></div>
+        <div class="tm-card-tag-pill purple" id="kpiCoverageStatus">
+          Ledger Harian Siap
         </div>
-      </div>
-      <div class="tm-card-tag-pill purple" id="kpiCoverageStatus">
-        <i class="bi bi-shield-check"></i> Ledger Harian Siap
       </div>
     </div>
   </div>
@@ -1486,32 +1494,28 @@
 
     <!-- Custom Dropdown: Brand -->
     <div class="tm-dropdown-wrap" id="wrapBrandDropdown">
-      <div class="tm-dropdown-trigger" onclick="toggleCustomDropdown('wrapBrandDropdown')" title="Filter Brand">
-        <i class="bi bi-tag" style="color:var(--orange);"></i>
-        <span class="tm-dropdown-label" id="labelBrandDropdown">Semua Brand</span>
+      <button type="button" class="tm-dropdown-trigger" aria-haspopup="listbox" aria-expanded="false" onclick="toggleCustomDropdown('wrapBrandDropdown')" title="Filter Brand">
+        <span class="tm-dropdown-label" id="labelBrandDropdown" data-i18n="common.all_brands">All Brands</span>
         <i class="bi bi-chevron-down tm-dropdown-caret"></i>
-      </div>
+      </button>
       <div class="tm-dropdown-menu">
         <div class="tm-dropdown-search">
           <i class="bi bi-search"></i>
-          <input type="text" placeholder="Cari brand…" oninput="filterDropdownOptions('listBrandOptions', this.value)">
+          <input type="text" data-i18n-placeholder="common.search_brand" placeholder="Search brand…" oninput="filterDropdownOptions('listBrandOptions', this.value)">
         </div>
         <div class="tm-dropdown-options" id="listBrandOptions">
-          <div class="tm-dropdown-item active" data-value="" onclick="selectBrandFilter('', 'Semua Brand')">
-            <span style="display:inline-flex; align-items:center; gap:8px;">
-              <i class="bi bi-grid-fill" style="font-size:14px; color:var(--text-muted);"></i>
-              <span>Semua Brand</span>
-            </span>
+          <button type="button" class="tm-dropdown-item active" data-value="" onclick="selectBrandFilter('', 'All Brands')">
+            <span data-i18n="common.all_brands">All Brands</span>
             <i class="bi bi-check-lg tm-single-check"></i>
-          </div>
+          </button>
           {% for b in brands %}
-          <div class="tm-dropdown-item" data-value="{{ b }}" onclick="selectBrandFilter('{{ b|escapejs }}', '{{ b|escapejs }}')">
+          <button type="button" class="tm-dropdown-item" data-value="{{ b }}" onclick="selectBrandFilter('{{ b|escapejs }}', '{{ b|escapejs }}')">
             <span style="display:inline-flex; align-items:center; gap:8px;">
               {% render_brand_logo b 18 %}
               <span>{{ b }}</span>
             </span>
             <i class="bi bi-check-lg tm-single-check d-none"></i>
-          </div>
+          </button>
           {% endfor %}
         </div>
       </div>
@@ -1519,19 +1523,18 @@
 
     <!-- Custom Dropdown: Platform (with Official SVG Icons) -->
     <div class="tm-dropdown-wrap" id="wrapPlatformDropdown">
-      <div class="tm-dropdown-trigger" onclick="toggleCustomDropdown('wrapPlatformDropdown')" title="Filter Platform">
-        <i class="bi bi-shop" style="color:var(--orange);"></i>
-        <span class="tm-dropdown-label" id="labelPlatformDropdown">Semua Platform</span>
+      <button type="button" class="tm-dropdown-trigger" aria-haspopup="listbox" aria-expanded="false" onclick="toggleCustomDropdown('wrapPlatformDropdown')" title="Filter Platform">
+        <span class="tm-dropdown-label" id="labelPlatformDropdown" data-i18n="common.all_platforms">All Platforms</span>
         <i class="bi bi-chevron-down tm-dropdown-caret"></i>
-      </div>
+      </button>
       <div class="tm-dropdown-menu">
         <div class="tm-dropdown-options" id="listPlatformOptions">
-          <div class="tm-dropdown-item active" data-value="" onclick="selectPlatformFilter('', 'Semua Platform', '')">
-            <span>Semua Platform</span>
+          <button type="button" class="tm-dropdown-item active" data-value="" onclick="selectPlatformFilter('', 'All Platforms', '')">
+            <span data-i18n="common.all_platforms">All Platforms</span>
             <i class="bi bi-check-lg tm-single-check"></i>
-          </div>
+          </button>
           {% for p in platforms %}
-          <div class="tm-dropdown-item" data-value="{{ p }}" onclick="selectPlatformFilter('{{ p|escapejs }}', '{{ p|escapejs }}')">
+          <button type="button" class="tm-dropdown-item" data-value="{{ p }}" onclick="selectPlatformFilter('{{ p|escapejs }}', '{{ p|escapejs }}')">
             <span style="display:inline-flex; align-items:center; gap:7px;">
               {% if 'shopee' in p|lower %}
               <img src="{% static 'logos/shopee.svg' %}" class="tm-platform-icon" alt="Shopee">
@@ -1547,7 +1550,7 @@
               <span>{{ p }}</span>
             </span>
             <i class="bi bi-check-lg tm-single-check d-none"></i>
-          </div>
+          </button>
           {% endfor %}
         </div>
       </div>
@@ -1555,11 +1558,11 @@
 
     <!-- Custom Dropdown: Periode Bulan -->
     <div class="tm-dropdown-wrap" id="wrapMonthDropdown">
-      <div class="tm-dropdown-trigger" onclick="toggleCustomDropdown('wrapMonthDropdown')" title="Filter Periode Bulan">
-        <i class="bi bi-calendar3" style="color:var(--orange);"></i>
-        <span class="tm-dropdown-label" id="labelMonthDropdown">Bulan Ini</span>
+      <button type="button" class="tm-dropdown-trigger" aria-haspopup="listbox" aria-expanded="false" onclick="toggleCustomDropdown('wrapMonthDropdown')" title="Filter Period Month">
+        <i class="bi bi-calendar3"></i>
+        <span class="tm-dropdown-label" id="labelMonthDropdown" data-i18n="tm.this_month">This Month</span>
         <i class="bi bi-chevron-down tm-dropdown-caret"></i>
-      </div>
+      </button>
       <div class="tm-dropdown-menu">
         <div class="tm-dropdown-options" id="listMonthOptions">
           <!-- Populated dynamically with current month as default -->
@@ -1606,8 +1609,8 @@
     <!-- Table Footer -->
     <div class="tm-table-footer">
       <span id="paginationInfo">Menampilkan 0 ringkasan target bulanan</span>
-      <div style="font-size:0.75rem; color:var(--text-muted); display:flex; align-items:center; gap:6px;">
-        <i class="bi bi-info-circle"></i> Klik <strong>"Lihat Detail Harian"</strong> untuk mengedit target per tanggal.
+      <div style="font-size:0.75rem; color:var(--text-muted);">
+        Klik <strong>"Detail"</strong> untuk mengedit target per tanggal.
       </div>
     </div>
   </div>
@@ -1621,7 +1624,6 @@
   <div class="tm-modal-dialog lg">
     <div class="tm-modal-header">
       <div class="tm-modal-title">
-        <i class="bi bi-calendar3-range" style="color: var(--orange);"></i>
         <div>
           <span id="modalDetailTitle">Detail Target Harian</span>
           <div style="font-size: 0.75rem; font-weight: normal; color: var(--text-muted);" id="modalDetailSubtitle">
@@ -1659,8 +1661,8 @@
           <span style="font-size:0.78rem; font-weight:700; color:var(--text-primary);">
             Rincian Target per Tanggal:
           </span>
-          <span id="modalModeBadge" class="badge" style="display:none; font-size:0.7rem; background:var(--orange-dim); color:var(--orange); font-weight:700; border:1px solid var(--glass-border-h); padding:3px 8px; border-radius:999px;">
-            <i class="bi bi-pencil-fill" style="font-size:0.65rem;"></i> Edit Mode Aktif
+          <span id="modalModeBadge" class="badge" style="display:none; font-size:0.7rem; background:var(--primary-soft); color:var(--primary); font-weight:700; border:0; padding:3px 8px; border-radius:999px;">
+            Edit Mode Aktif
           </span>
         </div>
         <div style="display:flex; gap:6px; align-items:center;">
@@ -1678,10 +1680,9 @@
       </div>
 
       <!-- Excel Navigation Hint Banner (Visible in Edit Mode) -->
-      <div id="excelTipsBanner" style="display:none; margin-bottom:10px; padding:7px 12px; background:var(--orange-dim); border:1px solid var(--glass-border-h); border-radius:8px; font-size:0.74rem; color:var(--text-primary); align-items:center; justify-content:space-between; gap:10px;">
+      <div id="excelTipsBanner" style="display:none; margin-bottom:10px; padding:7px 12px; background:var(--primary-soft); border:0; border-radius:10px; font-size:0.74rem; color:var(--text-primary); align-items:center; justify-content:space-between; gap:10px;">
         <div style="display:flex; align-items:center; gap:8px;">
-          <i class="bi bi-keyboard-fill" style="color:var(--orange); font-size:0.95rem;"></i>
-          <span><strong>Navigasi ala Excel:</strong> Tekan <kbd style="background:var(--card-bg); border:1px solid var(--glass-border); padding:1px 5px; border-radius:4px; font-family:inherit; font-weight:700;">Enter</kbd> atau <kbd style="background:var(--card-bg); border:1px solid var(--glass-border); padding:1px 5px; border-radius:4px; font-family:inherit; font-weight:700;">↓</kbd> untuk baris berikutnya, <kbd style="background:var(--card-bg); border:1px solid var(--glass-border); padding:1px 5px; border-radius:4px; font-family:inherit; font-weight:700;">Shift + Enter</kbd> atau <kbd style="background:var(--card-bg); border:1px solid var(--glass-border); padding:1px 5px; border-radius:4px; font-family:inherit; font-weight:700;">↑</kbd> untuk baris sebelumnya.</span>
+          <span><strong>Navigasi ala Excel:</strong> Tekan <kbd style="background:var(--card); border:1px solid var(--border); padding:1px 5px; border-radius:4px; font-family:inherit; font-weight:700;">Enter</kbd> atau <kbd style="background:var(--card); border:1px solid var(--border); padding:1px 5px; border-radius:4px; font-family:inherit; font-weight:700;">↓</kbd> untuk baris berikutnya, <kbd style="background:var(--card); border:1px solid var(--border); padding:1px 5px; border-radius:4px; font-family:inherit; font-weight:700;">Shift + Enter</kbd> atau <kbd style="background:var(--card); border:1px solid var(--border); padding:1px 5px; border-radius:4px; font-family:inherit; font-weight:700;">↑</kbd> untuk baris sebelumnya.</span>
         </div>
         <span style="font-size:0.7rem; color:var(--text-muted); font-style:italic;">Kalkulasi langsung terupdate live</span>
       </div>
@@ -1722,7 +1723,6 @@
   <div class="tm-modal-dialog lg">
     <div class="tm-modal-header">
       <h5 class="tm-modal-title">
-        <i class="bi bi-calculator" style="color: var(--orange);"></i>
         Target Calculator
       </h5>
       <button type="button" class="tm-modal-close" onclick="closeModal('distributeModal')"><i class="bi bi-x-lg"></i></button>
@@ -1734,11 +1734,9 @@
         <!-- Mode Switcher -->
         <div class="tm-mode-switch" role="tablist">
           <button type="button" class="tm-mode-btn active" id="btnModeTopDown" onclick="switchDistMode('topdown')">
-            <i class="bi bi-sliders2"></i>
             <span>Top-Down Full Custom (Multi-Platform)</span>
           </button>
           <button type="button" class="tm-mode-btn" id="btnModeQuick" onclick="switchDistMode('quick')">
-            <i class="bi bi-lightning-charge"></i>
             <span>Quick Single Platform</span>
           </button>
         </div>
@@ -1844,7 +1842,7 @@
               <!-- BAU Card -->
               <div class="tm-td-bucket-card bau">
                 <div class="tm-td-bucket-head">
-                  <span class="tm-td-bucket-name"><span class="tm-td-dot" style="background:#0284C7;"></span> BAU (Normal)</span>
+                  <span class="tm-td-bucket-name"><span class="tm-td-dot" style="background:var(--orange-300);"></span> BAU (Normal)</span>
                   <div class="tm-td-pct-input-wrap">
                     <input type="number" id="tdBauPct" class="tm-td-pct-input tm-mono" value="55" min="0" max="100" step="0.5" oninput="recalcTopDown()">
                     <span class="tm-td-pct-suffix">%</span>
@@ -1856,14 +1854,14 @@
                 <div class="tm-td-bucket-meta">
                   <span>Jumlah Hari: <strong id="tdBauDaysLabel" style="color:var(--text-primary);">23 hari</strong></span>
                   <span>Total: <strong id="tdBauTotalRp" class="tm-mono" style="color:var(--text-primary);">Rp 0</strong></span>
-                  <span>Rata-rata: <strong id="tdBauDailyRp" class="tm-mono" style="color:#0284C7;">Rp 0 /hari</strong></span>
+                  <span>Rata-rata: <strong id="tdBauDailyRp" class="tm-mono" style="color:var(--foreground);">Rp 0 /hari</strong></span>
                 </div>
               </div>
 
               <!-- Double Date Card -->
               <div class="tm-td-bucket-card dd">
                 <div class="tm-td-bucket-head">
-                  <span class="tm-td-bucket-name"><span class="tm-td-dot" style="background:var(--orange);"></span> Double Date (DD)</span>
+                  <span class="tm-td-bucket-name"><span class="tm-td-dot" style="background:var(--orange-500);"></span> Double Date (DD)</span>
                   <div class="tm-td-pct-input-wrap">
                     <input type="number" id="tdDdPct" class="tm-td-pct-input tm-mono" value="15" min="0" max="100" step="0.5" oninput="recalcTopDown()">
                     <span class="tm-td-pct-suffix">%</span>
@@ -1876,14 +1874,14 @@
                 <div class="tm-td-bucket-meta">
                   <span>Jumlah Hari: <strong id="tdDdDaysLabel" style="color:var(--text-primary);">1 hari</strong></span>
                   <span>Total: <strong id="tdDdTotalRp" class="tm-mono" style="color:var(--text-primary);">Rp 0</strong></span>
-                  <span>Rata-rata: <strong id="tdDdDailyRp" class="tm-mono" style="color:var(--orange);">Rp 0 /hari</strong></span>
+                  <span>Rata-rata: <strong id="tdDdDailyRp" class="tm-mono" style="color:var(--primary);">Rp 0 /hari</strong></span>
                 </div>
               </div>
 
               <!-- Payday Card -->
               <div class="tm-td-bucket-card payday">
                 <div class="tm-td-bucket-head">
-                  <span class="tm-td-bucket-name"><span class="tm-td-dot" style="background:#10B981;"></span> Payday</span>
+                  <span class="tm-td-bucket-name"><span class="tm-td-dot" style="background:var(--orange-700);"></span> Payday</span>
                   <div class="tm-td-pct-input-wrap">
                     <input type="number" id="tdPaydayPct" class="tm-td-pct-input tm-mono" value="30" min="0" max="100" step="0.5" oninput="recalcTopDown()">
                     <span class="tm-td-pct-suffix">%</span>
@@ -1902,7 +1900,7 @@
                 <div class="tm-td-bucket-meta">
                   <span>Jumlah Hari: <strong id="tdPaydayDaysLabel" style="color:var(--text-primary);">7 hari</strong></span>
                   <span>Total: <strong id="tdPaydayTotalRp" class="tm-mono" style="color:var(--text-primary);">Rp 0</strong></span>
-                  <span>Rata-rata: <strong id="tdPaydayDailyRp" class="tm-mono" style="color:#10B981;">Rp 0 /hari</strong></span>
+                  <span>Rata-rata: <strong id="tdPaydayDailyRp" class="tm-mono" style="color:var(--orange-700);">Rp 0 /hari</strong></span>
                 </div>
               </div>
             </div>
@@ -2007,10 +2005,10 @@
       <div class="tm-modal-footer">
         <button type="button" class="tm-btn" onclick="closeModal('distributeModal')">Batal</button>
         <button type="button" class="tm-btn tm-btn-outline-orange" onclick="exportCalculatorToExcel()" title="Download hasil perhitungan kalkulator ke Excel (Monthly &amp; Daily)">
-          <i class="bi bi-file-earmark-spreadsheet"></i> Export to Excel
+          <i class="bi bi-download"></i> Export to Excel
         </button>
         <button type="submit" class="tm-btn tm-btn-primary" id="btnSubmitDistribute">
-          <i class="bi bi-magic"></i> Generate &amp; Simpan Target
+          Generate &amp; Simpan Target
         </button>
       </div>
     </form>
@@ -2024,7 +2022,6 @@
   <div class="tm-modal-dialog lg">
     <div class="tm-modal-header">
       <h5 class="tm-modal-title">
-        <i class="bi bi-file-earmark-excel" style="color: var(--orange);"></i>
         Bulk Import Target via Excel
       </h5>
       <button type="button" class="tm-modal-close" onclick="closeModal('uploadModal')"><i class="bi bi-x-lg"></i></button>
@@ -2034,15 +2031,15 @@
       <!-- Drag & Drop Area -->
       <div class="tm-dropzone" id="dropzone" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDropFile(event)">
         <input type="file" id="excelFileInput" accept=".xlsx, .xls" onchange="onFileSelected(this)">
-        <div class="tm-dropzone-icon"><i class="bi bi-cloud-arrow-up-fill"></i></div>
+        <div class="tm-dropzone-icon"><i class="bi bi-upload"></i></div>
         <div class="tm-dropzone-text">Pilih atau seret file Excel ke sini</div>
         <div class="tm-dropzone-hint">Format yang didukung: .xlsx, .xls (Maks. 5 MB)</div>
       </div>
 
       <!-- Format Information Box (Dual Format Support) -->
-      <div style="margin-top: 14px; padding: 11px 14px; background: var(--surface-muted); border-radius: var(--radius-sm); border: 1px solid var(--glass-border); font-size: 0.75rem; color: var(--text-muted); line-height: 1.5;">
+      <div style="margin-top: 14px; padding: 11px 14px; background: var(--surface-muted); border-radius: var(--radius-sm); border: 1px solid var(--border); font-size: 0.75rem; color: var(--text-muted); line-height: 1.5;">
         <strong style="color: var(--text-primary); display:flex; align-items:center; gap:6px; margin-bottom:6px;">
-          <i class="bi bi-magic" style="color:var(--orange);"></i> Mendukung 2 Format Excel (Auto-Detect):
+          Mendukung 2 Format Excel (Auto-Detect):
         </strong>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
           <div style="background:var(--card-bg); padding:8px 10px; border-radius:7px; border:1px solid var(--glass-border);">
@@ -2050,8 +2047,8 @@
             <div>Kolom: <code class="tm-mono">Brand</code> · <code class="tm-mono">Platform</code> · <code class="tm-mono">Date (YYYY-MM-DD)</code> · <code class="tm-mono">Target</code></div>
           </div>
           <div style="background:var(--card-bg); padding:8px 10px; border-radius:7px; border:1px solid var(--glass-border);">
-            <div style="font-weight:700; color:var(--text-primary); margin-bottom:3px;">2. Template Original (Wide / Multi-Sheet)</div>
-            <div>Sheet 6 digit (<code class="tm-mono">YYYYMM</code>) dgn kolom <code class="tm-mono">品牌</code>, <code class="tm-mono">店铺</code>, <code class="tm-mono">Store PIC</code> &amp; kolom tanggal harian (otomatis di-<em>unpivot</em>).</div>
+            <div style="font-weight:700; color:var(--text-primary); margin-bottom:3px;" data-i18n="tm.upload.fmt2_title">2. Legacy Regional HQ Workbook (Wide / Multi-Sheet)</div>
+            <div data-i18n="tm.upload.fmt2_desc">6-digit sheet names (<code class="tm-mono">YYYYMM</code>) with regional HQ columns (<code class="tm-mono">品牌</code> = Brand, <code class="tm-mono">店铺</code> = Store, <code class="tm-mono">Store PIC</code>) &amp; daily date columns (auto-unpivoted).</div>
           </div>
         </div>
       </div>
@@ -2061,7 +2058,7 @@
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
           <div style="font-size: 0.82rem; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
             <span>Preview Data Excel:</span>
-            <span id="previewFormatBadge" style="font-size:0.7rem; padding:2px 8px; border-radius:999px; background:rgba(2, 132, 199, 0.12); color:#0284C7; font-weight:700;">Auto-Detect</span>
+            <span id="previewFormatBadge" style="font-size:0.7rem; padding:2px 8px; border-radius:999px; background:var(--muted); color:var(--foreground); font-weight:600;">Auto-Detect</span>
             <span id="previewSummaryBadge" style="font-size:0.72rem; padding:2px 8px; border-radius:999px; background:var(--orange-dim); color:var(--orange); font-weight:700;">0 Baris</span>
           </div>
           <button type="button" class="tm-btn" style="font-size: 0.75rem; padding: 4px 10px;" onclick="resetUploadFile()">
@@ -2226,6 +2223,7 @@
   }
 
   async function fetchTargetData(initialLoad = false) {
+    if (window.JCShowLoading) window.JCShowLoading('Loading target ledger…');
     try {
       const res = await fetch(API_TARGET_DATA_URL, {
         headers: { 'Accept': 'application/json' },
@@ -2249,24 +2247,31 @@
     } catch (err) {
       console.error('Failed to load target data from DB:', err);
       tmToast.fire({ icon: 'error', title: 'Gagal memuat data target dari database' });
+    } finally {
+      if (window.JCHideLoading) window.JCHideLoading();
     }
   }
 
   async function saveTargetRecordsToApi(records) {
-    const res = await fetch(API_TARGET_SAVE_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-CSRFToken': getCsrfToken()
-      },
-      credentials: 'same-origin',
-      body: JSON.stringify({ records })
-    });
-    const data = await res.json();
-    if (!res.ok || data.status !== 'success') {
-      throw new Error(data.message || 'Gagal menyimpan data target ke database.');
+    if (window.JCShowLoading) window.JCShowLoading('Saving target records…');
+    try {
+      const res = await fetch(API_TARGET_SAVE_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCsrfToken()
+        },
+        credentials: 'same-origin',
+        body: JSON.stringify({ records })
+      });
+      const data = await res.json();
+      if (!res.ok || data.status !== 'success') {
+        throw new Error(data.message || 'Gagal menyimpan data target ke database.');
+      }
+      return data;
+    } finally {
+      if (window.JCHideLoading) window.JCHideLoading();
     }
-    return data;
   }
 
   /* =====================================================================
@@ -2462,7 +2467,7 @@
     if (elTotalDesc) elTotalDesc.textContent = `${formatRupiah(grandTotalTarget)} total target aktif`;
     const elPeriod = document.getElementById('kpiPeriodPill');
     if (elPeriod) {
-      elPeriod.innerHTML = `<i class="bi bi-calendar3"></i> ${selectedFilterMonth ? formatMonthLabel(selectedFilterMonth) : 'Semua Periode'}`;
+      elPeriod.textContent = selectedFilterMonth ? formatMonthLabel(selectedFilterMonth) : 'Semua Periode';
     }
 
     // 2. Daily Run-rate Pace
@@ -2491,10 +2496,10 @@
     }
     if (elCovStatus) {
       if (grandTotalDays > 0) {
-        elCovStatus.innerHTML = `<i class="bi bi-shield-check"></i> Ledger Harian Siap (${grandTotalDays} record)`;
+        elCovStatus.textContent = `Ledger Harian Siap (${grandTotalDays} record)`;
         elCovStatus.className = 'tm-card-tag-pill purple';
       } else {
-        elCovStatus.innerHTML = `<i class="bi bi-exclamation-circle"></i> Belum Ada Target`;
+        elCovStatus.textContent = 'Belum Ada Target';
         elCovStatus.className = 'tm-card-tag-pill warn';
       }
     }
@@ -2508,7 +2513,6 @@
       tbody.innerHTML = `
         <tr>
           <td colspan="8" style="text-align: center; padding: 48px 16px; color: var(--text-muted);">
-            <i class="bi bi-inbox" style="font-size: 2.2rem; display: block; margin-bottom: 8px; color: var(--orange-dim);"></i>
             <span style="font-size: 0.9rem; font-weight: 700; color: var(--text-primary);">Tidak ada data target bulanan</span>
             <div style="font-size: 0.78rem; margin-top: 4px;">Gunakan tombol <strong>Set Target Bulanan</strong> atau <strong>Bulk Import Excel</strong> untuk memasukkan target.</div>
           </td>
@@ -2541,7 +2545,6 @@
         </td>
         <td>
           <span class="tm-day-count-badge">
-            <i class="bi bi-calendar-check" style="color:var(--orange);"></i>
             <span>${m.dayCount} Hari Terisi</span>
           </span>
         </td>
@@ -2703,13 +2706,13 @@
       // Event tag: Weekend, Weekday, Double Date, Pay Day (tanggal 25 saja)
       let eventTag = '';
       if (dNum === mNum) {
-        eventTag = `<span class="badge" style="background:var(--orange-dim); color:var(--orange); font-size:0.68rem; font-weight:700;"><i class="bi bi-stars"></i> Double Date</span>`;
+        eventTag = `<span class="badge" style="background:var(--primary-soft); color:var(--primary); font-size:0.68rem; font-weight:700; border:0;">Double Date</span>`;
       } else if (dNum === 25) {
-        eventTag = `<span class="badge" style="background:rgba(16, 185, 129, 0.12); color:#10B981; font-size:0.68rem; font-weight:700;"><i class="bi bi-wallet2"></i> Pay Day</span>`;
+        eventTag = `<span class="badge" style="background:var(--primary-soft); color:var(--orange-700); font-size:0.68rem; font-weight:700; border:0;">Pay Day</span>`;
       } else if (isWeekend) {
-        eventTag = `<span class="badge" style="background:rgba(244, 63, 94, 0.10); color:#F43F5E; font-size:0.68rem; font-weight:600;">Weekend</span>`;
+        eventTag = `<span class="badge" style="background:var(--surface-muted); color:var(--text-primary); font-size:0.68rem; font-weight:600; border:0;">Weekend</span>`;
       } else {
-        eventTag = `<span class="badge" style="background:var(--surface-muted); color:var(--text-muted); font-size:0.68rem; border:1px solid var(--glass-border); font-weight:600;">Weekday</span>`;
+        eventTag = `<span class="badge" style="background:var(--surface-muted); color:var(--text-muted); font-size:0.68rem; border:0; font-weight:600;">Weekday</span>`;
       }
 
       const sharePct = totalTarget > 0 ? ((r.target / totalTarget) * 100).toFixed(1) : 0;
@@ -3533,13 +3536,64 @@
     tmToast.fire({ icon: 'success', title: 'Hasil Target Calculator di-export (Monthly_Targets & Daily_Targets)' });
   }
 
+  /* ── Pre-Write Overwrite Collision Preview (Frontend Safeguard Only — Zero Backend Changes) ── */
+  function analyzeTargetOverwriteImpact(recordsToSave) {
+    const existingKeys = new Set(
+      (allTargets || []).map(r => `${String(r.brand || '').toLowerCase()}|${String(r.platform || '').toLowerCase()}|${String(r.date || '')}`)
+    );
+    let newCount = 0;
+    let overwriteCount = 0;
+    const months = new Set();
+    const brands = new Set();
+    (recordsToSave || []).forEach(r => {
+      const k = `${String(r.brand || '').toLowerCase()}|${String(r.platform || '').toLowerCase()}|${String(r.date || '')}`;
+      if (existingKeys.has(k)) overwriteCount++;
+      else newCount++;
+      if (r.date) months.add(String(r.date).substring(0, 7));
+      if (r.brand) brands.add(r.brand);
+    });
+    const html = `
+      <p style="margin:0 0 8px;">Review the target records that will be saved to the Daily Sales Target database:</p>
+      <div class="jc-confirm-summary-grid">
+        <div class="jc-confirm-stat">
+          <div class="jc-confirm-stat-lbl">Total Records</div>
+          <div class="jc-confirm-stat-val">${recordsToSave.length}</div>
+        </div>
+        <div class="jc-confirm-stat is-pos">
+          <div class="jc-confirm-stat-lbl">New Rows</div>
+          <div class="jc-confirm-stat-val">${newCount}</div>
+        </div>
+        <div class="jc-confirm-stat ${overwriteCount > 0 ? 'is-warn' : ''}">
+          <div class="jc-confirm-stat-lbl">Will Overwrite</div>
+          <div class="jc-confirm-stat-val">${overwriteCount}</div>
+        </div>
+      </div>
+      <div style="margin-top:12px; font-size:0.75rem; color:var(--muted-foreground);">
+        <strong>Brands (${brands.size}):</strong> ${escapeHtml(Array.from(brands).slice(0, 6).join(', '))}${brands.size > 6 ? ' …' : ''}<br>
+        <strong>Periods:</strong> ${escapeHtml(Array.from(months).sort().join(', '))}
+      </div>
+      ${overwriteCount > 0 ? '<div style="margin-top:10px; padding:8px 10px; border-radius:8px; background:var(--primary-subtle); color:var(--primary); font-size:0.75rem; font-weight:600;">Warning: Existing daily targets matching these dates will be replaced immediately.</div>' : ''}
+    `;
+    return { newCount, overwriteCount, html };
+  }
+
   async function generateDailyFromMonthly(e) {
     e.preventDefault();
     const calc = buildCalculatorPayload();
     if (!calc.ok) {
-      Swal.fire({ icon: 'warning', title: calc.title, text: calc.text, confirmButtonColor: '#f97316' });
+      Swal.fire({ icon: 'warning', title: calc.title, text: calc.text, confirmButtonColor: '#FF6B00' });
       return;
     }
+
+    const impact = analyzeTargetOverwriteImpact(calc.recordsToSave);
+    const confirmed = await window.BIConfirm({
+      title: impact.overwriteCount > 0 ? 'Confirm Target Overwrite' : 'Confirm Save Monthly Target',
+      subtitle: `${calc.brand} · ${formatMonthLabel(calc.monthYear)} · ${formatRupiah(calc.totalTarget)}`,
+      html: impact.html,
+      confirmText: impact.overwriteCount > 0 ? `Overwrite & Save (${calc.recordsToSave.length})` : `Save Target (${calc.recordsToSave.length})`,
+      cancelText: 'Cancel'
+    });
+    if (!confirmed) return;
 
     const btnSubmit = document.getElementById('btnSubmitDistribute');
     try {
@@ -3549,26 +3603,26 @@
       await fetchTargetData(false);
       selectBrandFilter(calc.brand, calc.brand);
       if (calc.mode === 'topdown') {
-        selectPlatformFilter('', 'Semua Platform');
+        selectPlatformFilter('', 'All Platforms');
         selectMonthFilter(calc.monthYear, formatMonthLabel(calc.monthYear));
         Swal.fire({
           icon: 'success',
-          title: 'Target Top-Down Tersimpan ke Database!',
-          html: `<strong>${formatRupiah(calc.totalTarget)}</strong> untuk <strong>${escapeHtml(calc.brand)}</strong> (${formatMonthLabel(calc.monthYear)}) berhasil disimpan ke <code>postgre_daily_target_mart</code> (${res.total_saved} record harian di ${calc.activePlatforms.length} platform) dan disinkronkan ke Sales Dashboard.`,
-          confirmButtonColor: '#f97316'
+          title: 'Top-Down Target Saved!',
+          html: `<strong>${formatRupiah(calc.totalTarget)}</strong> for <strong>${escapeHtml(calc.brand)}</strong> (${formatMonthLabel(calc.monthYear)}) saved (${res.total_saved} daily records across ${calc.activePlatforms.length} platforms) and synced to Sales Dashboard.`,
+          confirmButtonColor: '#FF6B00'
         });
       } else {
         selectPlatformFilter(calc.platform, calc.platform);
         selectMonthFilter(calc.monthYear, formatMonthLabel(calc.monthYear));
         Swal.fire({
           icon: 'success',
-          title: 'Target Bulanan Tersimpan ke Database!',
-          text: `${formatRupiah(calc.totalTarget)} telah disimpan ke dalam ${res.total_saved} target harian untuk ${calc.brand} di ${calc.platform} & disinkronkan ke Sales Dashboard.`,
-          confirmButtonColor: '#f97316'
+          title: 'Monthly Target Saved!',
+          text: `${formatRupiah(calc.totalTarget)} saved across ${res.total_saved} daily targets for ${calc.brand} on ${calc.platform} and synced to Sales Dashboard.`,
+          confirmButtonColor: '#FF6B00'
         });
       }
     } catch (err) {
-      Swal.fire({ icon: 'error', title: 'Gagal Menyimpan Target', text: err.message, confirmButtonColor: '#f97316' });
+      Swal.fire({ icon: 'error', title: 'Failed to Save Target', text: err.message, confirmButtonColor: '#FF6B00' });
     } finally {
       if (btnSubmit) btnSubmit.disabled = false;
     }
@@ -3719,8 +3773,8 @@
         if (bossSheets.length > 0) {
           if (fmtBadge) {
             fmtBadge.textContent = `Format Original Wide (${bossSheets.length} Sheet: ${bossSheets.join(', ')})`;
-            fmtBadge.style.background = 'rgba(139, 92, 246, 0.14)';
-            fmtBadge.style.color = '#8B5CF6';
+            fmtBadge.style.background = 'var(--primary-soft)';
+            fmtBadge.style.color = 'var(--primary)';
           }
           const meltedRows = parseBossWideWorkbook(workbook, bossSheets);
           if (meltedRows.length === 0) {
@@ -3743,8 +3797,8 @@
 
         if (fmtBadge) {
           fmtBadge.textContent = `Format Standar (${targetSheetName})`;
-          fmtBadge.style.background = 'rgba(2, 132, 199, 0.12)';
-          fmtBadge.style.color = '#0284C7';
+          fmtBadge.style.background = 'var(--surface-muted)';
+          fmtBadge.style.color = 'var(--text-primary)';
         }
         parseAndValidateExcelRows(rawJson, 'standard');
       } catch (err) {
@@ -3972,6 +4026,16 @@
       };
     });
 
+    const impact = analyzeTargetOverwriteImpact(recordsToSave);
+    const confirmed = await window.BIConfirm({
+      title: impact.overwriteCount > 0 ? 'Confirm Bulk Target Overwrite' : 'Confirm Bulk Target Import',
+      subtitle: `${recordsToSave.length} daily target rows ready to import`,
+      html: impact.html,
+      confirmText: impact.overwriteCount > 0 ? `Overwrite & Import (${recordsToSave.length})` : `Import (${recordsToSave.length})`,
+      cancelText: 'Cancel'
+    });
+    if (!confirmed) return;
+
     try {
       if (btnSubmit) btnSubmit.disabled = true;
       const res = await saveTargetRecordsToApi(recordsToSave);
@@ -3988,12 +4052,12 @@
 
       Swal.fire({
         icon: 'success',
-        title: 'Import Tersimpan ke Database!',
-        text: `${res.total_saved} target harian (${res.inserted_count} baru, ${res.updated_count} di-update) berhasil disimpan ke postgre_daily_target_mart & disinkronkan ke Sales Dashboard.`,
-        confirmButtonColor: '#f97316'
+        title: 'Bulk Target Import Saved!',
+        text: `${res.total_saved} daily targets (${res.inserted_count} new, ${res.updated_count} updated) saved to the Daily Sales Target database and synced to Sales Dashboard.`,
+        confirmButtonColor: '#FF6B00'
       });
     } catch (err) {
-      Swal.fire({ icon: 'error', title: 'Gagal Import Target', text: err.message, confirmButtonColor: '#f97316' });
+      Swal.fire({ icon: 'error', title: 'Target Import Failed', text: err.message, confirmButtonColor: '#FF6B00' });
     } finally {
       if (btnSubmit) btnSubmit.disabled = false;
     }

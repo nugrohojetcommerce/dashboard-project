@@ -1050,87 +1050,104 @@
   <!-- ── 1. Top Action Toolbar ── -->
   <div class="d-flex justify-content-end align-items-center mb-3">
     <div class="pm-header-actions">
-      <button type="button" class="pm-btn" onclick="openManageCategoriesModal()" title="Kelola Product Category per Brand Group">
-        <i class="bi bi-tags"></i> Kelola Category
+      <button type="button" class="pm-btn" onclick="openManageCategoriesModal()" title="Manage Product Categories per Brand Group">
+        <i class="bi bi-tags"></i> <span data-i18n="pm.btn.manage_cat">Manage Categories</span>
       </button>
-      <button type="button" class="pm-btn" onclick="downloadTemplateExcel()" title="Download format file Excel (.xlsx)">
-        <i class="bi bi-file-earmark-excel"></i> Template Excel (.xlsx)
+      <button type="button" class="pm-btn" onclick="downloadTemplateExcel()" title="Download Excel template (.xlsx)">
+        <i class="bi bi-download"></i> <span data-i18n="pm.btn.template">Excel Template</span>
       </button>
-      <button type="button" class="pm-btn pm-btn-outline-orange" onclick="openUploadModal()" title="Upload file Excel (.xlsx / .xls)">
-        <i class="bi bi-file-earmark-arrow-up"></i> Import Excel
+      <button type="button" class="pm-btn pm-btn-outline-orange" onclick="openUploadModal()" title="Upload Excel file (.xlsx / .xls)">
+        <i class="bi bi-upload"></i> <span data-i18n="pm.btn.import">Import Excel</span>
       </button>
       <button type="button" class="pm-btn pm-btn-primary" onclick="openAddSkuModal()">
-        <i class="bi bi-plus-lg"></i> Tambah SKU Mapping
+        <i class="bi bi-plus-lg"></i> <span data-i18n="pm.btn.add_sku">Add SKU Mapping</span>
       </button>
     </div>
   </div>
 
-  <!-- ── 2. Top Metric Cards ── -->
-  <div class="pm-stats-grid">
-    <!-- Card 1: Total SKU -->
-    <div class="pm-stat-card">
-      <div class="pm-stat-top">
-        <span class="pm-stat-label">Total Katalog SKU</span>
-        <div class="pm-stat-icon orange"><i class="bi bi-box-seam"></i></div>
+  <!-- ── 2. Top Metric Shell: Graphic Completeness Anchor + 3-Col Hairline Strip ── -->
+  <div class="pm-kpi-shell">
+    <!-- Left Graphic Hero Anchor: Catalog Completeness (Mapped SKUs) -->
+    <article class="jc-gcard">
+      <div class="jc-gcard-hero" style="min-height: 146px;">
+        <svg class="jc-gcard-wave" viewBox="0 0 320 180" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M-20,120 C60,40 160,150 340,30" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+          <path d="M-20,155 C90,75 190,175 340,68" fill="none" stroke="#FFFFFF" stroke-width="1.2"/>
+          <path d="M-20,60 C110,-10 210,95 340,12" fill="none" stroke="#FFFFFF" stroke-width="1"/>
+        </svg>
+        <div class="jc-gcard-top-row">
+          <span class="jc-gcard-badge" data-i18n="pm.kpi.completeness">Category Completeness</span>
+          <span id="statPercentBadge" class="jc-gcard-badge pm-pct-pill pm-mono">0%</span>
+        </div>
+        <div class="jc-gcard-val pm-mono tabular-nums" id="statMappedSkus">0</div>
+        <div class="jc-gcard-sub" data-i18n="pm.kpi.mapped">Mapped SKUs</div>
+        <div class="jc-gcard-slash" aria-hidden="true">
+          <svg viewBox="0 0 400 34" preserveAspectRatio="none">
+            <polygon class="jc-gcard-slash-ribbon" points="0,17 400,2 400,14 0,32"></polygon>
+            <polygon class="jc-gcard-slash-surface" points="0,32 400,14 400,34 0,34"></polygon>
+          </svg>
+        </div>
       </div>
-      <div class="pm-stat-value">
-        <span id="statTotalSkus" class="pm-mono tabular-nums">0</span>
-        <span class="pm-stat-badge success">ProductMart</span>
+      <div class="jc-gcard-body">
+        <div class="jc-gcard-meta-row">
+          <span id="statProgressText" data-i18n="pm.kpi.completeness">Category Completeness</span>
+        </div>
+        <div class="pm-progress-wrap">
+          <div id="statProgressBar" class="pm-progress-bar" style="width: 0%;"></div>
+        </div>
+        <div class="jc-gcard-foot align-end">
+          <button type="button" class="jc-gcard-cta" onclick="filterByStatus('unmapped')">
+            <span data-i18n="pm.kpi.show_unmapped">Show unmapped SKUs</span>
+          </button>
+        </div>
       </div>
-      <div class="pm-stat-foot">
-        <i class="bi bi-database-check"></i> Sumber: <code>product_mart_summary</code>
-      </div>
-    </div>
+    </article>
 
-    <!-- Card 2: Mapped SKU -->
-    <div class="pm-stat-card">
-      <div class="pm-stat-top">
-        <span class="pm-stat-label">Sudah Terpetakan</span>
-        <div class="pm-stat-icon green"><i class="bi bi-check2-circle"></i></div>
+    <!-- Right 3-Col Operational Hairline Strip -->
+    <div class="pm-stats-grid">
+      <!-- Card 1: Total SKU -->
+      <div class="pm-stat-card">
+        <div class="pm-stat-top">
+          <span class="pm-stat-label" data-i18n="pm.kpi.total_sku">Total Catalog SKUs</span>
+        </div>
+        <div class="pm-stat-value">
+          <span id="statTotalSkus" class="pm-mono tabular-nums">0</span>
+        </div>
+        <div class="pm-stat-foot" data-i18n="pm.kpi.source">
+          Source: Active Product Catalog
+        </div>
       </div>
-      <div class="pm-stat-value">
-        <span id="statMappedSkus" class="pm-mono tabular-nums">0</span>
-        <span id="statPercentBadge" class="pm-stat-badge success">0%</span>
-      </div>
-      <div class="pm-progress-wrap">
-        <div id="statProgressBar" class="pm-progress-bar" style="width: 0%;"></div>
-      </div>
-      <div class="pm-stat-foot">
-        <span id="statProgressText">Kelengkapan Category</span>
-      </div>
-    </div>
 
-    <!-- Card 3: Needs Mapping -->
-    <div class="pm-stat-card" style="border-color: rgba(245, 158, 11, 0.25);">
-      <div class="pm-stat-top">
-        <span class="pm-stat-label">Belum Terpetakan (PIC Action)</span>
-        <div class="pm-stat-icon amber"><i class="bi bi-exclamation-triangle"></i></div>
+      <!-- Card 3: Needs Mapping -->
+      <div class="pm-stat-card">
+        <div class="pm-stat-top">
+          <span class="pm-stat-label" data-i18n="pm.kpi.unmapped">Unmapped SKUs (Action Needed)</span>
+        </div>
+        <div class="pm-stat-value">
+          <span id="statUnmappedSkus" class="pm-mono tabular-nums" style="color: var(--primary);">0</span>
+          <span class="pm-stat-badge warn" data-i18n="pm.kpi.no_cat">Uncategorized</span>
+        </div>
+        <div class="pm-stat-foot">
+          <a href="javascript:void(0)" onclick="filterByStatus('unmapped')" style="color: var(--primary); font-weight: 600; text-decoration: none;" data-i18n="pm.kpi.show_unmapped">
+            Show unmapped SKUs &rarr;
+          </a>
+        </div>
       </div>
-      <div class="pm-stat-value">
-        <span id="statUnmappedSkus" class="pm-mono tabular-nums text-warning" style="color: var(--warn) !important;">0</span>
-        <span class="pm-stat-badge warn">Belum ada category</span>
-      </div>
-      <div class="pm-stat-foot">
-        <a href="javascript:void(0)" onclick="filterByStatus('unmapped')" style="color: var(--warn); font-weight: 600; text-decoration: none;">
-          <i class="bi bi-arrow-right-short"></i> Tampilkan SKU ini sekarang
-        </a>
-      </div>
-    </div>
 
-    <!-- Card 4: Categories Count -->
-    <div class="pm-stat-card">
-      <div class="pm-stat-top">
-        <span class="pm-stat-label">Product Categories</span>
-        <div class="pm-stat-icon blue"><i class="bi bi-diagram-3"></i></div>
-      </div>
-      <div class="pm-stat-value">
-        <span id="statTotalCategories" class="pm-mono tabular-nums">0</span>
-        <span class="pm-stat-badge" style="background: rgba(2, 132, 199, 0.12); color: var(--accent-2);">Aktif</span>
-      </div>
-      <div class="pm-stat-foot">
-        <a href="javascript:void(0)" onclick="openManageCategoriesModal()" style="color: var(--accent-2); font-weight: 600; text-decoration: none;">
-          <i class="bi bi-gear"></i> Kelola kategori brand group
-        </a>
+      <!-- Card 4: Categories Count -->
+      <div class="pm-stat-card">
+        <div class="pm-stat-top">
+          <span class="pm-stat-label" data-i18n="pm.kpi.categories">Product Categories</span>
+        </div>
+        <div class="pm-stat-value">
+          <span id="statTotalCategories" class="pm-mono tabular-nums">0</span>
+          <span class="pm-stat-badge" data-i18n="pm.kpi.active">Active</span>
+        </div>
+        <div class="pm-stat-foot">
+          <a href="javascript:void(0)" onclick="openManageCategoriesModal()" style="color: var(--primary); font-weight: 600; text-decoration: none;" data-i18n="pm.kpi.manage_link">
+            Manage brand group categories &rarr;
+          </a>
+        </div>
       </div>
     </div>
   </div>
@@ -1141,11 +1158,9 @@
       
       <!-- Brand Group Custom Dropdown -->
       <div class="pm-filter-group">
-        <span class="pm-filter-label"><i class="bi bi-collection"></i> Brand Group</span>
         <div class="bp2-dropdown-wrap" id="brandGroupDropdownWrap">
           <button type="button" class="bp2-filter-pill bp2-dropdown-trigger" id="brandGroupDropdownTrigger"
             onclick="toggleDropdown('brandGroupDropdownWrap')" aria-haspopup="true" aria-expanded="false" title="Pilih Brand Group">
-            <i class="bi bi-collection" style="color: var(--orange);"></i>
             <span class="bp2-dropdown-label" id="brandGroupDropdownLabel">{{ default_brand_group|default:"Select Brand Group" }}</span>
             <i class="bi bi-chevron-down bp2-dropdown-caret"></i>
           </button>
@@ -1171,27 +1186,24 @@
 
       <!-- Status Pills -->
       <div class="pm-filter-group">
-        <span class="pm-filter-label">Status</span>
         <div class="pm-status-pills">
           <button type="button" class="pm-pill-btn active" data-status="all" onclick="filterByStatus('all')">
             Semua <span class="badge-pill-count" id="pillCountAll">0</span>
           </button>
           <button type="button" class="pm-pill-btn warn" data-status="unmapped" onclick="filterByStatus('unmapped')">
-            <i class="bi bi-exclamation-circle text-warning"></i> Butuh Mapping <span class="badge-pill-count" id="pillCountUnmapped">0</span>
+            Butuh Mapping <span class="badge-pill-count" id="pillCountUnmapped">0</span>
           </button>
           <button type="button" class="pm-pill-btn" data-status="mapped" onclick="filterByStatus('mapped')">
-            <i class="bi bi-check-circle text-success"></i> Terpetakan <span class="badge-pill-count" id="pillCountMapped">0</span>
+            Terpetakan <span class="badge-pill-count" id="pillCountMapped">0</span>
           </button>
         </div>
       </div>
 
       <!-- Category Custom Dropdown -->
       <div class="pm-filter-group">
-        <span class="pm-filter-label"><i class="bi bi-tag"></i> Category</span>
         <div class="bp2-dropdown-wrap" id="categoryDropdownWrap">
           <button type="button" class="bp2-filter-pill bp2-dropdown-trigger" id="categoryDropdownTrigger"
             onclick="toggleDropdown('categoryDropdownWrap')" aria-haspopup="true" aria-expanded="false" title="Pilih Product Category">
-            <i class="bi bi-tag" style="color: var(--orange);"></i>
             <span class="bp2-dropdown-label" id="categoryDropdownLabel">Semua Category</span>
             <i class="bi bi-chevron-down bp2-dropdown-caret"></i>
           </button>
@@ -1230,7 +1242,6 @@
   <!-- ── 4. Multi-Select Floating Batch Action Bar ── -->
   <div id="batchActionBar" class="pm-batch-bar">
     <div class="pm-batch-info">
-      <i class="bi bi-check2-square" style="font-size: 1.1rem;"></i>
       <span id="batchSelectedCount">0 SKU terpilih</span>
     </div>
     <div class="pm-batch-actions">
@@ -1256,14 +1267,11 @@
 
   <!-- ── 5. Main Data Table ── -->
   <div class="pm-table-card">
-    <!-- Loading spinner overlay -->
+    <!-- Loading spinner overlay (Cardless rotating Jetcommerce mark) -->
     <div id="tableLoadingOverlay" class="pm-loading-overlay">
-      <div class="pm-spinner-box">
-        <div class="pm-spinner-ring"></div>
-        <i class="bi bi-diagram-3 pm-spinner-icon"></i>
-      </div>
+      <img src="{% static 'jetcommerce.svg' %}?v=2" alt="Loading" style="width:42px; height:42px; animation: jcGlobalLogoRotate 1.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;">
       <div class="pm-loading-text">
-        <strong>Memuat Data Mapping...</strong>
+        <strong>Memuat Data Mapping…</strong>
         <span>Mengambil katalog &amp; status mapping</span>
       </div>
     </div>
@@ -1279,7 +1287,7 @@
               SKU Code <i class="bi bi-arrow-down-up" style="font-size: 0.65rem;"></i>
             </th>
             <th class="sortable" onclick="sortTable('name')">
-              Nama Produk (ProductMartSummary) <i class="bi bi-arrow-down-up" style="font-size: 0.65rem;"></i>
+              <span data-i18n="pm.col.product_name">Product Name</span> <i class="bi bi-arrow-down-up" style="font-size: 0.65rem;"></i>
             </th>
             <th class="sortable" onclick="sortTable('brand_group')">
               Brand Group <i class="bi bi-arrow-down-up" style="font-size: 0.65rem;"></i>
@@ -1302,9 +1310,6 @@
 
     <!-- Empty State -->
     <div id="tableEmptyState" class="text-center py-5 d-none">
-      <div style="font-size: 2.4rem; color: var(--text-muted); margin-bottom: 10px;">
-        <i class="bi bi-inbox"></i>
-      </div>
       <h6 style="color: var(--text-primary); font-weight: 700; margin-bottom: 4px;">Tidak Ada SKU yang Cocok</h6>
       <p style="color: var(--text-muted); font-size: 0.8rem; max-width: 420px; margin: 0 auto 16px;">
         Belum ada SKU yang terdeteksi untuk filter ini atau kata kunci pencarian tidak ditemukan.
@@ -1339,12 +1344,12 @@
      MODAL 1: EDIT SINGLE SKU MAPPING
      ══════════════════════════════════════════════════════════════════════ -->
 <div id="editMappingModal" class="pm-modal-backdrop" onclick="handleBackdropClick(event, 'editMappingModal')">
-  <div class="pm-modal-dialog">
+  <div class="pm-modal-dialog" role="dialog" aria-modal="true" aria-label="Edit SKU Category Mapping">
     <div class="pm-modal-header">
-      <h5 class="pm-modal-title">
-        <i class="bi bi-pencil-square" style="color: var(--orange);"></i> Edit SKU Category Mapping
+      <h5 class="pm-modal-title" data-i18n="pm.modal.edit_title">
+        Edit SKU Category Mapping
       </h5>
-      <button type="button" class="pm-modal-close" onclick="closeModal('editMappingModal')">&times;</button>
+      <button type="button" class="pm-modal-close" onclick="closeModal('editMappingModal')" aria-label="Close modal">&times;</button>
     </div>
     <div class="pm-modal-body">
       <input type="hidden" id="editModalSkuCode">
@@ -1365,12 +1370,12 @@
         </div>
       </div>
 
-      <!-- Product Name: Read-Only from ProductMart -->
+      <!-- Product Name: Read-Only from Product Catalog -->
       <div class="pm-form-group">
         <div class="d-flex justify-content-between align-items-center mb-1">
-          <label class="pm-form-label mb-0">Nama Produk</label>
-          <span class="badge" style="background: var(--surface-muted); color: var(--text-muted); font-size: 0.68rem; border: 1px solid var(--glass-border);">
-            <i class="bi bi-link-45deg"></i> ProductMart (any_value)
+          <label class="pm-form-label mb-0" data-i18n="pm.col.product_name">Product Name</label>
+          <span class="badge" style="background: var(--surface-muted); color: var(--text-muted); font-size: 0.72rem; border: 1px solid var(--border);">
+            Product Catalog
           </span>
         </div>
         <div id="editModalProductNameDisplay" class="p-2" style="background: var(--surface-muted); border: 1px solid var(--glass-border); border-radius: var(--radius-sm); font-size: 0.83rem; font-weight: 600; color: var(--text-primary); line-height: 1.35;">
@@ -1390,8 +1395,8 @@
           <!-- populated dynamically -->
         </select>
         <input type="text" id="editModalCategoryInput" class="pm-form-input mt-2 d-none" placeholder="Ketik nama kategori baru...">
-        <small style="font-size: 0.72rem; color: var(--text-muted); margin-top: 4px; display: block;">
-          Kategori ini akan disimpan ke tabel <code>product_category_mapping</code> di database.
+        <small style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; display: block;" data-i18n="pm.modal.save_hint">
+          This category will be saved to the Product Category Mapping catalog.
         </small>
       </div>
 
@@ -1407,12 +1412,12 @@
      MODAL 2: ADD NEW SKU MAPPING
      ══════════════════════════════════════════════════════════════════════ -->
 <div id="addSkuModal" class="pm-modal-backdrop" onclick="handleBackdropClick(event, 'addSkuModal')">
-  <div class="pm-modal-dialog">
+  <div class="pm-modal-dialog" role="dialog" aria-modal="true" aria-label="Add SKU Mapping">
     <div class="pm-modal-header">
-      <h5 class="pm-modal-title">
-        <i class="bi bi-plus-circle" style="color: var(--orange);"></i> Tambah SKU Mapping Baru
+      <h5 class="pm-modal-title" data-i18n="pm.modal.add_title">
+        Add New SKU Mapping
       </h5>
-      <button type="button" class="pm-modal-close" onclick="closeModal('addSkuModal')">&times;</button>
+      <button type="button" class="pm-modal-close" onclick="closeModal('addSkuModal')" aria-label="Close modal">&times;</button>
     </div>
     <div class="pm-modal-body">
       <!-- 1. Brand Group -->
@@ -1429,8 +1434,8 @@
       <div class="pm-form-group">
         <label class="pm-form-label">2. SKU Code <span style="color: var(--orange);">*</span></label>
         <input type="text" id="addSkuCode" class="pm-form-input pm-mono" placeholder="Contoh: 0201003000038">
-        <small style="font-size: 0.72rem; color: var(--text-muted); margin-top: 4px; display: block;">
-          <i class="bi bi-info-circle"></i> Nama produk akan otomatis diambil dari <code>ProductMartSummary</code> berdasarkan SKU Code ini.
+        <small style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; display: block;" data-i18n="pm.modal.sku_auto_name">
+          Product name is automatically matched from the Product Catalog using this SKU Code.
         </small>
       </div>
 
@@ -1451,12 +1456,12 @@
      MODAL 3: BULK IMPORT EXCEL ONLY (.xlsx / .xls)
      ══════════════════════════════════════════════════════════════════════ -->
 <div id="uploadModal" class="pm-modal-backdrop" onclick="handleBackdropClick(event, 'uploadModal')">
-  <div class="pm-modal-dialog lg">
+  <div class="pm-modal-dialog lg" role="dialog" aria-modal="true" aria-label="Bulk Upload SKU Mapping">
     <div class="pm-modal-header">
-      <h5 class="pm-modal-title">
-        <i class="bi bi-file-earmark-excel" style="color: var(--orange);"></i> Bulk Upload SKU Mapping (Excel)
+      <h5 class="pm-modal-title" data-i18n="pm.modal.upload_title">
+        Bulk Upload SKU Mapping (Excel)
       </h5>
-      <button type="button" class="pm-modal-close" onclick="closeModal('uploadModal')">&times;</button>
+      <button type="button" class="pm-modal-close" onclick="closeModal('uploadModal')" aria-label="Close modal">&times;</button>
     </div>
     <div class="pm-modal-body">
       
@@ -1476,10 +1481,9 @@
       </div>
 
       <!-- Info Box -->
-      <div class="mt-3 p-3" style="background: var(--surface-muted); border-radius: var(--radius-sm); border: 1px solid var(--glass-border);">
+      <div class="mt-3 p-3" style="background: var(--surface-muted); border-radius: var(--radius-sm); border: 1px solid var(--border);">
         <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
           <div class="d-flex align-items-center gap-2">
-            <i class="bi bi-info-circle text-primary" style="font-size: 1.1rem;"></i>
             <span style="font-size: 0.78rem; color: var(--text-sub);">
               Kolom Excel wajib berisi: <code>sku_code</code>, <code>brand_group</code>, dan <code>product_category</code>.
             </span>
@@ -1488,8 +1492,8 @@
             <i class="bi bi-download"></i> Template Excel (.xlsx)
           </button>
         </div>
-        <div class="mt-2 pt-2 border-top" style="border-color: var(--glass-border) !important; font-size: 0.73rem; color: var(--text-muted); line-height: 1.4;">
-          <i class="bi bi-lightbulb text-warning me-1"></i> <strong>Tips Format SKU Text:</strong> Template ini ringan dengan beberapa baris contoh yang tipe datanya sudah dikunci sebagai <strong>Text (String)</strong> agar angka panjang (>15 digit) tidak terpotong menjadi <code>E+18</code>. Saat di-load, sistem akan otomatis melakukan LEFT JOIN ke katalog <code>ProductMartSummary</code>.
+        <div class="mt-2 pt-2 border-top" style="border-color: var(--border) !important; font-size: 0.75rem; color: var(--text-muted); line-height: 1.45;">
+          <strong>Text SKU Format Tip:</strong> This template pre-locks SKU columns as <strong>Text (String)</strong> so long numbers (>15 digits) are not truncated into <code>E+18</code>. Upon upload, SKUs are automatically matched against the Product Catalog.
         </div>
       </div>
 
@@ -1506,9 +1510,9 @@
             <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-primary);">
               Pratinjau Data File Excel (<span id="previewCount">0</span> baris, <span id="previewUniqueCount">0</span> SKU unik):
             </span>
-            <span id="previewDupBadge" class="badge bg-warning text-dark d-none" style="font-size: 0.7rem;"></span>
+            <span id="previewDupBadge" class="badge d-none" style="font-size: 0.7rem; background: var(--primary-soft); color: var(--primary); border: 0;"></span>
           </div>
-          <span class="badge bg-success" style="font-size: 0.7rem;">Siap Di-load</span>
+          <span class="badge" style="font-size: 0.7rem; background: var(--positive-soft); color: var(--positive); border: 0;">Siap Di-load</span>
         </div>
         <div class="pm-table-responsive" style="max-height: 220px; border: 1px solid var(--glass-border); border-radius: 8px;">
           <table class="pm-table" style="font-size: 0.78rem;">
@@ -1547,7 +1551,7 @@
   <div class="pm-modal-dialog lg">
     <div class="pm-modal-header">
       <h5 class="pm-modal-title">
-        <i class="bi bi-tags" style="color: var(--orange);"></i> Kelola Master Product Category per Brand Group
+        Kelola Master Product Category per Brand Group
       </h5>
       <button type="button" class="pm-modal-close" onclick="closeModal('manageCategoriesModal')">&times;</button>
     </div>
@@ -1557,8 +1561,8 @@
       </p>
 
       <!-- Select Brand Group for Managing Categories -->
-      <div class="d-flex align-items-center gap-2 mb-3 p-3" style="background: var(--surface-muted); border-radius: var(--radius-sm); border: 1px solid var(--glass-border);">
-        <span class="pm-filter-label"><i class="bi bi-collection"></i> Brand Group:</span>
+      <div class="d-flex align-items-center gap-2 mb-3 p-3" style="background: var(--surface-muted); border-radius: var(--radius-sm); border: 1px solid var(--border);">
+        <span class="pm-filter-label">Brand Group:</span>
         <select id="manageBrandGroupSelect" class="pm-select" style="min-width: 180px;" onchange="loadCategoriesList(this.value)">
           {% for bg in brand_groups %}
             <option value="{{ bg }}">{{ bg }}</option>
@@ -1600,7 +1604,7 @@
   <div class="pm-modal-dialog">
     <div class="pm-modal-header">
       <h5 class="pm-modal-title">
-        <i class="bi bi-clock-history" style="color: var(--orange);"></i> Riwayat Mapping SKU
+        Riwayat Mapping SKU
       </h5>
       <button type="button" class="pm-modal-close" onclick="closeModal('historyModal')">&times;</button>
     </div>
@@ -1802,13 +1806,13 @@
       if (item.category) {
         categoryBadgeHtml = `
           <span class="pm-group-pill" title="Product Category: ${escapeHtml(item.category)}">
-            <i class="bi bi-tag-fill" style="font-size: 0.7rem;"></i> ${escapeHtml(item.category)}
+            ${escapeHtml(item.category)}
           </span>
         `;
       } else {
         categoryBadgeHtml = `
           <span class="pm-group-unmapped-badge" title="Belum Dipetakan">
-            <i class="bi bi-dash-circle"></i> Belum Dipetakan
+            Belum Dipetakan
           </span>
         `;
       }
@@ -1816,7 +1820,7 @@
       return `
         <tr class="${rowClass}" data-sku="${escapeHtml(item.sku)}">
           <td style="text-align: center;">
-            <input type="checkbox" class="pm-checkbox row-checkbox" data-sku="${escapeHtml(item.sku)}" ${isChecked ? "checked" : ""} onchange="handleRowCheckboxChange('${escapeHtml(item.sku)}', this.checked)">
+            <input type="checkbox" class="pm-checkbox row-checkbox" data-sku="${escapeHtml(item.sku)}" ${isChecked ? "checked" : ""} onclick="handleRowCheckboxChange('${escapeHtml(item.sku)}', this.checked, event)">
           </td>
           <td>
             <div class="pm-sku-badge pm-mono">
@@ -1826,10 +1830,6 @@
           </td>
           <td>
             <div class="pm-product-name">${escapeHtml(item.name || "-")}</div>
-            <div class="pm-product-source-tag">
-              <i class="bi bi-database text-muted" style="font-size: 0.68rem;"></i>
-              <span>ProductMartSummary (any_value)</span>
-            </div>
           </td>
           <td>
             <span class="pm-brand-badge">${escapeHtml(item.brand_group)}</span>
@@ -2065,12 +2065,31 @@
   }
 
   // 6. Multi-Select Batch Actions
-  function handleRowCheckboxChange(sku, checked) {
-    if (checked) {
-      state.selectedSkuCodes.add(sku);
+  let lastCheckedSkuIndex = -1;
+  function handleRowCheckboxChange(sku, checked, evt) {
+    const idx = currentTableItems.findIndex(i => i.sku === sku);
+    if (evt && evt.shiftKey && lastCheckedSkuIndex !== -1 && idx !== -1) {
+      const start = Math.min(lastCheckedSkuIndex, idx);
+      const end = Math.max(lastCheckedSkuIndex, idx);
+      for (let i = start; i <= end; i++) {
+        const s = currentTableItems[i].sku;
+        if (checked) state.selectedSkuCodes.add(s);
+        else state.selectedSkuCodes.delete(s);
+        const cb = document.querySelector(`.row-checkbox[data-sku="${CSS.escape(s)}"]`);
+        if (cb) {
+          cb.checked = checked;
+          const tr = cb.closest("tr");
+          if (tr) tr.classList.toggle("row-selected", checked);
+        }
+      }
     } else {
-      state.selectedSkuCodes.delete(sku);
+      if (checked) {
+        state.selectedSkuCodes.add(sku);
+      } else {
+        state.selectedSkuCodes.delete(sku);
+      }
     }
+    if (idx !== -1) lastCheckedSkuIndex = idx;
     updateBatchBar();
     // re-check master state
     const allPageSkus = currentTableItems.map(i => i.sku);
@@ -2161,12 +2180,10 @@
         deselectAllRows();
         fetchMappingData();
       } else {
-        alert("Gagal Batch Update:\n\n" + data.message);
-        showToast("Gagal batch update: " + data.message, "warn");
+        showToast("Batch update failed: " + data.message, "warn");
       }
     } catch (err) {
-      alert("Error batch update: " + err.message);
-      showToast("Error batch update: " + err.message, "warn");
+      showToast("Batch update error: " + err.message, "warn");
     } finally {
       showTableLoading(false);
     }
@@ -2174,9 +2191,14 @@
 
   async function clearBatchMapping() {
     const count = state.selectedSkuCodes.size;
-    if (!confirm(`Yakin ingin mengosongkan Product Category untuk ${count} SKU terpilih?`)) {
-      return;
-    }
+    const ok = await window.BIConfirm({
+      title: "Clear Selected Categories",
+      subtitle: `${count} selected SKU(s)`,
+      message: `Clear Product Category for ${count} selected SKU(s)? They will be marked as unmapped.`,
+      confirmText: `Clear (${count})`,
+      cancelText: "Cancel"
+    });
+    if (!ok) return;
 
     const skuList = Array.from(state.selectedSkuCodes);
     const clickTime = new Date();
@@ -2196,15 +2218,13 @@
       });
       const data = await res.json();
       if (data.status === "success") {
-        showToast(`Product Category untuk ${data.updated_count} SKU berhasil dikosongkan.`, "info");
+        showToast(`Product Category cleared for ${data.updated_count} SKU(s).`, "info");
         deselectAllRows();
         fetchMappingData();
       } else {
-        alert("Gagal Mengosongkan Category:\n\n" + data.message);
-        showToast("Gagal mengosongkan category: " + data.message, "warn");
+        showToast("Failed to clear category: " + data.message, "warn");
       }
     } catch (err) {
-      alert("Error: " + err.message);
       showToast("Error: " + err.message, "warn");
     } finally {
       showTableLoading(false);
@@ -2300,12 +2320,10 @@
         showToast(`SKU ${skuCode} berhasil disimpan ke database sebagai "${finalCategory}"!`, "success");
         fetchMappingData();
       } else {
-        alert("Gagal Menyimpan Mapping:\n\n" + data.message);
-        showToast("Gagal menyimpan mapping: " + data.message, "warn");
+        showToast("Failed to save mapping: " + data.message, "warn");
       }
     } catch (err) {
-      alert("Error simpan: " + err.message);
-      showToast("Error simpan: " + err.message, "warn");
+      showToast("Save error: " + err.message, "warn");
     }
   }
 
@@ -2356,11 +2374,9 @@
           fetchMappingData();
         }
       } else {
-        alert("Gagal Menambah SKU:\n\n" + data.message);
-        showToast("Gagal: " + data.message, "warn");
+        showToast("Failed to add SKU: " + data.message, "warn");
       }
     } catch (err) {
-      alert("Error: " + err.message);
       showToast("Error: " + err.message, "warn");
     }
   }
@@ -2567,26 +2583,26 @@
         const tbody = document.getElementById("previewTableBody");
         tbody.innerHTML = parsedExcelRows.slice(0, 50).map(r => {
           const hasError = r.is_corrupted || r.bg_error;
-          let statusBadge = `<span class="badge bg-success" style="font-size: 0.68rem;">Valid</span>`;
+          let statusBadge = `<span class="badge" style="font-size: 0.68rem; background: var(--positive-soft); color: var(--positive); border: 0;">Valid</span>`;
           if (r.bg_error === "not_found") {
-            statusBadge = `<span class="badge bg-danger" style="font-size: 0.68rem;" title="${escapeHtml(r.bg_error_reason)}">Bukan Standard</span>`;
+            statusBadge = `<span class="badge" style="font-size: 0.68rem; background: var(--destructive-soft); color: var(--destructive); border: 0;" title="${escapeHtml(r.bg_error_reason)}">Bukan Standard</span>`;
           } else if (r.bg_error === "no_access") {
-            statusBadge = `<span class="badge bg-danger" style="font-size: 0.68rem;" title="${escapeHtml(r.bg_error_reason)}">Tanpa Akses</span>`;
+            statusBadge = `<span class="badge" style="font-size: 0.68rem; background: var(--destructive-soft); color: var(--destructive); border: 0;" title="${escapeHtml(r.bg_error_reason)}">Tanpa Akses</span>`;
           } else if (r.is_corrupted) {
-            statusBadge = `<span class="badge bg-danger" style="font-size: 0.68rem;" title="Digit asli telah dipotong Excel menjadi 0000">Rusak (E+)</span>`;
+            statusBadge = `<span class="badge" style="font-size: 0.68rem; background: var(--destructive-soft); color: var(--destructive); border: 0;" title="Digit asli telah dipotong Excel menjadi 0000">Rusak (E+)</span>`;
           }
 
           return `
-            <tr style="${hasError ? 'background: rgba(239, 68, 68, 0.08);' : ''}">
+            <tr style="${hasError ? 'background: var(--destructive-soft);' : ''}">
               <td class="pm-mono fw-bold">
                 ${escapeHtml(r.sku_code)}
-                ${r.is_corrupted ? `<span class="badge bg-danger ms-1" style="font-size: 0.65rem;">⚠️ ${escapeHtml(r.corrupted_reason)}</span>` : ''}
+                ${r.is_corrupted ? `<span class="badge ms-1" style="font-size: 0.65rem; background: var(--destructive-soft); color: var(--destructive); border: 0;">${escapeHtml(r.corrupted_reason)}</span>` : ''}
               </td>
               <td>
-                <span class="pm-brand-badge ${r.bg_error ? 'bg-danger text-white' : ''}">${escapeHtml(r.brand_group)}</span>
-                ${r.bg_error ? `<span class="badge bg-danger ms-1" style="font-size: 0.65rem;">⚠️ ${escapeHtml(r.bg_error_reason)}</span>` : ''}
+                <span class="pm-brand-badge" style="${r.bg_error ? 'background: var(--destructive-soft); color: var(--destructive);' : ''}">${escapeHtml(r.brand_group)}</span>
+                ${r.bg_error ? `<span class="badge ms-1" style="font-size: 0.65rem; background: var(--destructive-soft); color: var(--destructive); border: 0;">${escapeHtml(r.bg_error_reason)}</span>` : ''}
               </td>
-              <td><span class="pm-group-pill" style="pointer-events:none;"><i class="bi bi-tag-fill" style="font-size: 0.65rem;"></i> ${escapeHtml(r.product_category)}</span></td>
+              <td><span class="pm-group-pill" style="pointer-events:none;">${escapeHtml(r.product_category)}</span></td>
               <td>${statusBadge}</td>
             </tr>
           `;
@@ -2617,29 +2633,64 @@
       const notFoundList = Array.from(new Set(parsedExcelRows.filter(r => r.bg_error === "not_found").map(r => `'${r.brand_group}'`)));
       const noAccessList = Array.from(new Set(parsedExcelRows.filter(r => r.bg_error === "no_access").map(r => `'${r.brand_group}'`)));
 
-      let msg = "PERINGATAN VALIDASI BRAND GROUP:\n\n";
+      let errHtml = "";
       if (notFoundList.length > 0) {
-        msg += `1. Brand Group TIDAK DITEMUKAN di standard penamaan kita (kemungkinan typo):\n   ${notFoundList.join(", ")}\n\n`;
+        errHtml += `<p style="margin:0 0 8px;"><strong>Unrecognized Brand Group:</strong> ${escapeHtml(notFoundList.join(", "))}</p>`;
       }
       if (noAccessList.length > 0) {
-        msg += `2. Brand Group DI LUAR HAK AKSES akun Anda:\n   ${noAccessList.join(", ")}\n\n`;
+        errHtml += `<p style="margin:0 0 8px;"><strong>Outside Your Account Access:</strong> ${escapeHtml(noAccessList.join(", "))}</p>`;
       }
-      msg += "Import ditolak. Silakan perbaiki file Excel Anda sebelum melakukan load ke database.";
-      alert(msg);
+      errHtml += `<p style="margin:0; color:var(--muted-foreground);">Please fix the Excel file before uploading.</p>`;
+      await window.BIConfirm({
+        title: "Brand Group Validation Failed",
+        subtitle: "Import blocked",
+        html: errHtml,
+        confirmText: "Understood",
+        cancelText: "Close"
+      });
       return;
     }
 
-    if (parsedExcelRows.some(r => r.is_corrupted)) {
-      const corruptCount = parsedExcelRows.filter(r => r.is_corrupted).length;
-      const proceed = confirm(
-        `PERINGATAN INTEGRITAS DATA:\n\n` +
-        `Ditemukan ${corruptCount} baris SKU yang berformat Scientific Notation (E+) atau terpotong ...0000 oleh Excel.\n\n` +
-        `Digit asli di belakangnya telah hilang saat disimpan oleh Excel (menjadi 00000), sehingga TIDAK AKAN cocok dengan katalog produk asli di database.\n\n` +
-        `Disarankan untuk klik "Batal", lalu gunakan tombol "Template Excel Pre-filled" untuk mengedit kategori.\n\n` +
-        `Apakah Anda tetap ingin memaksakan simpan ke database?`
-      );
-      if (!proceed) return;
-    }
+    // 2. Compute New vs Overwrite SKU Mapping Diff (Frontend Safeguard)
+    const existingMap = new Map((currentTableItems || []).map(i => [String(i.sku), i.category || ""]));
+    let newOrAssignCount = 0;
+    let overwriteCount = 0;
+    let unchangedCount = 0;
+    parsedExcelRows.forEach(r => {
+      const prev = existingMap.get(String(r.sku_code));
+      if (prev && prev !== r.product_category) overwriteCount++;
+      else if (prev && prev === r.product_category) unchangedCount++;
+      else newOrAssignCount++;
+    });
+
+    const corruptCount = parsedExcelRows.filter(r => r.is_corrupted).length;
+    const diffHtml = `
+      <p style="margin:0 0 8px;">Review the SKU category changes before saving to the database:</p>
+      <div class="jc-confirm-summary-grid">
+        <div class="jc-confirm-stat is-pos">
+          <div class="jc-confirm-stat-lbl">New / Assign</div>
+          <div class="jc-confirm-stat-val">${newOrAssignCount}</div>
+        </div>
+        <div class="jc-confirm-stat ${overwriteCount > 0 ? 'is-warn' : ''}">
+          <div class="jc-confirm-stat-lbl">Overwrite</div>
+          <div class="jc-confirm-stat-val">${overwriteCount}</div>
+        </div>
+        <div class="jc-confirm-stat">
+          <div class="jc-confirm-stat-lbl">Unchanged</div>
+          <div class="jc-confirm-stat-val">${unchangedCount}</div>
+        </div>
+      </div>
+      ${corruptCount > 0 ? `<div style="margin-top:10px; padding:8px 10px; border-radius:8px; background:var(--destructive-bg); color:var(--destructive); font-size:0.75rem; font-weight:600;">Warning: ${corruptCount} SKU(s) appear truncated by Excel (E+ / ...0000). Consider downloading the Text-formatted Excel Template instead.</div>` : ''}
+    `;
+
+    const proceed = await window.BIConfirm({
+      title: corruptCount > 0 ? "Data Integrity Warning — Confirm Import" : "Confirm Bulk SKU Mapping Import",
+      subtitle: `${parsedExcelRows.length} rows parsed`,
+      html: diffHtml,
+      confirmText: `Load to Database (${parsedExcelRows.length})`,
+      cancelText: "Cancel"
+    });
+    if (!proceed) return;
 
     const btn = document.getElementById("btnConfirmImport");
     const closeBtns = document.querySelectorAll("#uploadModal .pm-modal-close, #uploadModal .pm-modal-footer .pm-btn:not(#btnConfirmImport)");
@@ -2659,8 +2710,8 @@
     if (alertEl) {
       alertEl.classList.remove("d-none");
       alertEl.innerHTML = `
-        <div class="d-flex align-items-center gap-2 p-3" style="background: rgba(249,115,22,0.1); border: 1px solid var(--orange); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.8rem;">
-          <span class="spinner-border spinner-border-sm text-warning" role="status"></span>
+        <div class="d-flex align-items-center gap-2 p-3" style="background: var(--primary-soft); border: 1px solid color-mix(in srgb, var(--primary) 28%, transparent); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.8rem;">
+          <img src="{% static 'jetcommerce.svg' %}?v=2" alt="Loading" style="width:18px; height:18px; animation: jcGlobalLogoRotate 1.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;">
           <span>Sedang memproses <strong>${parsedExcelRows.length}</strong> baris ke database. Mohon tunggu...</span>
         </div>
       `;
@@ -2682,12 +2733,10 @@
         showToast(data.message || `Berhasil menyimpan ${data.imported_count} baris mapping ke database!`, "success");
         fetchMappingData();
       } else {
-        alert("Gagal Import:\n\n" + data.message);
-        showToast("Gagal import: " + data.message, "warn");
+        showToast("Import failed: " + data.message, "warn");
       }
     } catch (err) {
-      alert("Error saat import: " + err.message);
-      showToast("Error saat import: " + err.message, "warn");
+      showToast("Import error: " + err.message, "warn");
     } finally {
       btn.disabled = false;
       btn.innerHTML = originalBtnHtml;
@@ -2769,9 +2818,14 @@
   }
 
   async function deleteCategoryFromDB(bg, catName) {
-    if (!confirm(`Hapus Product Category "${catName}" untuk brand group "${bg}"? SKU yang ter-assign ke kategori ini akan menjadi unmapped.`)) {
-      return;
-    }
+    const ok = await window.BIConfirm({
+      title: "Delete Product Category",
+      subtitle: `${bg} · ${catName}`,
+      message: `Delete Product Category "${catName}" for brand group "${bg}"? Any SKUs assigned to this category will become unmapped.`,
+      confirmText: "Delete Category",
+      cancelText: "Cancel"
+    });
+    if (!ok) return;
 
     try {
       const res = await fetch("/data_management/api/categories/delete/", {
@@ -2785,11 +2839,9 @@
         loadCategoriesList(bg);
         fetchMappingData();
       } else {
-        alert("Gagal Menghapus Kategori:\n\n" + data.message);
-        showToast("Gagal: " + data.message, "warn");
+        showToast("Failed to delete category: " + data.message, "warn");
       }
     } catch (err) {
-      alert("Error: " + err.message);
       showToast("Error: " + err.message, "warn");
     }
   }
@@ -2839,12 +2891,13 @@
     const toast = document.createElement("div");
     toast.className = `pm-toast ${type}`;
 
-    let icon = "bi-check-circle-fill text-success";
-    if (type === "warn") icon = "bi-exclamation-triangle-fill text-warning";
-    if (type === "info") icon = "bi-info-circle-fill text-primary";
+    let iconColor = "var(--positive)";
+    let icon = "bi-check-circle-fill";
+    if (type === "warn") { icon = "bi-exclamation-triangle-fill"; iconColor = "var(--primary)"; }
+    if (type === "info") { icon = "bi-info-circle-fill"; iconColor = "var(--primary)"; }
 
     toast.innerHTML = `
-      <i class="bi ${icon}" style="font-size: 1.1rem;"></i>
+      <i class="bi ${icon}" style="font-size: 1rem; color: ${iconColor};"></i>
       <span>${escapeHtml(message)}</span>
     `;
 

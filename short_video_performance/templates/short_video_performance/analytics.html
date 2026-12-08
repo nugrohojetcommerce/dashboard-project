@@ -5,11 +5,11 @@
 
 {% block extra_css %}
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
-<link rel="stylesheet" href="{% static 'short_video_performance/css/short_video.css' %}?v=2">
+<link rel="stylesheet" href="{% static 'short_video_performance/css/short_video.css' %}?v=5">
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid py-3 svp" id="svpApp"
+<div class="svp" id="svpApp"
      data-page="analytics"
      data-api-analytics="{% url 'short_video_performance_analytics_api' %}"
      data-api-creators="{% url 'short_video_performance_creators_api' %}"
@@ -119,16 +119,17 @@
       </div>
     </div>
 
-    <div class="svp-filter-group" style="min-width:auto;">
-      <button type="button" class="svp-btn svp-btn-primary" id="svpApplyFilters">
-        <i class="bi bi-funnel-fill"></i> Apply
+    <div class="svp-filter-group" style="min-width:auto; margin-left: auto;">
+      <button type="button" class="svp-btn" id="svpResetFilters" data-i18n-title="bp2.filter.reset" title="Reset all filters" aria-label="Reset all filters">
+        <i class="bi bi-arrow-counterclockwise"></i>
       </button>
+      <button type="button" class="svp-btn svp-btn-primary" id="svpApplyFilters" data-i18n="bp2.filter.apply">Apply</button>
     </div>
   </div>
 
   <!-- Comparison Banner + KPI Cards -->
   <div class="svp-section-title">
-    <span><i class="bi bi-bar-chart-line-fill me-1"></i> Periodic Performance Overview</span>
+    <span data-i18n="svp.sec.overview">Periodic Performance Overview</span>
     <span class="svp-section-meta" id="svpCompPeriodMeta">Loading comparison...</span>
   </div>
   <div class="svp-kpi-grid" id="svpAnalyticsKpiGrid">
@@ -137,14 +138,18 @@
     <div class="svp-kpi"><div class="svp-skeleton" style="width:60%"></div><div class="svp-skeleton" style="height:28px"></div></div>
     <div class="svp-kpi"><div class="svp-skeleton" style="width:60%"></div><div class="svp-skeleton" style="height:28px"></div></div>
     <div class="svp-kpi"><div class="svp-skeleton" style="width:60%"></div><div class="svp-skeleton" style="height:28px"></div></div>
+    <div class="svp-kpi"><div class="svp-skeleton" style="width:60%"></div><div class="svp-skeleton" style="height:28px"></div></div>
   </div>
+
+  <!-- Executive Graphic Highlights Strip (3 Editorial Cards) -->
+  <div class="jc-gcard-grid-3" id="svpAnalyticsHighlights" style="margin-bottom: 18px;"></div>
 
   <!-- Main Trend Chart + Conversion Funnel -->
   <div class="svp-grid-2">
     <div class="svp-card">
       <div class="svp-card-header">
         <div>
-          <h3 class="svp-card-title"><i class="bi bi-graph-up text-warning"></i> Performance Trend</h3>
+          <h3 class="svp-card-title" data-i18n="svp.chart.perf_trend">Performance Trend</h3>
           <p class="svp-card-subtitle" id="svpTrendSubtitle">Current vs. Comparison period</p>
         </div>
         <select id="svpAnalyticsTrendMetric" class="svp-select" style="height:30px;font-size:.74rem;">
@@ -164,7 +169,7 @@
     <div class="svp-card">
       <div class="svp-card-header">
         <div>
-          <h3 class="svp-card-title"><i class="bi bi-funnel text-primary"></i> Short Video Conversion Funnel</h3>
+          <h3 class="svp-card-title" data-i18n="svp.chart.funnel">Short Video Conversion Funnel</h3>
           <p class="svp-card-subtitle">Views → Engagements → Clicks / ATC → Video Orders</p>
         </div>
       </div>
@@ -179,7 +184,7 @@
     <div class="svp-card">
       <div class="svp-card-header">
         <div>
-          <h3 class="svp-card-title"><span class="svp-plat-badge tiktok"><i class="bi bi-tiktok"></i> TikTok</span> Platform Specifics</h3>
+          <h3 class="svp-card-title"><span class="svp-plat-badge tiktok">TikTok</span> Platform Specifics</h3>
           <p class="svp-card-subtitle">Finish Rate, V2L Clicks, Attribution &amp; Active Output</p>
         </div>
       </div>
@@ -191,7 +196,7 @@
     <div class="svp-card">
       <div class="svp-card-header">
         <div>
-          <h3 class="svp-card-title"><span class="svp-plat-badge shopee"><i class="bi bi-bag-fill"></i> Shopee</span> Platform Specifics</h3>
+          <h3 class="svp-card-title"><span class="svp-plat-badge shopee">Shopee</span> Platform Specifics</h3>
           <p class="svp-card-subtitle">Placed Sales, Add to Cart, Effective Views &amp; Avg Watch Duration</p>
         </div>
       </div>
@@ -203,15 +208,15 @@
 
   <!-- TikTok Creator & Top Video Drilldown (Lazy-Loaded) -->
   <div class="svp-section-title">
-    <span><i class="bi bi-tiktok me-1"></i> TikTok Creator &amp; Video Performance Drilldown</span>
+    <span data-i18n="svp.sec.creators">TikTok Creator &amp; Video Performance Drilldown</span>
     <span class="svp-section-meta" id="svpCreatorSummaryMeta">Loading TikTok creator data...</span>
   </div>
 
   <div class="svp-card">
     <div class="svp-card-header">
       <div class="svp-segment" id="svpCreatorTabToggle" role="tablist">
-        <button type="button" data-tab="creators" class="active"><i class="bi bi-people-fill"></i> Top Creators</button>
-        <button type="button" data-tab="videos"><i class="bi bi-play-btn-fill"></i> Top Videos</button>
+        <button type="button" data-tab="creators" class="active">Top Creators</button>
+        <button type="button" data-tab="videos">Top Videos</button>
       </div>
       <div class="d-flex align-items-center gap-2 flex-wrap">
         <input type="text" id="svpCreatorSearch" class="svp-input" placeholder="Search creator, caption, product..." style="height:32px;width:240px;">
@@ -247,10 +252,10 @@
   <div class="svp-card">
     <div class="svp-card-header">
       <div>
-        <h3 class="svp-card-title"><i class="bi bi-collection text-success"></i> <span id="svpAnalyticsEntityTitle">Brand Performance Breakdown</span></h3>
+        <h3 class="svp-card-title"><span id="svpAnalyticsEntityTitle">Brand Performance Breakdown</span></h3>
         <p class="svp-card-subtitle">Each metric paired with comparison period growth %</p>
       </div>
-      <span class="svp-scroll-hint"><i class="bi bi-arrows-expand-vertical" style="transform:rotate(90deg)"></i> Scrollable</span>
+      <span class="svp-scroll-hint">Scrollable</span>
     </div>
     <div class="svp-table-wrap">
       <table class="svp-table">
@@ -287,5 +292,5 @@
 {% endblock %}
 
 {% block extra_js %}
-<script type="module" src="{% static 'short_video_performance/js/analytics.js' %}?v=2"></script>
+<script type="module" src="{% static 'short_video_performance/js/analytics.js' %}?v=7"></script>
 {% endblock %}

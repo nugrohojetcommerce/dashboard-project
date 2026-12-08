@@ -2296,7 +2296,7 @@
     position: fixed;
     inset: 0;
     z-index: 2000;
-    background: rgba(15, 23, 42, 0.45);
+    background: rgba(9, 9, 11, 0.52);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
     display: flex;
@@ -2310,11 +2310,11 @@
     width: 100%;
     max-width: 860px;
     max-height: 88vh;
-    background: #ffffff !important;
-    color: #0F172A !important;
-    border: 1px solid rgba(203, 213, 225, 0.8) !important;
+    background: var(--card, #FFFFFF) !important;
+    color: var(--foreground, #09090B) !important;
+    border: 1px solid var(--border, #E8EAEE) !important;
     border-radius: 18px;
-    box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.45), 0 0 0 1px rgba(15, 23, 42, 0.08);
+    box-shadow: var(--shadow-popover, 0 25px 50px -12px rgba(9, 9, 11, 0.35));
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -2324,10 +2324,10 @@
   }
 
   [data-theme="dark"] .bp2-modal {
-    background: #1E293B !important;
-    color: #F8FAFC !important;
-    border-color: rgba(255, 255, 255, 0.14) !important;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    background: #111113 !important;
+    color: #FAFAFA !important;
+    border-color: #27272A !important;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.06);
   }
 
   @keyframes bp2modalpop {
@@ -2347,13 +2347,13 @@
     align-items: center;
     justify-content: space-between;
     padding: 16px 20px;
-    border-bottom: 1px solid #E2E8F0;
-    background: #F8FAFC !important;
+    border-bottom: 1px solid var(--border, #E8EAEE);
+    background: var(--muted, #F4F5F7) !important;
   }
 
   [data-theme="dark"] .bp2-modal-head {
-    background: #0F172A !important;
-    border-color: rgba(255, 255, 255, 0.1) !important;
+    background: #18181B !important;
+    border-color: #27272A !important;
   }
 
   .bp2-modal-title-wrap {
@@ -2364,10 +2364,10 @@
   }
 
   .bp2-modal-title {
-    font-size: 1.05rem;
+    font-size: 1.02rem;
     font-weight: 800;
     margin: 0;
-    letter-spacing: -.01em;
+    letter-spacing: -.015em;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -2377,9 +2377,9 @@
     width: 32px;
     height: 32px;
     border-radius: 8px;
-    border: 1px solid #CBD5E1;
-    background: #ffffff;
-    color: #64748B;
+    border: 1px solid var(--border, #E8EAEE);
+    background: var(--card, #FFFFFF);
+    color: var(--muted-foreground, #71717A);
     display: grid;
     place-items: center;
     cursor: pointer;
@@ -2388,41 +2388,41 @@
   }
 
   [data-theme="dark"] .bp2-modal-close {
-    background: #1E293B;
-    border-color: rgba(255, 255, 255, 0.15);
-    color: #94A3B8;
+    background: #18181B;
+    border-color: #27272A;
+    color: #A1A1AA;
   }
 
   .bp2-modal-close:hover {
-    color: #0F172A;
-    border-color: var(--orange);
-    background: #F1F5F9;
+    color: var(--foreground, #09090B);
+    border-color: var(--primary, #FF6B00);
+    background: var(--muted, #F4F5F7);
   }
 
   [data-theme="dark"] .bp2-modal-close:hover {
-    color: #fff;
-    background: #334155;
+    color: #FAFAFA;
+    background: #27272A;
   }
 
   .bp2-modal-body {
     padding: 18px 20px;
     overflow-y: auto;
     flex: 1;
-    background: #ffffff !important;
+    background: var(--card, #FFFFFF) !important;
   }
 
   [data-theme="dark"] .bp2-modal-body {
-    background: #1E293B !important;
+    background: #111113 !important;
   }
 
   .bp2-modal-sub {
     font-size: .78rem;
-    color: #64748B;
+    color: var(--muted-foreground, #71717A);
     margin: 0 0 12px;
   }
 
   [data-theme="dark"] .bp2-modal-sub {
-    color: #94A3B8;
+    color: #A1A1AA;
   }
 
   .bp2-modal-foot {
@@ -2430,44 +2430,49 @@
     justify-content: space-between;
     align-items: center;
     padding: 12px 20px;
-    border-top: 1px solid #E2E8F0;
-    background: #F8FAFC !important;
+    border-top: 1px solid var(--border, #E8EAEE);
+    background: var(--muted, #F4F5F7) !important;
     font-size: .76rem;
-    color: #64748B;
+    color: var(--muted-foreground, #71717A);
   }
 
   [data-theme="dark"] .bp2-modal-foot {
-    background: #0F172A !important;
-    border-color: rgba(255, 255, 255, 0.1) !important;
-    color: #94A3B8;
+    background: #18181B !important;
+    border-color: #27272A !important;
+    color: #A1A1AA;
   }
 
   .bp2-modal table.bp2-table thead th {
-    background: #F1F5F9 !important;
-    color: #0F172A !important;
-    border-bottom: 1px solid #E2E8F0;
+    background: var(--muted, #F4F5F7) !important;
+    color: var(--muted-foreground, #71717A) !important;
+    border-bottom: 1px solid var(--border, #E8EAEE);
     font-size: .72rem;
     font-weight: 700;
   }
 
   [data-theme="dark"] .bp2-modal table.bp2-table thead th {
-    background: #0F172A !important;
-    color: #F8FAFC !important;
-    border-bottom-color: rgba(255, 255, 255, 0.1);
+    background: #18181B !important;
+    color: #A1A1AA !important;
+    border-bottom-color: #27272A !important;
   }
 
   .bp2-modal table.bp2-table tbody td {
     background: transparent !important;
-    color: inherit;
-    border-bottom: 1px solid rgba(226, 232, 240, 0.7);
+    color: var(--foreground, #09090B);
+    border-bottom: 1px solid var(--border, #E8EAEE);
   }
 
   [data-theme="dark"] .bp2-modal table.bp2-table tbody td {
-    border-bottom-color: rgba(255, 255, 255, 0.08);
+    color: #FAFAFA !important;
+    border-bottom-color: #27272A !important;
   }
 
   .bp2-modal table.bp2-table tbody tr:hover td {
-    background: rgba(255, 122, 0, 0.06) !important;
+    background: var(--muted, #F4F5F7) !important;
+  }
+
+  [data-theme="dark"] .bp2-modal table.bp2-table tbody tr:hover td {
+    background: #18181B !important;
   }
 
   .bp2-modal-filter-btn {
@@ -4491,8 +4496,8 @@
       const tbody = $('anomalyTableBody');
 
       const isCritical = anomaly.severity === 'Critical';
-      modalTitle.innerHTML = `<i class="bi ${isCritical ? 'bi-exclamation-octagon-fill' : 'bi-exclamation-triangle-fill'}" style="color: ${isCritical ? 'var(--c-rose)' : 'var(--c-amber)'}"></i> ${esc(anomaly.issue)}`;
-      modalBadge.className = `chip ${isCritical ? 'down' : 'flat'}`;
+      modalTitle.innerHTML = `<i class="bi ${isCritical ? 'bi-exclamation-octagon-fill' : 'bi-exclamation-triangle-fill'}" style="color: #FFFFFF;"></i> ${esc(anomaly.issue)}`;
+      modalBadge.className = 'jc-modal-head-pill';
       modalBadge.textContent = `${anomaly.total_brands} brands affected • Threshold: ${anomaly.threshold}`;
 
       if (anomalyId === 'behind_target') {

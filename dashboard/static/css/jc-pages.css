@@ -1869,10 +1869,23 @@ button.tm-dropdown-item {
 .jc-modal-orange-head p {
   color: rgba(255, 255, 255, 0.92) !important;
 }
-.jc-modal-orange-head .chip {
+.jc-modal-orange-head .chip,
+.bp2 .jc-modal-orange-head .chip,
+.bp2 .jc-modal-orange-head .chip.down,
+.bp2 .jc-modal-orange-head .chip.up,
+.bp2 .jc-modal-orange-head .chip.flat,
+.jc-modal-orange-head .jc-modal-head-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px !important;
+  border-radius: 999px !important;
   background: #18181B !important;
   color: #FFFFFF !important;
   border: 0 !important;
+  font-size: 0.72rem !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  box-shadow: 0 2px 6px rgba(9, 9, 11, 0.22);
 }
 .jc-modal-orange-head .ui-btn-ghost,
 .jc-modal-orange-head .bp2-modal-close,

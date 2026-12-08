@@ -3939,44 +3939,131 @@
     }
   }
 
-  /* Platform Vulnerability Row */
+  /* Platform Vulnerability Row (Compact Editorial Graphic Cards — Same Footprint) */
   .cancel-vuln-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 12px;
     margin-bottom: 20px;
+    align-items: stretch;
   }
 
   .cancel-vuln-card {
-    background: var(--bp2-surface);
-    border: 1px solid var(--bp2-border);
-    border-radius: 12px;
-    padding: 14px;
+    background: var(--card, var(--bp2-surface));
+    border: 1px solid var(--border, var(--bp2-border));
+    border-radius: 14px;
+    padding: 0;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    box-shadow: var(--shadow-card);
+    transition: transform .16s ease, border-color .16s ease;
+  }
+  .cancel-vuln-card:hover {
+    transform: translateY(-1px);
+    border-color: var(--border-strong, var(--bp2-border));
   }
 
+  .cancel-vuln-hero {
+    position: relative;
+    padding: 11px 14px 23px;
+    background: linear-gradient(135deg, #FF7D24 0%, #FF6B00 58%, #EA580C 100%);
+    color: #FFFFFF;
+    overflow: hidden;
+  }
+  .cancel-vuln-card.is-warn .cancel-vuln-hero {
+    background: linear-gradient(135deg, #F97316 0%, #EA580C 60%, #C2410C 100%);
+  }
+  .cancel-vuln-card.is-high .cancel-vuln-hero {
+    background: linear-gradient(135deg, #F0521A 0%, #DC2626 70%, #B91C1C 100%);
+  }
+  .cancel-vuln-wave {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.14;
+  }
   .cancel-vuln-card-head {
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
   }
-
   .cancel-vuln-name {
-    font-size: .88rem;
-    font-weight: 700;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #18181B;
+    color: #FFFFFF !important;
+    font-size: .71rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    box-shadow: 0 2px 5px rgba(9, 9, 11, 0.22);
+  }
+  .cancel-vuln-name .platform-badge,
+  .cancel-vuln-name span {
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
+    color: #FFFFFF !important;
+    font-size: .71rem !important;
+    font-weight: 700 !important;
+  }
+  .cancel-vuln-gmv {
+    position: relative;
+    z-index: 1;
+    font-size: .96rem;
+    font-weight: 800;
+    color: #FFFFFF;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .cancel-vuln-slash {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 16px;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .cancel-vuln-slash svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .cancel-vuln-body {
+    padding: 8px 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1 1 auto;
+    background: var(--card, var(--bp2-surface));
   }
 
   .cancel-vuln-stat {
     display: flex;
     justify-content: space-between;
-    font-size: .75rem;
-    border-bottom: 1px dashed var(--bp2-border);
+    align-items: center;
+    font-size: .74rem;
+    border-bottom: 1px dashed var(--border, var(--bp2-border));
     padding-bottom: 4px;
+  }
+  .cancel-vuln-issue {
+    font-size: .71rem;
+    color: var(--muted-foreground, var(--text-muted));
+    line-height: 1.35;
+    margin-top: auto;
+    padding-top: 2px;
+  }
+  .cancel-vuln-issue strong {
+    color: var(--foreground, var(--text-primary));
   }
 
   /* Recovery Simulator Box */
@@ -5665,6 +5752,9 @@
           <p class="bp2-card-subtitle" data-i18n="bp2.ana.raw_head_desc">Daily-level order-mart summary with CVR, CR, ABS, AOV, and ASP ratios — not individual order IDs</p>
         </div>
         <div class="bp2-card-actions">
+          <button type="button" class="bp2-btn" id="btnCopyRawDaily" onclick="copyRawDailyTable()" title="Copy filtered daily rows (Tab-separated for Excel / Sheets)">
+            <i class="bi bi-clipboard"></i> <span>Copy</span>
+          </button>
           <button type="button" class="bp2-btn"
             onclick="exportTableToCSV('dailyRawMetricsTable', 'Daily_All_Metrics_Raw_Data.csv')">
             <i class="bi bi-download"></i> CSV
@@ -10807,35 +10897,49 @@
       return;
     }
 
-    container.innerHTML = platforms.map(p => {
+    container.innerHTML = platforms.map((p, idx) => {
       const gmvStr = formatCurrency(p.lost_gmv);
       const ordStr = `${formatNumber(p.lost_orders)} ord`;
       const sPct = isConfidentialActive() ? '•••%' : `${p.seller_pct}%`;
       const lPct = isConfidentialActive() ? '•••%' : `${p.logistics_pct}%`;
+      const toneCls = (Number(p.seller_pct) || 0) >= 35 ? 'is-high' : ((Number(p.seller_pct) || 0) >= 20 ? 'is-warn' : '');
+      const waveOff = (idx % 3) * 10;
       return `
-        <div class="cancel-vuln-card">
-          <div class="cancel-vuln-card-head">
-            <span class="cancel-vuln-name">${renderPlatformBadge(p.platform)}</span>
-            <strong class="mono text-rose" style="font-size: .84rem;">${gmvStr}</strong>
+        <article class="cancel-vuln-card ${toneCls}">
+          <div class="cancel-vuln-hero">
+            <svg class="cancel-vuln-wave" viewBox="0 0 260 72" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M-10,${48 - waveOff} C70,${10 + waveOff} 160,${62 - waveOff} 270,${16 + waveOff}" fill="none" stroke="#FFFFFF" stroke-width="1.4"/>
+              <path d="M-10,${64 - waveOff} C90,${26 + waveOff} 180,${70 - waveOff} 270,${32 + waveOff}" fill="none" stroke="#FFFFFF" stroke-width="1"/>
+            </svg>
+            <div class="cancel-vuln-card-head">
+              <span class="cancel-vuln-name">${renderPlatformIcon(p.platform, 13)} <span>${escapeHtml(p.platform)}</span></span>
+              <strong class="cancel-vuln-gmv mono">${gmvStr}</strong>
+            </div>
+            <div class="cancel-vuln-slash" aria-hidden="true">
+              <svg viewBox="0 0 320 18" preserveAspectRatio="none">
+                <polygon class="jc-gcard-slash-ribbon" points="0,10 320,1 320,8 0,17"></polygon>
+                <polygon class="jc-gcard-slash-surface" points="0,17 320,8 320,18 0,18"></polygon>
+              </svg>
+            </div>
           </div>
-          <div style="display: flex; flex-direction: column; gap: 4px;">
+          <div class="cancel-vuln-body">
             <div class="cancel-vuln-stat">
-              <span class="text-muted">Lost Orders:</span>
+              <span class="text-muted">Lost Orders</span>
               <strong class="mono">${ordStr}</strong>
             </div>
             <div class="cancel-vuln-stat">
-              <span style="color: #ef4444;"><i class="bi bi-shop"></i> Seller-Fault:</span>
-              <strong class="mono text-rose">${sPct}</strong>
+              <span style="color: var(--destructive); font-weight: 500;">Seller-Fault</span>
+              <strong class="mono" style="color: var(--destructive);">${sPct}</strong>
             </div>
             <div class="cancel-vuln-stat">
-              <span style="color: #f59e0b;"><i class="bi bi-truck"></i> Courier / Delivery:</span>
-              <strong class="mono" style="color: #f59e0b;">${lPct}</strong>
+              <span style="color: var(--primary); font-weight: 500;">Courier / Delivery</span>
+              <strong class="mono" style="color: var(--primary);">${lPct}</strong>
+            </div>
+            <div class="cancel-vuln-issue">
+              <span>Top Issue:</span> <strong>${escapeHtml(p.top_reason || '—')}</strong>
             </div>
           </div>
-          <div style="font-size: .7rem; color: var(--text-muted); line-height: 1.35; margin-top: 2px;">
-            <strong>Top Issue:</strong> <span style="color: var(--text-primary);">${p.top_reason}</span>
-          </div>
-        </div>
+        </article>
       `;
     }).join('');
   }
@@ -11073,6 +11177,65 @@
     a.download = filename;
     a.click();
     URL.revokeObjectURL(url);
+  }
+
+  function copyRawDailyTable() {
+    const rows = (rawDailyFiltered && rawDailyFiltered.length > 0) ? rawDailyFiltered : rawDailyFullList;
+    if (!rows || rows.length === 0) {
+      if (window.BIToast) window.BIToast('No daily raw data to copy.', 'warning');
+      return;
+    }
+    const headers = [
+      'Date', 'Brand', 'Brand Group', 'Platform', 'NMV', 'Net Order', 'Net Qty',
+      'ABS', 'AOV', 'ASP', 'GMV', 'Gross Order', 'Gross Qty', 'Pageviews',
+      'Visitors', 'CVR (%)', 'CR (%)', 'Platform Voucher', 'Seller Voucher',
+      'Platform Discount', 'Seller Discount'
+    ];
+    const cleanCell = (v) => String(v === null || v === undefined ? '' : v).replace(/[\t\r\n]+/g, ' ');
+    const lines = [headers.join('\t')];
+    rows.forEach(r => {
+      lines.push([
+        r.date, r.brand, r.brand_group, r.platform,
+        r.nmv, r.net_order, r.net_quantity, r.abs, r.aov, r.asp,
+        r.gmv, r.gross_order, r.gross_quantity, r.page_views, r.visitors,
+        r.cvr, r.cr, r.voucher_paid_by_platform, r.voucher_paid_by_seller,
+        r.discount_from_platform, r.discount_from_seller
+      ].map(cleanCell).join('\t'));
+    });
+    const tsv = lines.join('\n');
+
+    const onSuccess = () => {
+      if (window.BIToast) window.BIToast(`Copied ${rows.length} daily records (ready to paste into Excel / Sheets).`, 'success');
+      const btn = document.getElementById('btnCopyRawDaily');
+      if (btn) {
+        const orig = btn.innerHTML;
+        btn.innerHTML = '<i class="bi bi-check2"></i> <span>Copied!</span>';
+        setTimeout(() => { btn.innerHTML = orig; }, 1800);
+      }
+    };
+
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(tsv).then(onSuccess).catch(() => fallbackCopyText(tsv, onSuccess));
+    } else {
+      fallbackCopyText(tsv, onSuccess);
+    }
+  }
+
+  function fallbackCopyText(text, onSuccess) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (onSuccess) onSuccess();
+    } catch (e) {
+      console.error('Copy failed:', e);
+      if (window.BIToast) window.BIToast('Could not copy to clipboard.', 'error');
+    }
   }
 
   function exportRawMetricsExcel() {

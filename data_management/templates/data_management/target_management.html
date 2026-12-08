@@ -605,8 +605,11 @@
 
   .tm-table-responsive {
     overflow-x: auto;
+    overflow-y: auto;
+    max-height: 480px;
     width: 100%;
     min-height: 200px;
+    scrollbar-width: thin;
   }
 
   .tm-table {
@@ -617,6 +620,9 @@
   }
 
   .tm-table th {
+    position: sticky;
+    top: 0;
+    z-index: 4;
     background: var(--surface-muted);
     color: var(--text-muted);
     font-size: 0.69rem;

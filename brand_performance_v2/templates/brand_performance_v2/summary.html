@@ -3429,6 +3429,8 @@
     </div>
   </div>
 
+  {% include "partials/ai_insight_panel.html" %}
+
   <!-- ═══════════════════════════════════════════════════════════════════════
        SECTION 1: SALES SUMMARY & PACING (MTD KPIs + Today's Revenue Pulse)
   ═══════════════════════════════════════════════════════════════════════════ -->
@@ -4309,6 +4311,7 @@
        ================================================================ */
     async function loadDashboardData() {
       const reqId = bp2Loading.start();
+      if (window.JCAIInsights) window.JCAIInsights.markStale();
       const root = $('pdfContent');
       root.classList.add('is-loading');
       const url = new URL(API_URL, window.location.origin);
@@ -4650,6 +4653,7 @@
       if (pulseHub && pulseHub.today) {
         const t = pulseHub.today;
         const pd = pulseHub.prev_day || {};
+        const p7 = pulseHub.prev_7d_avg || {};
         const m = pulseHub.mtd || {};
         const g = pulseHub.growth || {};
 
@@ -4670,6 +4674,24 @@
         const sellerPct = totalInvest > 0 ? (totalSeller / totalInvest * 100) : 50;
 
         const _t = (k, fb) => (window.BII18n ? window.BII18n.t(k, fb) : fb);
+        const vsYestLbl = _t('bp2.pulse.vs_yesterday', 'vs yesterday');
+        const vs7dLbl = _t('bp2.pulse.vs_7d_avg', 'vs 7D avg');
+        const renderCmpRows = (d1Growth, d1BaseStr, avgGrowth, avgBaseStr, opts = {}) => {
+          const cOpts = { sm: true, ...opts };
+          return `
+            <div class="jc-pulse-cmp-list">
+              <div class="jc-pulse-cmp-row">
+                <span class="jc-pulse-cmp-lbl">${vsYestLbl}${d1BaseStr ? ` <b class="mono">${d1BaseStr}</b>` : ''}</span>
+                <span class="jc-pulse-cmp-badge">${chip(d1Growth, cOpts)}</span>
+              </div>
+              <div class="jc-pulse-cmp-row">
+                <span class="jc-pulse-cmp-lbl">${vs7dLbl}${avgBaseStr ? ` <b class="mono">${avgBaseStr}</b>` : ''}</span>
+                <span class="jc-pulse-cmp-badge">${chip(avgGrowth, cOpts)}</span>
+              </div>
+            </div>
+          `;
+        };
+
         box.innerHTML = `
           <div class="jc-pulse-top">
             <svg class="jc-pulse-wave-bg" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
@@ -4702,20 +4724,18 @@
                 <div>
                   <div class="jc-pulse-inline-head">
                     <span class="jc-pulse-lbl">${_t('bp2.pulse.today_nmv', 'Today NMV')}</span>
-                    <span title="Growth vs Yesterday (D-1)">${chip(g.nmv_d1, { sm: true })}</span>
-                    <span title="Growth vs 7-Day Average">${chip(g.nmv_7d, { sm: true })}</span>
                   </div>
                   <div class="jc-pulse-hero-num mono">${fmtCurr(t.nmv)}</div>
-                  <div class="jc-pulse-sub">${_t('bp2.pulse.yesterday', 'Yesterday')} <b class="mono">${fmtCurr(pd.nmv)}</b> · ${_t('bp2.pulse.7d_avg', '7D avg comparison')}</div>
+                  ${renderCmpRows(g.nmv_d1, fmtCurr(pd.nmv), g.nmv_7d, fmtCurr(p7.nmv))}
                 </div>
 
                 <div>
                   <div class="jc-pulse-inline-head">
                     <span class="jc-pulse-lbl">${_t('bp2.pulse.today_gmv', 'Today GMV')}</span>
-                    <span title="Growth vs Yesterday (D-1)">${chip(g.gmv_d1, { sm: true })}</span>
                   </div>
                   <div class="jc-pulse-sec-num mono">${fmtCurr(t.gmv)}</div>
-                  <div class="jc-pulse-sub">D-1 <b class="mono">${fmtCurr(pd.gmv)}</b> · MTD <b class="mono">${fmtCurr(m.gmv)}</b></div>
+                  ${renderCmpRows(g.gmv_d1, fmtCurr(pd.gmv), g.gmv_7d, fmtCurr(p7.gmv))}
+                  <div class="jc-pulse-sub">MTD <b class="mono">${fmtCurr(m.gmv)}</b></div>
                 </div>
               </div>
 
@@ -4725,18 +4745,18 @@
                 <div>
                   <div class="jc-pulse-inline-head">
                     <span class="jc-pulse-lbl">${_t('bp2.pulse.net_orders', 'Net Orders')}</span>
-                    <span>${chip(g.orders_d1, { sm: true })}</span>
                   </div>
                   <div class="jc-pulse-stat-num mono">${fmtNum(t.net_order)}</div>
+                  ${renderCmpRows(g.orders_d1, fmtNum(pd.net_order), g.orders_7d, fmtNum(p7.net_order))}
                   <div class="jc-pulse-sub">${_t('bp2.pulse.gross', 'Gross')} <b class="mono">${fmtNum(t.gross_order)}</b> · CR <b class="mono" style="${t.cr > 15 ? 'color:var(--destructive);' : ''}">${fmtPct(t.cr)}</b></div>
                 </div>
 
                 <div>
                   <div class="jc-pulse-inline-head">
                     <span class="jc-pulse-lbl">${_t('bp2.pulse.net_qty', 'Net Quantity')}</span>
-                    <span>${chip(g.qty_d1, { sm: true })}</span>
                   </div>
                   <div class="jc-pulse-stat-num mono">${fmtNum(t.net_quantity)}</div>
+                  ${renderCmpRows(g.qty_d1, fmtNum(pd.net_quantity), g.qty_7d, fmtNum(p7.net_quantity))}
                   <div class="jc-pulse-sub">${_t('bp2.pulse.gross', 'Gross')} <b class="mono">${fmtNum(t.gross_quantity)}</b> · ABS <b class="mono">${isConfidentialActive() ? '•••' : Number(t.abs || 0).toFixed(2)}</b></div>
                 </div>
               </div>
@@ -4752,18 +4772,18 @@
                 <div>
                   <div class="jc-pulse-inline-head">
                     <span class="jc-pulse-lbl">${_t('bp2.pulse.visitors', 'Visitors')}</span>
-                    <span>${chip(g.visitors_d1, { sm: true })}</span>
                   </div>
                   <div class="jc-pulse-sec-num mono">${fmtNum(t.visitors)}</div>
+                  ${renderCmpRows(g.visitors_d1, fmtNum(pd.visitors), g.visitors_7d, fmtNum(p7.visitors))}
                   <div class="jc-pulse-sub">${_t('bp2.pulse.pageviews', 'Pageviews')} <b class="mono">${fmtNum(t.page_views)}</b></div>
                 </div>
 
                 <div>
                   <div class="jc-pulse-inline-head">
                     <span class="jc-pulse-lbl">${_t('bp2.pulse.cvr', 'Conversion (CVR)')}</span>
-                    <span>${chip(g.cvr_d1, { suffix: 'pp', sm: true })}</span>
                   </div>
                   <div class="jc-pulse-sec-num mono">${fmtPct(t.cvr)}</div>
+                  ${renderCmpRows(g.cvr_d1, fmtPct(pd.cvr), g.cvr_7d, fmtPct(p7.cvr), { suffix: 'pp' })}
                   <div class="jc-pulse-sub">${_t('bp2.pulse.orders_per_vis', 'Orders / Visitors')}</div>
                 </div>
               </div>
@@ -4774,19 +4794,17 @@
                 <div>
                   <div class="jc-pulse-inline-head">
                     <span class="jc-pulse-lbl">AOV</span>
-                    <span>${chip(g.aov_d1, { sm: true })}</span>
                   </div>
                   <div class="jc-pulse-stat-num mono">${fmtCurr(t.aov)}</div>
-                  <div class="jc-pulse-sub">D-1 <b class="mono">${fmtCurr(pd.aov)}</b></div>
+                  ${renderCmpRows(g.aov_d1, fmtCurr(pd.aov), g.aov_7d, fmtCurr(p7.aov))}
                 </div>
 
                 <div>
                   <div class="jc-pulse-inline-head">
                     <span class="jc-pulse-lbl">ASP</span>
-                    <span>${chip(g.asp_d1, { sm: true })}</span>
                   </div>
                   <div class="jc-pulse-stat-num mono">${fmtCurr(t.asp)}</div>
-                  <div class="jc-pulse-sub">D-1 <b class="mono">${fmtCurr(pd.asp)}</b></div>
+                  ${renderCmpRows(g.asp_d1, fmtCurr(pd.asp), g.asp_7d, fmtCurr(p7.asp))}
                 </div>
               </div>
             </div>
@@ -4803,37 +4821,33 @@
               <div>
                 <div class="jc-pulse-inline-head">
                   <span class="jc-pulse-lbl">${_t('bp2.pulse.plat_vouch', 'Platform Voucher')}</span>
-                  <span>${chip(g.plat_vouch_d1, { sm: true })}</span>
                 </div>
                 <div class="jc-pulse-stat-num mono">${fmtCurr(t.voucher_paid_by_platform)}</div>
-                <div class="jc-pulse-sub">D-1 <b class="mono">${fmtCurr(pd.voucher_paid_by_platform)}</b></div>
+                ${renderCmpRows(g.plat_vouch_d1, fmtCurr(pd.voucher_paid_by_platform), g.plat_vouch_7d, fmtCurr(p7.voucher_paid_by_platform))}
               </div>
 
               <div>
                 <div class="jc-pulse-inline-head">
                   <span class="jc-pulse-lbl">${_t('bp2.pulse.seller_vouch', 'Seller Voucher')}</span>
-                  <span>${chip(g.seller_vouch_d1, { sm: true })}</span>
                 </div>
                 <div class="jc-pulse-stat-num mono">${fmtCurr(t.voucher_paid_by_seller)}</div>
-                <div class="jc-pulse-sub">D-1 <b class="mono">${fmtCurr(pd.voucher_paid_by_seller)}</b></div>
+                ${renderCmpRows(g.seller_vouch_d1, fmtCurr(pd.voucher_paid_by_seller), g.seller_vouch_7d, fmtCurr(p7.voucher_paid_by_seller))}
               </div>
 
               <div>
                 <div class="jc-pulse-inline-head">
                   <span class="jc-pulse-lbl">${_t('bp2.pulse.plat_disc', 'Platform Discount')}</span>
-                  <span>${chip(g.plat_disc_d1, { sm: true })}</span>
                 </div>
                 <div class="jc-pulse-stat-num mono">${fmtCurr(t.discount_from_platform)}</div>
-                <div class="jc-pulse-sub">D-1 <b class="mono">${fmtCurr(pd.discount_from_platform)}</b></div>
+                ${renderCmpRows(g.plat_disc_d1, fmtCurr(pd.discount_from_platform), g.plat_disc_7d, fmtCurr(p7.discount_from_platform))}
               </div>
 
               <div>
                 <div class="jc-pulse-inline-head">
                   <span class="jc-pulse-lbl">${_t('bp2.pulse.seller_disc', 'Seller Discount')}</span>
-                  <span>${chip(g.seller_disc_d1, { sm: true })}</span>
                 </div>
                 <div class="jc-pulse-stat-num mono">${fmtCurr(t.discount_from_seller)}</div>
-                <div class="jc-pulse-sub">D-1 <b class="mono">${fmtCurr(pd.discount_from_seller)}</b></div>
+                ${renderCmpRows(g.seller_disc_d1, fmtCurr(pd.discount_from_seller), g.seller_disc_7d, fmtCurr(p7.discount_from_seller))}
               </div>
             </div>
 
@@ -6186,7 +6200,29 @@
       initMultiSelect('brand');
       initMultiSelect('platform');
       loadDashboardData();
+      if (window.JCAIInsights) {
+        window.JCAIInsights.init({
+          scopeLabel: 'Sales Summary',
+          endpoint: "{% url 'brand_performance_v2_summary_ai_insight' %}",
+          templates: [
+            { key: 'executive_brief', icon: 'bi-stars', label_en: 'Executive Summary & Mitigation', label_id: 'Ringkasan Eksekutif & Mitigasi' },
+            { key: 'target_pacing', icon: 'bi-bullseye', label_en: 'Target Pacing & Gap Recovery', label_id: 'Pacing Target & Pemulihan Gap' },
+            { key: 'cancellation_deep_dive', icon: 'bi-shield-exclamation', label_en: 'Cancellation & Seller-Fault', label_id: 'Bedah Pembatalan & Seller-Fault' },
+            { key: 'channel_promo_audit', icon: 'bi-pie-chart', label_en: 'Channel Mix & Promo Audit', label_id: 'Komposisi Channel & Promo' },
+            { key: 'brand_playbook', icon: 'bi-trophy', label_en: 'Top vs Bottom Brand Playbook', label_id: 'Playbook Top vs Bottom Brand' },
+          ],
+          getParams: () => ({
+            as_of_date: $('asOfDateFilter')?.value || '',
+            dimension: state.dimension,
+            brand_group: state.dimension === 'brand_group' ? Array.from(state.selectedBrandGroups) : [],
+            brand: state.dimension === 'brand' ? Array.from(state.selectedBrands) : [],
+            platform: Array.from(state.selectedPlatforms),
+          }),
+          onFocusBrand: (brandName) => filterToBrand(brandName),
+        });
+      }
     });
   })();
 </script>
+<script src="{% static 'js/ai_insights.js' %}?v=6"></script>
 {% endblock %}

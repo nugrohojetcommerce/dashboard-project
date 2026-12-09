@@ -1,0 +1,77 @@
+{% load static %}
+{% if ai_quota.enabled %}
+<!-- Floating AI Insight Badge (Bottom-Right) -->
+<button type="button" class="jc-ai-fab" id="btnFloatingAiInsight" data-html2canvas-ignore="true"
+  aria-label="Open AI Insight Assistant" aria-controls="jcAiDrawer" aria-expanded="false">
+  <span class="jc-ai-fab-icon"><i class="bi bi-stars"></i></span>
+  <span class="jc-ai-fab-label" data-i18n="ai.btn">AI Insight</span>
+</button>
+
+<!-- Backdrop -->
+<div class="jc-ai-drawer-backdrop" id="jcAiDrawerBackdrop" data-html2canvas-ignore="true"></div>
+
+<!-- Right-Side Chat-Style AI Insight Panel Modal -->
+<aside class="jc-ai-drawer" id="jcAiDrawer" role="dialog" aria-modal="true" aria-labelledby="jcAiDrawerTitle" aria-hidden="true" data-html2canvas-ignore="true"
+  data-quota-used="{{ ai_quota.used|default:0 }}"
+  data-quota-limit="{{ ai_quota.limit|default_if_none:'' }}"
+  data-quota-unlimited="{{ ai_quota.is_unlimited|yesno:'true,false' }}"
+  data-quota-exhausted="{{ ai_quota.is_exhausted|yesno:'true,false' }}"
+  data-quota-badge="{{ ai_quota.badge_text|default:'0/15 calls' }}">
+  <!-- Curved Signal Orange Brand Header -->
+  <div class="jc-ai-drawer-head">
+    <svg class="jc-ai-wave-bg" viewBox="0 0 560 110" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M-20,16 Q280,104 580,16" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+      <path d="M-20,38 Q280,118 580,38" fill="none" stroke="#FFFFFF" stroke-width="1.1"/>
+    </svg>
+    <div class="jc-ai-drawer-head-row">
+      <div class="jc-ai-drawer-title-group">
+        <span class="jc-ai-head-pill"><i class="bi bi-stars"></i> <span id="jcAiDrawerTitle" data-i18n="ai.btn">AI Insight</span></span>
+        <span class="jc-ai-scope-chip" id="jcAiScopeChip">Sales Dashboard</span>
+        <span class="jc-ai-scope-chip mono" id="jcAiSessionTokens" title="Daily AI calls (resets 00:00 WIB)">{{ ai_quota.badge_text|default:'0/15 calls' }}</span>
+      </div>
+      <div class="jc-ai-head-actions">
+        <button type="button" class="jc-ai-head-btn" id="jcAiClearBtn" title="Clear conversation">
+          <i class="bi bi-trash3"></i>
+        </button>
+        <button type="button" class="jc-ai-head-btn icon-only" id="jcAiCloseBtn" aria-label="Close AI Insight panel" title="Close (Esc)">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+    </div>
+    <div class="jc-ai-drawer-sub" data-i18n="ai.drawer_sub">
+      Data-driven executive analyst · Cached daily until 00:00 WIB
+    </div>
+    <div class="jc-ai-head-curve" aria-hidden="true">
+      <svg viewBox="0 0 600 24" preserveAspectRatio="none">
+        <path class="jc-pulse-curve-ribbon" d="M0,2 Q300,30 600,2 L600,24 L0,24 Z"></path>
+        <path class="jc-pulse-curve-surface" d="M0,9 Q300,35 600,9 L600,24 L0,24 Z"></path>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Stale Filter Notice -->
+  <div class="jc-ai-stale-bar d-none" id="jcAiStaleBar">
+    <span><i class="bi bi-info-circle"></i> <span data-i18n="ai.stale_msg">Filter dashboard berubah. Pertanyaan berikutnya otomatis membaca data terbaru.</span></span>
+  </div>
+
+  <!-- Scrollable Chat Conversation Stream -->
+  <div class="jc-ai-chat-stream" id="jcAiChatStream" aria-live="polite"></div>
+
+  <!-- Quota Exhausted Banner -->
+  <div class="jc-ai-stale-bar{% if not ai_quota.is_exhausted %} d-none{% endif %}" id="jcAiQuotaBanner" style="color: var(--destructive, #DC2626);">
+    <span><i class="bi bi-hourglass-bottom"></i> <span id="jcAiQuotaBannerText">Jatah AI Insight harian habis ({{ ai_quota.badge_text }}). Reset otomatis pukul 00:00 WIB.</span></span>
+  </div>
+
+  <!-- Bottom Free-Text Prompt Composer + Optional Starter Prompts -->
+  <div class="jc-ai-template-dock">
+    <div class="jc-ai-starter-row" id="jcAiStarterChips"></div>
+    <form class="jc-ai-composer" id="jcAiComposerForm">
+      <textarea id="jcAiPromptInput" class="jc-ai-input" rows="1" maxlength="1000"
+        placeholder="Tanya apa saja tentang data dashboard ini… (Enter kirim, Shift+Enter baris baru)"></textarea>
+      <button type="submit" class="jc-ai-send-btn" id="jcAiSendBtn" aria-label="Send prompt" title="Kirim">
+        <i class="bi bi-arrow-up"></i>
+      </button>
+    </form>
+  </div>
+</aside>
+{% endif %}

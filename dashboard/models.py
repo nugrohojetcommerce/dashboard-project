@@ -219,3 +219,61 @@ class UserActivityLog(models.Model):
         return f"{self.username} -> {self.url} [{self.timestamp}]"
 
 
+class UserAIQuota(models.Model):
+    """Per-user AI Insight daily quota override managed in Django Admin."""
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='ai_quota')
+    ai_enabled = models.BooleanField(
+        default=True,
+        verbose_name='AI Enabled',
+        help_text='Nonaktifkan untuk menyembunyikan & memblokir akses AI Insight user ini.',
+    )
+    is_unlimited = models.BooleanField(
+        default=False,
+        verbose_name='Unlimited Quota',
+        help_text='Bebaskan user ini dari batas harian (superuser otomatis unlimited).',
+    )
+    daily_limit = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+        verbose_name='Daily Call Limit Override',
+        help_text='Kosongkan untuk pakai default global (15 call/hari). Isi angka untuk override khusus user ini.',
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'User AI Quota'
+        verbose_name_plural = 'User AI Quotas'
+
+    def __str__(self):
+        if not self.ai_enabled:
+            return f"{self.user.username} (AI Disabled)"
+        if self.is_unlimited or self.user.is_superuser:
+            return f"{self.user.username} (Unlimited)"
+        lim = self.daily_limit if self.daily_limit is not None else 15
+        return f"{self.user.username} ({lim} calls/day)"
+
+
+class AIUsageLog(models.Model):
+    """Persistent log of AI Insight calls per WIB day (resets 00:00 WIB)."""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='ai_usage_logs')
+    wib_date = models.DateField(db_index=True)
+    scope = models.CharField(max_length=64, db_index=True)
+    cached = models.BooleanField(default=False)
+    prompt_tokens = models.PositiveIntegerField(default=0)
+    output_tokens = models.PositiveIntegerField(default=0)
+    total_tokens = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'AI Usage Log'
+        verbose_name_plural = 'AI Usage Logs'
+        indexes = [
+            models.Index(fields=['user', 'wib_date', 'cached'], name='ai_usage_user_day_idx'),
+        ]
+
+    def __str__(self):
+        tag = 'cached' if self.cached else 'live'
+        return f"{self.user.username} | {self.scope} | {self.wib_date} ({tag})"
+
+

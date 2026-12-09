@@ -890,3 +890,121 @@ def api_target_save(request: HttpRequest) -> JsonResponse:
     })
 
 
+@never_cache
+@login_required
+@require_POST
+def api_product_mapping_ai_insight(request: HttpRequest) -> JsonResponse:
+    """Page-tuned AI Insight chat endpoint for Product Mapping."""
+    from dashboard.ai_insights import (
+        AIDisabledError,
+        AIQuotaExceededError,
+        ai_error_response,
+        build_product_mapping_snapshot,
+        generate_cached_insight,
+    )
+
+    try:
+        body = json.loads(request.body.decode("utf-8") or "{}")
+    except (ValueError, UnicodeDecodeError):
+        return JsonResponse({"status": "error", "message": "Invalid JSON body."}, status=400)
+
+    brand_group = str(body.get("brand_group") or "").lower().strip()
+    status_filter = str(body.get("status") or "all").strip().lower()
+    category_filter = str(body.get("category") or "ALL").strip()
+    search_query = str(body.get("search") or "").strip()
+
+    data = get_catalog_and_mappings(
+        brand_group=brand_group,
+        user=request.user,
+        status_filter=status_filter,
+        category_filter=category_filter,
+        search_query=search_query,
+        page=1,
+        page_size=200,
+    )
+    filters_meta = {
+        "brand_group": data.get("brand_group") or brand_group or "All",
+        "status": status_filter,
+        "category": category_filter,
+        "search": search_query,
+    }
+    snapshot = build_product_mapping_snapshot(data, filters_meta)
+    try:
+        result = generate_cached_insight(
+            scope="product_mapping",
+            snapshot=snapshot,
+            template_key=str(body.get("template_key") or "").strip(),
+            prompt=str(body.get("prompt") or "").strip(),
+            history=body.get("history") if isinstance(body.get("history"), list) else [],
+            lang=str(body.get("lang") or "id").strip().lower(),
+            force_refresh=bool(body.get("force_refresh", False)),
+            user=request.user,
+        )
+        return JsonResponse(result)
+    except (AIDisabledError, AIQuotaExceededError, ValueError, RuntimeError) as e:
+        return ai_error_response(e)
+
+
+@never_cache
+@login_required
+@require_POST
+def api_target_management_ai_insight(request: HttpRequest) -> JsonResponse:
+    """Page-tuned AI Insight chat endpoint for Target Management."""
+    from dashboard.ai_insights import (
+        AIDisabledError,
+        AIQuotaExceededError,
+        ai_error_response,
+        build_target_management_snapshot,
+        generate_cached_insight,
+    )
+
+    try:
+        body = json.loads(request.body.decode("utf-8") or "{}")
+    except (ValueError, UnicodeDecodeError):
+        return JsonResponse({"status": "error", "message": "Invalid JSON body."}, status=400)
+
+    orig_method = request.method
+    try:
+        request.method = "GET"
+        raw_resp = api_target_data(request)
+    finally:
+        request.method = orig_method
+    payload_all = json.loads(raw_resp.content.decode("utf-8"))
+    records = payload_all.get("records") or []
+
+    month_filter = str(body.get("month") or "").strip()
+    brand_filter = str(body.get("brand") or "").strip()
+    plat_filter = str(body.get("platform") or "").strip()
+
+    filtered = []
+    for r in records:
+        if month_filter and month_filter.lower() != "all" and r.get("year_month") != month_filter:
+            continue
+        if brand_filter and brand_filter.lower() != "all" and str(r.get("brand") or "").lower() != brand_filter.lower():
+            continue
+        if plat_filter and plat_filter.lower() != "all" and str(r.get("platform") or "").lower() != plat_filter.lower():
+            continue
+        filtered.append(r)
+
+    filters_meta = {
+        "month": month_filter or "All",
+        "brand": brand_filter or "All",
+        "platform": plat_filter or "All",
+    }
+    snapshot = build_target_management_snapshot(filtered, filters_meta)
+    try:
+        result = generate_cached_insight(
+            scope="target_management",
+            snapshot=snapshot,
+            template_key=str(body.get("template_key") or "").strip(),
+            prompt=str(body.get("prompt") or "").strip(),
+            history=body.get("history") if isinstance(body.get("history"), list) else [],
+            lang=str(body.get("lang") or "id").strip().lower(),
+            force_refresh=bool(body.get("force_refresh", False)),
+            user=request.user,
+        )
+        return JsonResponse(result)
+    except (AIDisabledError, AIQuotaExceededError, ValueError, RuntimeError) as e:
+        return ai_error_response(e)
+
+

@@ -417,6 +417,12 @@
       'tm.this_month': 'This Month',
       'tm.upload.fmt2_title': '2. Legacy Regional HQ Workbook (Wide / Multi-Sheet)',
       'tm.upload.fmt2_desc': '6-digit sheet names (YYYYMM) with regional HQ columns (品牌 = Brand, 店铺 = Store, Store PIC) & daily date columns (auto-unpivoted).',
+
+      // AI Executive Brief & Follow-Up Templates (EN)
+      'ai.btn': 'AI Insight',
+      'ai.drawer_sub': 'Data-driven executive analyst · Cached daily until 00:00 WIB',
+      'ai.pick_template': 'Pick a data-driven insight template:',
+      'ai.stale_msg': 'Active dashboard filters changed. Pick a template below to analyze the new view.',
     },
     id: {
       // Sidebar Groups & Items
@@ -820,6 +826,12 @@
       'tm.this_month': 'Bulan Ini',
       'tm.upload.fmt2_title': '2. Workbook HQ Regional Lama (Wide / Multi-Sheet)',
       'tm.upload.fmt2_desc': 'Nama sheet 6 digit (YYYYMM) dengan kolom HQ regional (品牌 = Brand, 店铺 = Toko, Store PIC) & kolom tanggal harian (otomatis di-unpivot).',
+
+      // AI Executive Brief & Follow-Up Templates (ID)
+      'ai.btn': 'AI Insight',
+      'ai.drawer_sub': 'Analis eksekutif berbasis data · Cache harian sampai 00:00 WIB',
+      'ai.pick_template': 'Pilih template insight berbasis data:',
+      'ai.stale_msg': 'Filter dashboard berubah. Pilih template di bawah untuk analisis data terbaru.',
     }
   };
 

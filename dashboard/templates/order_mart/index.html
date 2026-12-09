@@ -771,12 +771,32 @@
       {% endfor %}
     </select>
 
-    <div class="pr-dock">
-      <div class="pr-dock-left">
+    <div class="pr-dock bp2-topbar">
+      <div class="pr-dock-left bp2-topbar-filters">
+
+        <!-- Date Range Filter Inputs (Sales Dashboard Parity) -->
+        <div class="pr-filter-pill bp2-filter-pill" title="Start Date">
+          <i class="bi bi-calendar-event text-muted"></i>
+          <input type="date" id="startDate" name="start_date" value="{{ start_date }}" min="{{ min_date }}" max="{{ latest_date }}" onchange="syncOrderMartPresetPill()">
+        </div>
+        <span style="font-size: .75rem; color: var(--muted-foreground); font-weight:700;">–</span>
+        <div class="pr-filter-pill bp2-filter-pill" title="End Date">
+          <i class="bi bi-calendar-check text-muted"></i>
+          <input type="date" id="endDate" name="end_date" value="{{ end_date }}" min="{{ min_date }}" max="{{ latest_date }}" onchange="syncOrderMartPresetPill()">
+        </div>
+
+        <!-- Quick Timeframe Presets -->
+        <div class="pr-preset-group bp2-preset-pills">
+          <button type="button" class="pr-preset-btn bp2-preset-pill" data-preset="7d" onclick="setPresetDays(7, this)">7D</button>
+          <button type="button" class="pr-preset-btn bp2-preset-pill" data-preset="14d" onclick="setPresetDays(14, this)">14D</button>
+          <button type="button" class="pr-preset-btn bp2-preset-pill" data-preset="30d" onclick="setPresetDays(30, this)">30D</button>
+          <button type="button" class="pr-preset-btn bp2-preset-pill active" data-preset="mtd" onclick="setPresetMTD(this)">MTD</button>
+          <button type="button" class="pr-preset-btn bp2-preset-pill" data-preset="last_month" onclick="setPresetLastMonth(this)" data-i18n="common.last_month">Last M</button>
+        </div>
 
         <!-- Brand Filter Pill Dropdown -->
         <div class="pr-dropdown-wrap" id="brandDropdownWrap">
-          <button type="button" class="pr-filter-pill" id="brandDropdownTrigger" aria-haspopup="listbox" aria-expanded="false" title="Filter Brands">
+          <button type="button" class="pr-filter-pill bp2-filter-pill" id="brandDropdownTrigger" aria-haspopup="listbox" aria-expanded="false" title="Filter Brands">
             <i class="bi bi-tag text-muted"></i>
             <span class="pr-dropdown-label" id="brandDropdownLabel" data-i18n="common.all_brands">All Brands</span>
             <span class="pr-dropdown-badge" id="brandDropdownBadge">{{ brands|length }}</span>
@@ -809,7 +829,7 @@
 
         <!-- Platform Filter Pill Dropdown -->
         <div class="pr-dropdown-wrap" id="platformDropdownWrap">
-          <button type="button" class="pr-filter-pill" id="platformDropdownTrigger" aria-haspopup="listbox" aria-expanded="false" title="Filter Platforms">
+          <button type="button" class="pr-filter-pill bp2-filter-pill" id="platformDropdownTrigger" aria-haspopup="listbox" aria-expanded="false" title="Filter Platforms">
             <i class="bi bi-shop text-muted"></i>
             <span class="pr-dropdown-label" id="platformDropdownLabel" data-i18n="common.all_platforms">All Platforms</span>
             <span class="pr-dropdown-badge" id="platformDropdownBadge">{{ platforms|length }}</span>
@@ -838,26 +858,6 @@
               <button type="button" class="pr-btn pr-btn-primary" style="height:28px; padding:0 12px;" onclick="closeOrderMartDropdowns()" data-i18n="common.done">Done</button>
             </div>
           </div>
-        </div>
-
-        <!-- Date Range Filter Inputs -->
-        <div class="pr-filter-pill" title="Start Date">
-          <i class="bi bi-calendar-event text-muted"></i>
-          <input type="date" id="startDate" name="start_date" value="{{ start_date }}">
-        </div>
-        <span style="font-size: .75rem; color: var(--muted-foreground);">–</span>
-        <div class="pr-filter-pill" title="End Date">
-          <i class="bi bi-calendar-check text-muted"></i>
-          <input type="date" id="endDate" name="end_date" value="{{ end_date }}">
-        </div>
-
-        <!-- Quick Timeframe Presets -->
-        <div class="pr-preset-group">
-          <button type="button" class="pr-preset-btn" onclick="setPresetDays(7, this)">7D</button>
-          <button type="button" class="pr-preset-btn" onclick="setPresetDays(14, this)">14D</button>
-          <button type="button" class="pr-preset-btn" onclick="setPresetDays(30, this)">30D</button>
-          <button type="button" class="pr-preset-btn active" onclick="setPresetMTD(this)">MTD</button>
-          <button type="button" class="pr-preset-btn" onclick="setPresetLastMonth(this)" data-i18n="common.last_month">Last M</button>
         </div>
 
       </div>
@@ -1362,48 +1362,98 @@
     syncPlatformFilters();
   }
 
-  // Presets for Quick Date Filtering
-  function setPresetDays(days, btn) {
+  // Presets for Quick Date Filtering (Timezone-Safe Local YYYY-MM-DD, Sales Dashboard Parity)
+  function _omFmtYMD(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function _omParseYMD(str) {
+    if (!str) {
+      const now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 12, 0, 0);
+    }
+    const parts = str.split('-').map(Number);
+    return new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0);
+  }
+
+  function _omGetAnchorDate() {
+    const endEl = document.getElementById('endDate');
+    const maxStr = (endEl && endEl.getAttribute('max')) || '{{ latest_date }}';
+    return _omParseYMD(maxStr);
+  }
+
+  function _omCalcDays(days) {
+    const endD = _omGetAnchorDate();
+    const startD = new Date(endD.getFullYear(), endD.getMonth(), endD.getDate() - (days - 1), 12, 0, 0);
+    return { start: _omFmtYMD(startD), end: _omFmtYMD(endD) };
+  }
+
+  function _omCalcMTD() {
+    const endD = _omGetAnchorDate();
+    const startD = new Date(endD.getFullYear(), endD.getMonth(), 1, 12, 0, 0);
+    return { start: _omFmtYMD(startD), end: _omFmtYMD(endD) };
+  }
+
+  function _omCalcLastMonth() {
+    const refD = _omGetAnchorDate();
+    const startD = new Date(refD.getFullYear(), refD.getMonth() - 1, 1, 12, 0, 0);
+    const endD = new Date(refD.getFullYear(), refD.getMonth(), 0, 12, 0, 0);
+    return { start: _omFmtYMD(startD), end: _omFmtYMD(endD) };
+  }
+
+  function syncOrderMartPresetPill() {
+    const s = $('#startDate').val();
+    const e = $('#endDate').val();
+    const r7 = _omCalcDays(7);
+    const r14 = _omCalcDays(14);
+    const r30 = _omCalcDays(30);
+    const rMtd = _omCalcMTD();
+    const rLast = _omCalcLastMonth();
+
     $('.pr-preset-btn').removeClass('active');
-    $(btn).addClass('active');
+    let match = '';
+    if (s === rMtd.start && e === rMtd.end) match = 'mtd';
+    else if (s === r7.start && e === r7.end) match = '7d';
+    else if (s === r14.start && e === r14.end) match = '14d';
+    else if (s === r30.start && e === r30.end) match = '30d';
+    else if (s === rLast.start && e === rLast.end) match = 'last_month';
+    if (match) $(`.pr-preset-btn[data-preset="${match}"]`).addClass('active');
+  }
 
-    const end = new Date();
-    end.setDate(end.getDate() - 1);
-    const start = new Date(end);
-    start.setDate(start.getDate() - (days - 1));
-
-    $('#startDate').val(start.toISOString().split('T')[0]);
-    $('#endDate').val(end.toISOString().split('T')[0]);
+  function setPresetDays(days, btn) {
+    const { start, end } = _omCalcDays(days);
+    $('#startDate').val(start);
+    $('#endDate').val(end);
+    $('.pr-preset-btn').removeClass('active');
+    if (btn) $(btn).addClass('active');
+    else $(`.pr-preset-btn[data-preset="${days}d"]`).addClass('active');
   }
 
   function setPresetMTD(btn) {
+    const { start, end } = _omCalcMTD();
+    $('#startDate').val(start);
+    $('#endDate').val(end);
     $('.pr-preset-btn').removeClass('active');
-    $(btn).addClass('active');
-
-    const end = new Date();
-    end.setDate(end.getDate() - 1);
-    const start = new Date(end.getFullYear(), end.getMonth(), 1);
-
-    $('#startDate').val(start.toISOString().split('T')[0]);
-    $('#endDate').val(end.toISOString().split('T')[0]);
+    if (btn) $(btn).addClass('active');
+    else $('.pr-preset-btn[data-preset="mtd"]').addClass('active');
   }
 
   function setPresetLastMonth(btn) {
+    const { start, end } = _omCalcLastMonth();
+    $('#startDate').val(start);
+    $('#endDate').val(end);
     $('.pr-preset-btn').removeClass('active');
-    $(btn).addClass('active');
-
-    const now = new Date();
-    const start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-    const end = new Date(now.getFullYear(), now.getMonth(), 0);
-
-    $('#startDate').val(start.toISOString().split('T')[0]);
-    $('#endDate').val(end.toISOString().split('T')[0]);
+    if (btn) $(btn).addClass('active');
+    else $('.pr-preset-btn[data-preset="last_month"]').addClass('active');
   }
 
   function resetFilters() {
     selectAllBrands();
     selectAllPlatforms();
-    setPresetMTD($('.pr-preset-btn:contains("MTD")')[0]);
+    setPresetMTD($('.pr-preset-btn[data-preset="mtd"]')[0]);
     loadConsolidateSales();
   }
 
@@ -2069,5 +2119,29 @@
       }
     } catch (e) {}
   });
+</script>
+
+{% include "partials/ai_insight_panel.html" %}
+<script src="{% static 'js/ai_insights.js' %}?v=6"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (!window.JCAIInsights) return;
+  window.JCAIInsights.init({
+    endpoint: "{% url 'order_mart_ai_insight' %}",
+    scopeLabel: 'Periodic Reports',
+    templates: [
+      { key: 'period_ledger_brief', icon: 'bi-file-earmark-spreadsheet', label_en: 'Periodic Revenue Brief', label_id: 'Ringkasan Laporan Periodik' },
+      { key: 'promo_margin_audit', icon: 'bi-percent', label_en: 'Discount & Voucher Burn', label_id: 'Audit Diskon & Voucher' },
+      { key: 'brand_platform_matrix', icon: 'bi-grid-3x3-gap', label_en: 'Top & Declining Channels', label_id: 'Channel Tumbuh vs Turun' },
+      { key: 'daily_trend_check', icon: 'bi-graph-up', label_en: 'Daily Trend & Spikes', label_id: 'Tren Harian & Lonjakan' },
+    ],
+    getParams: () => ({
+      start_date: document.getElementById('startDate')?.value || '',
+      end_date: document.getElementById('endDate')?.value || '',
+      brand: Array.from(document.querySelectorAll('.brand-check:checked')).map(c => c.value),
+      platform: Array.from(document.querySelectorAll('.platform-check:checked')).map(c => c.value),
+    }),
+  });
+});
 </script>
 {% endblock %}

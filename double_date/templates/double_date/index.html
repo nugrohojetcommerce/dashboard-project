@@ -5914,4 +5914,27 @@
     animation: spin 0.8s linear infinite;
   }
 </style>
+
+{% include "partials/ai_insight_panel.html" %}
+<script src="{% static 'js/ai_insights.js' %}?v=6"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (!window.JCAIInsights) return;
+  window.JCAIInsights.init({
+    endpoint: "{% url 'double_date:api_ai_insight' %}",
+    scopeLabel: 'Double Date',
+    templates: [
+      { key: 'campaign_debrief', icon: 'bi-trophy', label_en: 'Campaign War-Room Summary', label_id: 'Ringkasan Campaign Double Date' },
+      { key: 'hourly_peak_audit', icon: 'bi-clock-history', label_en: 'Hourly Peak & Velocity', label_id: 'Jam Puncak & Velocity' },
+      { key: 'platform_rebate_efficiency', icon: 'bi-shop', label_en: 'Platform Mix & Rebate ROI', label_id: 'Komposisi Platform & Rebate' },
+      { key: 'laggard_rescue', icon: 'bi-lightning-charge', label_en: 'Lagging Brand Rescue Plan', label_id: 'Aksi Penyelamatan Brand Tertinggal' },
+    ],
+    getParams: () => ({
+      date: document.getElementById('campaignDateSelect')?.value || '',
+      platform: Array.from(document.querySelectorAll('#platformOptionsList input.platform-check:checked')).map(c => c.value),
+      brand: Array.from(document.querySelectorAll('#brandOptionsList input.brand-check:checked')).map(c => c.value),
+    }),
+  });
+});
+</script>
 {% endblock %}

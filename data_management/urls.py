@@ -15,4 +15,6 @@ urlpatterns = [
     path("api/download-template/", views.api_download_template_excel, name="api_download_template_excel"),
     path("api/targets/", views.api_target_data, name="api_target_data"),
     path("api/targets/save/", views.api_target_save, name="api_target_save"),
+    path("api/product-mapping/ai-insight/", views.api_product_mapping_ai_insight, name="api_product_mapping_ai_insight"),
+    path("api/target-management/ai-insight/", views.api_target_management_ai_insight, name="api_target_management_ai_insight"),
 ]

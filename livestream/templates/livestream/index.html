@@ -1862,8 +1862,8 @@
 
 <div class="ls-page" id="lsApp">
   <!-- ── SINGLE-ROW STICKY CONTROL & FILTER BAR (Sales Dashboard Parity) ── -->
-  <div class="ls-filter-bar">
-    <div class="bp2-topbar-filters">
+  <div class="ls-filter-bar bp2-topbar">
+    <div class="bp2-topbar-left">
       <!-- 2-Tab Switcher -->
       <div class="bp2-segment" role="tablist" aria-label="Livestream views">
         <button type="button" class="bp2-segment-btn {% if active_tab != 'detail' %}active{% endif %}" data-tab="summary" id="tabBtnSummary" data-i18n="ls.tab.summary">
@@ -1874,78 +1874,66 @@
         </button>
       </div>
 
-      <!-- Custom Brand Multi-Select Dropdown -->
-      <div class="bp2-dropdown-wrap" id="brandDropdownWrap">
-        <button type="button" class="bp2-filter-pill bp2-dropdown-trigger" id="brandDropdownTrigger">
-          <span class="bp2-dropdown-label" id="brandDropdownLabel">All Brands</span>
-          <span class="bp2-dropdown-badge d-none" id="brandDropdownBadge">0</span>
-          <i class="bi bi-chevron-down bp2-dropdown-caret"></i>
-        </button>
-        <div class="bp2-dropdown-menu" id="brandDropdownMenu">
-          <div class="bp2-dropdown-search">
-            <i class="bi bi-search"></i>
-            <input type="text" id="brandSearchInput" placeholder="Search brand...">
-          </div>
-          <div class="bp2-dropdown-actions">
-            <button type="button" class="bp2-dropdown-action-btn" id="brandSelectAll">Select All</button>
-            <button type="button" class="bp2-dropdown-action-btn" id="brandClearAll">Clear</button>
-          </div>
-          <div class="bp2-dropdown-options" id="brandOptionsList"></div>
-          <div class="bp2-dropdown-footer">
-            <button type="button" class="bp2-dropdown-apply-btn" id="brandApplyBtn" data-i18n="common.done">Done</button>
+      <div class="bp2-topbar-filters">
+        <!-- Inline Start & End Date Inputs (Sales Dashboard Parity) -->
+        <div class="bp2-filter-pill" title="Start Date">
+          <i class="bi bi-calendar-event"></i>
+          <input type="date" id="inputStartDate" value="{{ selected_start }}" min="{{ filter_meta.min_date }}" max="{{ filter_meta.max_date }}">
+        </div>
+        <span style="font-size: .75rem; color: var(--text-muted); font-weight:700;">–</span>
+        <div class="bp2-filter-pill" title="End Date">
+          <i class="bi bi-calendar-check"></i>
+          <input type="date" id="inputEndDate" value="{{ selected_end }}" min="{{ filter_meta.min_date }}" max="{{ filter_meta.max_date }}">
+        </div>
+
+        <!-- Quick Date Presets (Unified order: 7D / 14D / 30D / MTD / Last M) -->
+        <div class="ls-preset-row bp2-preset-pills">
+          <button type="button" class="ls-preset-btn bp2-preset-pill" data-preset="7d">7D</button>
+          <button type="button" class="ls-preset-btn bp2-preset-pill" data-preset="14d">14D</button>
+          <button type="button" class="ls-preset-btn bp2-preset-pill" data-preset="30d">30D</button>
+          <button type="button" class="ls-preset-btn bp2-preset-pill active" data-preset="mtd">MTD</button>
+          <button type="button" class="ls-preset-btn bp2-preset-pill" data-preset="last_month" data-i18n="common.last_month">Last M</button>
+        </div>
+
+        <!-- Custom Brand Multi-Select Dropdown -->
+        <div class="bp2-dropdown-wrap" id="brandDropdownWrap">
+          <button type="button" class="bp2-filter-pill bp2-dropdown-trigger" id="brandDropdownTrigger">
+            <i class="bi bi-tag"></i>
+            <span class="bp2-dropdown-label" id="brandDropdownLabel">All Brands</span>
+            <span class="bp2-dropdown-badge d-none" id="brandDropdownBadge">0</span>
+            <i class="bi bi-chevron-down bp2-dropdown-caret"></i>
+          </button>
+          <div class="bp2-dropdown-menu" id="brandDropdownMenu">
+            <div class="bp2-dropdown-search">
+              <i class="bi bi-search"></i>
+              <input type="text" id="brandSearchInput" placeholder="Search brand...">
+            </div>
+            <div class="bp2-dropdown-actions">
+              <button type="button" class="bp2-dropdown-action-btn" id="brandSelectAll">Select All</button>
+              <button type="button" class="bp2-dropdown-action-btn" id="brandClearAll">Clear</button>
+            </div>
+            <div class="bp2-dropdown-options" id="brandOptionsList"></div>
+            <div class="bp2-dropdown-footer">
+              <button type="button" class="bp2-dropdown-apply-btn" id="brandApplyBtn" data-i18n="common.done">Done</button>
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- Custom Date Range Popover -->
-      <div class="bp2-dropdown-wrap" id="dateDropdownWrap">
-        <button type="button" class="bp2-filter-pill bp2-dropdown-trigger" id="dateDropdownTrigger">
-          <i class="bi bi-calendar3"></i>
-          <span class="bp2-dropdown-label mono" id="dateDropdownLabel">{{ selected_start }} → {{ selected_end }}</span>
-          <i class="bi bi-chevron-down bp2-dropdown-caret"></i>
-        </button>
-        <div class="bp2-dropdown-menu" style="min-width: 300px;" id="dateDropdownMenu">
-          <div style="font-size:.75rem; font-weight:700; color:var(--text-muted); margin-bottom:6px;" data-i18n="ls.filter.date_range">
-            Custom Date Range
-          </div>
-          <div class="ls-date-grid">
-            <div class="ls-date-field">
-              <label for="inputStartDate" data-i18n="common.start_date">Start Date</label>
-              <input type="date" id="inputStartDate" class="ls-date-input" value="{{ selected_start }}">
+        <!-- Custom Creator Type Dropdown (Visible on Tab 2) -->
+        <div class="bp2-dropdown-wrap d-none" id="ctypeDropdownWrap">
+          <button type="button" class="bp2-filter-pill bp2-dropdown-trigger" id="ctypeDropdownTrigger">
+            <span class="bp2-dropdown-label" id="ctypeDropdownLabel" data-i18n="ls.filter.all_creators">All Creator Types</span>
+            <i class="bi bi-chevron-down bp2-dropdown-caret"></i>
+          </button>
+          <div class="bp2-dropdown-menu" id="ctypeDropdownMenu">
+            <div class="bp2-dropdown-actions">
+              <button type="button" class="bp2-dropdown-action-btn" id="ctypeSelectAll" data-i18n="common.select_all">Select All</button>
+              <button type="button" class="bp2-dropdown-action-btn" id="ctypeClearAll" data-i18n="common.clear">Clear</button>
             </div>
-            <div class="ls-date-field">
-              <label for="inputEndDate" data-i18n="common.end_date">End Date</label>
-              <input type="date" id="inputEndDate" class="ls-date-input" value="{{ selected_end }}">
+            <div class="bp2-dropdown-options" id="ctypeOptionsList"></div>
+            <div class="bp2-dropdown-footer">
+              <button type="button" class="bp2-dropdown-apply-btn" id="ctypeApplyBtn" data-i18n="common.done">Done</button>
             </div>
-          </div>
-          <div class="bp2-dropdown-footer">
-            <button type="button" class="bp2-dropdown-apply-btn" id="dateApplyBtn" data-i18n="common.done">Done</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Quick Date Presets (Unified order: 7D / 14D / 30D / MTD) -->
-      <div class="ls-preset-row">
-        <button type="button" class="ls-preset-btn active" data-preset="7d">7D</button>
-        <button type="button" class="ls-preset-btn" data-preset="14d">14D</button>
-        <button type="button" class="ls-preset-btn" data-preset="30d">30D</button>
-        <button type="button" class="ls-preset-btn" data-preset="mtd">MTD</button>
-      </div>
-
-      <!-- Custom Creator Type Dropdown (Visible on Tab 2) -->
-      <div class="bp2-dropdown-wrap d-none" id="ctypeDropdownWrap">
-        <button type="button" class="bp2-filter-pill bp2-dropdown-trigger" id="ctypeDropdownTrigger">
-          <span class="bp2-dropdown-label" id="ctypeDropdownLabel" data-i18n="ls.filter.all_creators">All Creator Types</span>
-          <i class="bi bi-chevron-down bp2-dropdown-caret"></i>
-        </button>
-        <div class="bp2-dropdown-menu" id="ctypeDropdownMenu">
-          <div class="bp2-dropdown-actions">
-            <button type="button" class="bp2-dropdown-action-btn" id="ctypeSelectAll" data-i18n="common.select_all">Select All</button>
-            <button type="button" class="bp2-dropdown-action-btn" id="ctypeClearAll" data-i18n="common.clear">Clear</button>
-          </div>
-          <div class="bp2-dropdown-options" id="ctypeOptionsList"></div>
-          <div class="bp2-dropdown-footer">
-            <button type="button" class="bp2-dropdown-apply-btn" id="ctypeApplyBtn" data-i18n="common.done">Done</button>
           </div>
         </div>
       </div>
@@ -2572,7 +2560,7 @@
     brands: {{ selected_brands_json|safe }},
     platforms: {{ selected_platforms_json|safe }},
     creatorTypes: {{ selected_creator_types_json|safe }},
-    preset: '7d',
+    preset: 'mtd',
     trendOverlay: 'live_hours',
     platformMode: 'split',
     brandSortKey: 'gmv',
@@ -2812,38 +2800,70 @@
     }
   }
 
-  function updateDateTriggerLabel() {
-    document.getElementById('dateDropdownLabel').textContent =
-      `${fmtDateNice(state.startDate)} → ${fmtDateNice(state.endDate)}`;
-    document.getElementById('inputStartDate').value = state.startDate;
-    document.getElementById('inputEndDate').value = state.endDate;
+  function _lsFmtIso(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function _lsParseIso(str) {
+    if (!str) return new Date();
+    const p = str.split('-').map(Number);
+    return new Date(p[0], p[1] - 1, p[2], 12, 0, 0);
+  }
+
+  function _lsCalcPreset(presetKey) {
+    const maxIso = FILTER_META.max_date || state.endDate;
+    const endD = _lsParseIso(maxIso);
+    let startD = new Date(endD.getFullYear(), endD.getMonth(), endD.getDate(), 12, 0, 0);
+    let outEnd = new Date(endD.getFullYear(), endD.getMonth(), endD.getDate(), 12, 0, 0);
+
+    if (presetKey === '7d') {
+      startD = new Date(endD.getFullYear(), endD.getMonth(), endD.getDate() - 6, 12, 0, 0);
+    } else if (presetKey === '14d') {
+      startD = new Date(endD.getFullYear(), endD.getMonth(), endD.getDate() - 13, 12, 0, 0);
+    } else if (presetKey === '30d') {
+      startD = new Date(endD.getFullYear(), endD.getMonth(), endD.getDate() - 29, 12, 0, 0);
+    } else if (presetKey === 'mtd') {
+      startD = new Date(endD.getFullYear(), endD.getMonth(), 1, 12, 0, 0);
+    } else if (presetKey === 'last_month') {
+      startD = new Date(endD.getFullYear(), endD.getMonth() - 1, 1, 12, 0, 0);
+      outEnd = new Date(endD.getFullYear(), endD.getMonth(), 0, 12, 0, 0);
+    }
+    return { start: _lsFmtIso(startD), end: _lsFmtIso(outEnd) };
+  }
+
+  function syncLsPresetPill() {
+    const keys = ['mtd', '7d', '14d', '30d', 'last_month'];
+    let matched = '';
+    for (const k of keys) {
+      const r = _lsCalcPreset(k);
+      if (state.startDate === r.start && state.endDate === r.end) {
+        matched = k;
+        break;
+      }
+    }
+    state.preset = matched;
     document.querySelectorAll('.ls-preset-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.preset === state.preset);
     });
   }
 
-  function applyPreset(presetKey, shouldRefresh = false) {
-    const maxIso = FILTER_META.max_date || state.endDate;
-    const endD = new Date(maxIso + 'T00:00:00');
-    let startD = new Date(endD);
+  function updateDateTriggerLabel() {
+    const lbl = document.getElementById('dateDropdownLabel');
+    if (lbl) lbl.textContent = `${fmtDateNice(state.startDate)} → ${fmtDateNice(state.endDate)}`;
+    const sEl = document.getElementById('inputStartDate');
+    const eEl = document.getElementById('inputEndDate');
+    if (sEl) sEl.value = state.startDate;
+    if (eEl) eEl.value = state.endDate;
+    syncLsPresetPill();
+  }
 
-    if (presetKey === '7d') {
-      startD.setDate(endD.getDate() - 6);
-    } else if (presetKey === '14d') {
-      startD.setDate(endD.getDate() - 13);
-    } else if (presetKey === '30d') {
-      startD.setDate(endD.getDate() - 29);
-    } else if (presetKey === 'mtd') {
-      startD = new Date(endD.getFullYear(), endD.getMonth(), 1);
-    }
-    const fmtIso = (d) => {
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
-    };
-    state.startDate = fmtIso(startD);
-    state.endDate = fmtIso(endD);
+  function applyPreset(presetKey, shouldRefresh = false) {
+    const { start, end } = _lsCalcPreset(presetKey);
+    state.startDate = start;
+    state.endDate = end;
     state.preset = presetKey;
     updateDateTriggerLabel();
     if (shouldRefresh) refreshActiveTab(true);
@@ -4189,18 +4209,18 @@
       closeAllDropdowns();
     });
 
-    // Date range done + presets (stage freely without reload until Apply)
-    document.getElementById('dateApplyBtn').addEventListener('click', () => {
-      const s = document.getElementById('inputStartDate').value;
-      const e = document.getElementById('inputEndDate').value;
+    // Inline date inputs + presets (stage freely without reload until Apply — Sales Dashboard parity)
+    const onInlineDateChange = () => {
+      const s = document.getElementById('inputStartDate')?.value;
+      const e = document.getElementById('inputEndDate')?.value;
       if (s && e) {
         state.startDate = s <= e ? s : e;
         state.endDate = s <= e ? e : s;
-        state.preset = '';
         updateDateTriggerLabel();
-        closeAllDropdowns();
       }
-    });
+    };
+    document.getElementById('inputStartDate')?.addEventListener('change', onInlineDateChange);
+    document.getElementById('inputEndDate')?.addEventListener('change', onInlineDateChange);
     document.querySelectorAll('.ls-preset-btn').forEach(btn => {
       btn.addEventListener('click', () => applyPreset(btn.dataset.preset, false));
     });
@@ -4217,6 +4237,13 @@
 
     // Master Apply Filters CTA (Double-Apply Flow)
     document.getElementById('btnApplyLsFilters').addEventListener('click', () => {
+      const s = document.getElementById('inputStartDate')?.value;
+      const e = document.getElementById('inputEndDate')?.value;
+      if (s && e) {
+        state.startDate = s <= e ? s : e;
+        state.endDate = s <= e ? e : s;
+        syncLsPresetPill();
+      }
       state.brands = Array.from(document.querySelectorAll('#brandOptionsList input:checked')).map(cb => cb.value);
       state.creatorTypes = Array.from(document.querySelectorAll('#ctypeOptionsList input:checked')).map(cb => cb.value);
       updateBrandTriggerLabel();
@@ -4236,7 +4263,7 @@
       document.querySelectorAll('#platformSegment .bp2-segment-btn').forEach(b => {
         b.classList.toggle('active', b.dataset.platform === 'all');
       });
-      applyPreset('7d', true);
+      applyPreset('mtd', true);
     });
 
     // Drilldown Banner buttons
@@ -4402,5 +4429,34 @@
     switchTab('detail');
   }
 })();
+</script>
+
+{% include "partials/ai_insight_panel.html" %}
+<script src="{% static 'js/ai_insights.js' %}?v=6"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (!window.JCAIInsights) return;
+  window.JCAIInsights.init({
+    endpoint: "{% url 'livestream:api_ai_insight' %}",
+    scopeLabel: 'Livestream',
+    templates: [
+      { key: 'live_exec_summary', icon: 'bi-broadcast', label_en: 'Livestream Performance Brief', label_id: 'Ringkasan Performa Livestream' },
+      { key: 'funnel_dow_optimization', icon: 'bi-funnel', label_en: 'Funnel & Best Schedule', label_id: 'Funnel & Jadwal Jam Optimal' },
+      { key: 'creator_productivity', icon: 'bi-people', label_en: 'Creator & Host Audit', label_id: 'Audit Produktivitas Host/Creator' },
+      { key: 'brand_quadrant_plan', icon: 'bi-grid', label_en: 'Brand Quadrant Strategy', label_id: 'Strategi Kuadran Brand' },
+    ],
+    getParams: () => {
+      const platBtn = document.querySelector('#platformSegment .bp2-segment-btn.active');
+      const plat = platBtn ? platBtn.dataset.platform : 'all';
+      return {
+        start_date: document.getElementById('inputStartDate')?.value || '',
+        end_date: document.getElementById('inputEndDate')?.value || '',
+        brand: Array.from(document.querySelectorAll('#brandOptionsList input:checked')).map(c => c.value),
+        platform: plat && plat !== 'all' ? [plat] : [],
+        creator_type: Array.from(document.querySelectorAll('#ctypeOptionsList input:checked')).map(c => c.value),
+      };
+    },
+  });
+});
 </script>
 {% endblock %}

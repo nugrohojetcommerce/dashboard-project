@@ -70,30 +70,63 @@ if (app) {
     nextPage: document.getElementById('svpNextPage'),
   };
 
-  function isoDate(d) {
-    return d.toISOString().slice(0, 10);
+  function formatLocalYMD(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function parseLocalYMD(str) {
+    if (!str) return new Date();
+    const parts = str.split('-').map(Number);
+    return new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0);
+  }
+
+  function calcPresetDates(presetName) {
+    const anchorStr = els.endDate?.getAttribute('max') || state.latestDate;
+    const endD = parseLocalYMD(anchorStr);
+    let startD = new Date(endD.getFullYear(), endD.getMonth(), endD.getDate(), 12, 0, 0);
+    let outEnd = new Date(endD.getFullYear(), endD.getMonth(), endD.getDate(), 12, 0, 0);
+
+    if (presetName === '7d') {
+      startD = new Date(endD.getFullYear(), endD.getMonth(), endD.getDate() - 6, 12, 0, 0);
+    } else if (presetName === '14d') {
+      startD = new Date(endD.getFullYear(), endD.getMonth(), endD.getDate() - 13, 12, 0, 0);
+    } else if (presetName === '30d') {
+      startD = new Date(endD.getFullYear(), endD.getMonth(), endD.getDate() - 29, 12, 0, 0);
+    } else if (presetName === 'mtd') {
+      startD = new Date(endD.getFullYear(), endD.getMonth(), 1, 12, 0, 0);
+    } else if (presetName === 'last_month') {
+      startD = new Date(endD.getFullYear(), endD.getMonth() - 1, 1, 12, 0, 0);
+      outEnd = new Date(endD.getFullYear(), endD.getMonth(), 0, 12, 0, 0);
+    }
+    return { start: formatLocalYMD(startD), end: formatLocalYMD(outEnd) };
+  }
+
+  function syncActivePresetPill() {
+    const s = els.startDate?.value || '';
+    const e = els.endDate?.value || '';
+    const keys = ['mtd', '7d', '14d', '30d', 'last_month'];
+    let matched = 'custom';
+    for (const k of keys) {
+      const r = calcPresetDates(k);
+      if (s === r.start && e === r.end) {
+        matched = k;
+        break;
+      }
+    }
+    state.preset = matched;
+    els.presets?.querySelectorAll('.svp-preset-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.preset === matched);
+    });
   }
 
   function applyPreset(presetName) {
-    const end = new Date(`${state.latestDate}T00:00:00`);
-    let start = new Date(end);
-
-    if (presetName === '7d') {
-      start.setDate(end.getDate() - 6);
-    } else if (presetName === '14d') {
-      start.setDate(end.getDate() - 13);
-    } else if (presetName === '30d') {
-      start.setDate(end.getDate() - 29);
-    } else if (presetName === 'mtd') {
-      start = new Date(end.getFullYear(), end.getMonth(), 1);
-    } else if (presetName === 'last_month') {
-      start = new Date(end.getFullYear(), end.getMonth() - 1, 1);
-      end.setDate(0); // last day of previous month
-    }
-
+    const { start, end } = calcPresetDates(presetName);
     state.preset = presetName;
-    els.startDate.value = isoDate(start);
-    els.endDate.value = isoDate(end);
+    if (els.startDate) els.startDate.value = start;
+    if (els.endDate) els.endDate.value = end;
 
     els.presets?.querySelectorAll('.svp-preset-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.preset === presetName);
@@ -715,8 +748,7 @@ if (app) {
 
   [els.startDate, els.endDate].forEach((input) => {
     input?.addEventListener('change', () => {
-      state.preset = 'custom';
-      els.presets?.querySelectorAll('.svp-preset-btn').forEach((b) => b.classList.remove('active'));
+      syncActivePresetPill();
     });
   });
 
@@ -773,5 +805,6 @@ if (app) {
   });
 
   syncDimensionUI();
+  syncActivePresetPill();
   loadAll();
 }

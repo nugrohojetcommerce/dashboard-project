@@ -2952,4 +2952,27 @@
       .replace(/'/g, "&#039;");
   }
 </script>
+
+{% include "partials/ai_insight_panel.html" %}
+<script src="{% static 'js/ai_insights.js' %}?v=6"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (!window.JCAIInsights) return;
+  window.JCAIInsights.init({
+    endpoint: "{% url 'api_product_mapping_ai_insight' %}",
+    scopeLabel: 'Product Mapping',
+    templates: [
+      { key: 'catalog_health', icon: 'bi-diagram-3', label_en: 'Catalog Completeness Audit', label_id: 'Audit Kelengkapan Katalog' },
+      { key: 'unmapped_backlog', icon: 'bi-exclamation-circle', label_en: 'Unmapped SKU Backlog', label_id: 'Prioritas SKU Belum Terpetakan' },
+      { key: 'category_distribution', icon: 'bi-tags', label_en: 'Category Distribution', label_id: 'Distribusi Kategori Produk' },
+    ],
+    getParams: () => ({
+      brand_group: (typeof state !== 'undefined' && state.selectedBrandGroup) || '',
+      status: (typeof state !== 'undefined' && state.selectedStatus) || 'all',
+      category: (typeof state !== 'undefined' && state.selectedCategory) || 'ALL',
+      search: document.getElementById('searchInput')?.value || '',
+    }),
+  });
+});
+</script>
 {% endblock %}

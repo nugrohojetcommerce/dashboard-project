@@ -832,6 +832,13 @@ def get_summary_performance_data(
             "orders_7d": calc_growth(t_der["net_order"], p7_daily_avg["net_order"]),
             "qty_7d": calc_growth(t_der["net_quantity"], p7_daily_avg["net_quantity"]),
             "visitors_7d": calc_growth(t_der["visitors"], p7_daily_avg["visitors"]),
+            "cvr_7d": diff_pt(t_der["cvr"], p7_daily_avg["cvr"]),
+            "aov_7d": calc_growth(t_der["aov"], p7_daily_avg["aov"]),
+            "asp_7d": calc_growth(t_der["asp"], p7_daily_avg["asp"]),
+            "plat_vouch_7d": calc_growth(t_der["voucher_paid_by_platform"], p7_daily_avg["voucher_paid_by_platform"]),
+            "seller_vouch_7d": calc_growth(t_der["voucher_paid_by_seller"], p7_daily_avg["voucher_paid_by_seller"]),
+            "plat_disc_7d": calc_growth(t_der["discount_from_platform"], p7_daily_avg["discount_from_platform"]),
+            "seller_disc_7d": calc_growth(t_der["discount_from_seller"], p7_daily_avg["discount_from_seller"]),
 
             # vs M-1 (MTD vs prev MTD)
             "nmv_mtd": calc_growth(m_der["nmv"], pm_der["nmv"]),

@@ -155,3 +155,78 @@ def api_creator_detail(request: HttpRequest) -> JsonResponse:
         end_date=end_d,
     )
     return JsonResponse(payload, encoder=DecimalEncoder, safe=False)
+
+
+@never_cache
+@login_required
+def api_ai_insight(request: HttpRequest) -> JsonResponse:
+    """Page-tuned AI Insight chat endpoint for Livestream Performance."""
+    if request.method != "POST":
+        return JsonResponse({"status": "error", "message": "Method not allowed."}, status=405)
+    from dashboard.ai_insights import (
+        AIDisabledError,
+        AIQuotaExceededError,
+        ai_error_response,
+        build_livestream_snapshot,
+        generate_cached_insight,
+    )
+
+    try:
+        body = json.loads(request.body.decode("utf-8") or "{}")
+    except (ValueError, UnicodeDecodeError):
+        return JsonResponse({"status": "error", "message": "Invalid JSON body."}, status=400)
+
+    user = request.user
+    meta = get_filter_metadata(user)
+    start_d, end_d = parse_date_range(body.get("start_date"), body.get("end_date"), meta)
+
+    raw_brands = body.get("brand") or []
+    if isinstance(raw_brands, str):
+        raw_brands = [x.strip() for x in raw_brands.split(",") if x.strip()]
+    selected_brands = list(dict.fromkeys(standardize_brand_name(b) for b in raw_brands if b))
+
+    raw_platforms = body.get("platform") or []
+    if isinstance(raw_platforms, str):
+        raw_platforms = [x.strip() for x in raw_platforms.split(",") if x.strip()]
+
+    raw_ctypes = body.get("creator_type") or []
+    if isinstance(raw_ctypes, str):
+        raw_ctypes = [x.strip() for x in raw_ctypes.split(",") if x.strip()]
+
+    summary_payload = get_summary_payload(
+        user=user,
+        start_date=start_d,
+        end_date=end_d,
+        selected_brands=selected_brands or None,
+        selected_platforms=raw_platforms or None,
+    )
+    creators_payload = get_creators_payload(
+        user=user,
+        start_date=start_d,
+        end_date=end_d,
+        selected_brands=selected_brands or None,
+        selected_platforms=raw_platforms or None,
+        selected_creator_types=raw_ctypes or None,
+    )
+    filters_meta = {
+        "start_date": start_d.isoformat(),
+        "end_date": end_d.isoformat(),
+        "brands": selected_brands or ["All"],
+        "platforms": raw_platforms or ["All"],
+        "creator_types": raw_ctypes or ["All"],
+    }
+    snapshot = build_livestream_snapshot(summary_payload, creators_payload, filters_meta)
+    try:
+        result = generate_cached_insight(
+            scope="livestream",
+            snapshot=snapshot,
+            template_key=str(body.get("template_key") or "").strip(),
+            prompt=str(body.get("prompt") or "").strip(),
+            history=body.get("history") if isinstance(body.get("history"), list) else [],
+            lang=str(body.get("lang") or "id").strip().lower(),
+            force_refresh=bool(body.get("force_refresh", False)),
+            user=request.user,
+        )
+        return JsonResponse(result)
+    except (AIDisabledError, AIQuotaExceededError, ValueError, RuntimeError) as e:
+        return ai_error_response(e)

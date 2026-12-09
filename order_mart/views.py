@@ -13,6 +13,8 @@ from django.db.models import (  # type: ignore
     ExpressionWrapper,
     F,
     FloatField,
+    Max,
+    Min,
     Q,
     Sum,
     Value,
@@ -55,7 +57,18 @@ def get_brand_variants(user):
     )
 
 def index(request):
-    today = timezone.localdate() - timedelta(days=1)
+    completed_yesterday = timezone.localdate() - timedelta(days=1)
+    bounds = OrderMartDWDDF.objects.aggregate(
+        min_d=Min("create_order_date_time_date"),
+        max_d=Max("create_order_date_time_date"),
+    )
+    max_raw = bounds.get("max_d")
+    min_raw = bounds.get("min_d")
+    max_d = max_raw.date() if isinstance(max_raw, datetime) else max_raw
+    min_d = min_raw.date() if isinstance(min_raw, datetime) else min_raw
+    latest_date = min(max_d, completed_yesterday) if max_d else completed_yesterday
+    min_date = min_d or date(2025, 1, 1)
+
     context: dict[str, Any] = {
         "brands": get_brand_variants(request.user),
         "platforms": list(
@@ -64,8 +77,10 @@ def index(request):
                 flat=True,
             ).distinct()
         ),
-        "start_date": request.GET.get("start_date") or today.replace(day=1).isoformat(),
-        "end_date": request.GET.get("end_date") or today.isoformat(),
+        "min_date": min_date.isoformat(),
+        "latest_date": latest_date.isoformat(),
+        "start_date": request.GET.get("start_date") or max(min_date, latest_date.replace(day=1)).isoformat(),
+        "end_date": request.GET.get("end_date") or latest_date.isoformat(),
     }
 
     return django.shortcuts.render(
@@ -141,10 +156,9 @@ def get_aggregated_metrics_by_group(qs):
 @django.views.decorators.cache.never_cache
 @login_required
 def daily_sales_api(request: HttpRequest) -> JsonResponse:
-    start_date = request.GET.get("start_date")
-    end_date = request.GET.get("end_date")
-    start_date = start_date or date.today().replace(day=1).isoformat()  # noqa: DTZ011
-    end_date = end_date or date.today().isoformat()  # noqa: DTZ011
+    completed_yesterday = timezone.localdate() - timedelta(days=1)
+    start_date = request.GET.get("start_date") or completed_yesterday.replace(day=1).isoformat()
+    end_date = request.GET.get("end_date") or completed_yesterday.isoformat()
     
     start = datetime.fromisoformat(start_date).date()
     end = datetime.fromisoformat(end_date).date()
@@ -322,3 +336,71 @@ def daily_sales_api(request: HttpRequest) -> JsonResponse:
         "trend_data": trend_data,
         "platform_data": platform_data,
     })
+
+
+@django.views.decorators.cache.never_cache
+@login_required
+def ai_insight_api(request: HttpRequest) -> JsonResponse:
+    """Page-tuned AI Insight chat endpoint for Periodic Reports (Order Mart)."""
+    if request.method != "POST":
+        return JsonResponse({"status": "error", "message": "Method not allowed."}, status=405)
+    import json as _json
+    from django.http import QueryDict
+    from dashboard.ai_insights import (
+        AIDisabledError,
+        AIQuotaExceededError,
+        ai_error_response,
+        build_order_mart_snapshot,
+        generate_cached_insight,
+    )
+
+    try:
+        body = _json.loads(request.body.decode("utf-8") or "{}")
+    except (ValueError, UnicodeDecodeError):
+        return JsonResponse({"status": "error", "message": "Invalid JSON body."}, status=400)
+
+    qd = QueryDict(mutable=True)
+    if body.get("start_date"):
+        qd["start_date"] = str(body["start_date"])
+    if body.get("end_date"):
+        qd["end_date"] = str(body["end_date"])
+    brands = body.get("brand") or []
+    if isinstance(brands, str):
+        brands = [x.strip() for x in brands.split(",") if x.strip()]
+    for b in brands:
+        qd.appendlist("brand", str(b))
+    platforms = body.get("platform") or []
+    if isinstance(platforms, str):
+        platforms = [x.strip() for x in platforms.split(",") if x.strip()]
+    for p in platforms:
+        qd.appendlist("platform", str(p))
+
+    orig_get = request.GET
+    try:
+        request.GET = qd
+        raw_resp = daily_sales_api(request)
+        data = _json.loads(raw_resp.content.decode("utf-8"))
+    finally:
+        request.GET = orig_get
+
+    filters_meta = {
+        "start_date": qd.get("start_date") or "",
+        "end_date": qd.get("end_date") or "",
+        "brands": brands or ["All"],
+        "platforms": platforms or ["All"],
+    }
+    snapshot = build_order_mart_snapshot(data, filters_meta)
+    try:
+        result = generate_cached_insight(
+            scope="order_mart",
+            snapshot=snapshot,
+            template_key=str(body.get("template_key") or "").strip(),
+            prompt=str(body.get("prompt") or "").strip(),
+            history=body.get("history") if isinstance(body.get("history"), list) else [],
+            lang=str(body.get("lang") or "id").strip().lower(),
+            force_refresh=bool(body.get("force_refresh", False)),
+            user=request.user,
+        )
+        return JsonResponse(result)
+    except (AIDisabledError, AIQuotaExceededError, ValueError, RuntimeError) as e:
+        return ai_error_response(e)

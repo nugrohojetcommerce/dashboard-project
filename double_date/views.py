@@ -107,3 +107,59 @@ def api_campaign_data(request: HttpRequest) -> JsonResponse:
 
     return JsonResponse(data, encoder=DecimalEncoder, safe=False)
 
+
+@never_cache
+@login_required
+def api_ai_insight(request: HttpRequest) -> JsonResponse:
+    """Page-tuned AI Insight chat endpoint for Double Date War-Room."""
+    if request.method != "POST":
+        return JsonResponse({"status": "error", "message": "Method not allowed."}, status=405)
+    from dashboard.ai_insights import (
+        AIDisabledError,
+        AIQuotaExceededError,
+        ai_error_response,
+        build_double_date_snapshot,
+        generate_cached_insight,
+    )
+
+    try:
+        body = json.loads(request.body.decode("utf-8") or "{}")
+    except (ValueError, UnicodeDecodeError):
+        return JsonResponse({"status": "error", "message": "Invalid JSON body."}, status=400)
+
+    date_str = str(body.get("date") or "").strip()
+    raw_platforms = body.get("platform") or []
+    if isinstance(raw_platforms, str):
+        raw_platforms = [x.strip() for x in raw_platforms.split(",") if x.strip()]
+    raw_brands = body.get("brand") or []
+    if isinstance(raw_brands, str):
+        raw_brands = [x.strip() for x in raw_brands.split(",") if x.strip()]
+    selected_brands = list(dict.fromkeys(standardize_brand_name(b) for b in raw_brands if b))
+
+    data = get_campaign_war_room_data(
+        date_str=date_str,
+        selected_platforms=raw_platforms or None,
+        selected_brands=selected_brands or None,
+        user=request.user,
+    )
+    filters_meta = {
+        "campaign_date": data.get("date") or date_str,
+        "platforms": raw_platforms or ["All"],
+        "brands": selected_brands or ["All"],
+    }
+    snapshot = build_double_date_snapshot(data, filters_meta)
+    try:
+        result = generate_cached_insight(
+            scope="double_date",
+            snapshot=snapshot,
+            template_key=str(body.get("template_key") or "").strip(),
+            prompt=str(body.get("prompt") or "").strip(),
+            history=body.get("history") if isinstance(body.get("history"), list) else [],
+            lang=str(body.get("lang") or "id").strip().lower(),
+            force_refresh=bool(body.get("force_refresh", False)),
+            user=request.user,
+        )
+        return JsonResponse(result)
+    except (AIDisabledError, AIQuotaExceededError, ValueError, RuntimeError) as e:
+        return ai_error_response(e)
+

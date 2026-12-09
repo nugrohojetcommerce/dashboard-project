@@ -6,6 +6,7 @@ from functools import lru_cache
 from typing import Any, Optional
 
 from django.db.models import Max, Min
+from django.utils import timezone
 
 from dashboard.models import User, UserBrand
 from double_date.services import CANONICAL_BRAND_MAP, standardize_brand_name
@@ -118,26 +119,27 @@ def _resolve_raw_brands(user: User, selected_brands: Optional[list[str]]) -> tup
 
 
 def get_filter_metadata(user: User) -> dict[str, Any]:
-    """Returns authorized brands, available platforms, creator types, and date bounds."""
+    """Returns authorized brands, available platforms, creator types, and date bounds (clamped to yesterday H-1)."""
+    completed_yesterday = timezone.localdate() - timedelta(days=1)
     brands, raw_brands = _resolve_raw_brands(user, None)
     if not raw_brands:
-        today = date.today()
         return {
             "brands": [],
             "platforms": ["Shopee", "TikTok"],
             "creator_types": ["official"],
-            "min_date": (today - timedelta(days=30)).isoformat(),
-            "max_date": today.isoformat(),
-            "default_start": (today - timedelta(days=6)).isoformat(),
-            "default_end": today.isoformat(),
+            "min_date": (completed_yesterday - timedelta(days=30)).isoformat(),
+            "max_date": completed_yesterday.isoformat(),
+            "default_start": completed_yesterday.replace(day=1).isoformat(),
+            "default_end": completed_yesterday.isoformat(),
         }
 
     bounds = LivestreamMartDailySummary.objects.filter(brand__in=raw_brands).aggregate(
         min_d=Min("date"), max_d=Max("date")
     )
-    max_d = bounds["max_d"] or date.today()
+    raw_max = bounds["max_d"]
+    max_d = min(raw_max, completed_yesterday) if raw_max else completed_yesterday
     min_d = bounds["min_d"] or (max_d - timedelta(days=30))
-    default_start = max(min_d, max_d - timedelta(days=6))
+    default_start = max(min_d, max_d.replace(day=1))
 
     platforms = list(
         LivestreamMartDailySummary.objects.filter(brand__in=raw_brands)

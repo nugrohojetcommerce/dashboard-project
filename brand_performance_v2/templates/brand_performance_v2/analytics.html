@@ -4603,6 +4603,8 @@
     </div>
   </div>
 
+  {% include "partials/ai_insight_panel.html" %}
+
   <!-- Analytics Functional Sub-Tabs (Reduces vertical scroll & cognitive load) -->
   <div class="bp2-analytics-subtabs" id="analyticsSubtabsBar" data-html2canvas-ignore="true">
     <div class="bp2-analytics-subtabs-list" role="tablist" aria-label="Analytics sections">
@@ -4676,23 +4678,30 @@
               <div>
                 <div class="jc-pulse-inline-head">
                   <span class="jc-pulse-lbl" data-i18n="bp2.pulse.total_nmv">Total NMV</span>
-                  <span id="badgeNmvGrowth" class="chip flat">—</span>
                 </div>
                 <div class="jc-pulse-hero-num mono" id="kpiValNmv">Rp 0</div>
-                <div class="jc-pulse-sub">
-                  <span data-i18n="bp2.pulse.target">Target</span> <b class="mono" id="kpiHeroTargetNmv">Rp 0</b> (<span id="kpiHeroAch" style="color:var(--positive); font-weight:600;">0%</span>)
-                  · <span class="bp2-bento-comp-lbl">M-1:</span> <b class="mono" id="kpiPrevNmv">Rp 0</b>
+                <div class="jc-pulse-cmp-list">
+                  <div class="jc-pulse-cmp-row">
+                    <span class="jc-pulse-cmp-lbl"><span class="bp2-bento-comp-lbl">vs M-1</span> <b class="mono" id="kpiPrevNmv">Rp 0</b></span>
+                    <span class="jc-pulse-cmp-badge"><span id="badgeNmvGrowth" class="chip flat">—</span></span>
+                  </div>
+                  <div class="jc-pulse-cmp-row">
+                    <span class="jc-pulse-cmp-lbl"><span data-i18n="bp2.pulse.vs_target">vs Target</span> <b class="mono" id="kpiHeroTargetNmv">Rp 0</b></span>
+                    <span class="jc-pulse-cmp-badge"><span id="kpiHeroAch" class="chip flat mono" style="font-weight:700;">0%</span></span>
+                  </div>
                 </div>
               </div>
 
               <div>
                 <div class="jc-pulse-inline-head">
                   <span class="jc-pulse-lbl" data-i18n="bp2.pulse.total_gmv">Total GMV</span>
-                  <span id="badgeGmvGrowth" class="chip flat">—</span>
                 </div>
                 <div class="jc-pulse-sec-num mono" id="kpiValGmv">Rp 0</div>
-                <div class="jc-pulse-sub">
-                  <span class="bp2-bento-comp-lbl">Previous M-1:</span> <b class="mono" id="kpiPrevGmv">Rp 0</b>
+                <div class="jc-pulse-cmp-list">
+                  <div class="jc-pulse-cmp-row">
+                    <span class="jc-pulse-cmp-lbl"><span class="bp2-bento-comp-lbl">vs M-1</span> <b class="mono" id="kpiPrevGmv">Rp 0</b></span>
+                    <span class="jc-pulse-cmp-badge"><span id="badgeGmvGrowth" class="chip flat">—</span></span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -4703,9 +4712,14 @@
               <div>
                 <div class="jc-pulse-inline-head">
                   <span class="jc-pulse-lbl" data-i18n="bp2.pulse.net_orders">Net Orders</span>
-                  <span id="badgeOrdersGrowth" class="chip flat">—</span>
                 </div>
                 <div class="jc-pulse-stat-num mono" id="kpiValOrders">0</div>
+                <div class="jc-pulse-cmp-list">
+                  <div class="jc-pulse-cmp-row">
+                    <span class="jc-pulse-cmp-lbl"><span class="bp2-bento-comp-lbl">vs M-1</span> <b class="mono" id="kpiPrevOrders">0</b></span>
+                    <span class="jc-pulse-cmp-badge"><span id="badgeOrdersGrowth" class="chip flat">—</span></span>
+                  </div>
+                </div>
                 <div class="jc-pulse-sub">
                   <span data-i18n="bp2.pulse.gross">Gross</span> <b class="mono" id="kpiGrossOrders">0</b> · <span data-i18n="bp2.pulse.cancel_cr">Cancel (CR)</span> <b class="mono" id="kpiValCr">0%</b>
                 </div>
@@ -4714,9 +4728,14 @@
               <div>
                 <div class="jc-pulse-inline-head">
                   <span class="jc-pulse-lbl" data-i18n="bp2.pulse.net_qty">Net Quantity</span>
-                  <span id="badgeQtyGrowth" class="chip flat">—</span>
                 </div>
                 <div class="jc-pulse-stat-num mono" id="kpiValQty">0</div>
+                <div class="jc-pulse-cmp-list">
+                  <div class="jc-pulse-cmp-row">
+                    <span class="jc-pulse-cmp-lbl"><span class="bp2-bento-comp-lbl">vs M-1</span> <b class="mono" id="kpiPrevQty">0</b></span>
+                    <span class="jc-pulse-cmp-badge"><span id="badgeQtyGrowth" class="chip flat">—</span></span>
+                  </div>
+                </div>
                 <div class="jc-pulse-sub">
                   <span data-i18n="bp2.pulse.gross">Gross</span> <b class="mono" id="kpiGrossQty">0</b> · <span data-i18n="bp2.pulse.basket">Basket (ABS)</span> <b class="mono" id="kpiValAbs">0</b>
                 </div>
@@ -4734,9 +4753,14 @@
               <div>
                 <div class="jc-pulse-inline-head">
                   <span class="jc-pulse-lbl" data-i18n="bp2.pulse.visitors">Visitors</span>
-                  <span id="badgeVisGrowth" class="chip flat">—</span>
                 </div>
                 <div class="jc-pulse-sec-num mono" id="kpiValVis">0</div>
+                <div class="jc-pulse-cmp-list">
+                  <div class="jc-pulse-cmp-row">
+                    <span class="jc-pulse-cmp-lbl"><span class="bp2-bento-comp-lbl">vs M-1</span> <b class="mono" id="kpiPrevVis">0</b></span>
+                    <span class="jc-pulse-cmp-badge"><span id="badgeVisGrowth" class="chip flat">—</span></span>
+                  </div>
+                </div>
                 <div class="jc-pulse-sub">
                   <span data-i18n="bp2.pulse.pageviews">Pageviews</span> <b class="mono" id="kpiValPv">0</b>
                 </div>
@@ -4745,9 +4769,14 @@
               <div>
                 <div class="jc-pulse-inline-head">
                   <span class="jc-pulse-lbl" data-i18n="bp2.pulse.cvr">Conversion (CVR)</span>
-                  <span id="badgeCvrGrowth" class="chip flat">—</span>
                 </div>
                 <div class="jc-pulse-sec-num mono" id="kpiValCvr">0.00%</div>
+                <div class="jc-pulse-cmp-list">
+                  <div class="jc-pulse-cmp-row">
+                    <span class="jc-pulse-cmp-lbl"><span class="bp2-bento-comp-lbl">vs M-1</span> <b class="mono" id="kpiPrevCvr">0.00%</b></span>
+                    <span class="jc-pulse-cmp-badge"><span id="badgeCvrGrowth" class="chip flat">—</span></span>
+                  </div>
+                </div>
                 <div class="jc-pulse-sub" data-i18n="bp2.pulse.orders_per_vis">Orders / Visitors</div>
               </div>
             </div>
@@ -4758,22 +4787,26 @@
               <div>
                 <div class="jc-pulse-inline-head">
                   <span class="jc-pulse-lbl">AOV</span>
-                  <span id="badgeAovGrowth" class="chip flat">—</span>
                 </div>
                 <div class="jc-pulse-stat-num mono" id="kpiValAov">Rp 0</div>
-                <div class="jc-pulse-sub">
-                  <span class="bp2-bento-comp-lbl">M-1:</span> <b class="mono" id="kpiPrevAov">Rp 0</b>
+                <div class="jc-pulse-cmp-list">
+                  <div class="jc-pulse-cmp-row">
+                    <span class="jc-pulse-cmp-lbl"><span class="bp2-bento-comp-lbl">vs M-1</span> <b class="mono" id="kpiPrevAov">Rp 0</b></span>
+                    <span class="jc-pulse-cmp-badge"><span id="badgeAovGrowth" class="chip flat">—</span></span>
+                  </div>
                 </div>
               </div>
 
               <div>
                 <div class="jc-pulse-inline-head">
                   <span class="jc-pulse-lbl">ASP</span>
-                  <span id="badgeAspGrowth" class="chip flat">—</span>
                 </div>
                 <div class="jc-pulse-stat-num mono" id="kpiValAsp">Rp 0</div>
-                <div class="jc-pulse-sub">
-                  <span class="bp2-bento-comp-lbl">M-1:</span> <b class="mono" id="kpiPrevAsp">Rp 0</b>
+                <div class="jc-pulse-cmp-list">
+                  <div class="jc-pulse-cmp-row">
+                    <span class="jc-pulse-cmp-lbl"><span class="bp2-bento-comp-lbl">vs M-1</span> <b class="mono" id="kpiPrevAsp">Rp 0</b></span>
+                    <span class="jc-pulse-cmp-badge"><span id="badgeAspGrowth" class="chip flat">—</span></span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -4791,44 +4824,52 @@
             <div>
               <div class="jc-pulse-inline-head">
                 <span class="jc-pulse-lbl" data-i18n="bp2.pulse.plat_vouch">Platform Voucher</span>
-                <span id="badgePlatVouchGrowth" class="chip flat">—</span>
               </div>
               <div class="jc-pulse-stat-num mono" id="kpiValPlatVouch">Rp 0</div>
-              <div class="jc-pulse-sub">
-                <span class="bp2-bento-comp-lbl">M-1:</span> <b class="mono" id="kpiPrevPlatVouch">Rp 0</b>
+              <div class="jc-pulse-cmp-list">
+                <div class="jc-pulse-cmp-row">
+                  <span class="jc-pulse-cmp-lbl"><span class="bp2-bento-comp-lbl">vs M-1</span> <b class="mono" id="kpiPrevPlatVouch">Rp 0</b></span>
+                  <span class="jc-pulse-cmp-badge"><span id="badgePlatVouchGrowth" class="chip flat">—</span></span>
+                </div>
               </div>
             </div>
 
             <div>
               <div class="jc-pulse-inline-head">
                 <span class="jc-pulse-lbl" data-i18n="bp2.pulse.seller_vouch">Seller Voucher</span>
-                <span id="badgeSellerVouchGrowth" class="chip flat">—</span>
               </div>
               <div class="jc-pulse-stat-num mono" id="kpiValSellerVouch">Rp 0</div>
-              <div class="jc-pulse-sub">
-                <span class="bp2-bento-comp-lbl">M-1:</span> <b class="mono" id="kpiPrevSellerVouch">Rp 0</b>
+              <div class="jc-pulse-cmp-list">
+                <div class="jc-pulse-cmp-row">
+                  <span class="jc-pulse-cmp-lbl"><span class="bp2-bento-comp-lbl">vs M-1</span> <b class="mono" id="kpiPrevSellerVouch">Rp 0</b></span>
+                  <span class="jc-pulse-cmp-badge"><span id="badgeSellerVouchGrowth" class="chip flat">—</span></span>
+                </div>
               </div>
             </div>
 
             <div>
               <div class="jc-pulse-inline-head">
                 <span class="jc-pulse-lbl" data-i18n="bp2.pulse.plat_disc">Platform Discount</span>
-                <span id="badgePlatDiscGrowth" class="chip flat">—</span>
               </div>
               <div class="jc-pulse-stat-num mono" id="kpiValPlatDisc">Rp 0</div>
-              <div class="jc-pulse-sub">
-                <span class="bp2-bento-comp-lbl">M-1:</span> <b class="mono" id="kpiPrevPlatDisc">Rp 0</b>
+              <div class="jc-pulse-cmp-list">
+                <div class="jc-pulse-cmp-row">
+                  <span class="jc-pulse-cmp-lbl"><span class="bp2-bento-comp-lbl">vs M-1</span> <b class="mono" id="kpiPrevPlatDisc">Rp 0</b></span>
+                  <span class="jc-pulse-cmp-badge"><span id="badgePlatDiscGrowth" class="chip flat">—</span></span>
+                </div>
               </div>
             </div>
 
             <div>
               <div class="jc-pulse-inline-head">
                 <span class="jc-pulse-lbl" data-i18n="bp2.pulse.seller_disc">Seller Discount</span>
-                <span id="badgeSellerDiscGrowth" class="chip flat">—</span>
               </div>
               <div class="jc-pulse-stat-num mono" id="kpiValSellerDisc">Rp 0</div>
-              <div class="jc-pulse-sub">
-                <span class="bp2-bento-comp-lbl">M-1:</span> <b class="mono" id="kpiPrevSellerDisc">Rp 0</b>
+              <div class="jc-pulse-cmp-list">
+                <div class="jc-pulse-cmp-row">
+                  <span class="jc-pulse-cmp-lbl"><span class="bp2-bento-comp-lbl">vs M-1</span> <b class="mono" id="kpiPrevSellerDisc">Rp 0</b></span>
+                  <span class="jc-pulse-cmp-badge"><span id="badgeSellerDiscGrowth" class="chip flat">—</span></span>
+                </div>
               </div>
             </div>
           </div>
@@ -6865,6 +6906,7 @@
 
   async function loadAnalyticsData() {
     const reqId = bp2Loading.start();
+    if (window.JCAIInsights) window.JCAIInsights.markStale();
     const rootEl = document.getElementById('analyticsDashboard');
     rootEl.classList.add('is-loading');
 
@@ -6938,7 +6980,7 @@
     if (colPrevPeriodLabelEl) colPrevPeriodLabelEl.textContent = compType;
 
     document.querySelectorAll('.bp2-bento-comp-lbl').forEach(el => {
-      el.textContent = `${compType}:`;
+      el.textContent = `vs ${compType}`;
     });
 
     const trendChartVs = document.getElementById('trendChartVs');
@@ -7066,18 +7108,20 @@
       if (document.getElementById('kpiHeroAch')) {
         const achEl = document.getElementById('kpiHeroAch');
         achEl.textContent = isConfidentialActive() ? '•••%' : targetAch.toFixed(1) + '%';
-        achEl.style.color = targetAch >= 100 ? 'var(--c-emerald)' : (targetAch >= 80 ? 'var(--c-amber)' : 'var(--orange)');
+        achEl.className = 'chip mono ' + (targetAch >= 100 ? 'up' : (targetAch >= 80 ? 'flat' : 'down'));
       }
 
       const realization = gmvF.numCurr > 0 ? (nmvF.numCurr / gmvF.numCurr * 100) : 0;
       document.getElementById('kpiRealizationRate').textContent = isConfidentialActive() ? '•••%' : realization.toFixed(1) + '%';
 
       document.getElementById('kpiValOrders').textContent = noF.curr;
+      if (document.getElementById('kpiPrevOrders')) document.getElementById('kpiPrevOrders').textContent = noF.prev;
       document.getElementById('kpiGrossOrders').textContent = goF.curr;
       document.getElementById('kpiValCr').textContent = crF.curr;
       setChip('badgeOrdersGrowth', noF.growth);
 
       document.getElementById('kpiValQty').textContent = nqF.curr;
+      if (document.getElementById('kpiPrevQty')) document.getElementById('kpiPrevQty').textContent = nqF.prev;
       document.getElementById('kpiGrossQty').textContent = gqF.curr;
       document.getElementById('kpiValAbs').textContent = absF.curr;
       setChip('badgeQtyGrowth', nqF.growth);
@@ -7100,9 +7144,11 @@
       setChip('badgeAspGrowth', aspF.growth);
 
       document.getElementById('kpiValCvr').textContent = cvrF.curr;
+      if (document.getElementById('kpiPrevCvr')) document.getElementById('kpiPrevCvr').textContent = cvrF.prev;
       setChip('badgeCvrGrowth', cvrF.growth);
 
       document.getElementById('kpiValVis').textContent = visF.curr;
+      if (document.getElementById('kpiPrevVis')) document.getElementById('kpiPrevVis').textContent = visF.prev;
       document.getElementById('kpiValPv').textContent = pvF.curr;
       setChip('badgeVisGrowth', visF.growth);
     }
@@ -11570,5 +11616,40 @@
       dropdown.classList.remove('open');
     }
   });
+
+  document.addEventListener('DOMContentLoaded', function() {
+    if (window.JCAIInsights) {
+      window.JCAIInsights.init({
+        scopeLabel: 'Sales Analytics',
+        endpoint: "{% url 'brand_performance_v2_analytics_ai_insight' %}",
+        templates: [
+          { key: 'executive_brief', icon: 'bi-stars', label_en: 'Executive Summary & Mitigation', label_id: 'Ringkasan Eksekutif & Mitigasi' },
+          { key: 'period_growth_audit', icon: 'bi-graph-up-arrow', label_en: 'Period Growth & Unit Economics', label_id: 'Pertumbuhan & Unit Economics' },
+          { key: 'sku_pareto_promo', icon: 'bi-box-seam', label_en: 'SKU Pareto & Promo Burn', label_id: 'Pareto SKU & Audit Bakar Promo' },
+          { key: 'cancellation_recovery', icon: 'bi-shield-exclamation', label_en: 'Cancellation & Recovery Plan', label_id: 'Forensik Pembatalan & Pemulihan' },
+          { key: 'channel_pacing_shift', icon: 'bi-columns-gap', label_en: 'Channel Target Pacing', label_id: 'Pacing Target per Channel' },
+        ],
+        getParams: () => {
+          const activePresetBtn = document.querySelector('.bp2-preset-pill.active');
+          return {
+            start_date: document.getElementById('startDateFilter')?.value || '',
+            end_date: document.getElementById('endDateFilter')?.value || '',
+            preset: activePresetBtn ? activePresetBtn.getAttribute('data-preset') : '',
+            dimension: currentDimension,
+            brand_group: currentDimension === 'brand_group' ? (selectedBrandGroup ? [selectedBrandGroup] : []) : [],
+            brand: currentDimension === 'brand' ? (selectedBrand ? [selectedBrand] : []) : [],
+            platform: Array.isArray(selectedPlatforms) ? selectedPlatforms : [],
+          };
+        },
+        onFocusBrand: (brandName) => {
+          if (currentDimension === 'brand' && typeof selectSingleBrand === 'function') {
+            selectSingleBrand(brandName);
+            applyFilters();
+          }
+        },
+      });
+    }
+  });
 </script>
+<script src="{% static 'js/ai_insights.js' %}?v=6"></script>
 {% endblock %}

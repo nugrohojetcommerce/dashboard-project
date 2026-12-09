@@ -19,107 +19,106 @@
 
   {% include "short_video_performance/partials/_topbar.html" %}
 
-  <!-- Periodic Filter Bar -->
-  <div class="svp-filter-bar">
-    <div class="svp-filter-group">
-      <label class="svp-filter-label">Quick Presets</label>
-      <div class="svp-presets" id="svpPresets">
-        <button type="button" class="svp-preset-btn" data-preset="7d">7D</button>
-        <button type="button" class="svp-preset-btn" data-preset="14d">14D</button>
-        <button type="button" class="svp-preset-btn" data-preset="30d">30D</button>
-        <button type="button" class="svp-preset-btn active" data-preset="mtd">MTD</button>
-        <button type="button" class="svp-preset-btn" data-preset="last_month">Last Month</button>
+  <!-- Periodic Filter Bar (Sales Dashboard bp2-topbar Parity) -->
+  <div class="svp-filter-bar bp2-topbar">
+    <div class="bp2-topbar-filters">
+      <div class="bp2-filter-pill" title="Start Date">
+        <i class="bi bi-calendar-event"></i>
+        <input type="date" id="svpStartDate" value="{{ start_date }}" min="{{ min_date }}" max="{{ latest_date }}">
       </div>
-    </div>
+      <span style="font-size: .75rem; color: var(--muted-foreground); font-weight:700;">–</span>
+      <div class="bp2-filter-pill" title="End Date">
+        <i class="bi bi-calendar-check"></i>
+        <input type="date" id="svpEndDate" value="{{ end_date }}" min="{{ min_date }}" max="{{ latest_date }}">
+      </div>
 
-    <div class="svp-filter-group">
-      <label class="svp-filter-label" for="svpStartDate">Start Date</label>
-      <input type="date" id="svpStartDate" class="svp-input" value="{{ start_date }}" min="{{ min_date }}" max="{{ latest_date }}">
-    </div>
+      <div class="svp-presets bp2-preset-pills" id="svpPresets">
+        <button type="button" class="svp-preset-btn bp2-preset-pill" data-preset="7d">7D</button>
+        <button type="button" class="svp-preset-btn bp2-preset-pill" data-preset="14d">14D</button>
+        <button type="button" class="svp-preset-btn bp2-preset-pill" data-preset="30d">30D</button>
+        <button type="button" class="svp-preset-btn bp2-preset-pill active" data-preset="mtd">MTD</button>
+        <button type="button" class="svp-preset-btn bp2-preset-pill" data-preset="last_month" data-i18n="common.last_month">Last M</button>
+      </div>
 
-    <div class="svp-filter-group">
-      <label class="svp-filter-label" for="svpEndDate">End Date</label>
-      <input type="date" id="svpEndDate" class="svp-input" value="{{ end_date }}" min="{{ min_date }}" max="{{ latest_date }}">
-    </div>
-
-    <!-- Brand Multi-Select -->
-    <div class="svp-filter-group" id="svpBrandFilterWrap" {% if dimension == 'brand_group' %}style="display:none"{% endif %}>
-      <label class="svp-filter-label">Brand</label>
-      <div class="svp-ms" data-ms="brand">
-        <button type="button" class="svp-ms-trigger">
-          <span class="svp-ms-trigger-text">All Brands</span>
-          <i class="bi bi-chevron-down"></i>
-        </button>
-        <div class="svp-ms-panel">
-          <div class="svp-ms-search"><input type="text" placeholder="Search brand..."></div>
-          <div class="svp-ms-list">
-            {% for b in brands %}
-            <label class="svp-ms-item">
-              <input type="checkbox" value="{{ b }}" {% if b in selected_brands %}checked{% endif %}>
-              <span>{{ b }}</span>
-            </label>
-            {% endfor %}
+      <!-- Brand Multi-Select -->
+      <div class="svp-filter-inline" id="svpBrandFilterWrap" {% if dimension == 'brand_group' %}style="display:none"{% endif %}>
+        <div class="svp-ms" data-ms="brand">
+          <button type="button" class="svp-ms-trigger bp2-filter-pill" title="Filter brands">
+            <i class="bi bi-tag"></i>
+            <span class="svp-ms-trigger-text">All Brands</span>
+            <i class="bi bi-chevron-down"></i>
+          </button>
+          <div class="svp-ms-panel">
+            <div class="svp-ms-search"><input type="text" placeholder="Search brand..."></div>
+            <div class="svp-ms-list">
+              {% for b in brands %}
+              <label class="svp-ms-item">
+                <input type="checkbox" value="{{ b }}" {% if b in selected_brands %}checked{% endif %}>
+                <span>{{ b }}</span>
+              </label>
+              {% endfor %}
+            </div>
+            <div class="svp-ms-footer">
+              <button type="button" data-ms-action="all">Select All</button>
+              <button type="button" data-ms-action="clear">Clear</button>
+            </div>
           </div>
-          <div class="svp-ms-footer">
-            <button type="button" data-ms-action="all">Select All</button>
-            <button type="button" data-ms-action="clear">Clear</button>
+        </div>
+      </div>
+
+      <!-- Brand Group Multi-Select -->
+      <div class="svp-filter-inline" id="svpBrandGroupFilterWrap" {% if dimension != 'brand_group' %}style="display:none"{% endif %}>
+        <div class="svp-ms" data-ms="brand_group">
+          <button type="button" class="svp-ms-trigger bp2-filter-pill" title="Filter brand groups">
+            <i class="bi bi-collection"></i>
+            <span class="svp-ms-trigger-text">All Brand Groups</span>
+            <i class="bi bi-chevron-down"></i>
+          </button>
+          <div class="svp-ms-panel">
+            <div class="svp-ms-search"><input type="text" placeholder="Search brand group..."></div>
+            <div class="svp-ms-list">
+              {% for g in brand_groups %}
+              <label class="svp-ms-item">
+                <input type="checkbox" value="{{ g }}" {% if g in selected_brand_groups %}checked{% endif %}>
+                <span>{{ g|title }}</span>
+              </label>
+              {% endfor %}
+            </div>
+            <div class="svp-ms-footer">
+              <button type="button" data-ms-action="all">Select All</button>
+              <button type="button" data-ms-action="clear">Clear</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Platform Multi-Select -->
+      <div class="svp-filter-inline">
+        <div class="svp-ms" data-ms="platform">
+          <button type="button" class="svp-ms-trigger bp2-filter-pill" title="Filter platforms">
+            <i class="bi bi-shop"></i>
+            <span class="svp-ms-trigger-text">All Platforms</span>
+            <i class="bi bi-chevron-down"></i>
+          </button>
+          <div class="svp-ms-panel">
+            <div class="svp-ms-list">
+              {% for p in platforms %}
+              <label class="svp-ms-item">
+                <input type="checkbox" value="{{ p }}" {% if p in selected_platforms %}checked{% endif %}>
+                <span>{{ p }}</span>
+              </label>
+              {% endfor %}
+            </div>
+            <div class="svp-ms-footer">
+              <button type="button" data-ms-action="all">Select All</button>
+              <button type="button" data-ms-action="clear">Clear</button>
+            </div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Brand Group Multi-Select -->
-    <div class="svp-filter-group" id="svpBrandGroupFilterWrap" {% if dimension != 'brand_group' %}style="display:none"{% endif %}>
-      <label class="svp-filter-label">Brand Group</label>
-      <div class="svp-ms" data-ms="brand_group">
-        <button type="button" class="svp-ms-trigger">
-          <span class="svp-ms-trigger-text">All Brand Groups</span>
-          <i class="bi bi-chevron-down"></i>
-        </button>
-        <div class="svp-ms-panel">
-          <div class="svp-ms-search"><input type="text" placeholder="Search brand group..."></div>
-          <div class="svp-ms-list">
-            {% for g in brand_groups %}
-            <label class="svp-ms-item">
-              <input type="checkbox" value="{{ g }}" {% if g in selected_brand_groups %}checked{% endif %}>
-              <span>{{ g|title }}</span>
-            </label>
-            {% endfor %}
-          </div>
-          <div class="svp-ms-footer">
-            <button type="button" data-ms-action="all">Select All</button>
-            <button type="button" data-ms-action="clear">Clear</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Platform Multi-Select -->
-    <div class="svp-filter-group">
-      <label class="svp-filter-label">Platform</label>
-      <div class="svp-ms" data-ms="platform">
-        <button type="button" class="svp-ms-trigger">
-          <span class="svp-ms-trigger-text">All Platforms</span>
-          <i class="bi bi-chevron-down"></i>
-        </button>
-        <div class="svp-ms-panel">
-          <div class="svp-ms-list">
-            {% for p in platforms %}
-            <label class="svp-ms-item">
-              <input type="checkbox" value="{{ p }}" {% if p in selected_platforms %}checked{% endif %}>
-              <span>{{ p }}</span>
-            </label>
-            {% endfor %}
-          </div>
-          <div class="svp-ms-footer">
-            <button type="button" data-ms-action="all">Select All</button>
-            <button type="button" data-ms-action="clear">Clear</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="svp-filter-group" style="min-width:auto; margin-left: auto;">
+    <div class="svp-filter-actions">
       <button type="button" class="svp-btn" id="svpResetFilters" data-i18n-title="bp2.filter.reset" title="Reset all filters" aria-label="Reset all filters">
         <i class="bi bi-arrow-counterclockwise"></i>
       </button>
@@ -289,8 +288,40 @@
     </div>
   </div>
 </div>
+{% include "partials/ai_insight_panel.html" %}
 {% endblock %}
 
 {% block extra_js %}
-<script type="module" src="{% static 'short_video_performance/js/analytics.js' %}?v=7"></script>
+<script type="module" src="{% static 'short_video_performance/js/analytics.js' %}?v=8"></script>
+<script src="{% static 'js/ai_insights.js' %}?v=6"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (!window.JCAIInsights) return;
+  window.JCAIInsights.init({
+    endpoint: "{% url 'short_video_performance_analytics_ai_insight' %}",
+    scopeLabel: 'Short Video Analytics',
+    templates: [
+      { key: 'sv_period_audit', icon: 'bi-graph-up-arrow', label_en: 'Period Growth & Funnel', label_id: 'Pertumbuhan & Funnel Video' },
+      { key: 'sv_creator_leaderboard', icon: 'bi-person-video3', label_en: 'Top Creators & Videos', label_id: 'Top Creator & Video' },
+      { key: 'sv_platform_specifics', icon: 'bi-layers', label_en: 'TikTok vs Shopee Deep-Dive', label_id: 'Bedah TikTok vs Shopee' },
+      { key: 'sv_gpm_lift', icon: 'bi-lightning', label_en: 'How to Lift GPM & CTOR', label_id: 'Cara Naikkan GPM & CTOR' },
+    ],
+    getParams: () => {
+      const dimBtn = document.querySelector('#svpDimensionToggle button.active');
+      const dim = dimBtn ? dimBtn.dataset.dimension : 'brand';
+      const presetBtn = document.querySelector('#svpPresets .svp-preset-btn.active');
+      const readMs = (k) => Array.from(document.querySelectorAll(`.svp-ms[data-ms="${k}"] input[type="checkbox"]:checked`)).map(c => c.value);
+      return {
+        dimension: dim,
+        start_date: document.getElementById('svpStartDate')?.value || '',
+        end_date: document.getElementById('svpEndDate')?.value || '',
+        preset: presetBtn ? presetBtn.dataset.preset : '',
+        brand: dim === 'brand' ? readMs('brand') : [],
+        brand_group: dim === 'brand_group' ? readMs('brand_group') : [],
+        platform: readMs('platform'),
+      };
+    },
+  });
+});
+</script>
 {% endblock %}

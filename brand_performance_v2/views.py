@@ -1,10 +1,21 @@
 from __future__ import annotations
 
+import json
 from typing import Any
 from django.contrib.auth.decorators import login_required
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_POST
+
+from dashboard.ai_insights import (
+    AIDisabledError,
+    AIQuotaExceededError,
+    ai_error_response,
+    build_sales_analytics_snapshot,
+    build_sales_summary_snapshot,
+    generate_cached_insight,
+)
 
 from .services import get_filter_options, get_summary_performance_data
 from .analytics_services import (
@@ -220,4 +231,170 @@ def analytics_api(request: HttpRequest) -> JsonResponse:
     )
 
     return JsonResponse(data)
+
+
+def _normalize_list(val: Any) -> list[str]:
+    if not val:
+        return []
+    if isinstance(val, str):
+        return [x.strip() for x in val.split(",") if x.strip()]
+    if isinstance(val, list):
+        out: list[str] = []
+        for item in val:
+            if isinstance(item, str):
+                out.extend([x.strip() for x in item.split(",") if x.strip()])
+        return out
+    return []
+
+
+@never_cache
+@login_required
+@require_POST
+def summary_ai_insight_api(request: HttpRequest) -> JsonResponse:
+    """Generates (or returns cached) comprehensive AI Executive Brief & follow-up drilldowns for Sales Summary."""
+    try:
+        body = json.loads(request.body.decode("utf-8") or "{}")
+    except (ValueError, UnicodeDecodeError):
+        return JsonResponse({"status": "error", "message": "Invalid JSON body."}, status=400)
+
+    dimension = str(body.get("dimension") or "brand").lower()
+    if dimension not in ("brand", "brand_group"):
+        dimension = "brand"
+
+    as_of_date = body.get("as_of_date") or None
+    selected_brand_groups = _normalize_list(body.get("brand_group"))
+    selected_brands = _normalize_list(body.get("brand"))
+    selected_platforms = _normalize_list(body.get("platform"))
+    template_key = str(body.get("template_key") or "").strip()
+    prompt = str(body.get("prompt") or "").strip()
+    history = body.get("history") if isinstance(body.get("history"), list) else []
+    lang = str(body.get("lang") or "id").strip().lower()
+    force_refresh = bool(body.get("force_refresh", False))
+
+    data = get_summary_performance_data(
+        user=request.user,
+        as_of_date_str=as_of_date,
+        selected_brand_group=selected_brand_groups if selected_brand_groups else None,
+        selected_brand=selected_brands if selected_brands else None,
+        selected_platform=selected_platforms if selected_platforms else None,
+        dimension=dimension,
+    )
+
+    filters_meta = {
+        "as_of_date": data.get("as_of_date"),
+        "dimension": dimension,
+        "brand_groups": selected_brand_groups or ["All"],
+        "brands": selected_brands or ["All"],
+        "platforms": selected_platforms or ["All"],
+    }
+    snapshot = build_sales_summary_snapshot(data, filters_meta)
+
+    try:
+        result = generate_cached_insight(
+            scope="sales_summary",
+            snapshot=snapshot,
+            template_key=template_key,
+            prompt=prompt,
+            history=history,
+            lang=lang,
+            force_refresh=force_refresh,
+            user=request.user,
+        )
+        return JsonResponse(result)
+    except (AIDisabledError, AIQuotaExceededError, ValueError, RuntimeError) as e:
+        return ai_error_response(e)
+
+
+@never_cache
+@login_required
+@require_POST
+def analytics_ai_insight_api(request: HttpRequest) -> JsonResponse:
+    """Generates (or returns cached) comprehensive AI Executive Brief & follow-up drilldowns for Sales Analytics."""
+    try:
+        body = json.loads(request.body.decode("utf-8") or "{}")
+    except (ValueError, UnicodeDecodeError):
+        return JsonResponse({"status": "error", "message": "Invalid JSON body."}, status=400)
+
+    dimension = str(body.get("dimension") or "brand").lower()
+    if dimension not in ("brand", "brand_group"):
+        dimension = "brand"
+
+    start_date = body.get("start_date") or None
+    end_date = body.get("end_date") or None
+    preset = body.get("preset") or None
+    template_key = str(body.get("template_key") or "").strip()
+    prompt = str(body.get("prompt") or "").strip()
+    history = body.get("history") if isinstance(body.get("history"), list) else []
+    lang = str(body.get("lang") or "id").strip().lower()
+    force_refresh = bool(body.get("force_refresh", False))
+
+    filter_options = get_analytics_filter_options(request.user)
+    user_brand_groups = filter_options.get("brand_groups", [])
+    default_brand_group = user_brand_groups[0] if user_brand_groups else None
+    user_brands = filter_options.get("brands", [])
+    default_brand = "Senka" if "Senka" in user_brands else (user_brands[0] if user_brands else None)
+
+    if not start_date:
+        start_date = filter_options["default_start_date"]
+    if not end_date:
+        end_date = filter_options["default_end_date"]
+    if end_date < start_date:
+        return JsonResponse({"status": "error", "message": "End Date cannot be earlier than Start Date."}, status=400)
+
+    if dimension == "brand_group":
+        selected_brands = None
+        selected_brand_groups = _normalize_list(body.get("brand_group"))
+        if not selected_brand_groups:
+            target_brand_group = default_brand_group
+        elif "all" in [bg.lower() for bg in selected_brand_groups]:
+            target_brand_group = None
+        else:
+            target_brand_group = selected_brand_groups[0]
+    else:
+        target_brand_group = None
+        selected_brands = _normalize_list(body.get("brand"))
+        if not selected_brands:
+            selected_brands = [default_brand] if default_brand else None
+        elif "all" in [b.lower() for b in selected_brands]:
+            selected_brands = None
+
+    selected_platforms = _normalize_list(body.get("platform"))
+    if selected_platforms and "all" in [p.lower() for p in selected_platforms]:
+        selected_platforms = []
+
+    data = get_analytics_performance_data(
+        user=request.user,
+        start_date_str=start_date,
+        end_date_str=end_date,
+        preset=preset,
+        dimension=dimension,
+        selected_brand_group=target_brand_group,
+        selected_brands=selected_brands if selected_brands else None,
+        selected_platforms=selected_platforms if selected_platforms else None,
+    )
+
+    filters_meta = {
+        "start_date": data.get("start_date"),
+        "end_date": data.get("end_date"),
+        "dimension": dimension,
+        "brand_group": target_brand_group or "All",
+        "brands": selected_brands or ["All"],
+        "platforms": selected_platforms or ["All"],
+    }
+    snapshot = build_sales_analytics_snapshot(data, filters_meta)
+
+    try:
+        result = generate_cached_insight(
+            scope="sales_analytics",
+            snapshot=snapshot,
+            template_key=template_key,
+            prompt=prompt,
+            history=history,
+            lang=lang,
+            force_refresh=force_refresh,
+            user=request.user,
+        )
+        return JsonResponse(result)
+    except (AIDisabledError, AIQuotaExceededError, ValueError, RuntimeError) as e:
+        return ai_error_response(e)
 

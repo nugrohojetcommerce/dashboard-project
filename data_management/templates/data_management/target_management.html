@@ -4219,4 +4219,26 @@
     }[c]));
   }
 </script>
+
+{% include "partials/ai_insight_panel.html" %}
+<script src="{% static 'js/ai_insights.js' %}?v=6"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (!window.JCAIInsights) return;
+  window.JCAIInsights.init({
+    endpoint: "{% url 'api_target_management_ai_insight' %}",
+    scopeLabel: 'Target Management',
+    templates: [
+      { key: 'target_allocation_brief', icon: 'bi-bullseye', label_en: 'Target Allocation Summary', label_id: 'Ringkasan Alokasi Target' },
+      { key: 'target_gaps_check', icon: 'bi-shield-check', label_en: 'Coverage & Missing Gaps', label_id: 'Cek Gap & Target Kosong' },
+      { key: 'platform_brand_mix', icon: 'bi-pie-chart', label_en: 'Brand & Platform Weight', label_id: 'Bobot Target Brand & Platform' },
+    ],
+    getParams: () => ({
+      month: (typeof selectedFilterMonth !== 'undefined' && selectedFilterMonth) || '',
+      brand: (typeof selectedFilterBrand !== 'undefined' && selectedFilterBrand) || '',
+      platform: (typeof selectedFilterPlatform !== 'undefined' && selectedFilterPlatform) || '',
+    }),
+  });
+});
+</script>
 {% endblock %}

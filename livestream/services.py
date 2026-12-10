@@ -25,6 +25,7 @@ from .models import LivestreamMartCreatorDaily, LivestreamMartDailySummary
 
 DOW_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 DOW_FULL_NAMES = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
+DOW_FULL_NAMES_EN = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
 
 @lru_cache(maxsize=256)
@@ -437,10 +438,11 @@ def get_summary_payload(
 
     # Distinct creator counts & creator-live-days from creator daily table (prevents double-count across days)
     creator_pairs = list(
-        creator_qs.values("brand", "creator_id", "live_hours", "gmv")
+        creator_qs.values("brand", "platform", "creator_id", "live_hours", "gmv")
     )
     total_distinct_creators: set[str] = set()
     brand_distinct_creators: dict[str, set[str]] = defaultdict(set)
+    brand_plat_distinct_creators: dict[str, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
     active_creator_days = 0
     for cp in creator_pairs:
         hrs = float(cp.get("live_hours") or 0)
@@ -449,13 +451,17 @@ def get_summary_payload(
         if hrs > 0 or gmv > 0:
             active_creator_days += 1
             if cid:
+                c_brand = standardize_brand_name(cp.get("brand"))
+                c_plat = (cp.get("platform") or "").strip() or "Other"
                 total_distinct_creators.add(cid)
-                brand_distinct_creators[standardize_brand_name(cp.get("brand"))].add(cid)
+                brand_distinct_creators[c_brand].add(cid)
+                brand_plat_distinct_creators[c_plat][c_brand].add(cid)
 
     # Accumulate current period
     total_acc = _MetricsAccumulator()
     platform_acc: dict[str, _MetricsAccumulator] = defaultdict(_MetricsAccumulator)
     brand_acc: dict[str, _MetricsAccumulator] = defaultdict(_MetricsAccumulator)
+    brand_plat_acc: dict[str, dict[str, _MetricsAccumulator]] = defaultdict(lambda: defaultdict(_MetricsAccumulator))
     brand_platforms: dict[str, set[str]] = defaultdict(set)
     daily_acc: dict[date, _MetricsAccumulator] = defaultdict(_MetricsAccumulator)
     daily_plat_gmv: dict[date, dict[str, float]] = defaultdict(lambda: {"Shopee": 0.0, "TikTok": 0.0})
@@ -470,6 +476,7 @@ def get_summary_payload(
         total_acc.add(r)
         platform_acc[plat].add(r)
         brand_acc[canon_brand].add(r)
+        brand_plat_acc[plat][canon_brand].add(r)
         if float(r.get("live_hours") or 0) > 0 or float(r.get("gmv") or 0) > 0:
             brand_platforms[canon_brand].add(plat)
         if d:
@@ -622,6 +629,7 @@ def get_summary_payload(
                 "weekday": wd,
                 "day_short": DOW_LABELS[wd],
                 "day_name": DOW_FULL_NAMES[wd],
+                "day_name_en": DOW_FULL_NAMES_EN[wd],
                 "sample_days": len(dow_dates[wd]),
                 "avg_gmv": round(m["gmv"] / day_count, 2) if wd in dow_acc else 0.0,
                 "avg_hours": round(m["live_hours"] / day_count, 1) if wd in dow_acc else 0.0,
@@ -633,6 +641,7 @@ def get_summary_payload(
 
     active_dows = [d for d in dow_rows if d["avg_hours"] > 0]
     dow_verdict = ""
+    dow_verdict_en = ""
     if len(active_dows) >= 2:
         best_d = max(active_dows, key=lambda x: x["gmv_per_hour"])
         worst_d = min(active_dows, key=lambda x: x["gmv_per_hour"])
@@ -641,22 +650,69 @@ def get_summary_payload(
             f"terendah di {worst_d['day_name']} ({fmt_rp(worst_d['gmv_per_hour'])}/jam) — "
             f"pertimbangkan geser sebagian jam tayang ke {best_d['day_name']}."
         )
+        dow_verdict_en = (
+            f"Peak efficiency on {best_d['day_name_en']} ({fmt_rp(best_d['gmv_per_hour'])}/hr); "
+            f"lowest on {worst_d['day_name_en']} ({fmt_rp(worst_d['gmv_per_hour'])}/hr) — "
+            f"consider shifting some broadcast hours to {best_d['day_name_en']}."
+        )
 
-    # Brand leaderboard
-    brand_rows: list[dict[str, Any]] = []
-    for canon_brand, acc in brand_acc.items():
-        bm = acc.to_metrics()
-        bm["brand"] = canon_brand
-        bm["creators_count"] = len(brand_distinct_creators.get(canon_brand, set()))
-        bm["platforms"] = sorted(brand_platforms.get(canon_brand, set()))
-        bm["gmv_share_pct"] = round((bm["gmv"] / curr["gmv"] * 100.0) if curr["gmv"] > 0 else 0.0, 1)
-        brand_rows.append(bm)
+    # Brand leaderboard (combined + per-platform breakdowns)
+    def _build_brand_rows(
+        acc_map: dict[str, _MetricsAccumulator],
+        creators_map: dict[str, set[str]],
+        total_gmv_ref: float,
+        fixed_platform: Optional[str] = None,
+    ) -> list[dict[str, Any]]:
+        out: list[dict[str, Any]] = []
+        for canon_brand, acc in acc_map.items():
+            bm = acc.to_metrics()
+            bm["brand"] = canon_brand
+            bm["creators_count"] = len(creators_map.get(canon_brand, set()))
+            bm["platforms"] = (
+                [fixed_platform]
+                if fixed_platform
+                else sorted(brand_platforms.get(canon_brand, set()))
+            )
+            bm["gmv_share_pct"] = round(
+                (bm["gmv"] / total_gmv_ref * 100.0) if total_gmv_ref > 0 else 0.0, 1
+            )
+            out.append(bm)
+        out.sort(key=lambda x: x["gmv"], reverse=True)
+        for idx, b in enumerate(out, start=1):
+            b["rank"] = idx
+        return out
 
-    brand_rows.sort(key=lambda x: x["gmv"], reverse=True)
-    for idx, b in enumerate(brand_rows, start=1):
-        b["rank"] = idx
-
+    brand_rows = _build_brand_rows(brand_acc, brand_distinct_creators, curr["gmv"])
     quadrant_meta = classify_brand_quadrants(brand_rows)
+
+    brands_by_platform: dict[str, list[dict[str, Any]]] = {}
+    brands_split_raw: list[dict[str, Any]] = []
+    for plat_name in ("Shopee", "TikTok"):
+        plat_total_gmv = platform_acc[plat_name].gmv if plat_name in platform_acc else 0.0
+        p_rows = _build_brand_rows(
+            brand_plat_acc.get(plat_name, {}),
+            brand_plat_distinct_creators.get(plat_name, {}),
+            plat_total_gmv,
+            fixed_platform=plat_name,
+        )
+        if p_rows:
+            classify_brand_quadrants(p_rows)
+        brands_by_platform[plat_name] = p_rows
+
+        # Split-row copy with GMV share relative to total combined GMV
+        for pr in p_rows:
+            sp = dict(pr)
+            sp["gmv_share_pct"] = round(
+                (sp["gmv"] / curr["gmv"] * 100.0) if curr["gmv"] > 0 else 0.0, 1
+            )
+            brands_split_raw.append(sp)
+
+    brands_split_raw.sort(key=lambda x: x["gmv"], reverse=True)
+    for idx, b in enumerate(brands_split_raw, start=1):
+        b["rank"] = idx
+    if brands_split_raw:
+        classify_brand_quadrants(brands_split_raw)
+
     verdicts = build_executive_verdicts(kpi, platform_rows, brand_rows, dow_rows)
 
     return {
@@ -676,8 +732,12 @@ def get_summary_payload(
         "funnel": funnel_steps,
         "dow_pattern": dow_rows,
         "dow_verdict": dow_verdict,
+        "dow_verdict_id": dow_verdict,
+        "dow_verdict_en": dow_verdict_en,
         "quadrant": quadrant_meta,
         "brands": brand_rows,
+        "brands_split": brands_split_raw,
+        "brands_by_platform": brands_by_platform,
     }
 
 
@@ -733,6 +793,148 @@ def _empty_summary_payload(
         "dow_verdict": "",
         "quadrant": {"median_hours": 0, "median_gmv_per_hour": 0, "counts": {}, "quadrant_notes": {}},
         "brands": [],
+        "brands_split": [],
+        "brands_by_platform": {"Shopee": [], "TikTok": []},
+    }
+
+
+def get_brand_breakdown_payload(
+    user: User,
+    start_date: date,
+    end_date: date,
+    selected_brands: Optional[list[str]] = None,
+    selected_platforms: Optional[list[str]] = None,
+    granularity: str = "monthly",
+    platform_mode: str = "all_combined",
+) -> dict[str, Any]:
+    """
+    Computes Brand Performance Leaderboard rows broken down by:
+      - granularity: 'all' | 'monthly' | 'daily'
+      - platform_mode: 'all_combined' | 'all_split' | 'Shopee' | 'TikTok'
+    Strictly enforces UserBrand access via _resolve_raw_brands.
+    """
+    gran = (granularity or "all").strip().lower()
+    if gran not in ("all", "monthly", "daily"):
+        gran = "all"
+
+    pmode = (platform_mode or "all_combined").strip()
+    if pmode.lower() == "shopee":
+        pmode = "Shopee"
+    elif pmode.lower() == "tiktok":
+        pmode = "TikTok"
+    elif pmode not in ("all_combined", "all_split"):
+        pmode = "all_combined"
+
+    chosen_brands, raw_brands = _resolve_raw_brands(user, selected_brands)
+    if not raw_brands:
+        return {"granularity": gran, "platform_mode": pmode, "total_rows": 0, "rows": []}
+
+    # Reconcile global platform filter with table platform_mode
+    eff_platforms: Optional[list[str]] = list(selected_platforms) if selected_platforms else None
+    if pmode in ("Shopee", "TikTok"):
+        if eff_platforms:
+            eff_platforms = [p for p in eff_platforms if p.lower() == pmode.lower()]
+            if not eff_platforms:
+                return {"granularity": gran, "platform_mode": pmode, "total_rows": 0, "rows": []}
+        else:
+            eff_platforms = [pmode]
+
+    base_qs = LivestreamMartDailySummary.objects.filter(
+        brand__in=raw_brands,
+        date__gte=start_date,
+        date__lte=end_date,
+    )
+    if eff_platforms:
+        base_qs = base_qs.filter(platform__in=eff_platforms)
+
+    rows = list(base_qs.values(*_summary_row_fields()))
+    if not rows:
+        return {"granularity": gran, "platform_mode": pmode, "total_rows": 0, "rows": []}
+
+    def _period_key_and_label(d: date) -> tuple[str, str]:
+        if gran == "monthly":
+            return d.strftime("%Y-%m"), d.strftime("%b %Y")
+        if gran == "daily":
+            return d.isoformat(), d.strftime("%d %b %Y")
+        return "all", f"{start_date.strftime('%d %b %Y')} – {end_date.strftime('%d %b %Y')}"
+
+    # Distinct active creators per grouping bucket
+    creator_qs = LivestreamMartCreatorDaily.objects.filter(
+        brand__in=raw_brands,
+        date__gte=start_date,
+        date__lte=end_date,
+    )
+    if eff_platforms:
+        creator_qs = creator_qs.filter(platform__in=eff_platforms)
+
+    split_plat = pmode != "all_combined"
+    bucket_creators: dict[tuple[str, ...], set[str]] = defaultdict(set)
+    for cp in creator_qs.values("date", "brand", "platform", "creator_id", "live_hours", "gmv"):
+        d = cp.get("date")
+        cid = cp.get("creator_id")
+        if not d or not cid:
+            continue
+        if float(cp.get("live_hours") or 0) > 0 or float(cp.get("gmv") or 0) > 0:
+            pk, _ = _period_key_and_label(d)
+            cb = standardize_brand_name(cp.get("brand"))
+            pl = (cp.get("platform") or "").strip() or "Other"
+            bkey = (pk, cb, pl) if split_plat else (pk, cb)
+            bucket_creators[bkey].add(cid)
+
+    bucket_acc: dict[tuple[str, ...], _MetricsAccumulator] = defaultdict(_MetricsAccumulator)
+    bucket_platforms: dict[tuple[str, ...], set[str]] = defaultdict(set)
+    period_labels: dict[str, str] = {}
+    period_total_gmv: dict[str, float] = defaultdict(float)
+
+    for r in rows:
+        d = r.get("date")
+        if not d:
+            continue
+        pk, plbl = _period_key_and_label(d)
+        period_labels[pk] = plbl
+        cb = standardize_brand_name(r.get("brand"))
+        pl = (r.get("platform") or "").strip() or "Other"
+        bkey = (pk, cb, pl) if split_plat else (pk, cb)
+
+        bucket_acc[bkey].add(r)
+        if float(r.get("live_hours") or 0) > 0 or float(r.get("gmv") or 0) > 0:
+            bucket_platforms[bkey].add(pl)
+        period_total_gmv[pk] += float(r.get("gmv") or 0)
+
+    out_rows: list[dict[str, Any]] = []
+    for bkey, acc in bucket_acc.items():
+        if split_plat:
+            pk, cb, pl = bkey
+            plats = [pl]
+        else:
+            pk, cb = bkey
+            plats = sorted(bucket_platforms.get(bkey, set()))
+        bm = acc.to_metrics()
+        p_tot = period_total_gmv.get(pk, 0.0)
+        bm["period"] = pk
+        bm["period_label"] = period_labels.get(pk, pk)
+        bm["brand"] = cb
+        bm["creators_count"] = len(bucket_creators.get(bkey, set()))
+        bm["platforms"] = plats
+        bm["platform_str"] = " / ".join(plats)
+        bm["gmv_share_pct"] = round((bm["gmv"] / p_tot * 100.0) if p_tot > 0 else 0.0, 1)
+        out_rows.append(bm)
+
+    # Sort newest period first, then highest GMV; assign rank within each period
+    out_rows.sort(key=lambda x: (x["period"], x["gmv"]), reverse=True)
+    period_rank_counter: dict[str, int] = defaultdict(int)
+    for row in out_rows:
+        period_rank_counter[row["period"]] += 1
+        row["rank"] = period_rank_counter[row["period"]]
+
+    if out_rows:
+        classify_brand_quadrants(out_rows)
+
+    return {
+        "granularity": gran,
+        "platform_mode": pmode,
+        "total_rows": len(out_rows),
+        "rows": out_rows,
     }
 
 
@@ -878,14 +1080,23 @@ def get_creators_payload(
             f"{top_t['label']} mendominasi {top_t['gmv_share_pct']:.1f}% GMV ({fmt_rp(top_t['gmv_per_hour'])}/jam), "
             f"sementara {sec_t['label']} mencatat {fmt_rp(sec_t['gmv_per_hour'])}/jam (GPM {fmt_rp(sec_t['gpm'])})."
         )
+        type_verdict_en = (
+            f"{top_t['label']} leads with {top_t['gmv_share_pct']:.1f}% GMV ({fmt_rp(top_t['gmv_per_hour'])}/hr), "
+            f"while {sec_t['label']} records {fmt_rp(sec_t['gmv_per_hour'])}/hr (GPM {fmt_rp(sec_t['gpm'])})."
+        )
     elif len(type_mix) == 1:
         only_t = type_mix[0]
         type_verdict = (
             f"100% data periode ini berasal dari akun {only_t['label']} ({only_t['active_creators']} akun aktif • "
             f"{fmt_rp(only_t['gmv_per_hour'])}/jam). Panel ini otomatis membandingkan Official vs Affiliate saat data affiliate masuk."
         )
+        type_verdict_en = (
+            f"100% of this period's volume comes from {only_t['label']} accounts ({only_t['active_creators']} active accounts • "
+            f"{fmt_rp(only_t['gmv_per_hour'])}/hr). This panel automatically compares Official vs Affiliate once affiliate data arrives."
+        )
     else:
         type_verdict = "Belum ada data creator pada filter ini."
+        type_verdict_en = "No creator data available for these filters."
 
     return {
         "meta": {
@@ -897,6 +1108,8 @@ def get_creators_payload(
         },
         "creator_type_mix": type_mix,
         "creator_type_verdict": type_verdict,
+        "creator_type_verdict_id": type_verdict,
+        "creator_type_verdict_en": type_verdict_en,
         "medians": diag_summary["medians"],
         "diag_counts": diag_summary["diag_counts"],
         "pareto": diag_summary["pareto"],
@@ -1035,9 +1248,15 @@ def get_creator_deep_dive(
             **summary,
             "diag_tag": matched_creator["diag_tag"] if matched_creator else "top_performer",
             "diag_label": matched_creator["diag_label"] if matched_creator else "Active",
+            "diag_label_en": matched_creator.get("diag_label_en", matched_creator["diag_label"]) if matched_creator else "Active",
+            "diag_label_id": matched_creator.get("diag_label_id", matched_creator["diag_label"]) if matched_creator else "Aktif",
             "diag_tone": matched_creator["diag_tone"] if matched_creator else "info",
             "diag_verdict": matched_creator["diag_verdict"] if matched_creator else "",
+            "diag_verdict_id": matched_creator.get("diag_verdict_id", matched_creator["diag_verdict"]) if matched_creator else "",
+            "diag_verdict_en": matched_creator.get("diag_verdict_en", matched_creator["diag_verdict"]) if matched_creator else "",
             "mitigations": matched_creator["mitigations"] if matched_creator else [],
+            "mitigations_id": matched_creator.get("mitigations_id", matched_creator["mitigations"]) if matched_creator else [],
+            "mitigations_en": matched_creator.get("mitigations_en", matched_creator["mitigations"]) if matched_creator else [],
         },
         "daily": daily_series,
     }

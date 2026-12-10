@@ -1570,6 +1570,142 @@
     border-radius: 11px;
   }
 
+  .ls-table-wrap.ls-table-scroll {
+    max-height: 540px;
+    overflow-y: auto;
+  }
+
+  .ls-table-wrap.ls-table-scroll thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+
+  /* View Options Popover Panel (Platform Breakdown x Time Breakdown) */
+  .ls-view-opts-menu {
+    min-width: 320px !important;
+    padding: 12px !important;
+  }
+
+  .ls-vo-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ls-vo-label {
+    font-size: .66rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--text-muted);
+  }
+
+  .ls-vo-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .ls-vo-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--glass-border);
+    background: var(--surface-muted);
+    color: var(--text-primary);
+    text-align: left;
+    cursor: pointer;
+    transition: all .14s ease;
+  }
+
+  .ls-vo-btn:hover {
+    border-color: var(--orange);
+  }
+
+  .ls-vo-btn.active {
+    background: rgba(255, 107, 0, 0.12);
+    border-color: var(--orange);
+    box-shadow: inset 0 0 0 1px rgba(255, 107, 0, 0.25);
+  }
+
+  .ls-vo-title {
+    font-size: .75rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .ls-vo-btn.active .ls-vo-title {
+    color: var(--orange);
+  }
+
+  .ls-vo-hint {
+    font-size: .65rem;
+    color: var(--text-muted);
+    line-height: 1.25;
+  }
+
+  .ls-vo-divider {
+    height: 1px;
+    background: var(--glass-border);
+    margin: 10px 0;
+  }
+
+  .ls-vo-pills {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .ls-vo-pill {
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--glass-border);
+    background: var(--surface-muted);
+    color: var(--text-sub);
+    font-size: .74rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .14s ease;
+  }
+
+  .ls-vo-pill:hover {
+    border-color: var(--orange);
+    color: var(--text-primary);
+  }
+
+  .ls-vo-pill.active {
+    background: var(--orange);
+    border-color: var(--orange);
+    color: #FFFFFF;
+  }
+
+  .ls-table-pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--glass-border);
+    font-size: .74rem;
+    color: var(--text-muted);
+  }
+
+  .ls-table-pager-btns {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ls-table-pager-btns button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+  }
+
   table.ls-table {
     width: 100%;
     border-collapse: collapse;
@@ -2141,8 +2277,8 @@
             </div>
           </div>
           <div class="bp2-segment sm" id="platformFunnelToggle">
-            <button type="button" class="bp2-segment-btn active" data-mode="split">Platform Split</button>
-            <button type="button" class="bp2-segment-btn" data-mode="funnel">Live Funnel</button>
+            <button type="button" class="bp2-segment-btn active" data-mode="split" data-i18n="ls.tab.platform_split">Platform Split</button>
+            <button type="button" class="bp2-segment-btn" data-mode="funnel" data-i18n="ls.tab.live_funnel">Live Funnel</button>
           </div>
         </div>
 
@@ -2253,26 +2389,68 @@
 
     <div class="ls-card">
       <div class="ls-table-toolbar">
-        <div style="display:flex; align-items:center; gap:8px;">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
           <h3 class="ls-card-title" style="margin:0;" data-i18n="common.all_brands">All Brands</h3>
           <span class="ls-pill orange mono" id="brandCountPill">0 brands</span>
         </div>
         <div class="ls-toolbar-controls">
+          <!-- Compact View Options Panel (Platform Mode x Time Granularity) -->
+          <div class="bp2-dropdown-wrap" id="brandOptionsDropdownWrap">
+            <button type="button" class="bp2-filter-pill bp2-dropdown-trigger" id="brandOptionsTrigger" aria-expanded="false">
+              <i class="bi bi-sliders" style="color:var(--orange);"></i>
+              <span class="bp2-dropdown-label" id="brandOptionsLabel">Combined · All Period</span>
+              <i class="bi bi-chevron-down bp2-dropdown-caret"></i>
+            </button>
+            <div class="bp2-dropdown-menu align-right ls-view-opts-menu" id="brandOptionsMenu">
+              <div class="ls-vo-section">
+                <div class="ls-vo-label" data-i18n="ls.vo.platform_mode">Platform Breakdown</div>
+                <div class="ls-vo-grid" id="brandPlatformModeOpts">
+                  <button type="button" class="ls-vo-btn active" data-lb-platform="all_combined">
+                    <span class="ls-vo-title" data-i18n="ls.vo.all_combined">All (Combined)</span>
+                    <span class="ls-vo-hint" data-i18n="ls.vo.all_combined_hint">Sum Shopee + TikTok</span>
+                  </button>
+                  <button type="button" class="ls-vo-btn" data-lb-platform="all_split">
+                    <span class="ls-vo-title" data-i18n="ls.vo.all_split">All (Split Rows)</span>
+                    <span class="ls-vo-hint" data-i18n="ls.vo.all_split_hint">Separate Shopee &amp; TikTok</span>
+                  </button>
+                  <button type="button" class="ls-vo-btn" data-lb-platform="Shopee">
+                    <span class="ls-vo-title">Shopee</span>
+                    <span class="ls-vo-hint" data-i18n="ls.vo.shopee_hint">Shopee Live only</span>
+                  </button>
+                  <button type="button" class="ls-vo-btn" data-lb-platform="TikTok">
+                    <span class="ls-vo-title">TikTok</span>
+                    <span class="ls-vo-hint" data-i18n="ls.vo.tiktok_hint">TikTok Live only</span>
+                  </button>
+                </div>
+              </div>
+              <div class="ls-vo-divider"></div>
+              <div class="ls-vo-section">
+                <div class="ls-vo-label" data-i18n="ls.vo.period_mode">Time Breakdown</div>
+                <div class="ls-vo-pills" id="brandPeriodModeOpts">
+                  <button type="button" class="ls-vo-pill active" data-lb-period="all" data-i18n="ls.vo.all_period">All Period</button>
+                  <button type="button" class="ls-vo-pill" data-lb-period="monthly" data-i18n="ls.vo.monthly">Monthly</button>
+                  <button type="button" class="ls-vo-pill" data-lb-period="daily" data-i18n="ls.vo.daily">Daily</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div class="ls-search-box">
             <i class="bi bi-search"></i>
             <input type="text" id="brandTableSearch" data-i18n-placeholder="common.search_brand" placeholder="Search brand...">
           </div>
-          <button type="button" class="ls-btn-secondary" id="btnExportBrandCsv">
-            <i class="bi bi-download"></i> <span data-i18n="ls.export_brand_csv">Export Brand CSV</span>
+          <button type="button" class="ls-btn-secondary" id="btnExportBrandExcel">
+            <i class="bi bi-file-earmark-excel"></i> <span data-i18n="ls.export_brand_excel">Export Excel</span>
           </button>
         </div>
       </div>
 
-      <div class="ls-table-wrap">
+      <div class="ls-table-wrap ls-table-scroll">
         <table class="ls-table" id="brandLeaderboardTable">
           <thead>
             <tr>
               <th data-sort="rank">Rank</th>
+              <th data-sort="period" id="thBrandPeriod" class="d-none">Period</th>
               <th data-sort="brand">Brand</th>
               <th data-sort="creators_count" class="text-center">Creators</th>
               <th>Platforms</th>
@@ -2290,6 +2468,13 @@
           </thead>
           <tbody id="brandLeaderboardBody"></tbody>
         </table>
+      </div>
+      <div class="ls-table-pager d-none" id="brandLeaderboardPager">
+        <span id="brandPagerInfo">—</span>
+        <div class="ls-table-pager-btns">
+          <button type="button" class="ls-btn-secondary" id="btnBrandPrevPage" style="height:28px; padding:0 10px;"><i class="bi bi-chevron-left"></i></button>
+          <button type="button" class="ls-btn-secondary" id="btnBrandNextPage" style="height:28px; padding:0 10px;"><i class="bi bi-chevron-right"></i></button>
+        </div>
       </div>
     </div>
   </section>
@@ -2401,13 +2586,13 @@
     <div class="ls-card">
       <div class="ls-table-toolbar">
         <div style="display:flex; align-items:center; gap:8px;">
-          <h3 class="ls-card-title" style="margin:0;">Account Performance</h3>
+          <h3 class="ls-card-title" style="margin:0;" data-i18n="ls.card.account_perf">Account Performance</h3>
           <span class="ls-pill orange mono" id="creatorTableCountPill">0 accounts</span>
         </div>
         <div class="ls-toolbar-controls">
           <div class="ls-search-box">
             <i class="bi bi-search"></i>
-            <input type="text" id="creatorTableSearch" placeholder="Search creator or brand...">
+            <input type="text" id="creatorTableSearch" data-i18n-placeholder="ls.search_creator" placeholder="Search creator or brand...">
           </div>
 
           <!-- Custom Sort Dropdown (No Native Select) -->
@@ -2430,8 +2615,8 @@
             </div>
           </div>
 
-          <button type="button" class="ls-btn-secondary" id="btnExportCreatorCsv">
-            <i class="bi bi-download"></i> Export Creator CSV
+          <button type="button" class="ls-btn-secondary" id="btnExportCreatorExcel">
+            <i class="bi bi-file-earmark-excel"></i> <span data-i18n="ls.export_creator_excel">Export Excel</span>
           </button>
         </div>
       </div>
@@ -2503,7 +2688,7 @@
       <div class="jc-gcard-body">
         <div class="jc-gcard-desc" id="drawerVerdictText" style="color: var(--foreground);">—</div>
         <div class="ls-vg-mitigation">
-          <span class="ls-vg-mitigation-lbl">Actionable Mitigation Playbook</span>
+          <span class="ls-vg-mitigation-lbl" data-i18n="ls.drawer.mitigation_title">Actionable Mitigation Playbook</span>
           <ul class="ls-mitigation-list" id="drawerMitigationList" style="margin:4px 0 0; padding-left:16px;"></ul>
         </div>
       </div>
@@ -2516,8 +2701,8 @@
     <div class="ls-card" style="padding:14px 16px;">
       <div class="ls-card-header" style="padding-bottom:8px; margin-bottom:10px;">
         <div>
-          <h4 class="ls-card-title" style="font-size:.84rem;">Daily Broadcast Trend</h4>
-          <div class="ls-card-sub">Live GMV (bar) vs overlay harian</div>
+          <h4 class="ls-card-title" style="font-size:.84rem;" data-i18n="ls.drawer.daily_trend">Daily Broadcast Trend</h4>
+          <div class="ls-card-sub" data-i18n="ls.drawer.daily_sub">Live GMV (bar) vs daily overlay</div>
         </div>
         <div class="bp2-segment sm" id="drawerChartToggle">
           <button type="button" class="bp2-segment-btn active" data-overlay="live_hours">Hours</button>
@@ -2530,13 +2715,13 @@
 
     <!-- Order & Engagement Breakdown -->
     <div class="ls-card" style="padding:14px 16px;">
-      <div class="ls-sub-block-title">Order &amp; Engagement Detail</div>
+      <div class="ls-sub-block-title" data-i18n="ls.drawer.order_eng">Order &amp; Engagement Detail</div>
       <div class="ls-stat-grid" id="drawerEngGrid" style="margin-bottom:0;"></div>
     </div>
 
     <!-- Live Consistency Strip -->
     <div class="ls-card" style="padding:14px 16px;">
-      <div class="ls-sub-block-title">Live Consistency Calendar</div>
+      <div class="ls-sub-block-title" data-i18n="ls.drawer.consistency">Live Consistency Calendar</div>
       <div class="ls-consistency-strip" id="drawerConsistencyStrip"></div>
     </div>
   </div>
@@ -2544,6 +2729,7 @@
 {% endblock %}
 
 {% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
 <script>
 (function () {
@@ -2563,6 +2749,12 @@
     preset: 'mtd',
     trendOverlay: 'live_hours',
     platformMode: 'split',
+    brandPlatformMode: 'all_combined',
+    brandPeriodMode: 'all',
+    brandBreakdownCache: {},
+    brandBreakdownLoading: false,
+    brandPage: 1,
+    brandPageSize: 50,
     brandSortKey: 'gmv',
     brandSortDir: 'desc',
     brandSearch: '',
@@ -2589,6 +2781,21 @@
   };
 
   // ── Formatting & Helpers ──
+  function _lsIsId() {
+    return (window.BII18n && window.BII18n.current === 'id');
+  }
+  function _lsT(en, id) {
+    return _lsIsId() ? id : en;
+  }
+  function _lsPick(obj, key, fallback = '') {
+    if (!obj) return fallback;
+    const langKey = _lsIsId() ? `${key}_id` : `${key}_en`;
+    if (obj[langKey] !== undefined && obj[langKey] !== null && obj[langKey] !== '') {
+      return obj[langKey];
+    }
+    return obj[key] !== undefined && obj[key] !== null ? obj[key] : fallback;
+  }
+
   function escHtml(s) {
     return String(s ?? '').replace(/[&<>"']/g, c => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -2872,15 +3079,49 @@
   // ── Data Fetching ──
   async function fetchSummary() {
     setLoading(true);
+    state.brandBreakdownCache = {};
+    state.brandPage = 1;
     try {
       const res = await fetch(`/livestream/api/summary/?${buildQueryParams()}`);
       if (!res.ok) throw new Error('Failed to load summary');
       state.summaryData = await res.json();
       renderSummary();
+      if (state.brandPeriodMode !== 'all') {
+        loadBrandBreakdown();
+      }
     } catch (err) {
       console.error('Livestream summary fetch error:', err);
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function loadBrandBreakdown() {
+    const gran = state.brandPeriodMode || 'all';
+    const pmode = state.brandPlatformMode || 'all_combined';
+    if (gran === 'all') {
+      renderBrandLeaderboardTable();
+      return;
+    }
+    const cacheKey = `${gran}|${pmode}`;
+    if (state.brandBreakdownCache[cacheKey]) {
+      renderBrandLeaderboardTable();
+      return;
+    }
+    state.brandBreakdownLoading = true;
+    renderBrandLeaderboardTable();
+    try {
+      const q = buildQueryParams({ granularity: gran, platform_mode: pmode });
+      const res = await fetch(`/livestream/api/brand-breakdown/?${q}`);
+      if (!res.ok) throw new Error('Failed to load brand breakdown');
+      const data = await res.json();
+      state.brandBreakdownCache[cacheKey] = data.rows || [];
+    } catch (err) {
+      console.error('Brand breakdown fetch error:', err);
+      state.brandBreakdownCache[cacheKey] = [];
+    } finally {
+      state.brandBreakdownLoading = false;
+      renderBrandLeaderboardTable();
     }
   }
 
@@ -2948,25 +3189,33 @@
     renderGrowthPill('kpiGmvHrGrowth', kpi.gmv_per_hour_growth_pct);
     const effEl = document.getElementById('kpiEffVerdict');
     const eff = kpi.efficiency_verdict || { label: '—', tone: 'muted' };
-    effEl.textContent = eff.label;
+    effEl.textContent = _lsPick(eff, 'label', '—');
     effEl.className = `ls-pill ${eff.tone}`;
 
     document.getElementById('kpiTotalViews').textContent = fmtCompact(kpi.total_views);
     document.getElementById('kpiViewersSub').textContent =
-      `${fmtCompact(kpi.total_viewers)} unique viewers • Avg watch ${kpi.avg_watch_fmt || '0s'}`;
+      _lsT(
+        `${fmtCompact(kpi.total_viewers)} unique viewers • Avg watch ${kpi.avg_watch_fmt || '0s'}`,
+        `${fmtCompact(kpi.total_viewers)} penonton unik • Rata-rata tonton ${kpi.avg_watch_fmt || '0s'}`
+      );
     document.getElementById('kpiGpmVal').textContent = fmtRpShort(kpi.gpm);
 
     document.getElementById('kpiCtrVal').textContent = `${Number(kpi.weighted_ctr_pct || 0).toFixed(2)}%`;
-    document.getElementById('kpiEstClicks').textContent = `~${fmtCompact(kpi.est_clicks)} est. product clicks`;
+    document.getElementById('kpiEstClicks').textContent = _lsT(
+      `~${fmtCompact(kpi.est_clicks)} est. product clicks`,
+      `~${fmtCompact(kpi.est_clicks)} est. klik produk`
+    );
     const ctrStatus = document.getElementById('kpiCtrStatus');
-    ctrStatus.textContent = kpi.ctr_on_target ? 'On Target' : 'Below Target';
+    ctrStatus.textContent = kpi.ctr_on_target ? _lsT('On Target', 'Sesuai Target') : _lsT('Below Target', 'Di Bawah Target');
     ctrStatus.className = `ls-pill ${kpi.ctr_on_target ? 'good' : 'warn'}`;
 
     document.getElementById('kpiCtorVal').textContent = `${Number(kpi.weighted_ctor_pct || 0).toFixed(2)}%`;
-    document.getElementById('kpiRealOrders').textContent =
-      `${fmtNum(kpi.net_orders)} net / ${fmtNum(kpi.gross_orders)} gross orders`;
+    document.getElementById('kpiRealOrders').textContent = _lsT(
+      `${fmtNum(kpi.net_orders)} net / ${fmtNum(kpi.gross_orders)} gross orders`,
+      `${fmtNum(kpi.net_orders)} net / ${fmtNum(kpi.gross_orders)} order kotor`
+    );
     const ctorStatus = document.getElementById('kpiCtorStatus');
-    ctorStatus.textContent = kpi.ctor_on_target ? 'Healthy' : 'Needs Boost';
+    ctorStatus.textContent = kpi.ctor_on_target ? _lsT('Healthy', 'Sehat') : _lsT('Needs Boost', 'Perlu Dorongan');
     ctorStatus.className = `ls-pill ${kpi.ctor_on_target ? 'good' : 'warn'}`;
     const netRateEl = document.getElementById('kpiNetRateFooter');
     netRateEl.textContent = `${Number(kpi.net_order_rate_pct || 0).toFixed(1)}%`;
@@ -2994,7 +3243,7 @@
     const el = document.getElementById(elId);
     if (!el) return;
     if (pct === null || pct === undefined) {
-      el.textContent = 'No Prior';
+      el.textContent = _lsT('No Prior', 'Tanpa Pembanding');
       el.className = 'ls-pill muted mono';
       return;
     }
@@ -3004,26 +3253,26 @@
   }
 
   function extractVerdictGraphicContent(v) {
-    const title = (v.title || '').trim();
-    const verdict = (v.verdict || '').trim();
-    const cat = (v.category || 'Insight').trim();
-    const catLow = cat.toLowerCase();
+    const title = String(_lsPick(v, 'title', '')).trim();
+    const verdict = String(_lsPick(v, 'verdict', '')).trim();
+    const cat = String(_lsPick(v, 'category', 'Insight')).trim();
+    const rawCatLow = String(v.category_en || v.category || '').toLowerCase();
 
     // Extract primary focal metric or punchy highlight from title/verdict for graphic hero
     let highlight = '';
     let subtitle = title;
 
     const pctInTitle = title.match(/[+-]?\d+(?:[.,]\d+)?%/);
-    const ctorMatch = verdict.match(/CTOR\s+(?:masih\s+|di\s+)?(\d+(?:[.,]\d+)?%)/i);
-    const ctrMatch = verdict.match(/CTR\s+(?:kuat\s+di\s+|di\s+)?(\d+(?:[.,]\d+)?%)/i);
-    const rpHourMatch = verdict.match(/Rp\s?[\d.,]+[KMBT]?\/jam/i);
-    const sharePctMatch = verdict.match(/(\d+(?:[.,]\d+)?%)\s+total/i);
+    const ctorMatch = verdict.match(/CTOR\s+(?:masih\s+|di\s+|remains\s+at\s+|is\s+at\s+|at\s+)?(\d+(?:[.,]\d+)?%)/i);
+    const ctrMatch = verdict.match(/CTR\s+(?:kuat\s+di\s+|di\s+|strong\s+at\s+|is\s+at\s+|at\s+)?(\d+(?:[.,]\d+)?%)/i);
+    const rpHourMatch = verdict.match(/Rp\s?[\d.,]+[KMBT]?\/(?:jam|hr)/i);
+    const sharePctMatch = verdict.match(/(\d+(?:[.,]\d+)?%)\s+(?:total|of\s+total)/i);
     const anyPctMatch = verdict.match(/[+-]?\d+(?:[.,]\d+)?%/);
 
-    if (catLow.includes('funnel') && ctorMatch && title.toLowerCase().includes('closing')) {
+    if (rawCatLow.includes('funnel') && ctorMatch && title.toLowerCase().includes('closing')) {
       highlight = `CTOR ${ctorMatch[1]}`;
       subtitle = title;
-    } else if (catLow.includes('funnel') && ctrMatch && title.toLowerCase().includes('ctr')) {
+    } else if (rawCatLow.includes('funnel') && ctrMatch && title.toLowerCase().includes('ctr')) {
       highlight = `CTR ${ctrMatch[1]}`;
       subtitle = title;
     } else if (pctInTitle) {
@@ -3047,19 +3296,19 @@
     }
 
     // Determine actionable pill CTA (mirrors graphic card bottom-right pill)
-    let ctaLabel = 'Inspect Section';
+    let ctaLabel = _lsT('Inspect Section', 'Lihat Bagian');
     let ctaAttr = 'data-verdict-scroll="#chartDailyTrend"';
     if (v.target_brand) {
-      ctaLabel = `Inspect ${v.target_brand}`;
+      ctaLabel = _lsT(`Inspect ${v.target_brand}`, `Periksa ${v.target_brand}`);
       ctaAttr = `data-drill-brand="${escHtml(v.target_brand)}"`;
-    } else if (catLow.includes('channel') || catLow.includes('platform')) {
-      ctaLabel = 'Platform Split';
+    } else if (rawCatLow.includes('channel') || rawCatLow.includes('platform')) {
+      ctaLabel = _lsT('Platform Split', 'Komposisi Platform');
       ctaAttr = 'data-verdict-mode="split"';
-    } else if (catLow.includes('funnel')) {
-      ctaLabel = 'Open Live Funnel';
+    } else if (rawCatLow.includes('funnel')) {
+      ctaLabel = _lsT('Open Live Funnel', 'Buka Funnel Live');
       ctaAttr = 'data-verdict-mode="funnel"';
-    } else if (catLow.includes('order') || catLow.includes('leakage')) {
-      ctaLabel = 'Order Quality';
+    } else if (rawCatLow.includes('order') || rawCatLow.includes('leakage')) {
+      ctaLabel = _lsT('Order Quality', 'Kualitas Order');
       ctaAttr = 'data-verdict-scroll="#orderQualityGrid"';
     }
 
@@ -3082,7 +3331,7 @@
               <path d="M-20,${155 - waveOffset} C90,${75 + waveOffset} 190,${175 - waveOffset} 340,${68 + waveOffset}" fill="none" stroke="#FFFFFF" stroke-width="1.2"/>
               <path d="M-20,${60 + waveOffset} C110,${-10 + waveOffset} 210,${95 - waveOffset} 340,${12 + waveOffset}" fill="none" stroke="#FFFFFF" stroke-width="1"/>
             </svg>
-            <span class="ls-vg-badge">${escHtml(v.category)}</span>
+            <span class="ls-vg-badge">${escHtml(_lsPick(v, 'category', 'Insight'))}</span>
             <div class="ls-vg-highlight">${escHtml(g.highlight)}</div>
             <div class="ls-vg-subtitle">${escHtml(g.subtitle)}</div>
             <div class="ls-vg-slash" aria-hidden="true">
@@ -3093,10 +3342,10 @@
             </div>
           </div>
           <div class="ls-vg-body">
-            <div class="ls-vg-desc">${escHtml(v.verdict)}</div>
+            <div class="ls-vg-desc">${escHtml(_lsPick(v, 'verdict', ''))}</div>
             <div class="ls-vg-mitigation">
-              <span class="ls-vg-mitigation-lbl">Mitigation</span>
-              ${escHtml(v.mitigation)}
+              <span class="ls-vg-mitigation-lbl">${_lsT('Mitigation', 'Mitigasi')}</span>
+              ${escHtml(_lsPick(v, 'mitigation', ''))}
             </div>
             <div class="ls-vg-foot">
               <button type="button" class="ls-vg-cta" ${g.ctaAttr}>
@@ -3368,12 +3617,24 @@
     }
 
     const funnelV = (kpi.weighted_ctr_pct || 0) < 10
-      ? 'Drop terbesar di tahap Views → Clicks (CTR di bawah 10%). Perkuat demo produk & frekuensi pin etalase.'
+      ? _lsT(
+          'Largest drop at Views → Clicks (CTR below 10%). Strengthen product demos & product pin frequency.',
+          'Drop terbesar di tahap Views → Clicks (CTR di bawah 10%). Perkuat demo produk & frekuensi pin etalase.'
+        )
       : (kpi.weighted_ctor_pct || 0) < 4
-        ? 'Drop terbesar di tahap Clicks → Orders (CTOR di bawah 4%). Evaluasi voucher, harga, dan skrip closing host.'
+        ? _lsT(
+            'Largest drop at Clicks → Orders (CTOR below 4%). Review vouchers, pricing, and host closing scripts.',
+            'Drop terbesar di tahap Clicks → Orders (CTOR di bawah 4%). Evaluasi voucher, harga, dan skrip closing host.'
+          )
         : (kpi.cancel_rate_pct || 0) > 15
-          ? `Konversi klik→order baik, tetapi cancel rate tinggi (${(kpi.cancel_rate_pct || 0).toFixed(1)}%). Fokus perbaikan di fulfillment & order COD.`
-          : 'Alur funnel sehat dari Views hingga Unique Buyers — aman untuk ekspansi traffic live.';
+          ? _lsT(
+              `Strong click-to-order conversion, but cancel rate is elevated (${(kpi.cancel_rate_pct || 0).toFixed(1)}%). Focus on fulfillment & COD confirmation.`,
+              `Konversi klik→order baik, tetapi cancel rate tinggi (${(kpi.cancel_rate_pct || 0).toFixed(1)}%). Fokus perbaikan di fulfillment & order COD.`
+            )
+          : _lsT(
+              'Healthy funnel from Views to Unique Buyers — ready to scale live traffic.',
+              'Alur funnel sehat dari Views hingga Unique Buyers — aman untuk ekspansi traffic live.'
+            );
     document.getElementById('funnelVerdictText').textContent = funnelV;
   }
 
@@ -3434,11 +3695,12 @@
         formatter: (params) => {
           if (!params || !params.length) return '';
           const r = rows[params[0].dataIndex];
+          const dayLbl = _lsIsId() ? r.day_name : (r.day_name_en || r.day_name);
           return `
-            <div style="font-weight:700; margin-bottom:4px;">${r.day_name} (${r.sample_days} hari data)</div>
-            <div>Avg Live Hours: <strong class="mono">${r.avg_hours}h</strong></div>
-            <div>GMV / Hour: <strong class="mono" style="color:${c.orange};">${fmtRpShort(r.gmv_per_hour)}</strong></div>
-            <div>Avg Daily GMV: <strong class="mono">${fmtRpShort(r.avg_gmv)}</strong></div>
+            <div style="font-weight:700; margin-bottom:4px;">${escHtml(dayLbl)} (${r.sample_days} ${_lsT('sample days', 'hari data')})</div>
+            <div>${_lsT('Avg Live Hours', 'Rata-rata Jam Live')}: <strong class="mono">${r.avg_hours}h</strong></div>
+            <div>${_lsT('GMV / Hour', 'GMV / Jam')}: <strong class="mono" style="color:${c.orange};">${fmtRpShort(r.gmv_per_hour)}</strong></div>
+            <div>${_lsT('Avg Daily GMV', 'Rata-rata GMV Harian')}: <strong class="mono">${fmtRpShort(r.avg_gmv)}</strong></div>
           `;
         },
       },
@@ -3487,7 +3749,10 @@
     }, true);
 
     document.getElementById('dowVerdictText').textContent =
-      state.summaryData.dow_verdict || 'Pilih rentang minimal 2 hari untuk melihat pola efisiensi mingguan.';
+      _lsPick(state.summaryData, 'dow_verdict') || _lsT(
+        'Select a range of at least 2 days to inspect weekly efficiency patterns.',
+        'Pilih rentang minimal 2 hari untuk melihat pola efisiensi mingguan.'
+      );
   }
 
   function renderBrandQuadrantChart() {
@@ -3500,7 +3765,7 @@
     const medH = q.median_hours || 0;
     const medG = q.median_gmv_per_hour || 0;
     document.getElementById('quadrantMedianBadge').textContent =
-      `Median: ${medH.toFixed(1)}h • ${fmtRpShort(medG)}/jam`;
+      `Median: ${medH.toFixed(1)}h • ${fmtRpShort(medG)}/${_lsT('hr', 'jam')}`;
 
     const colorMap = {
       star: c.good,
@@ -3534,11 +3799,11 @@
         formatter: (p) => {
           const b = p.data.brandObj;
           return `
-            <div style="font-weight:800; margin-bottom:4px;">${escHtml(b.brand)} <span style="opacity:.7;">(${escHtml(b.verdict_label)})</span></div>
-            <div>Live Hours: <strong class="mono">${fmtHours(b.live_hours)}</strong></div>
-            <div>GMV / Hour: <strong class="mono" style="color:${c.orange};">${fmtRpShort(b.gmv_per_hour)}</strong></div>
+            <div style="font-weight:800; margin-bottom:4px;">${escHtml(b.brand)} <span style="opacity:.7;">(${escHtml(_lsPick(b, 'verdict_label'))})</span></div>
+            <div>${_lsT('Live Hours', 'Jam Live')}: <strong class="mono">${fmtHours(b.live_hours)}</strong></div>
+            <div>${_lsT('GMV / Hour', 'GMV / Jam')}: <strong class="mono" style="color:${c.orange};">${fmtRpShort(b.gmv_per_hour)}</strong></div>
             <div>Total GMV: <strong class="mono">${fmtRpShort(b.gmv)}</strong> (${b.gmv_share_pct}%)</div>
-            <div style="margin-top:6px; max-width:260px; white-space:normal; font-size:11px; opacity:.85;">${escHtml(b.mitigation)}</div>
+            <div style="margin-top:6px; max-width:260px; white-space:normal; font-size:11px; opacity:.85;">${escHtml(_lsPick(b, 'mitigation'))}</div>
           `;
         },
       },
@@ -3604,42 +3869,146 @@
       return `
         <div class="ls-quad-item">
           <div class="ls-quad-item-head">
-            <span class="ls-quad-item-title">${escHtml(n.title)}</span>
+            <span class="ls-quad-item-title">${escHtml(_lsPick(n, 'title', key))}</span>
             <span class="ls-pill ${tone} mono">${counts[key] || 0}</span>
           </div>
-          <div class="ls-quad-item-desc"><strong>${escHtml(n.desc)}</strong> — ${escHtml(n.mitigation)}</div>
+          <div class="ls-quad-item-desc"><strong>${escHtml(_lsPick(n, 'desc'))}</strong> — ${escHtml(_lsPick(n, 'mitigation'))}</div>
         </div>
       `;
     }).join('');
   }
 
-  function renderBrandLeaderboardTable() {
-    const tbody = document.getElementById('brandLeaderboardBody');
-    if (!tbody || !state.summaryData) return;
-    let rows = [...(state.summaryData.brands || [])];
+  function updateBrandOptionsUI() {
+    const pm = state.brandPlatformMode || 'all_combined';
+    const gr = state.brandPeriodMode || 'all';
 
+    document.querySelectorAll('#brandPlatformModeOpts [data-lb-platform]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.lbPlatform === pm);
+    });
+    document.querySelectorAll('#brandPeriodModeOpts [data-lb-period]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.lbPeriod === gr);
+    });
+
+    const pmLabels = {
+      all_combined: _lsT('Combined', 'Gabungan'),
+      all_split: _lsT('Split Rows', 'Pisah Baris'),
+      Shopee: 'Shopee',
+      TikTok: 'TikTok',
+    };
+    const grLabels = {
+      all: _lsT('All Period', 'Semua Periode'),
+      monthly: _lsT('Monthly', 'Bulanan'),
+      daily: _lsT('Daily', 'Harian'),
+    };
+    const lblEl = document.getElementById('brandOptionsLabel');
+    if (lblEl) lblEl.textContent = `${pmLabels[pm] || pm} · ${grLabels[gr] || gr}`;
+
+    const thPeriod = document.getElementById('thBrandPeriod');
+    if (thPeriod) {
+      if (gr === 'all') {
+        thPeriod.classList.add('d-none');
+      } else {
+        thPeriod.classList.remove('d-none');
+        thPeriod.textContent = gr === 'monthly' ? _lsT('Month', 'Bulan') : _lsT('Date', 'Tanggal');
+      }
+    }
+  }
+
+  function getActiveBrandLeaderboardRows() {
+    if (!state.summaryData) return [];
+    const gr = state.brandPeriodMode || 'all';
+    const pm = state.brandPlatformMode || 'all_combined';
+
+    if (gr !== 'all') {
+      const cacheKey = `${gr}|${pm}`;
+      return [...(state.brandBreakdownCache[cacheKey] || [])];
+    }
+    if (pm === 'all_split' && Array.isArray(state.summaryData.brands_split)) {
+      return [...state.summaryData.brands_split];
+    }
+    if ((pm === 'Shopee' || pm === 'TikTok') && state.summaryData.brands_by_platform && Array.isArray(state.summaryData.brands_by_platform[pm])) {
+      return [...state.summaryData.brands_by_platform[pm]];
+    }
+    return [...(state.summaryData.brands || [])];
+  }
+
+  function getPreparedBrandLeaderboardRows() {
+    let rows = getActiveBrandLeaderboardRows();
     if (state.brandSearch) {
       const q = state.brandSearch.toLowerCase();
-      rows = rows.filter(b => b.brand.toLowerCase().includes(q) || (b.verdict_label || '').toLowerCase().includes(q));
+      rows = rows.filter(b =>
+        (b.brand || '').toLowerCase().includes(q) ||
+        (b.period_label || '').toLowerCase().includes(q) ||
+        (b.period || '').toLowerCase().includes(q) ||
+        (b.platforms || []).join(' ').toLowerCase().includes(q) ||
+        String(_lsPick(b, 'verdict_label', '')).toLowerCase().includes(q)
+      );
     }
 
     const key = state.brandSortKey;
     const dir = state.brandSortDir === 'asc' ? 1 : -1;
     rows.sort((a, b) => {
+      if (key === 'period') {
+        const cmp = String(a.period || '').localeCompare(String(b.period || '')) * dir;
+        return cmp !== 0 ? cmp : ((Number(b.gmv) || 0) - (Number(a.gmv) || 0));
+      }
       const va = a[key] ?? '';
       const vb = b[key] ?? '';
       if (typeof va === 'string') return va.localeCompare(vb) * dir;
       return ((Number(va) || 0) - (Number(vb) || 0)) * dir;
     });
+    return rows;
+  }
 
-    document.getElementById('brandCountPill').textContent = `${rows.length} brands`;
+  function renderBrandLeaderboardTable() {
+    const tbody = document.getElementById('brandLeaderboardBody');
+    const pager = document.getElementById('brandLeaderboardPager');
+    if (!tbody || !state.summaryData) return;
 
-    if (!rows.length) {
-      tbody.innerHTML = `<tr><td colspan="14" class="ls-empty-state">Tidak ada brand yang cocok dengan filter/pencarian.</td></tr>`;
+    updateBrandOptionsUI();
+    const showPeriodCol = (state.brandPeriodMode || 'all') !== 'all';
+    const colSpan = showPeriodCol ? 15 : 14;
+
+    if (state.brandBreakdownLoading) {
+      tbody.innerHTML = `<tr><td colspan="${colSpan}" class="ls-empty-state">${_lsT('Loading breakdown data…', 'Memuat rincian data…')}</td></tr>`;
+      if (pager) pager.classList.add('d-none');
       return;
     }
 
-    tbody.innerHTML = rows.map(b => {
+    const rows = getPreparedBrandLeaderboardRows();
+    const isRowUnit = showPeriodCol || state.brandPlatformMode === 'all_split';
+    document.getElementById('brandCountPill').textContent = isRowUnit
+      ? `${rows.length} ${_lsT('rows', 'baris')}`
+      : `${rows.length} ${_lsT('brands', 'brand')}`;
+
+    if (!rows.length) {
+      tbody.innerHTML = `<tr><td colspan="${colSpan}" class="ls-empty-state">${_lsT('No brands match the active filter/search.', 'Tidak ada brand yang cocok dengan filter/pencarian.')}</td></tr>`;
+      if (pager) pager.classList.add('d-none');
+      return;
+    }
+
+    const pageSize = state.brandPageSize || 50;
+    const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
+    if (state.brandPage > totalPages) state.brandPage = totalPages;
+    if (state.brandPage < 1) state.brandPage = 1;
+    const startIdx = (state.brandPage - 1) * pageSize;
+    const pageRows = rows.length > pageSize ? rows.slice(startIdx, startIdx + pageSize) : rows;
+
+    if (pager) {
+      if (rows.length > pageSize) {
+        pager.classList.remove('d-none');
+        document.getElementById('brandPagerInfo').textContent = _lsT(
+          `Showing ${startIdx + 1}–${Math.min(startIdx + pageSize, rows.length)} of ${rows.length} rows (Page ${state.brandPage}/${totalPages})`,
+          `Menampilkan ${startIdx + 1}–${Math.min(startIdx + pageSize, rows.length)} dari ${rows.length} baris (Halaman ${state.brandPage}/${totalPages})`
+        );
+        document.getElementById('btnBrandPrevPage').disabled = state.brandPage <= 1;
+        document.getElementById('btnBrandNextPage').disabled = state.brandPage >= totalPages;
+      } else {
+        pager.classList.add('d-none');
+      }
+    }
+
+    tbody.innerHTML = pageRows.map(b => {
       const logo = window.renderBrandIcon ? window.renderBrandIcon(b.brand, 22) : '';
       const platBadges = (b.platforms || []).map(pl => {
         const cls = pl.toLowerCase().includes('shopee') ? 'shopee' : 'tiktok';
@@ -3647,10 +4016,14 @@
       }).join(' ');
       const shareW = Math.min(100, Math.max(3, b.gmv_share_pct || 0));
       const netColor = (b.cancel_rate_pct || 0) > 15 ? 'var(--danger)' : 'var(--success)';
+      const periodTd = showPeriodCol
+        ? `<td><span class="ls-pill muted mono">${escHtml(b.period_label || b.period || '—')}</span></td>`
+        : '';
 
       return `
-        <tr data-brand-row="${escHtml(b.brand)}" title="Klik untuk drill-down ${escHtml(b.brand)}">
+        <tr data-brand-row="${escHtml(b.brand)}" title="${_lsT(`Click to drill down ${escHtml(b.brand)}`, `Klik untuk drill-down ${escHtml(b.brand)}`)}">
           <td><span class="ls-rank-num">${b.rank}</span></td>
+          ${periodTd}
           <td><span class="brand-with-logo">${logo}<strong>${escHtml(b.brand)}</strong></span></td>
           <td class="text-center"><span class="ls-pill muted mono">${b.creators_count}</span></td>
           <td>${platBadges || '—'}</td>
@@ -3668,7 +4041,7 @@
               <span class="mono" style="min-width:38px;">${Number(b.gmv_share_pct || 0).toFixed(1)}%</span>
             </div>
           </td>
-          <td><span class="ls-pill ${escHtml(b.verdict_tone || 'muted')}" title="${escHtml(b.mitigation || '')}">${escHtml(b.verdict_label || '—')}</span></td>
+          <td><span class="ls-pill ${escHtml(b.verdict_tone || 'muted')}" title="${escHtml(_lsPick(b, 'mitigation', ''))}">${escHtml(_lsPick(b, 'verdict_label', '—'))}</span></td>
         </tr>
       `;
     }).join('');
@@ -3693,30 +4066,30 @@
     const data = state.creatorsData;
     if (!data) return;
 
-    document.getElementById('detailTotalAccountsPill').textContent = `${data.meta?.total_accounts || 0} accounts`;
+    document.getElementById('detailTotalAccountsPill').textContent = `${data.meta?.total_accounts || 0} ${_lsT('accounts', 'akun')}`;
 
     // Act 1A: Creator Type Mix
     const ctypeGrid = document.getElementById('creatorTypeGrid');
     const mix = data.creator_type_mix || [];
     if (!mix.length) {
-      ctypeGrid.innerHTML = `<div class="ls-empty-state">Tidak ada data creator pada filter terpilih.</div>`;
+      ctypeGrid.innerHTML = `<div class="ls-empty-state">${_lsT('No creator data for the selected filters.', 'Tidak ada data creator pada filter terpilih.')}</div>`;
     } else {
       ctypeGrid.innerHTML = mix.map(t => {
         const platRows = (t.platform_breakdown || []).map(p => `
           <div style="display:flex; justify-content:space-between; font-size:.71rem; padding-top:4px; color:var(--text-sub);">
             <span>${escHtml(p.platform)} (${p.share_pct}%)</span>
-            <strong class="mono">${fmtRpShort(p.gmv)} • ${fmtRpShort(p.gmv_per_hour)}/h</strong>
+            <strong class="mono">${fmtRpShort(p.gmv)} • ${fmtRpShort(p.gmv_per_hour)}/${_lsT('h', 'j')}</strong>
           </div>
         `).join('');
         return `
           <div class="ls-ctype-box">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-              <span style="font-size:.82rem; font-weight:800; color:var(--text-primary);">${escHtml(t.label)} Accounts</span>
+              <span style="font-size:.82rem; font-weight:800; color:var(--text-primary);">${escHtml(t.label)} ${_lsT('Accounts', 'Akun')}</span>
               <span class="ls-pill orange mono">${t.gmv_share_pct}% GMV</span>
             </div>
             <div class="mono" style="font-size:1.25rem; font-weight:800; color:var(--text-primary); margin-bottom:4px;">${fmtRpShort(t.gmv)}</div>
             <div style="font-size:.72rem; color:var(--text-muted); margin-bottom:8px;">
-              ${t.active_creators} accounts • ${fmtHours(t.live_hours)} • <strong class="mono" style="color:var(--orange);">${fmtRpShort(t.gmv_per_hour)}/h</strong> • GPM <strong class="mono">${fmtRpShort(t.gpm)}</strong>
+              ${t.active_creators} ${_lsT('accounts', 'akun')} • ${fmtHours(t.live_hours)} • <strong class="mono" style="color:var(--orange);">${fmtRpShort(t.gmv_per_hour)}/${_lsT('h', 'j')}</strong> • GPM <strong class="mono">${fmtRpShort(t.gpm)}</strong>
             </div>
             <div style="border-top:1px dashed var(--glass-border); padding-top:5px;">
               ${platRows}
@@ -3725,15 +4098,16 @@
         `;
       }).join('');
     }
-    document.getElementById('creatorTypeVerdictText').textContent = data.creator_type_verdict || '—';
+    document.getElementById('creatorTypeVerdictText').textContent = _lsPick(data, 'creator_type_verdict', '—');
 
     // Act 1B: Pareto Concentration Risk
     const pareto = data.pareto || {};
     const riskPill = document.getElementById('paretoRiskPill');
-    riskPill.textContent = pareto.risk_label || '—';
+    riskPill.textContent = _lsPick(pareto, 'risk_label', '—');
     riskPill.className = `ls-pill ${pareto.risk_tone || 'muted'}`;
-    document.getElementById('paretoVerdictText').textContent = pareto.verdict || '—';
-    document.getElementById('paretoMitigationText').textContent = pareto.mitigation ? `Mitigasi: ${pareto.mitigation}` : '';
+    document.getElementById('paretoVerdictText').textContent = _lsPick(pareto, 'verdict', '—');
+    const pMit = _lsPick(pareto, 'mitigation', '');
+    document.getElementById('paretoMitigationText').textContent = pMit ? `${_lsT('Mitigation', 'Mitigasi')}: ${pMit}` : '';
     renderParetoChart(pareto);
 
     // Act 2: Diagnostic Filter Pills
@@ -3795,13 +4169,13 @@
 
   function renderDiagPills(counts) {
     const defs = [
-      ['all', 'All Accounts'],
-      ['top_performer', 'Top Performer'],
-      ['scale_candidate', 'Scale Candidate'],
-      ['hook_issue', 'Hook / Product Issue'],
-      ['closing_issue', 'Closing Issue'],
-      ['low_monetization', 'Low Monetization'],
-      ['needs_coaching', 'Needs Coaching'],
+      ['all', _lsT('All Accounts', 'Semua Akun')],
+      ['top_performer', _lsT('Top Performer', 'Performa Terbaik')],
+      ['scale_candidate', _lsT('Scale Candidate', 'Kandidat Skala')],
+      ['hook_issue', _lsT('Hook / Product Issue', 'Kendala Hook / Produk')],
+      ['closing_issue', _lsT('Closing Issue', 'Kendala Closing')],
+      ['low_monetization', _lsT('Low Monetization', 'Monetisasi Rendah')],
+      ['needs_coaching', _lsT('Needs Coaching', 'Perlu Coaching')],
     ];
     const wrap = document.getElementById('diagFilterPills');
     wrap.innerHTML = defs.map(([key, label]) => `
@@ -3865,7 +4239,7 @@
             <div>Live GMV: <strong class="mono">${fmtRpShort(item.gmv)}</strong></div>
             <div>GMV / Hour: <strong class="mono" style="color:${c.orange};">${fmtRpShort(item.gmv_per_hour)}</strong></div>
             <div>GPM: <strong class="mono">${fmtRpShort(item.gpm)}</strong></div>
-            <div>Diagnosis: <strong>${escHtml(item.diag_label)}</strong></div>
+            <div>${_lsT('Diagnosis', 'Diagnosis')}: <strong>${escHtml(_lsPick(item, 'diag_label'))}</strong></div>
           `;
         },
       },
@@ -3921,10 +4295,10 @@
     const rows = getFilteredCreators().sort((a, b) =>
       (Number(b[state.creatorSortKey]) || 0) - (Number(a[state.creatorSortKey]) || 0)
     );
-    document.getElementById('creatorTableCountPill').textContent = `${rows.length} accounts`;
+    document.getElementById('creatorTableCountPill').textContent = `${rows.length} ${_lsT('accounts', 'akun')}`;
 
     if (!rows.length) {
-      tbody.innerHTML = `<tr><td colspan="14" class="ls-empty-state">Tidak ada akun creator yang cocok dengan filter/diagnosis terpilih.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="14" class="ls-empty-state">${_lsT('No creator accounts match the selected filter/diagnosis.', 'Tidak ada akun creator yang cocok dengan filter/diagnosis terpilih.')}</td></tr>`;
       return;
     }
 
@@ -3936,7 +4310,7 @@
       const barW = Math.min(100, Math.max(4, Math.round((r.gmv_per_hour / maxGmvHr) * 100)));
 
       return `
-        <tr data-creator-idx="${idx}" title="Klik untuk buka Deep-Dive & Mitigasi">
+        <tr data-creator-idx="${idx}" title="${_lsT('Click to open Deep-Dive & Mitigation', 'Klik untuk buka Deep-Dive & Mitigasi')}">
           <td><strong>${escHtml(r.creator_name)}</strong></td>
           <td><span class="brand-with-logo">${logo}<span>${escHtml(r.brand)}</span></span></td>
           <td><span class="ls-plat-badge ${pCls}">${escHtml(r.platform)}</span></td>
@@ -3955,7 +4329,7 @@
           <td class="text-end mono">${escHtml(r.avg_watch_fmt || '0s')}</td>
           <td class="text-end mono" style="color:${r.ctr_pct >= 10 ? 'var(--success)' : 'var(--warn)'}; font-weight:700;">${Number(r.ctr_pct || 0).toFixed(2)}%</td>
           <td class="text-end mono" style="color:${r.ctor_pct >= 4 ? 'var(--success)' : 'var(--warn)'}; font-weight:700;">${Number(r.ctor_pct || 0).toFixed(2)}%</td>
-          <td><span class="ls-pill ${escHtml(r.diag_tone || 'muted')}">${escHtml(r.diag_label || '—')}</span></td>
+          <td><span class="ls-pill ${escHtml(r.diag_tone || 'muted')}">${escHtml(_lsPick(r, 'diag_label', '—'))}</span></td>
         </tr>
       `;
     }).join('');
@@ -3981,7 +4355,7 @@
     document.getElementById('drawerCreatorSub').innerHTML =
       `${window.renderBrandIcon ? window.renderBrandIcon(creatorObj.brand, 18) : ''} <strong>${escHtml(creatorObj.brand)}</strong> • ${escHtml(creatorObj.platform)} • <span style="text-transform:capitalize;">${escHtml(creatorObj.creator_type)}</span>`;
     const diagB = document.getElementById('drawerDiagBadge');
-    diagB.textContent = creatorObj.diag_label || 'Loading...';
+    diagB.textContent = _lsPick(creatorObj, 'diag_label', _lsT('Loading...', 'Memuat...'));
     diagB.className = `ls-pill ${creatorObj.diag_tone || 'muted'}`;
 
     setLoading(true);
@@ -4020,23 +4394,29 @@
     const drawerToneClass = cr.diag_tone === 'bad' ? 'tone-alert' : (cr.diag_tone === 'warn' ? 'tone-warm' : '');
     vCard.className = `jc-gcard ${drawerToneClass}`.trim();
     const vTag = document.getElementById('drawerVerdictTag');
-    vTag.textContent = cr.diag_label;
+    const diagLabelTxt = _lsPick(cr, 'diag_label', '—');
+    vTag.textContent = diagLabelTxt;
     vTag.className = 'jc-gcard-badge';
+    const hdrDiag = document.getElementById('drawerDiagBadge');
+    if (hdrDiag) hdrDiag.textContent = diagLabelTxt;
     const heroGmvHr = document.getElementById('drawerHeroGmvHour');
-    if (heroGmvHr) heroGmvHr.textContent = `${fmtRpShort(cr.gmv_per_hour)}/jam`;
-    document.getElementById('drawerConsistencyMeta').textContent =
-      `Active ${cr.active_days}/${cr.period_days}d (${cr.consistency_pct}%) · Total ${fmtRpShort(cr.gmv)}`;
-    document.getElementById('drawerVerdictText').textContent = cr.diag_verdict || '—';
-    document.getElementById('drawerMitigationList').innerHTML = (cr.mitigations || [])
+    if (heroGmvHr) heroGmvHr.textContent = `${fmtRpShort(cr.gmv_per_hour)}/${_lsT('hr', 'jam')}`;
+    document.getElementById('drawerConsistencyMeta').textContent = _lsT(
+      `Active ${cr.active_days}/${cr.period_days}d (${cr.consistency_pct}%) · Total ${fmtRpShort(cr.gmv)}`,
+      `Aktif ${cr.active_days}/${cr.period_days} hari (${cr.consistency_pct}%) · Total ${fmtRpShort(cr.gmv)}`
+    );
+    document.getElementById('drawerVerdictText').textContent = _lsPick(cr, 'diag_verdict', '—');
+    const mits = _lsPick(cr, 'mitigations', []);
+    document.getElementById('drawerMitigationList').innerHTML = (Array.isArray(mits) ? mits : [])
       .map(m => `<li>${escHtml(m)}</li>`).join('');
 
     const kpiTiles = [
       { lbl: 'Live GMV', val: fmtRpShort(cr.gmv), hint: `${fmtHours(cr.live_hours)} total` },
-      { lbl: 'GMV / Hour', val: fmtRpShort(cr.gmv_per_hour), hint: 'Time efficiency' },
-      { lbl: 'GPM', val: fmtRpShort(cr.gpm), hint: 'Per 1K views' },
-      { lbl: 'CTR %', val: `${Number(cr.ctr_pct || 0).toFixed(2)}%`, hint: `~${fmtCompact(cr.est_clicks)} clicks` },
-      { lbl: 'CTOR %', val: `${Number(cr.ctor_pct || 0).toFixed(2)}%`, hint: `${fmtNum(cr.gross_orders)} gross` },
-      { lbl: 'Avg Watch', val: cr.avg_watch_fmt || '0s', hint: `${fmtCompact(cr.views)} views` },
+      { lbl: _lsT('GMV / Hour', 'GMV / Jam'), val: fmtRpShort(cr.gmv_per_hour), hint: _lsT('Time efficiency', 'Efisiensi waktu') },
+      { lbl: 'GPM', val: fmtRpShort(cr.gpm), hint: _lsT('Per 1K views', 'Per 1K tayangan') },
+      { lbl: 'CTR %', val: `${Number(cr.ctr_pct || 0).toFixed(2)}%`, hint: `~${fmtCompact(cr.est_clicks)} ${_lsT('clicks', 'klik')}` },
+      { lbl: 'CTOR %', val: `${Number(cr.ctor_pct || 0).toFixed(2)}%`, hint: `${fmtNum(cr.gross_orders)} ${_lsT('gross', 'kotor')}` },
+      { lbl: _lsT('Avg Watch', 'Rata-rata Tonton'), val: cr.avg_watch_fmt || '0s', hint: `${fmtCompact(cr.views)} views` },
     ];
     document.getElementById('drawerKpiGrid').innerHTML = kpiTiles.map(t => `
       <div class="ls-stat-tile">
@@ -4163,6 +4543,7 @@
     bindDropdownToggle('brandDropdownWrap', 'brandDropdownTrigger');
     bindDropdownToggle('dateDropdownWrap', 'dateDropdownTrigger');
     bindDropdownToggle('ctypeDropdownWrap', 'ctypeDropdownTrigger');
+    bindDropdownToggle('brandOptionsDropdownWrap', 'brandOptionsTrigger');
     bindDropdownToggle('creatorSortDropdownWrap', 'creatorSortTrigger');
 
     // Brand search / select / clear / apply
@@ -4232,6 +4613,8 @@
         btn.classList.add('active');
         const pl = btn.dataset.platform;
         state.platforms = pl === 'all' ? [] : [pl];
+        state.brandPlatformMode = pl === 'all' ? 'all_combined' : pl;
+        updateBrandOptionsUI();
       });
     });
 
@@ -4302,6 +4685,7 @@
     // Brand Table Search & Sorting
     document.getElementById('brandTableSearch').addEventListener('input', (e) => {
       state.brandSearch = e.target.value.trim();
+      state.brandPage = 1;
       renderBrandLeaderboardTable();
     });
     document.querySelectorAll('#brandLeaderboardTable thead th[data-sort]').forEach(th => {
@@ -4313,20 +4697,99 @@
           state.brandSortKey = key;
           state.brandSortDir = key === 'brand' || key === 'rank' ? 'asc' : 'desc';
         }
+        state.brandPage = 1;
         document.querySelectorAll('#brandLeaderboardTable thead th').forEach(el => el.classList.remove('sorted'));
         th.classList.add('sorted');
         renderBrandLeaderboardTable();
       });
     });
 
-    // Export Brand CSV
-    document.getElementById('btnExportBrandCsv').addEventListener('click', () => {
-      const rows = state.summaryData?.brands || [];
-      downloadCsv(
-        `livestream_brands_${state.startDate}_${state.endDate}.csv`,
-        ['Rank', 'Brand', 'Creators', 'Platforms', 'Live Hours', 'Live GMV', 'GMV/Hour', 'GPM', 'Views', 'Viewers', 'CTR %', 'CTOR %', 'Gross Orders', 'Net Orders', 'Net Rate %', 'GMV Share %', 'Verdict', 'Mitigation'],
-        rows.map(b => [b.rank, b.brand, b.creators_count, (b.platforms || []).join('/'), b.live_hours, b.gmv, b.gmv_per_hour, b.gpm, b.views, b.viewers, b.ctr_pct, b.ctor_pct, b.gross_orders, b.net_orders, b.net_order_rate_pct, b.gmv_share_pct, b.verdict_label, b.mitigation])
+    // Brand Leaderboard View Options Panel (Platform Mode x Time Breakdown)
+    document.querySelectorAll('#brandPlatformModeOpts [data-lb-platform]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.brandPlatformMode = btn.dataset.lbPlatform || 'all_combined';
+        state.brandPage = 1;
+        updateBrandOptionsUI();
+        if (state.brandPeriodMode !== 'all') {
+          loadBrandBreakdown();
+        } else {
+          renderBrandLeaderboardTable();
+        }
+      });
+    });
+
+    document.querySelectorAll('#brandPeriodModeOpts [data-lb-period]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const nextPeriod = btn.dataset.lbPeriod || 'all';
+        state.brandPeriodMode = nextPeriod;
+        state.brandPage = 1;
+        // Default sort: newest period first when monthly/daily, GMV desc when all
+        state.brandSortKey = nextPeriod === 'all' ? 'gmv' : 'period';
+        state.brandSortDir = 'desc';
+        document.querySelectorAll('#brandLeaderboardTable thead th').forEach(el => {
+          el.classList.toggle('sorted', el.dataset.sort === state.brandSortKey);
+        });
+        updateBrandOptionsUI();
+        if (nextPeriod !== 'all') {
+          loadBrandBreakdown();
+        } else {
+          renderBrandLeaderboardTable();
+        }
+      });
+    });
+
+    document.getElementById('btnBrandPrevPage')?.addEventListener('click', () => {
+      if (state.brandPage > 1) {
+        state.brandPage -= 1;
+        renderBrandLeaderboardTable();
+      }
+    });
+    document.getElementById('btnBrandNextPage')?.addEventListener('click', () => {
+      state.brandPage += 1;
+      renderBrandLeaderboardTable();
+    });
+
+    // Export Brand Excel (.xlsx — adapts dynamically to Platform Mode & Time Breakdown)
+    document.getElementById('btnExportBrandExcel').addEventListener('click', () => {
+      const rows = getPreparedBrandLeaderboardRows();
+      if (!rows.length) {
+        if (window.BIToast) window.BIToast(_lsT('No brand data to export.', 'Tidak ada data brand untuk diekspor.'), 'warning');
+        return;
+      }
+      const pm = (state.brandPlatformMode || 'all_combined').toLowerCase();
+      const gr = (state.brandPeriodMode || 'all').toLowerCase();
+      const columns = [{ header: 'Rank', key: 'rank', type: 'int' }];
+      if (gr === 'monthly') {
+        columns.push({ header: 'Month', key: 'period', type: 'text' });
+      } else if (gr === 'daily') {
+        columns.push({ header: 'Date', key: 'period', type: 'text' });
+      }
+      columns.push(
+        { header: 'Brand', key: 'brand', type: 'text' },
+        { header: 'Creators', key: 'creators_count', type: 'int' },
+        { header: pm === 'all_combined' ? 'Platforms' : 'Platform', value: b => (b.platforms || []).join(' / '), type: 'text' },
+        { header: 'Live Hours', key: 'live_hours', type: 'dec2' },
+        { header: 'Live GMV (Rp)', key: 'gmv', type: 'currency' },
+        { header: 'GMV / Hour (Rp)', key: 'gmv_per_hour', type: 'currency' },
+        { header: 'GPM (Rp)', key: 'gpm', type: 'currency' },
+        { header: 'Views', key: 'views', type: 'int' },
+        { header: 'Viewers', key: 'viewers', type: 'int' },
+        { header: 'CTR', key: 'ctr_pct', type: 'pct' },
+        { header: 'CTOR', key: 'ctor_pct', type: 'pct' },
+        { header: 'Gross Orders', key: 'gross_orders', type: 'int' },
+        { header: 'Net Orders', key: 'net_orders', type: 'int' },
+        { header: 'Net Rate', key: 'net_order_rate_pct', type: 'pct1' },
+        { header: 'GMV Share', key: 'gmv_share_pct', type: 'pct1' },
+        { header: 'Verdict', value: b => _lsPick(b, 'verdict_label', ''), type: 'text' },
+        { header: 'Mitigation', value: b => _lsPick(b, 'mitigation', ''), type: 'text' },
       );
+
+      window.JCExcelExport.download({
+        filename: `livestream_brands_${pm}_${gr}_${state.startDate}_${state.endDate}.xlsx`,
+        sheetName: `Brands_${gr}_${pm}`,
+        columns,
+        rows,
+      });
     });
 
     // Creator Chart Metric Toggle
@@ -4355,14 +4818,37 @@
       });
     });
 
-    // Export Creator CSV
-    document.getElementById('btnExportCreatorCsv').addEventListener('click', () => {
+    // Export Creator Excel (.xlsx — clean typed numeric cells)
+    document.getElementById('btnExportCreatorExcel').addEventListener('click', () => {
       const rows = getFilteredCreators();
-      downloadCsv(
-        `livestream_creators_${state.startDate}_${state.endDate}.csv`,
-        ['Creator', 'Brand', 'Platform', 'Type', 'Active Days', 'Live Hours', 'Live GMV', 'GMV/Hour', 'GPM', 'Views', 'Avg Watch (s)', 'CTR %', 'CTOR %', 'Gross Orders', 'Net Orders', 'Diagnosis', 'Verdict'],
-        rows.map(r => [r.creator_name, r.brand, r.platform, r.creator_type, r.active_days, r.live_hours, r.gmv, r.gmv_per_hour, r.gpm, r.views, r.avg_watch_sec, r.ctr_pct, r.ctor_pct, r.gross_orders, r.net_orders, r.diag_label, r.diag_verdict])
-      );
+      if (!rows.length) {
+        if (window.BIToast) window.BIToast(_lsT('No creator data to export.', 'Tidak ada data kreator untuk diekspor.'), 'warning');
+        return;
+      }
+      window.JCExcelExport.download({
+        filename: `livestream_creators_${state.startDate}_${state.endDate}.xlsx`,
+        sheetName: 'Creators',
+        columns: [
+          { header: 'Creator', key: 'creator_name', type: 'text' },
+          { header: 'Brand', key: 'brand', type: 'text' },
+          { header: 'Platform', key: 'platform', type: 'text' },
+          { header: 'Type', key: 'creator_type', type: 'text' },
+          { header: 'Active Days', key: 'active_days', type: 'int' },
+          { header: 'Live Hours', key: 'live_hours', type: 'dec2' },
+          { header: 'Live GMV (Rp)', key: 'gmv', type: 'currency' },
+          { header: 'GMV / Hour (Rp)', key: 'gmv_per_hour', type: 'currency' },
+          { header: 'GPM (Rp)', key: 'gpm', type: 'currency' },
+          { header: 'Views', key: 'views', type: 'int' },
+          { header: 'Avg Watch (s)', key: 'avg_watch_sec', type: 'dec1' },
+          { header: 'CTR', key: 'ctr_pct', type: 'pct' },
+          { header: 'CTOR', key: 'ctor_pct', type: 'pct' },
+          { header: 'Gross Orders', key: 'gross_orders', type: 'int' },
+          { header: 'Net Orders', key: 'net_orders', type: 'int' },
+          { header: 'Diagnosis', value: r => _lsPick(r, 'diag_label', ''), type: 'text' },
+          { header: 'Verdict', value: r => _lsPick(r, 'diag_verdict', ''), type: 'text' },
+        ],
+        rows,
+      });
     });
 
     // Drawer Controls
@@ -4398,6 +4884,19 @@
       }
     });
 
+    // Language Switch (EN / ID) Auto-Sync for ALL Verdict Cards, Charts, Tables & Drawer
+    document.addEventListener('bilangchange', () => {
+      if (state.summaryData) {
+        renderSummary();
+      }
+      if (state.creatorsData) {
+        renderCreatorsTab();
+      }
+      if (state.drawerData?.found && document.getElementById('creatorDrawer')?.classList.contains('open')) {
+        renderDrawerContent();
+      }
+    });
+
     // Responsive Resize + ResizeObserver for full-height Daily Trend fill
     window.addEventListener('resize', () => {
       Object.values(charts).forEach(ch => {
@@ -4422,6 +4921,12 @@
   // ── Boot ──
   populateBrandDropdown();
   populateCreatorTypeDropdown();
+  if (state.platforms && state.platforms.length === 1) {
+    const targetP = state.platforms[0].toLowerCase();
+    document.querySelectorAll('#platformSegment .bp2-segment-btn').forEach(b => {
+      b.classList.toggle('active', (b.dataset.platform || '').toLowerCase() === targetP);
+    });
+  }
   updateDateTriggerLabel();
   initEvents();
   renderSummary();
@@ -4432,7 +4937,7 @@
 </script>
 
 {% include "partials/ai_insight_panel.html" %}
-<script src="{% static 'js/ai_insights.js' %}?v=6"></script>
+<script src="{% static 'js/ai_insights.js' %}?v=11"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   if (!window.JCAIInsights) return;

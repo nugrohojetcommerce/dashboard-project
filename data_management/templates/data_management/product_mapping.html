@@ -1236,6 +1236,13 @@
         <i class="bi bi-arrow-counterclockwise"></i> Reset
       </button>
 
+      <!-- Export filtered pm-table rows in ready-to-fill Upload Template (.xlsx) format -->
+      <button type="button" class="pm-btn pm-btn-outline-orange" id="btnExportTableTemplate" onclick="exportTableAsTemplateExcel()"
+        data-i18n-title="pm.btn.export_template_title"
+        title="Download all filtered SKUs in Upload Template (.xlsx) format for easy lookup & re-import">
+        <i class="bi bi-file-earmark-excel"></i> <span data-i18n="pm.btn.export_template">Export Table (Template)</span>
+      </button>
+
     </div>
   </div>
 
@@ -1660,10 +1667,26 @@
   let currentTableItems = [];
 
   document.addEventListener("DOMContentLoaded", () => {
+    const urlP = new URLSearchParams(window.location.search);
+    const qBg = (urlP.get("brand_group") || "").trim().toLowerCase();
+    const qSt = (urlP.get("status") || "").trim().toLowerCase();
+
     // If brand group select exists, use its value
     const bgSelect = document.getElementById("brandGroupFilterSelect");
     if (bgSelect && bgSelect.value) {
       state.selectedBrandGroup = bgSelect.value;
+    }
+    if (qBg) {
+      state.selectedBrandGroup = qBg;
+      const bgLbl = document.getElementById("brandGroupDropdownLabel");
+      if (bgLbl) bgLbl.textContent = qBg.toUpperCase();
+    }
+    if (qSt && ["all", "mapped", "unmapped"].includes(qSt)) {
+      state.selectedStatus = qSt;
+      document.querySelectorAll("[data-status-filter], .pm-status-btn").forEach((btn) => {
+        const val = (btn.dataset.statusFilter || btn.dataset.status || "").toLowerCase();
+        if (val) btn.classList.toggle("active", val === qSt);
+      });
     }
     fetchMappingData();
   });
@@ -1689,6 +1712,7 @@
 
       currentTableItems = data.items || [];
       state.cachedCategories = data.categories || [];
+      state.lastData = data;
 
       updateKPIs(data.kpis);
       updateCategoryDropdown(data.categories);
@@ -1710,6 +1734,9 @@
     }
   }
 
+  function _pmIsId() { return !!(window.BII18n && window.BII18n.current === 'id'); }
+  function _pmT(en, id) { return _pmIsId() ? id : en; }
+
   // 2. Update KPI Cards & Progress
   function updateKPIs(kpis) {
     if (!kpis) return;
@@ -1722,7 +1749,10 @@
     document.getElementById("statMappedSkus").textContent = mapped.toLocaleString();
     document.getElementById("statPercentBadge").textContent = `${pct}%`;
     document.getElementById("statProgressBar").style.width = `${pct}%`;
-    document.getElementById("statProgressText").textContent = `${mapped.toLocaleString()} dari ${total.toLocaleString()} SKU sudah punya category`;
+    document.getElementById("statProgressText").textContent = _pmT(
+      `${mapped.toLocaleString()} of ${total.toLocaleString()} SKUs categorized`,
+      `${mapped.toLocaleString()} dari ${total.toLocaleString()} SKU sudah punya category`
+    );
     document.getElementById("statUnmappedSkus").textContent = unmapped.toLocaleString();
     document.getElementById("statTotalCategories").textContent = (kpis.categories_count || 0).toLocaleString();
 
@@ -1739,7 +1769,7 @@
       const allActive = (currentVal === "ALL");
       let html = `
         <div class="bp2-dropdown-item ${allActive ? 'active' : ''}" data-value="ALL" onclick="selectCategory('ALL')">
-          <span class="bp2-option-text">Semua Product Category</span>
+          <span class="bp2-option-text">${_pmT('All Product Categories', 'Semua Product Category')}</span>
           <i class="bi bi-check-lg bp2-single-check ${allActive ? '' : 'd-none'}"></i>
         </div>
       `;
@@ -1793,8 +1823,10 @@
 
     const startIdx = (currentPage - 1) * pageSize;
     const endIdx = Math.min(startIdx + items.length, totalItems);
-    document.getElementById("paginationInfo").textContent = 
-      `Menampilkan ${startIdx + 1}-${endIdx} dari ${totalItems.toLocaleString()} SKU`;
+    document.getElementById("paginationInfo").textContent = _pmT(
+      `Showing ${startIdx + 1}-${endIdx} of ${totalItems.toLocaleString()} SKUs`,
+      `Menampilkan ${startIdx + 1}-${endIdx} dari ${totalItems.toLocaleString()} SKU`
+    );
 
     renderPaginationControls(totalPages, currentPage);
 
@@ -1811,8 +1843,8 @@
         `;
       } else {
         categoryBadgeHtml = `
-          <span class="pm-group-unmapped-badge" title="Belum Dipetakan">
-            Belum Dipetakan
+          <span class="pm-group-unmapped-badge" title="${_pmT('Unmapped', 'Belum Dipetakan')}">
+            ${_pmT('Unmapped', 'Belum Dipetakan')}
           </span>
         `;
       }
@@ -2748,13 +2780,42 @@
   // Download Lightweight Excel (.xlsx) Template with whole-column Text formatting generated via openpyxl
   function downloadTemplateExcel() {
     const activeBg = state.selectedBrandGroup || "mars";
-    showToast("Mengunduh template Excel (.xlsx)...", "info");
+    showToast(_pmT("Downloading Excel template (.xlsx)...", "Mengunduh template Excel (.xlsx)..."), "info");
     const downloadUrl = `/data_management/api/download-template/?brand_group=${encodeURIComponent(activeBg)}`;
     
     // Trigger direct browser download
     const link = document.createElement("a");
     link.href = downloadUrl;
     link.download = `template_sku_product_category_${activeBg}.xlsx`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+  // Export ALL filtered pm-table SKUs in Upload Template (.xlsx) format (whole-column Text '@')
+  function exportTableAsTemplateExcel() {
+    const activeBg = state.selectedBrandGroup || "";
+    const params = new URLSearchParams({
+      brand_group: activeBg,
+      status: state.selectedStatus || "all",
+      category: state.selectedCategory || "ALL",
+      search: state.searchQuery || "",
+      sort_col: state.sortCol || "sku",
+      sort_dir: state.sortDir || "asc",
+    });
+
+    showToast(
+      _pmT(
+        "Exporting filtered SKUs in Template format (.xlsx)...",
+        "Mengekspor daftar SKU terfilter dalam format Template (.xlsx)..."
+      ),
+      "info"
+    );
+
+    const downloadUrl = `/data_management/api/export-template/?${params.toString()}`;
+    const link = document.createElement("a");
+    link.href = downloadUrl;
+    link.download = `product_mapping_template_${activeBg || "catalog"}_${state.selectedStatus || "all"}.xlsx`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -2934,13 +2995,21 @@
     const diffHours = Math.floor(diffMin / 60);
     const diffDays = Math.floor(diffHours / 24);
 
-    if (diffMin < 1) return "Baru saja";
-    if (diffMin < 60) return `${diffMin} menit lalu`;
-    if (diffHours < 24) return `${diffHours} jam lalu`;
-    if (diffDays === 1) return "Kemarin";
-    if (diffDays < 7) return `${diffDays} hari lalu`;
+    if (diffMin < 1) return _pmT("Just now", "Baru saja");
+    if (diffMin < 60) return _pmT(`${diffMin}m ago`, `${diffMin} menit lalu`);
+    if (diffHours < 24) return _pmT(`${diffHours}h ago`, `${diffHours} jam lalu`);
+    if (diffDays === 1) return _pmT("Yesterday", "Kemarin");
+    if (diffDays < 7) return _pmT(`${diffDays}d ago`, `${diffDays} hari lalu`);
     return parts[0];
   }
+
+  document.addEventListener('bilangchange', () => {
+    if (state.lastData) {
+      updateKPIs(state.lastData.kpis);
+      updateCategoryDropdown(state.lastData.categories);
+      renderTable(state.lastData.items, state.lastData.total_items, state.lastData.total_pages, state.lastData.current_page, state.lastData.page_size);
+    }
+  });
 
   function escapeHtml(str) {
     if (!str) return "";
@@ -2954,7 +3023,7 @@
 </script>
 
 {% include "partials/ai_insight_panel.html" %}
-<script src="{% static 'js/ai_insights.js' %}?v=6"></script>
+<script src="{% static 'js/ai_insights.js' %}?v=11"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   if (!window.JCAIInsights) return;

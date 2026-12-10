@@ -11,6 +11,7 @@ from django.views.decorators.cache import never_cache
 
 from double_date.services import standardize_brand_name
 from .services import (
+    get_brand_breakdown_payload,
     get_creator_deep_dive,
     get_creators_payload,
     get_filter_metadata,
@@ -101,6 +102,34 @@ def api_summary_data(request: HttpRequest) -> JsonResponse:
         end_date=end_d,
         selected_brands=selected_brands or None,
         selected_platforms=selected_platforms or None,
+    )
+    return JsonResponse(payload, encoder=DecimalEncoder, safe=False)
+
+
+@never_cache
+@login_required
+def api_brand_breakdown(request: HttpRequest) -> JsonResponse:
+    """JSON endpoint for Brand Performance Leaderboard breakdown (All/Monthly/Daily x Combined/Split/Shopee/TikTok)."""
+    user = request.user
+    meta = get_filter_metadata(user)
+    start_d, end_d = parse_date_range(
+        request.GET.get("start_date"),
+        request.GET.get("end_date"),
+        meta,
+    )
+    selected_brands = _parse_multi_param(request, "brand", standardize=True)
+    selected_platforms = _parse_multi_param(request, "platform")
+    granularity = request.GET.get("granularity", "all").strip().lower()
+    platform_mode = request.GET.get("platform_mode", "all_combined").strip()
+
+    payload = get_brand_breakdown_payload(
+        user=user,
+        start_date=start_d,
+        end_date=end_d,
+        selected_brands=selected_brands or None,
+        selected_platforms=selected_platforms or None,
+        granularity=granularity,
+        platform_mode=platform_mode,
     )
     return JsonResponse(payload, encoder=DecimalEncoder, safe=False)
 

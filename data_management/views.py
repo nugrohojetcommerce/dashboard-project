@@ -383,6 +383,128 @@ def api_download_template_excel(request: HttpRequest) -> HttpResponse:
 
 @never_cache
 @login_required
+def api_export_table_template_excel(request: HttpRequest) -> HttpResponse:
+    """
+    Exports ALL rows currently matching the pm-table filters (brand_group, status,
+    category, search, sort) in the EXACT Product Category Upload Template (.xlsx) format:
+      Col A: sku_code         (Text '@' — prevents 19-digit E+ corruption)
+      Col B: brand_group      (Text '@')
+      Col C: product_category (Text '@' — pre-filled if mapped, blank if unmapped for lookup)
+      Col D: product_name     (Text '@' — reference column, safely ignored on re-upload)
+    Plus Sheet 2 ('Existing_Categories') listing valid existing categories for quick lookup.
+    """
+    import io
+    import re
+    import openpyxl
+    from openpyxl.styles import Font, PatternFill
+
+    raw_bg = request.GET.get("brand_group", "").strip()
+    status_filter = request.GET.get("status", "all").strip().lower()
+    category_filter = request.GET.get("category", "ALL").strip()
+    search_query = request.GET.get("search", "").strip()
+    sort_col = request.GET.get("sort_col", "sku").strip()
+    sort_asc = request.GET.get("sort_dir", "asc").strip().lower() != "desc"
+
+    try:
+        brand_group = validate_brand_group_for_user(raw_bg, request.user) if raw_bg else ""
+    except ValueError:
+        user_bgs = get_available_brand_groups(request.user)
+        brand_group = user_bgs[0] if user_bgs else ""
+
+    if not brand_group:
+        user_bgs = get_available_brand_groups(request.user)
+        brand_group = user_bgs[0] if user_bgs else ""
+
+    result = get_catalog_and_mappings(
+        brand_group=brand_group,
+        user=request.user,
+        status_filter=status_filter,
+        category_filter=category_filter,
+        search_query=search_query,
+        sort_col=sort_col,
+        sort_asc=sort_asc,
+        paginate=False,
+    )
+    items = result.get("items", [])
+    categories = result.get("categories", [])
+    resolved_bg = result.get("brand_group") or brand_group or "catalog"
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "Product_Category_Template"
+
+    # Whole-column Text ('@') formatting so SKUs & lookup values stay pure text
+    col_specs = [
+        ("A", "sku_code", 28),
+        ("B", "brand_group", 18),
+        ("C", "product_category", 30),
+        ("D", "product_name", 48),
+    ]
+    for col_letter, _, width in col_specs:
+        ws.column_dimensions[col_letter].number_format = "@"
+        ws.column_dimensions[col_letter].width = width
+
+    ws.append([h for _, h, _ in col_specs])
+
+    header_fill = PatternFill(start_color="FF6B00", end_color="FF6B00", fill_type="solid")
+    ref_fill = PatternFill(start_color="334155", end_color="334155", fill_type="solid")
+    header_font = Font(name="Calibri", size=11, bold=True, color="FFFFFF")
+    for col_idx in range(1, 5):
+        cell = ws.cell(row=1, column=col_idx)
+        cell.fill = ref_fill if col_idx == 4 else header_fill
+        cell.font = header_font
+        cell.number_format = "@"
+
+    for item in items:
+        ws.append([
+            str(item.get("sku") or ""),
+            str(item.get("brand_group") or resolved_bg),
+            str(item.get("category") or ""),
+            str(item.get("name") or ""),
+        ])
+
+    if items:
+        for row in ws.iter_rows(min_row=2, max_row=len(items) + 1, min_col=1, max_col=4):
+            for cell in row:
+                cell.number_format = "@"
+
+    ws.freeze_panes = "A2"
+    ws.auto_filter.ref = f"A1:D{max(1, len(items) + 1)}"
+
+    # Reference Sheet 2: Existing Product Categories for this brand_group
+    ws_ref = wb.create_sheet(title="Existing_Categories")
+    ws_ref.column_dimensions["A"].number_format = "@"
+    ws_ref.column_dimensions["A"].width = 34
+    ws_ref.append(["existing_product_category"])
+    ref_hdr = ws_ref.cell(row=1, column=1)
+    ref_hdr.fill = PatternFill(start_color="F1F5F9", end_color="F1F5F9", fill_type="solid")
+    ref_hdr.font = Font(name="Calibri", size=11, bold=True, color="0F172A")
+    ref_hdr.number_format = "@"
+    for cat in categories:
+        ws_ref.append([str(cat)])
+    if categories:
+        for row in ws_ref.iter_rows(min_row=2, max_row=len(categories) + 1, min_col=1, max_col=1):
+            for cell in row:
+                cell.number_format = "@"
+
+    output = io.BytesIO()
+    wb.save(output)
+    output.seek(0)
+
+    safe_bg = re.sub(r"[^a-zA-Z0-9_-]+", "_", resolved_bg)
+    safe_status = status_filter if status_filter in ("all", "unmapped", "mapped") else "all"
+    filename = f"product_mapping_template_{safe_bg}_{safe_status}.xlsx"
+
+    response = HttpResponse(
+        output.getvalue(),
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    return response
+
+
+@never_cache
+@login_required
 def target_management_view(request: HttpRequest) -> HttpResponse:
     """Renders the Daily & Monthly Target Data Ingestion and Planning management page."""
     from django.utils import timezone

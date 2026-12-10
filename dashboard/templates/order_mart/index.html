@@ -906,13 +906,13 @@
         </div>
         <div class="jc-gcard-body">
           <div class="jc-gcard-meta-row">
-            <span data-i18n="pr.kpi.gross_vol">Gross-to-Net Realization</span>
+            <span data-i18n="pr.kpi.g2n_realization">Gross-to-Net Realization</span>
             <strong id="kpiRealizationRate" class="mono">0% conv.</strong>
           </div>
-          <p class="jc-gcard-desc">Aggregated net merchandise value across active date range, brands, and channels.</p>
+          <p class="jc-gcard-desc" data-i18n="pr.kpi.nmv_desc">Aggregated net merchandise value across active date range, brands, and channels.</p>
           <div class="jc-gcard-foot align-end">
             <button type="button" class="jc-gcard-cta" onclick="document.querySelector('.pr-table-card')?.scrollIntoView({behavior:'smooth', block:'start'})">
-              <span>Audit Ledger</span> <i class="bi bi-arrow-right"></i>
+              <span data-i18n="pr.kpi.audit_ledger">Audit Ledger</span> <i class="bi bi-arrow-right"></i>
             </button>
           </div>
         </div>
@@ -943,7 +943,7 @@
 
         <div class="pr-kpi-card">
           <div class="pr-kpi-top">
-            <span class="pr-kpi-label">Avg Order Value (AOV)</span>
+            <span class="pr-kpi-label" data-i18n="pr.kpi.aov">Avg Order Value (AOV)</span>
           </div>
           <div class="pr-kpi-value mono" id="kpiAov">Rp 0</div>
           <div class="pr-kpi-sub">
@@ -1040,8 +1040,8 @@
           <button type="button" class="pr-btn pr-btn-sm" id="copyPeriodBtn" title="Copy table to clipboard">
             <i class="bi bi-clipboard"></i> Copy
           </button>
-          <button type="button" class="pr-btn pr-btn-sm pr-btn-primary" id="exportPeriodExcelBtn" title="Export table to CSV">
-            <i class="bi bi-download"></i> CSV
+          <button type="button" class="pr-btn pr-btn-sm pr-btn-primary" id="exportPeriodExcelBtn" title="Export table to Excel (.xlsx)">
+            <i class="bi bi-file-earmark-excel"></i> Excel
           </button>
         </div>
       </div>
@@ -1067,8 +1067,8 @@
           <button type="button" class="pr-btn pr-btn-sm" id="copyDailyBtn" title="Copy table to clipboard">
             <i class="bi bi-clipboard"></i> Copy
           </button>
-          <button type="button" class="pr-btn pr-btn-sm pr-btn-primary" id="exportDailyExcelBtn" title="Export table to CSV">
-            <i class="bi bi-download"></i> CSV
+          <button type="button" class="pr-btn pr-btn-sm pr-btn-primary" id="exportDailyExcelBtn" title="Export table to Excel (.xlsx)">
+            <i class="bi bi-file-earmark-excel"></i> Excel
           </button>
         </div>
       </div>
@@ -1500,15 +1500,44 @@
     debounceTimer = setTimeout(loadConsolidateSales, 300);
   }
 
-  // Export Grid.js Data to CSV or Clipboard
-  function exportGridData(gridObj, filename, format = 'csv') {
+  // Export Grid.js Data to Excel (.xlsx) or Clipboard (TSV)
+  function exportGridData(gridObj, filename, format = 'xlsx') {
     if (!gridObj || !gridObj.config || !gridObj.config.data || gridObj.config.data.length === 0) {
       window.BIToast("No data available to export.", "warning");
       return;
     }
     const cols = gridObj.config.columns;
-    let content = cols.map(c => c.name || c.id).join(format === 'csv' ? ',' : '\t') + '\n';
 
+    if (format === 'xlsx' || format === 'excel') {
+      const excelCols = cols.map(c => {
+        const cid = String(c.id || '');
+        const cname = String(c.name || cid);
+        const low = cid.toLowerCase();
+        let type = 'text';
+        if (low.includes('percentage') || low.includes('_growth') || low.includes('growth_')) {
+          type = 'pct_ratio';
+        } else if (c.type === 'numeric' || ['total_nmv', 'total_gmv', 'net_orders', 'gross_orders', 'net_quantity', 'gross_quantity', 'seller_discount', 'platform_discount', 'total_seller_voucher', 'total_platform_voucher', 'aov', 'asp'].includes(low)) {
+          type = 'currency';
+        } else if (low !== 'date' && low !== 'brand' && low !== 'platform' && low !== 'brand_group') {
+          // Inspect first non-null row value to preserve numeric columns cleanly
+          const sample = gridObj.config.data.find(r => r[c.id] !== null && r[c.id] !== undefined);
+          if (sample && typeof sample[c.id] === 'number') {
+            type = Number.isInteger(sample[c.id]) ? 'int' : 'dec2';
+          }
+        }
+        return { header: cname, key: c.id, type };
+      });
+      window.JCExcelExport.download({
+        filename: `${filename || 'periodic_report'}.xlsx`,
+        sheetName: (filename || 'Report').slice(0, 31),
+        columns: excelCols,
+        rows: gridObj.config.data,
+      });
+      return;
+    }
+
+    // Clipboard TSV copy
+    let content = cols.map(c => c.name || c.id).join('\t') + '\n';
     gridObj.config.data.forEach(row => {
       let rowValues = cols.map(c => {
         let val = row[c.id];
@@ -1516,39 +1545,21 @@
           val = '';
         } else if (typeof val === 'number') {
           if (String(c.id).includes('percentage') || String(c.id).includes('growth')) {
-            val = Number(val).toFixed(4);
+            val = (Number(val) * 100).toFixed(2) + '%';
           } else {
             val = Math.round(val);
           }
         }
-        val = String(val);
-        if (format === 'csv' && (val.includes(',') || val.includes('"') || val.includes('\n'))) {
-          val = '"' + val.replace(/"/g, '""') + '"';
-        }
-        return val;
+        return String(val).replace(/[\t\r\n]+/g, ' ');
       });
-      content += rowValues.join(format === 'csv' ? ',' : '\t') + '\n';
+      content += rowValues.join('\t') + '\n';
     });
 
-    if (format === 'csv') {
-      const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
-      const link = document.createElement("a");
-      if (link.download !== undefined) {
-        const url = URL.createObjectURL(blob);
-        link.setAttribute("href", url);
-        link.setAttribute("download", filename + '.csv');
-        link.style.visibility = 'hidden';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-      }
-    } else {
-      navigator.clipboard.writeText(content).then(() => {
-        window.BIToast("Table copied to clipboard.", "success");
-      }).catch(err => {
-        window.BIToast("Failed to copy table: " + err, "error");
-      });
-    }
+    navigator.clipboard.writeText(content).then(() => {
+      window.BIToast("Table copied to clipboard.", "success");
+    }).catch(err => {
+      window.BIToast("Failed to copy table: " + err, "error");
+    });
   }
 
   // Render High-Resolution ECharts
@@ -1922,7 +1933,7 @@
     });
 
     document.getElementById('exportPeriodExcelBtn').addEventListener('click', function () {
-      exportGridData(periodHotInstance, 'Brand_Platform_Period_Comparison', 'csv');
+      exportGridData(periodHotInstance, 'Brand_Platform_Period_Comparison', 'xlsx');
     });
 
     document.getElementById('copyDailyBtn').addEventListener('click', function () {
@@ -1930,7 +1941,7 @@
     });
 
     document.getElementById('exportDailyExcelBtn').addEventListener('click', function () {
-      exportGridData(hotInstance, 'Consolidated_Daily_Sales_Report', 'csv');
+      exportGridData(hotInstance, 'Consolidated_Daily_Sales_Report', 'xlsx');
     });
   }
 
@@ -2002,7 +2013,7 @@
             </div>
             <div class="pr-header-actions">
               <button type="button" class="pr-btn pr-btn-sm" onclick="copyCustomTable('${tableId}')"><i class="bi bi-clipboard"></i> Copy</button>
-              <button type="button" class="pr-btn pr-btn-sm pr-btn-primary" onclick="exportCustomTable('${tableId}', '${title}')"><i class="bi bi-download"></i> CSV</button>
+              <button type="button" class="pr-btn pr-btn-sm pr-btn-primary" onclick="exportCustomTable('${tableId}', '${title}')"><i class="bi bi-file-earmark-excel"></i> Excel</button>
               <button type="button" class="pr-btn pr-btn-sm" style="color: var(--destructive);" onclick="removeCustomTable('${tableId}')"><i class="bi bi-trash"></i> Remove</button>
             </div>
           </div>
@@ -2088,7 +2099,7 @@
 
   function exportCustomTable(tableId, title) {
     if (customTables[tableId]) {
-      exportGridData(customTables[tableId], title.replace(/[^a-z0-9]/gi, '_').toLowerCase(), 'csv');
+      exportGridData(customTables[tableId], title.replace(/[^a-z0-9]/gi, '_').toLowerCase(), 'xlsx');
     }
   }
 
@@ -2103,12 +2114,46 @@
     debounceLoad();
   });
 
+  // Language switch listener
+  document.addEventListener('bilangchange', () => {
+    try { syncBrandFilters(); } catch (e) {}
+    try { syncPlatformFilters(); } catch (e) {}
+  });
+
   // Document Ready
   $(document).ready(function () {
     setupDropdown('#brandDropdownTrigger', '#brandDropdownMenu', '#brandDropdownWrap');
     setupDropdown('#platformDropdownTrigger', '#platformDropdownMenu', '#platformDropdownWrap');
     setupFilterSearch('#brandSearchInput', '#brandOptionsList');
     setupFilterSearch('#platformSearchInput', '#platformOptionsList');
+
+    // Hydrate deep-link query params (?brand=...&platform=...) from AI Quick Actions
+    const urlParams = new URLSearchParams(window.location.search);
+    const qBrands = urlParams.getAll('brand').flatMap(v => v.split(',')).map(v => v.trim().toLowerCase()).filter(Boolean);
+    if (qBrands.length) {
+      let matched = false;
+      $('.brand-check').each(function () {
+        const val = String($(this).val() || '').toLowerCase();
+        const hit = qBrands.some(q => val === q || val.startsWith(q));
+        if (hit) matched = true;
+        $(this).prop('checked', hit);
+      });
+      if (!matched) $('.brand-check').prop('checked', true);
+      syncBrandFilters();
+    }
+    const qPlats = urlParams.getAll('platform').flatMap(v => v.split(',')).map(v => v.trim().toLowerCase()).filter(Boolean);
+    if (qPlats.length) {
+      let matchedP = false;
+      $('.platform-check').each(function () {
+        const val = String($(this).val() || '').toLowerCase();
+        const hit = qPlats.some(q => val === q || val.includes(q));
+        if (hit) matchedP = true;
+        $(this).prop('checked', hit);
+      });
+      if (!matchedP) $('.platform-check').prop('checked', true);
+      syncPlatformFilters();
+    }
+    syncOrderMartPresetPill();
 
     initSpreadsheets();
     loadConsolidateSales();
@@ -2122,7 +2167,7 @@
 </script>
 
 {% include "partials/ai_insight_panel.html" %}
-<script src="{% static 'js/ai_insights.js' %}?v=6"></script>
+<script src="{% static 'js/ai_insights.js' %}?v=11"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   if (!window.JCAIInsights) return;

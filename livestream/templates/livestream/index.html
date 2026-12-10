@@ -2590,29 +2590,50 @@
           <span class="ls-pill orange mono" id="creatorTableCountPill">0 accounts</span>
         </div>
         <div class="ls-toolbar-controls">
+          <!-- Compact View Options Panel (Platform Mode x Time Breakdown) -->
+          <div class="bp2-dropdown-wrap" id="creatorOptionsDropdownWrap">
+            <button type="button" class="bp2-filter-pill bp2-dropdown-trigger" id="creatorOptionsTrigger" aria-expanded="false">
+              <i class="bi bi-sliders" style="color:var(--orange);"></i>
+              <span class="bp2-dropdown-label" id="creatorOptionsLabel">Combined · All Period</span>
+              <i class="bi bi-chevron-down bp2-dropdown-caret"></i>
+            </button>
+            <div class="bp2-dropdown-menu align-right ls-view-opts-menu" id="creatorOptionsMenu">
+              <div class="ls-vo-section">
+                <div class="ls-vo-label" data-i18n="ls.vo.platform_mode">Platform Breakdown</div>
+                <div class="ls-vo-grid" id="creatorPlatformModeOpts">
+                  <button type="button" class="ls-vo-btn active" data-cr-platform="all_combined">
+                    <span class="ls-vo-title" data-i18n="ls.vo.all_combined">All (Combined)</span>
+                    <span class="ls-vo-hint" data-i18n="ls.vo.all_combined_hint">Sum Shopee + TikTok</span>
+                  </button>
+                  <button type="button" class="ls-vo-btn" data-cr-platform="all_split">
+                    <span class="ls-vo-title" data-i18n="ls.vo.all_split">All (Split Rows)</span>
+                    <span class="ls-vo-hint" data-i18n="ls.vo.all_split_hint">Separate Shopee &amp; TikTok</span>
+                  </button>
+                  <button type="button" class="ls-vo-btn" data-cr-platform="Shopee">
+                    <span class="ls-vo-title">Shopee</span>
+                    <span class="ls-vo-hint" data-i18n="ls.vo.shopee_hint">Shopee Live only</span>
+                  </button>
+                  <button type="button" class="ls-vo-btn" data-cr-platform="TikTok">
+                    <span class="ls-vo-title">TikTok</span>
+                    <span class="ls-vo-hint" data-i18n="ls.vo.tiktok_hint">TikTok Live only</span>
+                  </button>
+                </div>
+              </div>
+              <div class="ls-vo-divider"></div>
+              <div class="ls-vo-section">
+                <div class="ls-vo-label" data-i18n="ls.vo.period_mode">Time Breakdown</div>
+                <div class="ls-vo-pills" id="creatorPeriodModeOpts">
+                  <button type="button" class="ls-vo-pill active" data-cr-period="all" data-i18n="ls.vo.all_period">All Period</button>
+                  <button type="button" class="ls-vo-pill" data-cr-period="monthly" data-i18n="ls.vo.monthly">Monthly</button>
+                  <button type="button" class="ls-vo-pill" data-cr-period="daily" data-i18n="ls.vo.daily">Daily</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div class="ls-search-box">
             <i class="bi bi-search"></i>
             <input type="text" id="creatorTableSearch" data-i18n-placeholder="ls.search_creator" placeholder="Search creator or brand...">
-          </div>
-
-          <!-- Custom Sort Dropdown (No Native Select) -->
-          <div class="bp2-dropdown-wrap" id="creatorSortDropdownWrap">
-            <button type="button" class="bp2-filter-pill bp2-dropdown-trigger" id="creatorSortTrigger">
-              <i class="bi bi-sort-down" style="color:var(--orange);"></i>
-              <span class="bp2-dropdown-label" id="creatorSortLabel">Live GMV (High → Low)</span>
-              <i class="bi bi-chevron-down bp2-dropdown-caret"></i>
-            </button>
-            <div class="bp2-dropdown-menu align-right" style="min-width:220px;" id="creatorSortMenu">
-              <div class="bp2-dropdown-options" id="creatorSortOptions">
-                <div class="bp2-dropdown-option selected" data-sort-key="gmv">Live GMV (High → Low)</div>
-                <div class="bp2-dropdown-option" data-sort-key="gmv_per_hour">GMV / Hour (High → Low)</div>
-                <div class="bp2-dropdown-option" data-sort-key="gpm">GPM (High → Low)</div>
-                <div class="bp2-dropdown-option" data-sort-key="live_hours">Live Hours (High → Low)</div>
-                <div class="bp2-dropdown-option" data-sort-key="ctr_pct">CTR % (High → Low)</div>
-                <div class="bp2-dropdown-option" data-sort-key="ctor_pct">CTOR % (High → Low)</div>
-                <div class="bp2-dropdown-option" data-sort-key="active_days">Active Days (High → Low)</div>
-              </div>
-            </div>
           </div>
 
           <button type="button" class="ls-btn-secondary" id="btnExportCreatorExcel">
@@ -2621,28 +2642,36 @@
         </div>
       </div>
 
-      <div class="ls-table-wrap">
+      <div class="ls-table-wrap ls-table-scroll">
         <table class="ls-table" id="creatorTable">
           <thead>
             <tr>
-              <th>Creator / Account</th>
-              <th>Brand</th>
-              <th>Platform</th>
-              <th>Type</th>
-              <th class="text-end">Active Days</th>
-              <th class="text-end">Live Hours</th>
-              <th class="text-end">Live GMV (Rp)</th>
-              <th class="text-end">GMV / Hour</th>
-              <th class="text-end">GPM</th>
-              <th class="text-end">Views</th>
-              <th class="text-end">Avg Watch</th>
-              <th class="text-end">CTR %</th>
-              <th class="text-end">CTOR %</th>
-              <th>Diagnosis</th>
+              <th data-sort="period" id="thCreatorPeriod" class="d-none">Period</th>
+              <th data-sort="creator_name">Creator / Account</th>
+              <th data-sort="brand">Brand</th>
+              <th data-sort="platform">Platform</th>
+              <th data-sort="creator_type">Type</th>
+              <th data-sort="active_days" class="text-end">Active Days</th>
+              <th data-sort="live_hours" class="text-end">Live Hours</th>
+              <th data-sort="gmv" class="text-end sorted">Live GMV (Rp) ↓</th>
+              <th data-sort="gmv_per_hour" class="text-end">GMV / Hour</th>
+              <th data-sort="gpm" class="text-end">GPM</th>
+              <th data-sort="views" class="text-end">Views</th>
+              <th data-sort="avg_watch_sec" class="text-end">Avg Watch</th>
+              <th data-sort="ctr_pct" class="text-end">CTR %</th>
+              <th data-sort="ctor_pct" class="text-end">CTOR %</th>
+              <th data-sort="diag_label">Diagnosis</th>
             </tr>
           </thead>
           <tbody id="creatorTableBody"></tbody>
         </table>
+      </div>
+      <div class="ls-table-pager d-none" id="creatorTablePager">
+        <span id="creatorPagerInfo">—</span>
+        <div class="ls-table-pager-btns">
+          <button type="button" class="ls-btn-secondary" id="btnCreatorPrevPage" style="height:28px; padding:0 10px;"><i class="bi bi-chevron-left"></i></button>
+          <button type="button" class="ls-btn-secondary" id="btnCreatorNextPage" style="height:28px; padding:0 10px;"><i class="bi bi-chevron-right"></i></button>
+        </div>
       </div>
     </div>
   </section>
@@ -2760,7 +2789,14 @@
     brandSearch: '',
     creatorMetricChart: 'gmv',
     creatorDiagFilter: 'all',
+    creatorPlatformMode: 'all_combined',
+    creatorPeriodMode: 'all',
+    creatorBreakdownCache: {},
+    creatorBreakdownLoading: false,
+    creatorPage: 1,
+    creatorPageSize: 50,
     creatorSortKey: 'gmv',
+    creatorSortDir: 'desc',
     creatorSearch: '',
     drawerOverlay: 'live_hours',
     summaryData: INITIAL_SUMMARY,
@@ -3127,16 +3163,46 @@
 
   async function fetchCreators() {
     setLoading(true);
+    state.creatorBreakdownCache = {};
+    state.creatorPage = 1;
     try {
       const res = await fetch(`/livestream/api/creators/?${buildQueryParams()}`);
       if (!res.ok) throw new Error('Failed to load creators');
       state.creatorsData = await res.json();
       state.creatorsStale = false;
       renderCreatorsTab();
+      if (state.creatorPeriodMode !== 'all') {
+        loadCreatorBreakdown();
+      }
     } catch (err) {
       console.error('Livestream creators fetch error:', err);
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function loadCreatorBreakdown() {
+    const gran = state.creatorPeriodMode || 'all';
+    const pmode = state.creatorPlatformMode || 'all_combined';
+    const cacheKey = `${gran}|${pmode}`;
+    if (state.creatorBreakdownCache[cacheKey]) {
+      renderCreatorTable();
+      return;
+    }
+    state.creatorBreakdownLoading = true;
+    renderCreatorTable();
+    try {
+      const q = buildQueryParams({ granularity: gran, platform_mode: pmode });
+      const res = await fetch(`/livestream/api/creator-breakdown/?${q}`);
+      if (!res.ok) throw new Error('Failed to load creator breakdown');
+      const data = await res.json();
+      state.creatorBreakdownCache[cacheKey] = data.rows || [];
+    } catch (err) {
+      console.error('Creator breakdown fetch error:', err);
+      state.creatorBreakdownCache[cacheKey] = [];
+    } finally {
+      state.creatorBreakdownLoading = false;
+      renderCreatorTable();
     }
   }
 
@@ -4288,32 +4354,163 @@
     });
   }
 
+  function updateCreatorOptionsUI() {
+    const pm = state.creatorPlatformMode || 'all_combined';
+    const gr = state.creatorPeriodMode || 'all';
+
+    document.querySelectorAll('#creatorPlatformModeOpts [data-cr-platform]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.crPlatform === pm);
+    });
+    document.querySelectorAll('#creatorPeriodModeOpts [data-cr-period]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.crPeriod === gr);
+    });
+
+    const pmLabels = {
+      all_combined: _lsT('Combined', 'Gabungan'),
+      all_split: _lsT('Split Rows', 'Pisah Baris'),
+      Shopee: 'Shopee',
+      TikTok: 'TikTok',
+    };
+    const grLabels = {
+      all: _lsT('All Period', 'Semua Periode'),
+      monthly: _lsT('Monthly', 'Bulanan'),
+      daily: _lsT('Daily', 'Harian'),
+    };
+    const lblEl = document.getElementById('creatorOptionsLabel');
+    if (lblEl) lblEl.textContent = `${pmLabels[pm] || pm} · ${grLabels[gr] || gr}`;
+
+    const thPeriod = document.getElementById('thCreatorPeriod');
+    if (thPeriod) {
+      if (gr === 'all') {
+        thPeriod.classList.add('d-none');
+      } else {
+        thPeriod.classList.remove('d-none');
+        thPeriod.textContent = gr === 'monthly' ? _lsT('Month', 'Bulan') : _lsT('Date', 'Tanggal');
+      }
+    }
+  }
+
+  function getActiveCreatorTableSourceRows() {
+    if (!state.creatorsData) return [];
+    const gr = state.creatorPeriodMode || 'all';
+    const pm = state.creatorPlatformMode || 'all_combined';
+    const cacheKey = `${gr}|${pm}`;
+
+    if (state.creatorBreakdownCache[cacheKey]) {
+      return [...state.creatorBreakdownCache[cacheKey]];
+    }
+    if (gr !== 'all') {
+      return [];
+    }
+    const base = state.creatorsData.creators || [];
+    if (pm === 'Shopee' || pm === 'TikTok') {
+      return base.filter(c => String(c.platform || '').toLowerCase() === pm.toLowerCase());
+    }
+    return [...base];
+  }
+
+  function getPreparedCreatorTableRows() {
+    let rows = getActiveCreatorTableSourceRows();
+    if (state.creatorDiagFilter !== 'all') {
+      rows = rows.filter(c => c.diag_tag === state.creatorDiagFilter);
+    }
+    if (state.creatorSearch) {
+      const q = state.creatorSearch.toLowerCase();
+      rows = rows.filter(c =>
+        (c.creator_name || '').toLowerCase().includes(q) ||
+        (c.brand || '').toLowerCase().includes(q) ||
+        (c.platform || '').toLowerCase().includes(q) ||
+        (c.period_label || '').toLowerCase().includes(q) ||
+        (c.period || '').toLowerCase().includes(q) ||
+        String(_lsPick(c, 'diag_label', '')).toLowerCase().includes(q)
+      );
+    }
+
+    const key = state.creatorSortKey || 'gmv';
+    const dir = state.creatorSortDir === 'asc' ? 1 : -1;
+    rows.sort((a, b) => {
+      if (key === 'period') {
+        const cmp = String(a.period || '').localeCompare(String(b.period || '')) * dir;
+        return cmp !== 0 ? cmp : ((Number(b.gmv) || 0) - (Number(a.gmv) || 0));
+      }
+      if (key === 'diag_label') {
+        return String(_lsPick(a, 'diag_label', '')).localeCompare(String(_lsPick(b, 'diag_label', ''))) * dir;
+      }
+      const va = a[key] ?? '';
+      const vb = b[key] ?? '';
+      if (typeof va === 'string') return va.localeCompare(vb) * dir;
+      return ((Number(va) || 0) - (Number(vb) || 0)) * dir;
+    });
+    return rows;
+  }
+
   function renderCreatorTable() {
     const tbody = document.getElementById('creatorTableBody');
+    const pager = document.getElementById('creatorTablePager');
     if (!tbody || !state.creatorsData) return;
 
-    const rows = getFilteredCreators().sort((a, b) =>
-      (Number(b[state.creatorSortKey]) || 0) - (Number(a[state.creatorSortKey]) || 0)
-    );
-    document.getElementById('creatorTableCountPill').textContent = `${rows.length} ${_lsT('accounts', 'akun')}`;
+    updateCreatorOptionsUI();
+    const showPeriodCol = (state.creatorPeriodMode || 'all') !== 'all';
+    const colSpan = showPeriodCol ? 15 : 14;
+
+    if (state.creatorBreakdownLoading) {
+      tbody.innerHTML = `<tr><td colspan="${colSpan}" class="ls-empty-state">${_lsT('Loading breakdown data…', 'Memuat rincian data…')}</td></tr>`;
+      if (pager) pager.classList.add('d-none');
+      return;
+    }
+
+    const rows = getPreparedCreatorTableRows();
+    document.getElementById('creatorTableCountPill').textContent = showPeriodCol
+      ? `${rows.length} ${_lsT('rows', 'baris')}`
+      : `${rows.length} ${_lsT('accounts', 'akun')}`;
 
     if (!rows.length) {
-      tbody.innerHTML = `<tr><td colspan="14" class="ls-empty-state">${_lsT('No creator accounts match the selected filter/diagnosis.', 'Tidak ada akun creator yang cocok dengan filter/diagnosis terpilih.')}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="${colSpan}" class="ls-empty-state">${_lsT('No creator accounts match the selected filter/diagnosis.', 'Tidak ada akun creator yang cocok dengan filter/diagnosis terpilih.')}</td></tr>`;
+      if (pager) pager.classList.add('d-none');
       return;
+    }
+
+    const pageSize = state.creatorPageSize || 50;
+    const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
+    if (state.creatorPage > totalPages) state.creatorPage = totalPages;
+    if (state.creatorPage < 1) state.creatorPage = 1;
+    const startIdx = (state.creatorPage - 1) * pageSize;
+    const pageRows = rows.length > pageSize ? rows.slice(startIdx, startIdx + pageSize) : rows;
+
+    if (pager) {
+      if (rows.length > pageSize) {
+        pager.classList.remove('d-none');
+        document.getElementById('creatorPagerInfo').textContent = _lsT(
+          `Showing ${startIdx + 1}–${Math.min(startIdx + pageSize, rows.length)} of ${rows.length} rows (Page ${state.creatorPage}/${totalPages})`,
+          `Menampilkan ${startIdx + 1}–${Math.min(startIdx + pageSize, rows.length)} dari ${rows.length} baris (Halaman ${state.creatorPage}/${totalPages})`
+        );
+        document.getElementById('btnCreatorPrevPage').disabled = state.creatorPage <= 1;
+        document.getElementById('btnCreatorNextPage').disabled = state.creatorPage >= totalPages;
+      } else {
+        pager.classList.add('d-none');
+      }
     }
 
     const maxGmvHr = Math.max(1, ...rows.map(r => r.gmv_per_hour || 0));
 
-    tbody.innerHTML = rows.map((r, idx) => {
+    tbody.innerHTML = pageRows.map((r, idx) => {
       const logo = window.renderBrandIcon ? window.renderBrandIcon(r.brand, 18) : '';
-      const pCls = (r.platform || '').toLowerCase().includes('shopee') ? 'shopee' : 'tiktok';
+      const plats = Array.isArray(r.platforms) && r.platforms.length ? r.platforms : [r.platform || '—'];
+      const platBadges = plats.map(pl => {
+        const cls = String(pl).toLowerCase().includes('shopee') ? 'shopee' : 'tiktok';
+        return `<span class="ls-plat-badge ${cls}">${escHtml(pl)}</span>`;
+      }).join(' ');
       const barW = Math.min(100, Math.max(4, Math.round((r.gmv_per_hour / maxGmvHr) * 100)));
+      const periodTd = showPeriodCol
+        ? `<td><span class="ls-pill muted mono">${escHtml(r.period_label || r.period || '—')}</span></td>`
+        : '';
 
       return `
         <tr data-creator-idx="${idx}" title="${_lsT('Click to open Deep-Dive & Mitigation', 'Klik untuk buka Deep-Dive & Mitigasi')}">
+          ${periodTd}
           <td><strong>${escHtml(r.creator_name)}</strong></td>
           <td><span class="brand-with-logo">${logo}<span>${escHtml(r.brand)}</span></span></td>
-          <td><span class="ls-plat-badge ${pCls}">${escHtml(r.platform)}</span></td>
+          <td>${platBadges}</td>
           <td><span class="ls-pill muted" style="text-transform:capitalize;">${escHtml(r.creator_type)}</span></td>
           <td class="text-end mono">${r.active_days}d</td>
           <td class="text-end mono">${fmtHours(r.live_hours)}</td>
@@ -4336,7 +4533,7 @@
 
     tbody.querySelectorAll('tr[data-creator-idx]').forEach(tr => {
       tr.addEventListener('click', () => {
-        const item = rows[Number(tr.dataset.creatorIdx)];
+        const item = pageRows[Number(tr.dataset.creatorIdx)];
         if (item) openCreatorDrawer(item);
       });
     });
@@ -4363,7 +4560,7 @@
       const q = buildQueryParams({
         creator_id: creatorObj.creator_id,
         brand: creatorObj.brand,
-        platform: creatorObj.platform,
+        platform: creatorObj.drawer_platform || creatorObj.platform,
       });
       const res = await fetch(`/livestream/api/creator-detail/?${q}`);
       if (!res.ok) throw new Error('Failed to load creator detail');
@@ -4544,7 +4741,7 @@
     bindDropdownToggle('dateDropdownWrap', 'dateDropdownTrigger');
     bindDropdownToggle('ctypeDropdownWrap', 'ctypeDropdownTrigger');
     bindDropdownToggle('brandOptionsDropdownWrap', 'brandOptionsTrigger');
-    bindDropdownToggle('creatorSortDropdownWrap', 'creatorSortTrigger');
+    bindDropdownToggle('creatorOptionsDropdownWrap', 'creatorOptionsTrigger');
 
     // Brand search / select / clear / apply
     document.getElementById('brandSearchInput').addEventListener('input', (e) => {
@@ -4614,7 +4811,9 @@
         const pl = btn.dataset.platform;
         state.platforms = pl === 'all' ? [] : [pl];
         state.brandPlatformMode = pl === 'all' ? 'all_combined' : pl;
+        state.creatorPlatformMode = pl === 'all' ? 'all_combined' : pl;
         updateBrandOptionsUI();
+        updateCreatorOptionsUI();
       });
     });
 
@@ -4802,51 +5001,112 @@
       });
     });
 
-    // Creator Table Search & Custom Sort Dropdown
+    // Creator Table Search, Column Header Sorting & View Options Panel
     document.getElementById('creatorTableSearch').addEventListener('input', (e) => {
       state.creatorSearch = e.target.value.trim();
+      state.creatorPage = 1;
       renderCreatorTable();
     });
-    document.querySelectorAll('#creatorSortOptions .bp2-dropdown-option').forEach(opt => {
-      opt.addEventListener('click', () => {
-        document.querySelectorAll('#creatorSortOptions .bp2-dropdown-option').forEach(o => o.classList.remove('selected'));
-        opt.classList.add('selected');
-        state.creatorSortKey = opt.dataset.sortKey;
-        document.getElementById('creatorSortLabel').textContent = opt.textContent.trim();
-        closeAllDropdowns();
+
+    document.querySelectorAll('#creatorTable thead th[data-sort]').forEach(th => {
+      th.addEventListener('click', () => {
+        const key = th.dataset.sort;
+        if (state.creatorSortKey === key) {
+          state.creatorSortDir = state.creatorSortDir === 'desc' ? 'asc' : 'desc';
+        } else {
+          state.creatorSortKey = key;
+          const ascDefault = ['creator_name', 'brand', 'platform', 'creator_type', 'diag_label'].includes(key);
+          state.creatorSortDir = ascDefault ? 'asc' : 'desc';
+        }
+        state.creatorPage = 1;
+        document.querySelectorAll('#creatorTable thead th').forEach(el => el.classList.remove('sorted'));
+        th.classList.add('sorted');
         renderCreatorTable();
       });
     });
 
-    // Export Creator Excel (.xlsx — clean typed numeric cells)
+    document.querySelectorAll('#creatorPlatformModeOpts [data-cr-platform]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.creatorPlatformMode = btn.dataset.crPlatform || 'all_combined';
+        state.creatorPage = 1;
+        updateCreatorOptionsUI();
+        if (state.creatorPeriodMode !== 'all' || state.creatorPlatformMode === 'all_combined') {
+          loadCreatorBreakdown();
+        } else {
+          renderCreatorTable();
+        }
+      });
+    });
+
+    document.querySelectorAll('#creatorPeriodModeOpts [data-cr-period]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const nextPeriod = btn.dataset.crPeriod || 'all';
+        state.creatorPeriodMode = nextPeriod;
+        state.creatorPage = 1;
+        state.creatorSortKey = nextPeriod === 'all' ? 'gmv' : 'period';
+        state.creatorSortDir = 'desc';
+        document.querySelectorAll('#creatorTable thead th').forEach(el => {
+          el.classList.toggle('sorted', el.dataset.sort === state.creatorSortKey);
+        });
+        updateCreatorOptionsUI();
+        if (nextPeriod !== 'all' || state.creatorPlatformMode === 'all_combined') {
+          loadCreatorBreakdown();
+        } else {
+          renderCreatorTable();
+        }
+      });
+    });
+
+    document.getElementById('btnCreatorPrevPage')?.addEventListener('click', () => {
+      if (state.creatorPage > 1) {
+        state.creatorPage -= 1;
+        renderCreatorTable();
+      }
+    });
+    document.getElementById('btnCreatorNextPage')?.addEventListener('click', () => {
+      state.creatorPage += 1;
+      renderCreatorTable();
+    });
+
+    // Export Creator Excel (.xlsx — adapts dynamically to Platform Mode & Time Breakdown)
     document.getElementById('btnExportCreatorExcel').addEventListener('click', () => {
-      const rows = getFilteredCreators();
+      const rows = getPreparedCreatorTableRows();
       if (!rows.length) {
         if (window.BIToast) window.BIToast(_lsT('No creator data to export.', 'Tidak ada data kreator untuk diekspor.'), 'warning');
         return;
       }
+      const pm = (state.creatorPlatformMode || 'all_combined').toLowerCase();
+      const gr = (state.creatorPeriodMode || 'all').toLowerCase();
+      const columns = [];
+      if (gr === 'monthly') {
+        columns.push({ header: 'Month', key: 'period', type: 'text' });
+      } else if (gr === 'daily') {
+        columns.push({ header: 'Date', key: 'period', type: 'text' });
+      }
+      columns.push(
+        { header: 'Creator', key: 'creator_name', type: 'text' },
+        { header: 'Brand', key: 'brand', type: 'text' },
+        { header: pm === 'all_combined' ? 'Platforms' : 'Platform', value: r => (Array.isArray(r.platforms) && r.platforms.length ? r.platforms.join(' / ') : (r.platform || '')), type: 'text' },
+        { header: 'Type', key: 'creator_type', type: 'text' },
+        { header: 'Active Days', key: 'active_days', type: 'int' },
+        { header: 'Live Hours', key: 'live_hours', type: 'dec2' },
+        { header: 'Live GMV (Rp)', key: 'gmv', type: 'currency' },
+        { header: 'GMV / Hour (Rp)', key: 'gmv_per_hour', type: 'currency' },
+        { header: 'GPM (Rp)', key: 'gpm', type: 'currency' },
+        { header: 'Views', key: 'views', type: 'int' },
+        { header: 'Avg Watch (s)', key: 'avg_watch_sec', type: 'dec1' },
+        { header: 'CTR', key: 'ctr_pct', type: 'pct' },
+        { header: 'CTOR', key: 'ctor_pct', type: 'pct' },
+        { header: 'Gross Orders', key: 'gross_orders', type: 'int' },
+        { header: 'Net Orders', key: 'net_orders', type: 'int' },
+        { header: 'Diagnosis', value: r => _lsPick(r, 'diag_label', ''), type: 'text' },
+        { header: 'Verdict', value: r => _lsPick(r, 'diag_verdict', ''), type: 'text' },
+      );
+
       window.JCExcelExport.download({
-        filename: `livestream_creators_${state.startDate}_${state.endDate}.xlsx`,
-        sheetName: 'Creators',
-        columns: [
-          { header: 'Creator', key: 'creator_name', type: 'text' },
-          { header: 'Brand', key: 'brand', type: 'text' },
-          { header: 'Platform', key: 'platform', type: 'text' },
-          { header: 'Type', key: 'creator_type', type: 'text' },
-          { header: 'Active Days', key: 'active_days', type: 'int' },
-          { header: 'Live Hours', key: 'live_hours', type: 'dec2' },
-          { header: 'Live GMV (Rp)', key: 'gmv', type: 'currency' },
-          { header: 'GMV / Hour (Rp)', key: 'gmv_per_hour', type: 'currency' },
-          { header: 'GPM (Rp)', key: 'gpm', type: 'currency' },
-          { header: 'Views', key: 'views', type: 'int' },
-          { header: 'Avg Watch (s)', key: 'avg_watch_sec', type: 'dec1' },
-          { header: 'CTR', key: 'ctr_pct', type: 'pct' },
-          { header: 'CTOR', key: 'ctor_pct', type: 'pct' },
-          { header: 'Gross Orders', key: 'gross_orders', type: 'int' },
-          { header: 'Net Orders', key: 'net_orders', type: 'int' },
-          { header: 'Diagnosis', value: r => _lsPick(r, 'diag_label', ''), type: 'text' },
-          { header: 'Verdict', value: r => _lsPick(r, 'diag_verdict', ''), type: 'text' },
-        ],
+        filename: `livestream_creators_${pm}_${gr}_${state.startDate}_${state.endDate}.xlsx`,
+        sheetName: `Creators_${gr}_${pm}`,
+        columns,
         rows,
       });
     });

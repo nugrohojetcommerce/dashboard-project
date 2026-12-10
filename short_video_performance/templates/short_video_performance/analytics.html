@@ -45,7 +45,7 @@
         <div class="svp-ms" data-ms="brand">
           <button type="button" class="svp-ms-trigger bp2-filter-pill" title="Filter brands">
             <i class="bi bi-tag"></i>
-            <span class="svp-ms-trigger-text">All Brands</span>
+            <span class="svp-ms-trigger-text" data-i18n="common.all_brands">All Brands</span>
             <i class="bi bi-chevron-down"></i>
           </button>
           <div class="svp-ms-panel">
@@ -71,7 +71,7 @@
         <div class="svp-ms" data-ms="brand_group">
           <button type="button" class="svp-ms-trigger bp2-filter-pill" title="Filter brand groups">
             <i class="bi bi-collection"></i>
-            <span class="svp-ms-trigger-text">All Brand Groups</span>
+            <span class="svp-ms-trigger-text" data-i18n="common.all_brand_groups">All Brand Groups</span>
             <i class="bi bi-chevron-down"></i>
           </button>
           <div class="svp-ms-panel">
@@ -97,7 +97,7 @@
         <div class="svp-ms" data-ms="platform">
           <button type="button" class="svp-ms-trigger bp2-filter-pill" title="Filter platforms">
             <i class="bi bi-shop"></i>
-            <span class="svp-ms-trigger-text">All Platforms</span>
+            <span class="svp-ms-trigger-text" data-i18n="common.all_platforms">All Platforms</span>
             <i class="bi bi-chevron-down"></i>
           </button>
           <div class="svp-ms-panel">
@@ -183,8 +183,8 @@
     <div class="svp-card">
       <div class="svp-card-header">
         <div>
-          <h3 class="svp-card-title"><span class="svp-plat-badge tiktok">TikTok</span> Platform Specifics</h3>
-          <p class="svp-card-subtitle">Finish Rate, V2L Clicks, Attribution &amp; Active Output</p>
+          <h3 class="svp-card-title"><span class="svp-plat-badge tiktok">TikTok</span> <span data-i18n="svp.plat_specifics">Platform Specifics</span></h3>
+          <p class="svp-card-subtitle" data-i18n="svp.tt_spec_sub">Finish Rate, V2L Clicks, Attribution &amp; Active Output</p>
         </div>
       </div>
       <div class="svp-card-body" id="svpTikTokSpecificsBody">
@@ -195,8 +195,8 @@
     <div class="svp-card">
       <div class="svp-card-header">
         <div>
-          <h3 class="svp-card-title"><span class="svp-plat-badge shopee">Shopee</span> Platform Specifics</h3>
-          <p class="svp-card-subtitle">Placed Sales, Add to Cart, Effective Views &amp; Avg Watch Duration</p>
+          <h3 class="svp-card-title"><span class="svp-plat-badge shopee">Shopee</span> <span data-i18n="svp.plat_specifics">Platform Specifics</span></h3>
+          <p class="svp-card-subtitle" data-i18n="svp.sh_spec_sub">Placed Sales, Add to Cart, Effective Views &amp; Avg Watch Duration</p>
         </div>
       </div>
       <div class="svp-card-body" id="svpShopeeSpecificsBody">
@@ -214,11 +214,11 @@
   <div class="svp-card">
     <div class="svp-card-header">
       <div class="svp-segment" id="svpCreatorTabToggle" role="tablist">
-        <button type="button" data-tab="creators" class="active">Top Creators</button>
-        <button type="button" data-tab="videos">Top Videos</button>
+        <button type="button" data-tab="creators" class="active" data-i18n="svp.tab.top_creators">Top Creators</button>
+        <button type="button" data-tab="videos" data-i18n="svp.tab.top_videos">Top Videos</button>
       </div>
       <div class="d-flex align-items-center gap-2 flex-wrap">
-        <input type="text" id="svpCreatorSearch" class="svp-input" placeholder="Search creator, caption, product..." style="height:32px;width:240px;">
+        <input type="text" id="svpCreatorSearch" class="svp-input" data-i18n-placeholder="svp.search_creator" placeholder="Search creator, caption, product..." style="height:32px;width:240px;">
         <select id="svpCreatorSort" class="svp-select" style="height:32px;font-size:.75rem;">
           <option value="video_gmv">Sort: Video GMV</option>
           <option value="views">Sort: Views</option>
@@ -252,7 +252,7 @@
     <div class="svp-card-header">
       <div>
         <h3 class="svp-card-title"><span id="svpAnalyticsEntityTitle">Brand Performance Breakdown</span></h3>
-        <p class="svp-card-subtitle">Each metric paired with comparison period growth %</p>
+        <p class="svp-card-subtitle" data-i18n="svp.ana_breakdown_sub">Each metric paired with comparison period growth %</p>
       </div>
       <span class="svp-scroll-hint">Scrollable</span>
     </div>
@@ -292,8 +292,8 @@
 {% endblock %}
 
 {% block extra_js %}
-<script type="module" src="{% static 'short_video_performance/js/analytics.js' %}?v=8"></script>
-<script src="{% static 'js/ai_insights.js' %}?v=6"></script>
+<script type="module" src="{% static 'short_video_performance/js/analytics.js' %}?v=9"></script>
+<script src="{% static 'js/ai_insights.js' %}?v=11"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   if (!window.JCAIInsights) return;

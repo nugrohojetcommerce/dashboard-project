@@ -70,6 +70,9 @@ if (app) {
     nextPage: document.getElementById('svpNextPage'),
   };
 
+  const _isId = () => !!(window.BII18n && window.BII18n.current === 'id');
+  const _t = (en, id) => (_isId() ? id : en);
+
   function formatLocalYMD(d) {
     const y = d.getFullYear();
     const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -151,8 +154,8 @@ if (app) {
     });
     if (els.brandWrap) els.brandWrap.style.display = state.dimension === 'brand' ? '' : 'none';
     if (els.groupWrap) els.groupWrap.style.display = state.dimension === 'brand_group' ? '' : 'none';
-    const label = state.dimension === 'brand_group' ? 'Brand Group' : 'Brand';
-    if (els.entityTitle) els.entityTitle.textContent = `${label} Performance Breakdown`;
+    const label = state.dimension === 'brand_group' ? _t('Brand Group', 'Grup Brand') : 'Brand';
+    if (els.entityTitle) els.entityTitle.textContent = _t(`${label} Performance Breakdown`, `Rincian Performa ${label}`);
     if (els.entityCol) els.entityCol.textContent = label;
     document.querySelectorAll('a[data-svp-nav-tab]').forEach((a) => {
       const url = new URL(a.href, window.location.origin);
@@ -171,11 +174,11 @@ if (app) {
 
     const cards = [
       { label: 'Video GMV', val: fmtCompactCurrency(c.video_gmv), title: fmtCurrency(c.video_gmv), gr: g.video_gmv },
-      { label: 'Total Views', val: fmtCompactNumber(c.views), title: fmtNumber(c.views), gr: g.views },
-      { label: 'Video Orders', val: fmtNumber(c.video_sku_orders), title: `${fmtNumber(c.video_items_sold)} items sold`, gr: g.video_sku_orders },
-      { label: 'GPM (per 1K Views)', val: fmtCompactCurrency(c.gpm), title: fmtCurrency(c.gpm), gr: g.gpm },
+      { label: _t('Total Views', 'Total Tayangan'), val: fmtCompactNumber(c.views), title: fmtNumber(c.views), gr: g.views },
+      { label: _t('Video Orders', 'Order Video'), val: fmtNumber(c.video_sku_orders), title: `${fmtNumber(c.video_items_sold)} ${_t('items sold', 'item terjual')}`, gr: g.video_sku_orders },
+      { label: _t('GPM (per 1K Views)', 'GPM (per 1K Tayangan)'), val: fmtCompactCurrency(c.gpm), title: fmtCurrency(c.gpm), gr: g.gpm },
       { label: 'CTR', val: fmtPercent(c.ctr), title: `CTOR: ${fmtPercent(c.ctor)}`, gr: g.ctr, sub: `CTOR ${fmtPercent(c.ctor)}` },
-      { label: 'Engagement Rate', val: fmtPercent(c.engagement_rate), title: `${fmtNumber(c.engagements)} engagements`, gr: g.engagement_rate, sub: `${fmtCompactNumber(c.new_followers)} followers` },
+      { label: _t('Engagement Rate', 'Rasio Interaksi'), val: fmtPercent(c.engagement_rate), title: `${fmtNumber(c.engagements)} ${_t('engagements', 'interaksi')}`, gr: g.engagement_rate, sub: `${fmtCompactNumber(c.new_followers)} ${_t('followers', 'pengikut')}` },
     ];
 
     els.kpiGrid.innerHTML = cards.map((card) => `
@@ -265,7 +268,7 @@ if (app) {
   function renderFunnel(data) {
     const stages = data.funnel || [];
     if (!stages.length) {
-      els.funnelBody.innerHTML = '<div class="svp-empty">No funnel data available.</div>';
+      els.funnelBody.innerHTML = `<div class="svp-empty">${_t('No funnel data available.', 'Tidak ada data funnel.')}</div>`;
       return;
     }
 
@@ -279,7 +282,7 @@ if (app) {
                 <span style="font-weight:600">${escapeHtml(s.stage)}</span>
                 <span class="mono">
                   <strong>${fmtCompactNumber(s.value)}</strong>
-                  <span style="color:var(--text-muted);font-size:.72rem"> (${s.rate_from_top}% of views)</span>
+                  <span style="color:var(--text-muted);font-size:.72rem"> (${s.rate_from_top}% ${_t('of views', 'dari tayangan')})</span>
                 </span>
               </div>
               <div class="svp-funnel-track">
@@ -503,7 +506,7 @@ if (app) {
     const meta = data.meta || {};
     const entities = [...(data.entity_breakdown || [])].sort((a, b) => (b.current?.video_gmv || 0) - (a.current?.video_gmv || 0));
     const topEnt = entities[0];
-    const dimLabel = state.dimension === 'brand_group' ? 'Brand Group' : 'Brand';
+    const dimLabel = state.dimension === 'brand_group' ? _t('Brand Group', 'Grup Brand') : 'Brand';
     const topCreator = state.creatorData?.items?.[0] || null;
 
     const waveSvg = (off) => `
@@ -521,39 +524,48 @@ if (app) {
       </div>`;
 
     const c1Val = topEnt ? fmtCompactCurrency(topEnt.current?.video_gmv) : '—';
-    const c1Sub = topEnt ? topEnt.label : `No top ${dimLabel.toLowerCase()}`;
+    const c1Sub = topEnt ? topEnt.label : _t(`No top ${dimLabel.toLowerCase()}`, `Belum ada ${dimLabel.toLowerCase()} teratas`);
     const c1Desc = topEnt
-      ? `Contributes ${topEnt.gmv_share}% of period Video GMV with ${fmtNumber(topEnt.current?.video_sku_orders)} orders & ${fmtCompactCurrency(topEnt.current?.gpm)} GPM.`
-      : 'No breakdown data for this range.';
+      ? _t(
+          `Contributes ${topEnt.gmv_share}% of period Video GMV with ${fmtNumber(topEnt.current?.video_sku_orders)} orders & ${fmtCompactCurrency(topEnt.current?.gpm)} GPM.`,
+          `Menyumbang ${topEnt.gmv_share}% Video GMV periode ini dengan ${fmtNumber(topEnt.current?.video_sku_orders)} order & GPM ${fmtCompactCurrency(topEnt.current?.gpm)}.`
+        )
+      : _t('No breakdown data for this range.', 'Tidak ada data rincian untuk rentang ini.');
 
     const c2Val = topCreator ? fmtCompactCurrency(topCreator.video_gmv) : '—';
-    const c2Sub = topCreator ? (topCreator.creator_name || 'Top Creator') : 'Loading top TikTok creator…';
+    const c2Sub = topCreator ? (topCreator.creator_name || _t('Top Creator', 'Creator Teratas')) : _t('Loading top TikTok creator…', 'Memuat creator TikTok teratas…');
     const c2Desc = topCreator
-      ? `${fmtNumber(topCreator.video_sku_orders)} orders across ${fmtCompactNumber(topCreator.views)} views (GPM ${fmtCompactCurrency(topCreator.gpm)} · Finish ${fmtPercent(topCreator.finish_rate)}).`
-      : 'Ranked by Video GMV for the active periodic window.';
+      ? _t(
+          `${fmtNumber(topCreator.video_sku_orders)} orders across ${fmtCompactNumber(topCreator.views)} views (GPM ${fmtCompactCurrency(topCreator.gpm)} · Finish ${fmtPercent(topCreator.finish_rate)}).`,
+          `${fmtNumber(topCreator.video_sku_orders)} order dari ${fmtCompactNumber(topCreator.views)} tayangan (GPM ${fmtCompactCurrency(topCreator.gpm)} · Finish ${fmtPercent(topCreator.finish_rate)}).`
+        )
+      : _t('Ranked by Video GMV for the active periodic window.', 'Diurutkan berdasarkan Video GMV pada periode aktif.');
 
     const c3Val = fmtPercent(c.ctor);
     const c3Sub = `CTOR · CTR ${fmtPercent(c.ctr)}`;
-    const c3Desc = `${fmtNumber(c.video_sku_orders)} video orders converted from ${fmtCompactNumber(c.views)} views (${fmtCompactCurrency(c.gpm)} GPM).`;
+    const c3Desc = _t(
+      `${fmtNumber(c.video_sku_orders)} video orders converted from ${fmtCompactNumber(c.views)} views (${fmtCompactCurrency(c.gpm)} GPM).`,
+      `${fmtNumber(c.video_sku_orders)} order video terkonversi dari ${fmtCompactNumber(c.views)} tayangan (GPM ${fmtCompactCurrency(c.gpm)}).`
+    );
 
     els.highlights.innerHTML = `
       <article class="jc-gcard">
         <div class="jc-gcard-hero">
           ${waveSvg(0)}
-          <div class="jc-gcard-top-row"><span class="jc-gcard-badge">#1 ${escapeHtml(dimLabel)} Leader</span></div>
+          <div class="jc-gcard-top-row"><span class="jc-gcard-badge">${_t(`#1 ${dimLabel} Leader`, `#1 ${dimLabel} Teratas`)}</span></div>
           <div class="jc-gcard-val mono">${escapeHtml(c1Val)}</div>
           <div class="jc-gcard-sub">${escapeHtml(c1Sub)}</div>
           ${slashSvg}
         </div>
         <div class="jc-gcard-body">
           <div class="jc-gcard-meta-row">
-            <span>Period Growth</span>
+            <span>${_t('Period Growth', 'Pertumbuhan Periode')}</span>
             ${topEnt ? renderGrowthPill(topEnt.growth?.video_gmv, meta.comp_type || '') : '<strong>—</strong>'}
           </div>
           <p class="jc-gcard-desc">${escapeHtml(c1Desc)}</p>
           <div class="jc-gcard-foot align-end">
             <button type="button" class="jc-gcard-cta" data-svp-scroll="#svpAnalyticsEntityBody">
-              <span>Entity Breakdown</span> <i class="bi bi-arrow-right"></i>
+              <span>${_t('Entity Breakdown', 'Rincian Entitas')}</span> <i class="bi bi-arrow-right"></i>
             </button>
           </div>
         </div>
@@ -562,20 +574,20 @@ if (app) {
       <article class="jc-gcard tone-warm">
         <div class="jc-gcard-hero">
           ${waveSvg(14)}
-          <div class="jc-gcard-top-row"><span class="jc-gcard-badge">#1 TikTok Creator</span></div>
+          <div class="jc-gcard-top-row"><span class="jc-gcard-badge">${_t('#1 TikTok Creator', '#1 Creator TikTok')}</span></div>
           <div class="jc-gcard-val mono">${escapeHtml(c2Val)}</div>
           <div class="jc-gcard-sub">${escapeHtml(c2Sub)}</div>
           ${slashSvg}
         </div>
         <div class="jc-gcard-body">
           <div class="jc-gcard-meta-row">
-            <span>Active Videos</span>
+            <span>${_t('Active Videos', 'Video Aktif')}</span>
             <strong class="mono">${topCreator ? escapeHtml(fmtNumber(topCreator.video_count || 1)) : '—'}</strong>
           </div>
           <p class="jc-gcard-desc">${escapeHtml(c2Desc)}</p>
           <div class="jc-gcard-foot align-end">
             <button type="button" class="jc-gcard-cta" data-svp-scroll="#svpCreatorTable">
-              <span>Creator Drilldown</span> <i class="bi bi-arrow-right"></i>
+              <span>${_t('Creator Drilldown', 'Detail Creator')}</span> <i class="bi bi-arrow-right"></i>
             </button>
           </div>
         </div>
@@ -584,20 +596,20 @@ if (app) {
       <article class="jc-gcard tone-deep">
         <div class="jc-gcard-hero">
           ${waveSvg(26)}
-          <div class="jc-gcard-top-row"><span class="jc-gcard-badge">Conversion Pulse</span></div>
+          <div class="jc-gcard-top-row"><span class="jc-gcard-badge">${_t('Conversion Pulse', 'Sinyal Konversi')}</span></div>
           <div class="jc-gcard-val mono">${escapeHtml(c3Val)}</div>
           <div class="jc-gcard-sub">${escapeHtml(c3Sub)}</div>
           ${slashSvg}
         </div>
         <div class="jc-gcard-body">
           <div class="jc-gcard-meta-row">
-            <span>CTOR Change</span>
+            <span>${_t('CTOR Change', 'Perubahan CTOR')}</span>
             ${renderGrowthPill(g.ctor, meta.comp_type || '')}
           </div>
           <p class="jc-gcard-desc">${escapeHtml(c3Desc)}</p>
           <div class="jc-gcard-foot align-end">
             <button type="button" class="jc-gcard-cta" data-svp-scroll="#svpFunnelBody">
-              <span>View Funnel</span> <i class="bi bi-arrow-right"></i>
+              <span>${_t('View Funnel', 'Lihat Funnel')}</span> <i class="bi bi-arrow-right"></i>
             </button>
           </div>
         </div>
@@ -802,6 +814,20 @@ if (app) {
   els.nextPage?.addEventListener('click', () => {
     state.creatorPage += 1;
     loadCreators();
+  });
+
+  document.addEventListener('bilangchange', () => {
+    syncDimensionUI();
+    if (state.analyticsData) {
+      renderKpis(state.analyticsData);
+      renderAnalyticsHighlights();
+      renderFunnel(state.analyticsData);
+      renderPlatformSpecifics(state.analyticsData);
+      renderEntityBreakdown(state.analyticsData);
+    }
+    if (state.creatorData) {
+      renderCreatorTable(state.creatorData);
+    }
   });
 
   syncDimensionUI();

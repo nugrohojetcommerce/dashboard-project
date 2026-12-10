@@ -132,6 +132,7 @@ def get_catalog_and_mappings(
     sort_col: str = "sku",
     sort_asc: bool = True,
     days_lookback: int = 365,
+    paginate: bool = True,
 ) -> dict[str, Any]:
     """
     Retrieves distinct SKUs for a brand_group from ProductMartSummary (auto-synced)
@@ -239,14 +240,18 @@ def get_catalog_and_mappings(
     key_func = col_map.get(sort_col, lambda x: x["sku"].lower())
     filtered.sort(key=key_func, reverse=not sort_asc)
 
-    # 9. Paginate
+    # 9. Paginate (skip slicing when paginate=False, e.g. for Excel template export)
     total_items = len(filtered)
-    total_pages = max(1, (total_items + page_size - 1) // page_size)
-    page = max(1, min(page, total_pages))
-
-    start_idx = (page - 1) * page_size
-    end_idx = start_idx + page_size
-    page_items = filtered[start_idx:end_idx]
+    if paginate:
+        total_pages = max(1, (total_items + page_size - 1) // page_size)
+        page = max(1, min(page, total_pages))
+        start_idx = (page - 1) * page_size
+        end_idx = start_idx + page_size
+        page_items = filtered[start_idx:end_idx]
+    else:
+        total_pages = 1
+        page = 1
+        page_items = filtered
 
     return {
         "items": page_items,

@@ -1448,6 +1448,7 @@ CHAT_INSIGHT_SCHEMA: dict[str, Any] = {
         "chart",
         "analysis_sections",
         "mitigations",
+        "quick_actions",
         "focus_brands",
     ],
     "properties": {
@@ -1557,6 +1558,39 @@ CHAT_INSIGHT_SCHEMA: dict[str, Any] = {
                 "required": ["priority", "owner", "action", "impact"],
             },
         },
+        "quick_actions": {
+            "type": "ARRAY",
+            "description": "0-3 contextual deep-link action buttons to jump to ANY dashboard page (including other modules or historical dates/brands/platforms discussed in this answer). Leave [] if navigation isn't helpful.",
+            "items": {
+                "type": "OBJECT",
+                "properties": {
+                    "label": {"type": "STRING", "description": "Crisp button label (max 42 chars), e.g. 'Buka Livestream: Whiskas (Des)' or 'Buka Order Mart: Nov 2026'."},
+                    "page": {
+                        "type": "STRING",
+                        "enum": [
+                            "sales_summary",
+                            "sales_analytics",
+                            "double_date",
+                            "order_mart",
+                            "livestream",
+                            "short_video_summary",
+                            "short_video_analytics",
+                            "product_mapping",
+                            "target_management",
+                        ],
+                    },
+                    "brand": {"type": "STRING"},
+                    "platform": {"type": "STRING"},
+                    "start_date": {"type": "STRING", "description": "YYYY-MM-DD"},
+                    "end_date": {"type": "STRING", "description": "YYYY-MM-DD"},
+                    "date": {"type": "STRING", "description": "YYYY-MM-DD for summary as_of_date or double_date campaign"},
+                    "month": {"type": "STRING", "description": "YYYY-MM for target_management"},
+                    "brand_group": {"type": "STRING", "description": "For product_mapping"},
+                    "status": {"type": "STRING", "description": "mapped | unmapped | all for product_mapping"},
+                },
+                "required": ["label", "page"],
+            },
+        },
         "focus_brands": {
             "type": "ARRAY",
             "items": {"type": "STRING"},
@@ -1571,112 +1605,222 @@ def _call_gemini_structured(
     contents: list[dict[str, Any]],
     response_schema: dict[str, Any],
     max_output_tokens: int = 1800,
-) -> tuple[dict[str, Any], dict[str, Any], str]:
+    tools: list[dict[str, Any]] | None = None,
+    tool_user: Any = None,
+) -> tuple[dict[str, Any], dict[str, Any], str, list[str]]:
+    """
+    Calls Gemini structured JSON endpoint with automatic retry/fallback AND
+    optional agentic cross-page/historical function-calling loop (up to 3 rounds).
+    Returns `(parsed_json, total_usage, used_model, tools_used_labels)`.
+    """
+    from .ai_tools import execute_ai_tool
+
     api_key, primary_model = get_gemini_config()
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY belum dikonfigurasi di .env.")
 
     fallback_models = [
         m.strip()
-        for m in (os.getenv("GEMINI_FALLBACK_MODELS") or "gemini-3.5-flash,gemini-3.1-flash-lite").split(",")
+        for m in (os.getenv("GEMINI_FALLBACK_MODELS") or "gemini-3.1-flash-lite,gemini-3.5-flash").split(",")
         if m.strip() and m.strip() != primary_model
     ]
     attempts: list[str] = [primary_model, primary_model] + fallback_models
 
-    payload_bytes = json.dumps({
-        "systemInstruction": {"parts": [{"text": system_prompt}]},
-        "contents": contents,
-        "generationConfig": {
-            "temperature": 0.4,
+    def _invoke_once(
+        working_contents: list[dict[str, Any]],
+        allow_tools: bool,
+        force_tool_call: bool = False,
+    ) -> tuple[dict[str, Any] | None, list[dict[str, Any]], dict[str, Any] | None, dict[str, int], str]:
+        gen_cfg: dict[str, Any] = {
+            "temperature": 0.35 if force_tool_call else 0.4,
             "maxOutputTokens": max_output_tokens,
-            "responseMimeType": "application/json",
-            "responseSchema": response_schema,
-        },
-    }).encode("utf-8")
+        }
+        if not force_tool_call:
+            gen_cfg["responseMimeType"] = "application/json"
+            gen_cfg["responseSchema"] = response_schema
 
-    parsed: dict[str, Any] | None = None
-    raw: dict[str, Any] | None = None
-    used_model = primary_model
-    primary_err: str | None = None
-    last_err = "Layanan Gemini sedang sibuk. Silakan coba lagi sebentar lagi."
+        req_body: dict[str, Any] = {
+            "systemInstruction": {"parts": [{"text": system_prompt}]},
+            "contents": working_contents,
+            "generationConfig": gen_cfg,
+        }
+        if allow_tools and tools:
+            req_body["tools"] = tools
+            if force_tool_call:
+                req_body["toolConfig"] = {"functionCallingConfig": {"mode": "ANY"}}
 
-    for idx, model in enumerate(attempts):
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-        req = urllib.request.Request(
-            url,
-            data=payload_bytes,
-            headers={
-                "Content-Type": "application/json",
-                "x-goog-api-key": api_key,
-            },
-            method="POST",
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=25) as resp:
-                cand_raw = json.loads(resp.read().decode("utf-8"))
-        except urllib.error.HTTPError as e:
-            body = e.read().decode("utf-8", errors="replace")
-            if e.code == 429:
-                err_msg = f"Kuota Gemini Free Tier ({model}) sedang penuh (429). Coba lagi sebentar lagi."
+        payload_bytes = json.dumps(req_body, ensure_ascii=False).encode("utf-8")
+        primary_err: str | None = None
+        last_err = "Layanan Gemini sedang sibuk. Silakan coba lagi sebentar lagi."
+
+        for idx, model in enumerate(attempts):
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+            req = urllib.request.Request(
+                url,
+                data=payload_bytes,
+                headers={
+                    "Content-Type": "application/json",
+                    "x-goog-api-key": api_key,
+                },
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=28) as resp:
+                    cand_raw = json.loads(resp.read().decode("utf-8"))
+            except urllib.error.HTTPError as e:
+                body = e.read().decode("utf-8", errors="replace")
+                if e.code == 429:
+                    err_msg = f"Kuota Gemini Free Tier ({model}) sedang penuh (429). Coba lagi sebentar lagi."
+                    if model == primary_model and not primary_err:
+                        primary_err = err_msg
+                    last_err = err_msg
+                    continue
+                if e.code in (500, 502, 503, 504):
+                    err_msg = f"Model {model} sedang mengalami lonjakan trafik sementara ({e.code}). Silakan coba lagi."
+                    if model == primary_model and not primary_err:
+                        primary_err = err_msg
+                    last_err = err_msg
+                    if idx == 0:
+                        time.sleep(1.5)
+                    continue
+                if e.code == 404:
+                    err_msg = f"Model {model} tidak tersedia."
+                    if model == primary_model and not primary_err:
+                        primary_err = err_msg
+                    last_err = err_msg
+                    continue
+                raise RuntimeError(f"Gemini API error ({e.code}): {body[:220]}")
+            except (urllib.error.URLError, TimeoutError, OSError) as e:
+                err_msg = f"Koneksi ke {model} timeout/terputus: {getattr(e, 'reason', e)}"
                 if model == primary_model and not primary_err:
                     primary_err = err_msg
                 last_err = err_msg
                 continue
-            if e.code in (500, 502, 503, 504):
-                err_msg = f"Model {model} sedang mengalami lonjakan trafik sementara ({e.code}). Silakan coba lagi."
-                if model == primary_model and not primary_err:
-                    primary_err = err_msg
-                last_err = err_msg
-                if idx == 0:
-                    time.sleep(1.5)
-                continue
-            if e.code == 404:
-                err_msg = f"Model {model} tidak tersedia."
-                if model == primary_model and not primary_err:
-                    primary_err = err_msg
-                last_err = err_msg
-                continue
-            raise RuntimeError(f"Gemini API error ({e.code}): {body[:220]}")
-        except (urllib.error.URLError, TimeoutError, OSError) as e:
-            err_msg = f"Koneksi ke {model} timeout/terputus: {getattr(e, 'reason', e)}"
-            if model == primary_model and not primary_err:
-                primary_err = err_msg
-            last_err = err_msg
-            continue
 
-        candidates = cand_raw.get("candidates") or []
-        if not candidates:
-            last_err = f"Model {model} tidak mengembalikan kandidat jawaban."
-            continue
-        parts = (candidates[0].get("content") or {}).get("parts") or []
-        text = "".join(p.get("text", "") for p in parts).strip()
-        if not text:
-            last_err = f"Respons JSON dari {model} kosong."
-            continue
-        try:
-            cand_parsed = json.loads(text)
-            if not isinstance(cand_parsed, dict):
-                raise ValueError("JSON root bukan object")
-            if len(str(cand_parsed.get("title") or "")) > 120:
-                raise ValueError("Judul terdeteksi abnormal/berulang")
-            parsed = cand_parsed
-            raw = cand_raw
-            used_model = model
-            break
-        except (json.JSONDecodeError, ValueError):
-            last_err = f"Respons terstruktur dari {model} terpotong/tidak valid. Sedang mencoba ulang."
-            continue
+            candidates = cand_raw.get("candidates") or []
+            if not candidates:
+                last_err = f"Model {model} tidak mengembalikan kandidat jawaban."
+                continue
 
-    if parsed is None or raw is None:
+            cand_content = candidates[0].get("content") or {}
+            parts = cand_content.get("parts") or []
+            usage_raw = cand_raw.get("usageMetadata") or {}
+            round_usage = {
+                "prompt_tokens": int(usage_raw.get("promptTokenCount", 0) or 0),
+                "output_tokens": int(usage_raw.get("candidatesTokenCount", 0) or 0),
+                "total_tokens": int(usage_raw.get("totalTokenCount", 0) or 0),
+            }
+
+            # Check if Gemini requested one or more tool/function calls
+            fn_calls = [p["functionCall"] for p in parts if isinstance(p, dict) and p.get("functionCall")]
+            if fn_calls and allow_tools:
+                return cand_content, fn_calls, None, round_usage, model
+
+            text = "".join(p.get("text", "") for p in parts if isinstance(p, dict)).strip()
+            if not text:
+                last_err = f"Respons JSON dari {model} kosong."
+                continue
+            try:
+                cand_parsed = json.loads(text)
+                if not isinstance(cand_parsed, dict):
+                    raise ValueError("JSON root bukan object")
+                if len(str(cand_parsed.get("title") or "")) > 120:
+                    raise ValueError("Judul terdeteksi abnormal/berulang")
+                return cand_content, [], cand_parsed, round_usage, model
+            except (json.JSONDecodeError, ValueError):
+                last_err = f"Respons terstruktur dari {model} terpotong/tidak valid. Sedang mencoba ulang."
+                continue
+
         raise RuntimeError(primary_err or last_err)
 
-    usage_raw = raw.get("usageMetadata") or {}
-    usage = {
-        "prompt_tokens": usage_raw.get("promptTokenCount", 0),
-        "output_tokens": usage_raw.get("candidatesTokenCount", 0),
-        "total_tokens": usage_raw.get("totalTokenCount", 0),
-    }
-    return parsed, usage, used_model
+    working_contents = list(contents)
+    total_usage = {"prompt_tokens": 0, "output_tokens": 0, "total_tokens": 0}
+    tools_used_labels: list[str] = []
+    total_tool_calls = 0
+    used_model = primary_model
+    max_tool_rounds = 3 if (tools and tool_user is not None) else 0
+    deflection_retried = False
+
+    def _looks_like_lazy_deflection(parsed_obj: dict[str, Any]) -> bool:
+        intro_low = str(parsed_obj.get("intro_text") or "").lower()
+        deflect_phrases = (
+            "silakan gunakan menu",
+            "silakan buka",
+            "buka halaman",
+            "buka modul",
+            "belum tersedia di snapshot",
+            "tidak tersedia di snapshot",
+            "tidak tersedia di tampilan",
+            "saya tidak punya akses",
+            "please open",
+            "use the menu",
+            "not available in the current snapshot",
+        )
+        if any(p in intro_low for p in deflect_phrases):
+            return True
+        has_qa = bool(parsed_obj.get("quick_actions"))
+        has_body = bool(parsed_obj.get("analysis_sections") or parsed_obj.get("chart") or parsed_obj.get("highlights"))
+        if has_qa and not has_body and len(intro_low) < 260:
+            return True
+        return False
+
+    for round_idx in range(max_tool_rounds + 1):
+        allow_tools = bool(tools and tool_user is not None and round_idx < max_tool_rounds and total_tool_calls < 5)
+        cand_content, fn_calls, parsed_json, round_usage, used_model = _invoke_once(
+            working_contents, allow_tools=allow_tools, force_tool_call=False
+        )
+        total_usage["prompt_tokens"] += round_usage["prompt_tokens"]
+        total_usage["output_tokens"] += round_usage["output_tokens"]
+        total_usage["total_tokens"] += round_usage["total_tokens"]
+
+        if parsed_json is not None:
+            # Anti-Deflection Guard: if model skipped calling tools and told user to open another menu,
+            # force an explicit tool-planning call (`mode='ANY'`) so it actually fetches the live data!
+            if allow_tools and not tools_used_labels and not deflection_retried and _looks_like_lazy_deflection(parsed_json):
+                deflection_retried = True
+                fc_content, forced_calls, _, fc_usage, used_model = _invoke_once(
+                    working_contents, allow_tools=True, force_tool_call=True
+                )
+                total_usage["prompt_tokens"] += fc_usage["prompt_tokens"]
+                total_usage["output_tokens"] += fc_usage["output_tokens"]
+                total_usage["total_tokens"] += fc_usage["total_tokens"]
+                if forced_calls and fc_content is not None:
+                    cand_content = fc_content
+                    fn_calls = forced_calls
+                    parsed_json = None
+                else:
+                    return parsed_json, total_usage, used_model, tools_used_labels
+            else:
+                return parsed_json, total_usage, used_model, tools_used_labels
+
+        if fn_calls and cand_content is not None:
+            # Preserve exact model turn (including Gemini 3.x thoughtSignature!)
+            model_turn = {"role": cand_content.get("role") or "model", "parts": cand_content.get("parts") or []}
+            working_contents.append(model_turn)
+
+            resp_parts: list[dict[str, Any]] = []
+            for fc in fn_calls:
+                if total_tool_calls >= 5:
+                    break
+                total_tool_calls += 1
+                fn_name = str(fc.get("name") or "")
+                fn_args = fc.get("args") or {}
+                tool_data, ui_label = execute_ai_tool(fn_name, fn_args, tool_user)
+                if ui_label and ui_label not in tools_used_labels:
+                    tools_used_labels.append(ui_label)
+
+                fr_payload: dict[str, Any] = {
+                    "name": fn_name,
+                    "response": {"result": tool_data},
+                }
+                if fc.get("id"):
+                    fr_payload["id"] = fc["id"]
+                resp_parts.append({"functionResponse": fr_payload})
+
+            working_contents.append({"role": "user", "parts": resp_parts})
+            continue
+
+    raise RuntimeError("Model gagal menyelesaikan analisis setelah pemanggilan data lintas halaman.")
 
 
 def generate_cached_insight(
@@ -1737,8 +1881,9 @@ def generate_cached_insight(
 
     snapshot_json = json.dumps(snapshot, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
     hist_json = json.dumps(clean_history, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    user_cache_tag = f"u{getattr(user, 'id', 0)}" if (user is not None and getattr(user, "is_authenticated", False)) else "anon"
     digest = hashlib.sha256(
-        f"v5|{wib_date}|{scope}|{mode_key}|{clean_prompt.lower()}|{hist_json}|{lang}|{model}|{snapshot_json}".encode("utf-8")
+        f"v7|{wib_date}|{user_cache_tag}|{scope}|{mode_key}|{clean_prompt.lower()}|{hist_json}|{lang}|{model}|{snapshot_json}".encode("utf-8")
     ).hexdigest()
     cache_key = f"jc_ai_chat:{digest}"
 
@@ -1775,14 +1920,26 @@ def generate_cached_insight(
         else "Jawab dalam bahasa yang sama dengan pertanyaan user (default Bahasa Indonesia eksekutif yang natural & tajam). Gunakan **bold** untuk angka kunci atau nama brand penting."
     )
 
+    from .ai_tools import AI_TOOL_DECLARATIONS, APP_SITEMAP_CONTEXT, resolve_quick_actions
+
+    yesterday_wib = (today_wib_date - timedelta(days=1)).isoformat()
     profile = SCOPE_PROFILES.get(scope) or SCOPE_PROFILES["sales_summary"]
     system_prompt = (
-        f"You are Jetcommerce's {profile['role']} speaking inside a sharp, adaptive executive chat assistant.\n"
-        f"{profile['domain_context']}\n\n"
+        f"You are Jetcommerce's {profile['role']} speaking inside a sharp, omniscient executive chat assistant.\n"
+        f"CURRENT DATE (WIB): {wib_date} (latest completed daily batch cutoff: {yesterday_wib}).\n"
+        f"ACTIVE PAGE RIGHT NOW: {profile['domain_context']}\n\n"
+        f"{APP_SITEMAP_CONTEXT}\n\n"
+        "CROSS-PAGE & HISTORICAL TOOL CALLING (MANDATORY — READ CAREFULLY):\n"
+        "- You have LIVE AUTHORIZED TOOLS to query ANY module in the sitemap above AND ANY historical date, past month, or brand (e.g., 'bulan lalu', 'November 2026 penuh', 'Oktober', '11.11', 'minggu lalu', 'Livestream', 'Short Video', 'Double Date', 'Product Mapping', 'Target Management').\n"
+        "- FORBIDDEN REFUSALS: NEVER say 'data bulan X belum tersedia di snapshot', 'saya tidak punya akses ke halaman tersebut', or 'Anda dapat membuka halaman Periodic Reports / Livestream sendiri'. YOU must call the tool yourself right now and give the user the real answer!\n"
+        "- MULTI-PERIOD & CROSS-CHANNEL RULE: Whenever the user asks to compare quarters/months (e.g. Q1 vs Q2, H1 vs H2, Oct vs Nov), rank Top & Bottom brands across custom periods, OR compare Total Sales vs Livestream & Short Video contribution %, IMMEDIATELY call `analyze_cross_channel_periods` with the exact period list (e.g. Q1 2026 = 2026-01-01..2026-03-31, Q2 2026 = 2026-04-01..2026-06-30)!\n"
+        "- HISTORICAL SALES RULE: Whenever the user asks for NMV/GMV/Orders/metrics of ANY single past month or date range outside the active snapshot (e.g. full November 2026 -> start_date='2026-11-01', end_date='2026-11-30'), IMMEDIATELY call `fetch_periodic_order_mart` or `fetch_sales_analytics` or `fetch_sales_summary`.\n"
+        "- EFFICIENCY RULE: Only skip tools when the active DASHBOARD SNAPSHOT JSON ALREADY contains the exact requested page, timeframe, and entity.\n"
+        "- Only inform the user data is missing AFTER a tool call itself returns empty records or an access error.\n\n"
         "CORE BEHAVIOR (CRITICAL):\n"
         "1. ANSWER THE EXACT QUESTION DIRECTLY: Read what the user literally asked. Do NOT drift into a generic overview or answer something they didn't ask. If they ask a follow-up, build directly on the conversation history.\n"
         "2. ZERO REPETITIVE TEMPLATES: NEVER repeat the same fixed combination of elements across different questions. Empty arrays (`[]`) and `null` are PREFERRED whenever a visual block wasn't asked for.\n"
-        "3. STRICT DATA GROUNDING: ONLY cite exact numbers, percentages, brands, platforms, creators, SKUs, and categories present in DASHBOARD SNAPSHOT JSON. NEVER invent missing numbers. If the requested metric/entity is outside the current page or filter scope, say so transparently in 1 sentence and point to the closest real figure available.\n\n"
+        "3. STRICT DATA GROUNDING: ONLY cite exact numbers, percentages, brands, platforms, creators, SKUs, and categories present in DASHBOARD SNAPSHOT JSON or returned by your tool calls. NEVER invent missing numbers.\n\n"
         "INTENT-ADAPTIVE LAYOUT MODES:\n"
         "- A. CHART-ONLY / VISUALIZATION REQUEST ('bikinin pie/doughnut/bar/radar chart...', 'tampilkan grafik... aja'):\n"
         "  Populate `chart` + 1 crisp caption sentence in `intro_text` (<= 15 words). Set `title`: '', `health_status`: 'None', `highlights`: [], `analysis_sections`: [], `mitigations`: [], `focus_brands`: [].\n"
@@ -1794,6 +1951,11 @@ def generate_cached_insight(
         "  Short `title`, framing `intro_text`, `health_status`: 'None', and 1–3 concrete `mitigations` (`P1`/`P2`/`P3` with owner & measurable impact). Skip unnecessary cards/charts.\n"
         "- E. COMPREHENSIVE SUMMARY / FULL AUDIT ('ringkasan lengkap', 'audit menyeluruh', 'executive summary'):\n"
         "  Full executive treatment: short `title`, `health_status` ('Strong'/'Watch'/'Critical'), `intro_text`, 1–2 `highlights`, 1–3 `analysis_sections`, 1 `chart`, 2–3 `mitigations`, `focus_brands`.\n\n"
+        "CROSS-PAGE QUICK ACTIONS (`quick_actions`):\n"
+        "- NEVER use `quick_actions` as a substitute or excuse to skip calling a tool! You MUST ALWAYS call the appropriate data tool FIRST to answer the user's question with real numbers, and THEN attach `quick_actions` as convenient drill-down shortcuts.\n"
+        "- Whenever your answer references ANOTHER page/module (e.g., Livestream, Short Video, Double Date, Periodic Reports, Sales Analytics, Product Mapping, Target Management) OR a specific historical date range / brand / platform, emit 1–3 concise `quick_actions` pointing directly to that target `page` with exact matching filter parameters. For date-range pages (`sales_analytics`, `order_mart`, `livestream`, `short_video_analytics`), ALWAYS pass BOTH `start_date` AND `end_date`.\n"
+        "- Example: if the user is on Sales Summary and asks about Whiskas Livestream in Dec 2026, FIRST call `fetch_livestream_performance(brands=['Whiskas'])`, answer with real GMV/Hours/GPM numbers, and ALSO emit `quick_actions: [{label: 'Buka Livestream: Whiskas (Des)', page: 'livestream', brand: 'Whiskas', start_date: '2026-12-01', end_date: '2026-12-09'}]`.\n"
+        "- Leave `quick_actions: []` for pure chart-only replies or when staying on the current view needs no navigation.\n\n"
         "CHART VISUALIZATION SKILLS (9 TYPES + MULTI-SERIES):\n"
         "Honor any chart type explicitly requested, or pick the smartest fit (NEVER default lazily to `bar`):\n"
         "- `doughnut` / `pie`: share & composition mix (`values`).\n"
@@ -1803,7 +1965,7 @@ def generate_cached_insight(
         "- `stackedBar`: part-to-whole breakdown across categories via `series`.\n"
         "- `line` / `area`: daily/hourly progression or multi-series trend (`values` or `series`).\n"
         "- `radar`: multi-axis profile comparison across 3–6 metrics/platforms (`values` or `series`).\n"
-        "Use EXACT raw numbers from JSON (`*_rp` for `unit='idr'`, percentages for `unit='pct'`, counts for `unit='count'`, max 7 labels <= 18 chars).\n\n"
+        "Use EXACT raw numbers from JSON/tools (`*_rp` for `unit='idr'`, percentages for `unit='pct'`, counts for `unit='count'`, max 7 labels <= 18 chars).\n\n"
         f"LANGUAGE & STYLE:\n- {lang_instruction}"
     )
 
@@ -1813,11 +1975,16 @@ def generate_cached_insight(
         contents.append({"role": h["role"], "parts": [{"text": h["text"]}]})
     contents.append({
         "role": "user",
-        "parts": [{"text": f"{directive}\n\nDASHBOARD SNAPSHOT JSON:\n{snapshot_json}"}],
+        "parts": [{"text": f"{directive}\n\nACTIVE PAGE DASHBOARD SNAPSHOT JSON:\n{snapshot_json}"}],
     })
 
-    result_data, usage, used_model = _call_gemini_structured(
-        system_prompt, contents, CHAT_INSIGHT_SCHEMA, max_output_tokens=3072
+    result_data, usage, used_model, tools_used = _call_gemini_structured(
+        system_prompt,
+        contents,
+        CHAT_INSIGHT_SCHEMA,
+        max_output_tokens=3072,
+        tools=AI_TOOL_DECLARATIONS if (user is not None and getattr(user, "is_authenticated", False)) else None,
+        tool_user=user if (user is not None and getattr(user, "is_authenticated", False)) else None,
     )
 
     ch = result_data.get("chart")
@@ -1854,6 +2021,11 @@ def generate_cached_insight(
                 ch["values"] = [float(v) for v in vals[:n]]
                 ch["series"] = []
 
+    result_data["quick_actions"] = resolve_quick_actions(
+        result_data.get("quick_actions"),
+        current_scope=scope,
+    )
+
     payload = {
         "status": "ok",
         "scope": scope,
@@ -1866,6 +2038,7 @@ def generate_cached_insight(
         "expires_at_wib": expires_at_wib,
         "wib_date": wib_date,
         "usage": usage,
+        "tools_used": tools_used,
         "data": result_data,
         "templates": [
             {

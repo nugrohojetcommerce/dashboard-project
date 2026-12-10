@@ -3021,18 +3021,26 @@
     });
   }
 
+  function _ddIsId() { return !!(window.BII18n && window.BII18n.current === 'id'); }
+  function _ddT(en, id) { return _ddIsId() ? id : en; }
+
   function updatePodiumDOM(podiumData) {
     const stageEl = document.getElementById('podiumStage');
     if (!stageEl) return;
 
     if (!podiumData || podiumData.length === 0) {
-      stageEl.innerHTML = `<div class="col-12 text-center text-muted py-4">No champion data available for current filter.</div>`;
+      stageEl.innerHTML = `<div class="col-12 text-center text-muted py-4">${_ddT('No champion data available for current filter.', 'Tidak ada data juara untuk filter saat ini.')}</div>`;
       return;
     }
 
     const pMap = {};
     podiumData.forEach(p => { pMap[p.rank] = p; });
     const isTarget = (podiumMetric === 'target');
+    const rankLabels = {
+      1: _ddT('CHAMPION', 'JUARA 1'),
+      2: _ddT('2ND PLACE', 'PERINGKAT 2'),
+      3: _ddT('3RD PLACE', 'PERINGKAT 3'),
+    };
 
     // Initial render if pillars don't exist yet (3 Editorial Graphic Champion Cards)
     const existingPillars = stageEl.querySelectorAll('.podium-pillar');
@@ -3044,10 +3052,10 @@
         const isOver = (p.achieve_pct || 0) >= 100;
         const targetPillHtml = isTarget
           ? `<span class="podium-target-pill ${isOver ? 'target-over' : 'target-under'}">Target: ${formatIDR(p.target, true)}</span>`
-          : `<span class="podium-target-pill ${isOver ? 'target-over' : 'target-under'}">${(p.achieve_pct || 0).toFixed(1)}% of Target</span>`;
+          : `<span class="podium-target-pill ${isOver ? 'target-over' : 'target-under'}">${(p.achieve_pct || 0).toFixed(1)}% ${_ddT('of Target', 'dari Target')}</span>`;
         const activeRaceMetric = (currentActiveTab === 'hourly_velocity') ? lineRaceMetric : barRaceMetric;
         const metricLabel = (activeRaceMetric === 'gmv') ? 'GMV' : 'NMV';
-        const stepPctHtml = isTarget ? `${formatIDR(p.total_nmv, true)} ${metricLabel}` : `${p.share_pct}% Share`;
+        const stepPctHtml = isTarget ? `${formatIDR(p.total_nmv, true)} ${metricLabel}` : `${p.share_pct}% ${_ddT('Share', 'Porsi')}`;
 
         return `
           <article class="jc-gcard ${toneClass} podium-pillar" data-rank="${rank}" data-brand="${p.brand}">
@@ -3058,7 +3066,7 @@
                 <path d="M-20,${60 + waveOffset} C110,${-10 + waveOffset} 210,${95 - waveOffset} 340,${12 + waveOffset}" fill="none" stroke="#FFFFFF" stroke-width="1"/>
               </svg>
               <div class="jc-gcard-top-row">
-                <span class="jc-gcard-badge">#${rank} · ${defaultLabel}</span>
+                <span class="jc-gcard-badge podium-rank-badge">#${rank} · ${defaultLabel}</span>
                 <div class="jc-gcard-avatar podium-logo-img">${brandLogoHtml}</div>
               </div>
               <div class="jc-gcard-val mono podium-athlete-nmv">${mainValHtml}</div>
@@ -3072,13 +3080,13 @@
             </div>
             <div class="jc-gcard-body">
               <div class="jc-gcard-meta-row">
-                <span>Campaign Contribution</span>
+                <span class="podium-contrib-lbl">${_ddT('Campaign Contribution', 'Kontribusi Campaign')}</span>
                 <strong class="mono podium-step-pct">${stepPctHtml}</strong>
               </div>
               <div class="jc-gcard-foot">
                 ${targetPillHtml}
                 <button type="button" class="jc-gcard-cta podium-jump-btn" onclick="jumpToBrandRow(this.closest('.podium-pillar').getAttribute('data-brand'))">
-                  <span>Standings</span> <i class="bi bi-arrow-right"></i>
+                  <span class="podium-cta-lbl">${_ddT('Standings', 'Klasemen')}</span> <i class="bi bi-arrow-right"></i>
                 </button>
               </div>
             </div>
@@ -3087,9 +3095,9 @@
       };
 
       stageEl.innerHTML = `
-        ${renderInitialPillar(2, 'tone-warm', '2ND PLACE', 14)}
-        ${renderInitialPillar(1, '', 'CHAMPION', 0)}
-        ${renderInitialPillar(3, 'tone-deep', '3RD PLACE', 26)}
+        ${renderInitialPillar(2, 'tone-warm', rankLabels[2], 14)}
+        ${renderInitialPillar(1, '', rankLabels[1], 0)}
+        ${renderInitialPillar(3, 'tone-deep', rankLabels[3], 26)}
       `;
       return;
     }
@@ -3101,6 +3109,13 @@
 
       const p = pMap[rank];
       if (!p) return;
+
+      const badgeEl = pillar.querySelector('.podium-rank-badge');
+      if (badgeEl) badgeEl.textContent = `#${rank} · ${rankLabels[rank]}`;
+      const contribLbl = pillar.querySelector('.podium-contrib-lbl');
+      if (contribLbl) contribLbl.textContent = _ddT('Campaign Contribution', 'Kontribusi Campaign');
+      const ctaLbl = pillar.querySelector('.podium-cta-lbl');
+      if (ctaLbl) ctaLbl.textContent = _ddT('Standings', 'Klasemen');
 
       const prevBrand = pillar.getAttribute('data-brand') || '';
       const nameEl = pillar.querySelector('.podium-athlete-name');
@@ -3138,12 +3153,12 @@
         targetPillEl.className = `podium-target-pill ${isOver ? 'target-over' : 'target-under'}`;
         targetPillEl.innerHTML = isTarget
           ? `Target: ${formatIDR(p.target, true)}`
-          : `${(p.achieve_pct || 0).toFixed(1)}% of Target`;
+          : `${(p.achieve_pct || 0).toFixed(1)}% ${_ddT('of Target', 'dari Target')}`;
       }
       if (pctEl) {
         const activeRaceMetric = (currentActiveTab === 'hourly_velocity') ? lineRaceMetric : barRaceMetric;
         const metricLabel = (activeRaceMetric === 'gmv') ? 'GMV' : 'NMV';
-        pctEl.textContent = isTarget ? `${formatIDR(p.total_nmv, true)} ${metricLabel}` : `${p.share_pct}% Share`;
+        pctEl.textContent = isTarget ? `${formatIDR(p.total_nmv, true)} ${metricLabel}` : `${p.share_pct}% ${_ddT('Share', 'Porsi')}`;
       }
     });
   }
@@ -3161,8 +3176,10 @@
       const isCumulative = (currentActiveTab === 'hourly_velocity' ? (lineRaceView === 'cumulative') : true);
       const activeRaceMetric = (currentActiveTab === 'hourly_velocity') ? lineRaceMetric : barRaceMetric;
       const metricLabel = (activeRaceMetric === 'gmv') ? 'GMV' : 'NMV';
-      const modeStr = isTarget ? '% Target Achieve' : (isCumulative ? `Cumulative ${metricLabel}` : `Hourly ${metricLabel}`);
-      subEl.textContent = `Live Race Sync • Hour ${hStr} (${modeStr})`;
+      const modeStr = isTarget
+        ? _ddT('% Target Achieve', '% Pencapaian Target')
+        : (isCumulative ? _ddT(`Cumulative ${metricLabel}`, `${metricLabel} Kumulatif`) : _ddT(`Hourly ${metricLabel}`, `${metricLabel} Per Jam`));
+      subEl.textContent = _ddT(`Live Race Sync • Hour ${hStr} (${modeStr})`, `Sinkronisasi Balapan • Jam ${hStr} (${modeStr})`);
     }
   }
 
@@ -5902,6 +5919,16 @@
     if (chartCvrFunnel) renderCvrFunnelChart();
   }
 
+  document.addEventListener('bilangchange', () => {
+    try {
+      if (isPodiumRaceSync) {
+        updateDynamicPodium(currentActiveTab === 'hourly_velocity' ? lineRaceProgress : raceCurrentHour);
+      } else if (typeof latestData !== 'undefined' && latestData && latestData.podium) {
+        updatePodiumDOM(latestData.podium);
+      }
+    } catch (e) {}
+  });
+
 })();
 </script>
 
@@ -5916,7 +5943,7 @@
 </style>
 
 {% include "partials/ai_insight_panel.html" %}
-<script src="{% static 'js/ai_insights.js' %}?v=6"></script>
+<script src="{% static 'js/ai_insights.js' %}?v=11"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   if (!window.JCAIInsights) return;

@@ -3586,13 +3586,13 @@
         </div>
         <div class="jc-gcard-body">
           <div class="jc-gcard-meta-row">
-            <span>Today GMV Growth (DoD)</span>
+            <span data-i18n="bp2.spot.today_dod">Today GMV Growth (DoD)</span>
             <span id="topPerformerChip" class="chip flat">—</span>
           </div>
-          <p class="jc-gcard-desc">Leading brand momentum based on selected As-of Date performance.</p>
+          <p class="jc-gcard-desc" data-i18n="bp2.spot.top_desc">Leading brand momentum based on selected As-of Date performance.</p>
           <div class="jc-gcard-foot align-end">
             <button type="button" class="jc-gcard-cta" id="btnFilterTopPerformer" style="display:none;">
-              <span>Filter Brand</span> <i class="bi bi-arrow-right"></i>
+              <span data-i18n="bp2.spot.filter_brand">Filter Brand</span> <i class="bi bi-arrow-right"></i>
             </button>
           </div>
         </div>
@@ -3620,13 +3620,13 @@
         </div>
         <div class="jc-gcard-body">
           <div class="jc-gcard-meta-row">
-            <span>Today GMV Growth (DoD)</span>
+            <span data-i18n="bp2.spot.today_dod">Today GMV Growth (DoD)</span>
             <span id="bottomPerformerChip" class="chip flat">—</span>
           </div>
-          <p class="jc-gcard-desc">Softest mover today — isolate to audit traffic, stock, or promo cadence.</p>
+          <p class="jc-gcard-desc" data-i18n="bp2.spot.bottom_desc">Softest mover today — isolate to audit traffic, stock, or promo cadence.</p>
           <div class="jc-gcard-foot align-end">
             <button type="button" class="jc-gcard-cta" id="btnFilterBottomPerformer" style="display:none;">
-              <span>Inspect Brand</span> <i class="bi bi-arrow-right"></i>
+              <span data-i18n="bp2.spot.inspect_brand">Inspect Brand</span> <i class="bi bi-arrow-right"></i>
             </button>
           </div>
         </div>
@@ -3643,7 +3643,7 @@
             <span class="jc-gcard-badge" data-i18n="bp2.cancel.recovery_title">Revenue Recovery Opportunity</span>
           </div>
           <div class="jc-gcard-val mono" id="summaryRecoveryVal">—</div>
-          <div class="jc-gcard-sub">Est. 50% Seller Fault Recovery (MTD)</div>
+          <div class="jc-gcard-sub" data-i18n="bp2.cancel.recovery_sub">Est. 50% Seller Fault Recovery (MTD)</div>
           <div class="jc-gcard-slash" aria-hidden="true">
             <svg viewBox="0 0 400 34" preserveAspectRatio="none">
               <polygon class="jc-gcard-slash-ribbon" points="0,17 400,2 400,14 0,32"></polygon>
@@ -3658,7 +3658,7 @@
           </p>
           <div class="jc-gcard-foot align-end">
             <a href="{% url 'brand_performance_v2_analytics' %}" class="jc-gcard-cta" onclick="try{sessionStorage.setItem('bp2_analytics_subtab','cancellation');}catch(e){}">
-              <span>Open Forensics</span> <i class="bi bi-arrow-right"></i>
+              <span data-i18n="bp2.cancel.open_forensics">Open Forensics</span> <i class="bi bi-arrow-right"></i>
             </a>
           </div>
         </div>
@@ -4376,8 +4376,13 @@
       const pace = day / dim * 100;
       const monthName = new Date(asOf + 'T00:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
 
+      const _isId = () => (window.BII18n && window.BII18n.current === 'id');
+      const _bi = (en, id) => (_isId() ? id : en);
       $('cardTargetNmv').textContent = fmtCurr(c.target_nmv);
-      $('cardTargetSub').textContent = `MTD Cutoff Target (Day ${day} of ${dim})`;
+      $('cardTargetSub').textContent = _bi(
+        `MTD Cutoff Target (Day ${day} of ${dim})`,
+        `Target Cutoff MTD (Hari ke-${day} dari ${dim})`
+      );
 
       $('cardActualNmv').textContent = fmtCurr(c.actual_nmv);
       setChip($('cardMtdGrowth'), c.mtd_growth_pct);
@@ -4452,31 +4457,54 @@
       });
     }
 
+    function _bp2IsId() { return !!(window.BII18n && window.BII18n.current === 'id'); }
+    function _bp2Bi(en, id) { return _bp2IsId() ? id : en; }
+    function _bp2AnomalyIssue(a) {
+      if (!_bp2IsId()) return a.issue;
+      if (a.id === 'behind_target') return 'Tertinggal dari Target MTD';
+      if (a.id === 'cvr_drop') return 'Penurunan CVR Harian';
+      if (a.id === 'high_cr') return 'Pembatalan / Retur Tinggi';
+      return a.issue;
+    }
+    function _bp2AnomalySeverity(sev) {
+      if (!_bp2IsId()) return sev;
+      if (sev === 'Critical') return 'Kritis';
+      if (sev === 'Warning') return 'Peringatan';
+      return sev;
+    }
+
     function renderAnomalies(list) {
       const box = $('anomalyList');
       if (!box) return;
-      if (!list || !list.length) { box.innerHTML = '<div class="bp2-empty">No anomaly rules configured.</div>'; return; }
+      if (!list || !list.length) {
+        box.innerHTML = `<div class="bp2-empty">${_bp2Bi('No anomaly rules configured.', 'Belum ada aturan anomali.')}</div>`;
+        return;
+      }
       const flagged = list.reduce((s, a) => s + (a.total_brands || 0), 0);
       $('alertTotalChip').className = 'chip ' + (flagged ? 'down' : 'up');
-      $('alertTotalChip').textContent = flagged ? `${flagged} flags` : 'All clear';
+      $('alertTotalChip').textContent = flagged
+        ? _bp2Bi(`${flagged} flags`, `${flagged} temuan`)
+        : _bp2Bi('All clear', 'Semua aman');
 
       box.innerHTML = list.map(a => {
         const n = a.total_brands || 0;
         const cls = n === 0 ? 'ok' : (a.severity === 'Critical' ? 'critical' : 'warning');
         const brands = (a.affected_brands && a.affected_brands !== 'None') ? a.affected_brands.split(',').map(s => s.trim()).filter(Boolean) : [];
-        const more = n > brands.length ? `<span>+${n - brands.length} more</span>` : '';
-        const brandHtml = brands.length ? brands.map(b => `<span>${esc(b)}</span>`).join('') + more : '<span>No brand affected</span>';
+        const more = n > brands.length ? `<span>+${n - brands.length} ${_bp2Bi('more', 'lainnya')}</span>` : '';
+        const brandHtml = brands.length
+          ? brands.map(b => `<span>${esc(b)}</span>`).join('') + more
+          : `<span>${_bp2Bi('No brand affected', 'Tidak ada brand terdampak')}</span>`;
         const isClickable = n > 0;
         const clickAttr = isClickable ? `onclick="openAnomalyModal('${esc(a.id)}')"` : '';
         const arrowIcon = isClickable ? `<div class="bp2-alert-arrow"><i class="bi bi-chevron-right"></i></div>` : '';
         return `
-        <div class="bp2-alert ${cls}" ${clickAttr} role="${isClickable ? 'button' : 'region'}" title="${isClickable ? 'Click to view breakdown data' : ''}">
+        <div class="bp2-alert ${cls}" ${clickAttr} role="${isClickable ? 'button' : 'region'}" title="${isClickable ? _bp2Bi('Click to view breakdown data', 'Klik untuk lihat rincian data') : ''}">
           <div class="bp2-alert-count">${n === 0 ? '<i class="bi bi-check2"></i>' : n}</div>
           <div style="flex:1;min-width:0;">
-            <div class="bp2-alert-title">${esc(a.issue)}</div>
+            <div class="bp2-alert-title">${esc(_bp2AnomalyIssue(a))}</div>
             <div class="bp2-alert-brands">${brandHtml}</div>
           </div>
-          <div class="bp2-alert-meta"><b>${n === 0 ? 'OK' : esc(a.severity)}</b>${esc(a.threshold)}</div>
+          <div class="bp2-alert-meta"><b>${n === 0 ? 'OK' : esc(_bp2AnomalySeverity(a.severity))}</b>${esc(a.threshold)}</div>
           ${arrowIcon}
         </div>`;
       }).join('');
@@ -4490,6 +4518,7 @@
       if (!d || !d.anomalies) return;
       const anomaly = d.anomalies.find(a => a.id === anomalyId);
       if (!anomaly || !anomaly.items || !anomaly.items.length) return;
+      state.openAnomalyId = anomalyId;
 
       const modalBackdrop = $('anomalyModalBackdrop');
       const modalTitle = $('anomalyModalTitle');
@@ -4499,22 +4528,28 @@
       const tbody = $('anomalyTableBody');
 
       const isCritical = anomaly.severity === 'Critical';
-      modalTitle.innerHTML = `<i class="bi ${isCritical ? 'bi-exclamation-octagon-fill' : 'bi-exclamation-triangle-fill'}" style="color: #FFFFFF;"></i> ${esc(anomaly.issue)}`;
+      modalTitle.innerHTML = `<i class="bi ${isCritical ? 'bi-exclamation-octagon-fill' : 'bi-exclamation-triangle-fill'}" style="color: #FFFFFF;"></i> ${esc(_bp2AnomalyIssue(anomaly))}`;
       modalBadge.className = 'jc-modal-head-pill';
-      modalBadge.textContent = `${anomaly.total_brands} brands affected • Threshold: ${anomaly.threshold}`;
+      modalBadge.textContent = _bp2Bi(
+        `${anomaly.total_brands} brands affected • Threshold: ${anomaly.threshold}`,
+        `${anomaly.total_brands} brand terdampak • Ambang: ${anomaly.threshold}`
+      );
 
       if (anomalyId === 'behind_target') {
-        modalSubtitle.textContent = 'Brands lagging behind Month-to-Date target cutoff (< 80% achievement or < -20% vs last month). Sorted by achievement % ascending.';
+        modalSubtitle.textContent = _bp2Bi(
+          'Brands lagging behind Month-to-Date target cutoff (< 80% achievement or < -20% vs last month). Sorted by achievement % ascending.',
+          'Brand yang tertinggal dari target cutoff MTD (pencapaian < 80% atau < -20% vs bulan lalu). Diurutkan dari pencapaian terendah.'
+        );
         thead.innerHTML = `
         <tr>
           <th style="width: 44px; text-align: center;">#</th>
           <th style="min-width: 140px;">Brand</th>
-          <th style="min-width: 110px;">Group</th>
+          <th style="min-width: 110px;">${_bp2Bi('Group', 'Grup')}</th>
           <th style="min-width: 130px; text-align: right;">MTD NMV</th>
           <th style="min-width: 130px; text-align: right;">Target</th>
-          <th style="min-width: 150px;">Achievement</th>
-          <th style="min-width: 130px; text-align: right;">Gap to Target</th>
-          <th style="width: 90px; text-align: center;">Action</th>
+          <th style="min-width: 150px;">${_bp2Bi('Achievement', 'Pencapaian')}</th>
+          <th style="min-width: 130px; text-align: right;">${_bp2Bi('Gap to Target', 'Gap ke Target')}</th>
+          <th style="width: 90px; text-align: center;">${_bp2Bi('Action', 'Aksi')}</th>
         </tr>`;
         tbody.innerHTML = anomaly.items.map((item, idx) => {
           const achPct = Math.min(Math.max(item.achievement_pct, 0), 100);
@@ -4539,18 +4574,21 @@
           </tr>`;
         }).join('');
       } else if (anomalyId === 'cvr_drop') {
-        modalSubtitle.textContent = 'Brands with Conversion Rate drop (Δ ≤ -0.50%) compared to previous day. Sorted by steepest drop.';
+        modalSubtitle.textContent = _bp2Bi(
+          'Brands with Conversion Rate drop (Δ ≤ -0.50%) compared to previous day. Sorted by steepest drop.',
+          'Brand dengan penurunan Conversion Rate (Δ ≤ -0,50%) dibanding hari sebelumnya. Diurutkan dari penurunan terdalam.'
+        );
         thead.innerHTML = `
         <tr>
           <th style="width: 44px; text-align: center;">#</th>
           <th style="min-width: 140px;">Brand</th>
-          <th style="min-width: 110px;">Group</th>
-          <th style="min-width: 110px; text-align: right;">Today CVR</th>
-          <th style="min-width: 110px; text-align: right;">Prev CVR</th>
-          <th style="min-width: 110px; text-align: center;">CVR Delta</th>
-          <th style="min-width: 110px; text-align: right;">Visitors</th>
-          <th style="min-width: 110px; text-align: right;">Net Orders</th>
-          <th style="width: 90px; text-align: center;">Action</th>
+          <th style="min-width: 110px;">${_bp2Bi('Group', 'Grup')}</th>
+          <th style="min-width: 110px; text-align: right;">${_bp2Bi('Today CVR', 'CVR Hari Ini')}</th>
+          <th style="min-width: 110px; text-align: right;">${_bp2Bi('Prev CVR', 'CVR Sebelumnya')}</th>
+          <th style="min-width: 110px; text-align: center;">${_bp2Bi('CVR Delta', 'Selisih CVR')}</th>
+          <th style="min-width: 110px; text-align: right;">${_bp2Bi('Visitors', 'Pengunjung')}</th>
+          <th style="min-width: 110px; text-align: right;">${_bp2Bi('Net Orders', 'Order Net')}</th>
+          <th style="width: 90px; text-align: center;">${_bp2Bi('Action', 'Aksi')}</th>
         </tr>`;
         tbody.innerHTML = anomaly.items.map((item, idx) => {
           return `
@@ -4569,17 +4607,20 @@
           </tr>`;
         }).join('');
       } else if (anomalyId === 'high_cr') {
-        modalSubtitle.textContent = 'Brands with today Cancellation & Return rate ≥ 20.0% (min. 10 gross orders). Sorted by CR % descending.';
+        modalSubtitle.textContent = _bp2Bi(
+          'Brands with today Cancellation & Return rate ≥ 20.0% (min. 10 gross orders). Sorted by CR % descending.',
+          'Brand dengan rasio Pembatalan & Retur hari ini ≥ 20,0% (min. 10 order kotor). Diurutkan dari CR % tertinggi.'
+        );
         thead.innerHTML = `
         <tr>
           <th style="width: 44px; text-align: center;">#</th>
           <th style="min-width: 140px;">Brand</th>
-          <th style="min-width: 110px;">Group</th>
+          <th style="min-width: 110px;">${_bp2Bi('Group', 'Grup')}</th>
           <th style="min-width: 110px; text-align: center;">CR %</th>
-          <th style="min-width: 120px; text-align: right;">Gross Orders</th>
-          <th style="min-width: 120px; text-align: right;">Net Orders</th>
-          <th style="min-width: 130px; text-align: right;">Cancel/Return Qty</th>
-          <th style="width: 90px; text-align: center;">Action</th>
+          <th style="min-width: 120px; text-align: right;">${_bp2Bi('Gross Orders', 'Order Kotor')}</th>
+          <th style="min-width: 120px; text-align: right;">${_bp2Bi('Net Orders', 'Order Net')}</th>
+          <th style="min-width: 130px; text-align: right;">${_bp2Bi('Cancel/Return Qty', 'Qty Batal/Retur')}</th>
+          <th style="width: 90px; text-align: center;">${_bp2Bi('Action', 'Aksi')}</th>
         </tr>`;
         tbody.innerHTML = anomaly.items.map((item, idx) => {
           return `
@@ -4603,6 +4644,7 @@
     }
 
     function closeAnomalyModal() {
+      state.openAnomalyId = null;
       const modalBackdrop = $('anomalyModalBackdrop');
       if (modalBackdrop) modalBackdrop.style.display = 'none';
       document.body.style.overflow = '';
@@ -5512,8 +5554,8 @@
       $('cancelKpiLostGmv').textContent = fmtCurr(k.lost_gmv);
       setChip($('cancelKpiLostGmvDelta'), k.lost_gmv_mom);
 
-      $('cancelKpiLostOrders').textContent = `${fmtNum(k.lost_orders)} orders`;
-      $('cancelKpiLostQty').textContent = `${fmtNum(k.lost_qty)} units`;
+      $('cancelKpiLostOrders').textContent = `${fmtNum(k.lost_orders)} ${_bp2Bi('orders', 'order')}`;
+      $('cancelKpiLostQty').textContent = `${fmtNum(k.lost_qty)} ${_bp2Bi('units', 'unit')}`;
 
       const crOrder = Number(k.cancel_rate_orders) || 0;
       $('cancelKpiRateOrders').textContent = isConfidentialActive() ? '•••%' : (crOrder.toFixed(2) + '%');
@@ -5522,7 +5564,9 @@
 
       $('cancelKpiSellerLoss').textContent = fmtCurr(k.seller_lost_gmv);
       const sellerShare = Number(k.avoidable_loss_pct) || 0;
-      $('cancelKpiSellerShare').textContent = isConfidentialActive() ? '•••% of Total Lost' : `${sellerShare.toFixed(1)}% of Total Lost`;
+      $('cancelKpiSellerShare').textContent = isConfidentialActive()
+        ? _bp2Bi('•••% of Total Lost', '•••% dari Total Hilang')
+        : _bp2Bi(`${sellerShare.toFixed(1)}% of Total Lost`, `${sellerShare.toFixed(1)}% dari Total Hilang`);
 
       // Recovery Simulator value (50% reduction of avoidable seller loss)
       const rec50 = cs.recovery_simulation?.recovery_50 || (k.seller_lost_gmv * 0.5);
@@ -5597,7 +5641,7 @@
       const legendEl = $('cancelResponsibilityLegend');
       if (legendEl) {
         if (breakdown.length === 0) {
-          legendEl.innerHTML = '<div class="bp2-empty">No cancellation records</div>';
+          legendEl.innerHTML = `<div class="bp2-empty">${_bp2Bi('No cancellation records', 'Tidak ada data pembatalan')}</div>`;
         } else {
           legendEl.innerHTML = breakdown.map(b => {
             const c = getCatColor(b.category);
@@ -5619,7 +5663,7 @@
       if (reasonsListEl) {
         const topReasons = cs.top_reasons || [];
         if (topReasons.length === 0) {
-          reasonsListEl.innerHTML = '<div class="text-muted" style="font-size: .76rem; padding: 12px 0;">No cancellation records found.</div>';
+          reasonsListEl.innerHTML = `<div class="text-muted" style="font-size: .76rem; padding: 12px 0;">${_bp2Bi('No cancellation records found.', 'Tidak ada catatan pembatalan.')}</div>`;
         } else {
           reasonsListEl.innerHTML = topReasons.map((r, idx) => {
             const maxGmv = topReasons[0].lost_gmv || 1;
@@ -6177,10 +6221,18 @@
 
     document.addEventListener('bilangchange', () => {
       if (state.data) {
-        try { renderTodayCard(); } catch (e) {}
+        const d = state.data;
+        try { renderCards(d.cards, d.as_of_date, d.charts?.daily_trend); } catch (e) {}
+        try { renderPerformers(d.top_performers); } catch (e) {}
+        try { renderAnomalies(d.anomalies); } catch (e) {}
+        try { renderPulse(d.today_kpi_overview, d.today_pulse_hub); } catch (e) {}
+        try { renderCancellationSummary(d.cancellation_summary); } catch (e) {}
         try { renderPlatformTableToggle(); } catch (e) {}
-        try { renderGroupChips(); } catch (e) {}
+        try { renderPivotTable(); } catch (e) {}
         try { renderLeaderboard(); } catch (e) {}
+        if (state.openAnomalyId && $('anomalyModalBackdrop')?.style.display === 'flex') {
+          try { openAnomalyModal(state.openAnomalyId); } catch (e) {}
+        }
       }
       // Refresh default multi-select dropdown labels when nothing is selected
       if (state.selectedBrandGroups.size === 0 && $('brandGroupDropdownLabel')) {
@@ -6224,5 +6276,5 @@
     });
   })();
 </script>
-<script src="{% static 'js/ai_insights.js' %}?v=6"></script>
+<script src="{% static 'js/ai_insights.js' %}?v=11"></script>
 {% endblock %}

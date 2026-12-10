@@ -5,6 +5,7 @@
   aria-label="Open AI Insight Assistant" aria-controls="jcAiDrawer" aria-expanded="false">
   <span class="jc-ai-fab-icon"><i class="bi bi-stars"></i></span>
   <span class="jc-ai-fab-label" data-i18n="ai.btn">AI Insight</span>
+  <span class="jc-ai-fab-count d-none mono" id="jcAiFabCount" aria-label="Saved messages"></span>
 </button>
 
 <!-- Backdrop -->
@@ -16,7 +17,8 @@
   data-quota-limit="{{ ai_quota.limit|default_if_none:'' }}"
   data-quota-unlimited="{{ ai_quota.is_unlimited|yesno:'true,false' }}"
   data-quota-exhausted="{{ ai_quota.is_exhausted|yesno:'true,false' }}"
-  data-quota-badge="{{ ai_quota.badge_text|default:'0/15 calls' }}">
+  data-quota-badge="{{ ai_quota.badge_text|default:'0/15 calls' }}"
+  data-session-token="{{ ai_quota.session_token|default:'' }}">
   <!-- Curved Signal Orange Brand Header -->
   <div class="jc-ai-drawer-head">
     <svg class="jc-ai-wave-bg" viewBox="0 0 560 110" preserveAspectRatio="none" aria-hidden="true">

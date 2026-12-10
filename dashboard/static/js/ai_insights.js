@@ -37,6 +37,39 @@
     return esc(str).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
   }
 
+  function buildRichWordTokens(str) {
+    const tokens = [];
+    const src = String(str || '');
+    const re = /\*\*(.+?)\*\*/g;
+    let lastIdx = 0;
+    let match;
+    const pushSegment = (seg, bold) => {
+      const parts = seg.match(/\S+\s*/g) || [];
+      parts.forEach((p) => tokens.push({ text: p, bold }));
+    };
+    while ((match = re.exec(src)) !== null) {
+      if (match.index > lastIdx) pushSegment(src.slice(lastIdx, match.index), false);
+      pushSegment(match[1], true);
+      lastIdx = re.lastIndex;
+    }
+    if (lastIdx < src.length) pushSegment(src.slice(lastIdx), false);
+    return tokens;
+  }
+
+  function renderRichTokensHtml(tokens, count) {
+    let html = '';
+    let inBold = false;
+    const n = Math.min(count, tokens.length);
+    for (let i = 0; i < n; i++) {
+      const t = tokens[i];
+      if (t.bold && !inBold) { html += '<strong>'; inBold = true; }
+      else if (!t.bold && inBold) { html += '</strong>'; inBold = false; }
+      html += esc(t.text);
+    }
+    if (inBold) html += '</strong>';
+    return html;
+  }
+
   function getLang() {
     if (window.BII18n && window.BII18n.current) return window.BII18n.current;
     try { return localStorage.getItem('jetcommerce-bi-lang') || 'id'; } catch (e) { return 'id'; }
@@ -59,12 +92,18 @@
     return n.toLocaleString('id-ID');
   }
 
+  const CHAT_STORAGE_KEY = 'jc_ai_chat_session_v1';
+  const MAX_STORED_TURNS = 20;
+
   window.JCAIInsights = {
     _cfg: null,
     _busy: false,
     _chartSeq: 0,
     _chartInstances: new Map(),
     _history: [],
+    _turns: [],
+    _sessionToken: '',
+    _activeStream: null,
     _quota: {
       used: 0,
       limit: 15,
@@ -87,6 +126,10 @@
       if (!fab || !drawer) return;
       if (scopeChip && cfg.scopeLabel) scopeChip.textContent = cfg.scopeLabel;
 
+      this._sessionToken = (drawer.dataset.sessionToken || '').trim();
+      this._turns = [];
+      this._history = [];
+
       const isUnlim = drawer.dataset.quotaUnlimited === 'true';
       const usedInit = parseInt(drawer.dataset.quotaUsed || '0', 10) || 0;
       const limInit = isUnlim ? null : (parseInt(drawer.dataset.quotaLimit || '15', 10) || 15);
@@ -100,6 +143,7 @@
 
       this._renderStarterChips();
       this._renderWelcomeMessage();
+      this._restoreSessionChat();
       this._syncInputPlaceholder();
       this._updateQuotaUI(this._quota);
 
@@ -109,7 +153,14 @@
         if (backdrop) backdrop.classList.add('open');
         fab.setAttribute('aria-expanded', 'true');
         document.body.classList.add('jc-ai-drawer-open');
-        setTimeout(() => input?.focus(), 180);
+        setTimeout(() => {
+          this._chartInstances.forEach(({ instance }) => {
+            try { instance.resize(); } catch (e) {}
+          });
+          const stream = document.getElementById('jcAiChatStream');
+          if (stream && this._turns.length > 0) stream.scrollTop = stream.scrollHeight;
+          input?.focus();
+        }, 180);
       };
 
       const closeDrawer = () => {
@@ -126,8 +177,15 @@
 
       if (clearBtn) {
         clearBtn.addEventListener('click', () => {
+          if (this._activeStream) {
+            this._activeStream.cancelled = true;
+            this._activeStream = null;
+          }
           this._destroyAllCharts();
           this._history = [];
+          this._turns = [];
+          this._clearSessionChatStorage();
+          this._updateFabBadge();
           this._renderWelcomeMessage();
         });
       }
@@ -169,6 +227,102 @@
       document.addEventListener('bithemechange', () => {
         this._rethemeCharts();
       });
+    },
+
+    _updateFabBadge() {
+      const badgeEl = document.getElementById('jcAiFabCount');
+      if (!badgeEl) return;
+      const count = this._turns.length;
+      if (count > 0) {
+        badgeEl.textContent = String(count);
+        badgeEl.classList.remove('d-none');
+      } else {
+        badgeEl.textContent = '';
+        badgeEl.classList.add('d-none');
+      }
+    },
+
+    _saveSessionChat() {
+      if (!this._sessionToken) return;
+      try {
+        const payload = {
+          token: this._sessionToken,
+          history: this._history.slice(-8),
+          turns: this._turns.slice(-MAX_STORED_TURNS),
+          updatedAt: Date.now(),
+        };
+        localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {
+        // If quota exceeded, trim older turns and retry once
+        try {
+          const compact = {
+            token: this._sessionToken,
+            history: this._history.slice(-6),
+            turns: this._turns.slice(-8),
+            updatedAt: Date.now(),
+          };
+          localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(compact));
+        } catch (err) {}
+      }
+    },
+
+    _clearSessionChatStorage() {
+      try { localStorage.removeItem(CHAT_STORAGE_KEY); } catch (e) {}
+    },
+
+    _appendUserBubble(promptText, forceRefresh, originScopeLabel) {
+      const stream = document.getElementById('jcAiChatStream');
+      if (!stream) return;
+      const currentScope = (this._cfg && this._cfg.scopeLabel) || '';
+      const showScope = originScopeLabel && currentScope && originScopeLabel !== currentScope;
+      const userEl = document.createElement('div');
+      userEl.className = 'jc-chat-msg is-user';
+      userEl.innerHTML = `
+        <div class="jc-chat-user-bubble">
+          ${showScope ? `<span class="jc-chat-user-scope">${esc(originScopeLabel)}</span>` : ''}
+          <span>${esc(promptText)}${forceRefresh ? ' (Regenerate)' : ''}</span>
+        </div>
+      `;
+      stream.appendChild(userEl);
+    },
+
+    _restoreSessionChat() {
+      if (!this._sessionToken) return;
+      let stored = null;
+      try {
+        const raw = localStorage.getItem(CHAT_STORAGE_KEY);
+        if (!raw) return;
+        stored = JSON.parse(raw);
+      } catch (e) {
+        this._clearSessionChatStorage();
+        return;
+      }
+
+      // Different login session (logout -> login or different user): immediately wipe old chat!
+      if (!stored || stored.token !== this._sessionToken) {
+        this._clearSessionChatStorage();
+        this._updateFabBadge();
+        return;
+      }
+
+      const turns = Array.isArray(stored.turns) ? stored.turns.slice(-MAX_STORED_TURNS) : [];
+      if (!turns.length) {
+        this._updateFabBadge();
+        return;
+      }
+
+      this._history = Array.isArray(stored.history) ? stored.history.slice(-8) : [];
+      this._turns = turns;
+
+      turns.forEach((turn) => {
+        if (!turn || !turn.prompt || !turn.resp) return;
+        this._appendUserBubble(turn.prompt, !!turn.forceRefresh, turn.scopeLabel || '');
+        this._appendAiResponse(turn.resp, turn.prompt, { instant: true });
+      });
+
+      this._updateFabBadge();
+      const stream = document.getElementById('jcAiChatStream');
+      if (stream) stream.scrollTop = stream.scrollHeight;
     },
 
     _syncInputPlaceholder() {
@@ -252,8 +406,8 @@
       if (!stream) return;
       const lang = getLang();
       const greet = lang === 'en'
-        ? 'Hi! Ask me **anything** about the active dashboard data — quick facts, anomalies, comparisons, mitigation plans, or request any chart.'
-        : 'Halo! Tanya **apa saja** soal data dashboard yang sedang aktif — angka spesifik, anomali, perbandingan, rencana mitigasi, sampai bikin chart.';
+        ? 'Hi! Ask me **anything** — active page metrics, historical months, or cross-module insights across **Sales, Livestream, Short Video, Double Date, Targets, and Catalog**.'
+        : 'Halo! Tanya **apa saja** — data halaman ini, histori bulan/tanggal lalu, sampai analisis lintas modul (**Sales, Livestream, Short Video, Double Date, Target, & Katalog**).';
 
       stream.innerHTML = `
         <div class="jc-chat-msg is-ai">
@@ -308,6 +462,9 @@
         this._updateQuotaUI(this._quota);
         return;
       }
+      if (this._activeStream) {
+        this._activeStream.skip = true;
+      }
       this._busy = true;
 
       const stream = document.getElementById('jcAiChatStream');
@@ -319,17 +476,8 @@
       if (input) input.disabled = true;
 
       const historySnapshot = this._history.slice(-6);
-
-      if (stream) {
-        const userEl = document.createElement('div');
-        userEl.className = 'jc-chat-msg is-user';
-        userEl.innerHTML = `
-          <div class="jc-chat-user-bubble">
-            <span>${esc(promptText)}${forceRefresh ? ' (Regenerate)' : ''}</span>
-          </div>
-        `;
-        stream.appendChild(userEl);
-      }
+      const activeScope = (this._cfg && this._cfg.scopeLabel) || '';
+      this._appendUserBubble(promptText, forceRefresh, activeScope);
 
       const typingId = `jcAiTyping_${Date.now()}`;
       if (stream) {
@@ -371,7 +519,24 @@
         this._history.push({ role: 'model', text: modelSummary });
         if (this._history.length > 8) this._history = this._history.slice(-8);
 
-        this._appendAiResponse(resp, promptText);
+        // Persist full turn for current Django login session (survives page navigation, resets on logout/login)
+        this._turns.push({
+          prompt: promptText,
+          forceRefresh: !!forceRefresh,
+          scopeLabel: activeScope,
+          resp: {
+            data: resp.data || {},
+            cached: !!resp.cached,
+            tools_used: Array.isArray(resp.tools_used) ? resp.tools_used : [],
+          },
+        });
+        if (this._turns.length > MAX_STORED_TURNS) {
+          this._turns = this._turns.slice(-MAX_STORED_TURNS);
+        }
+        this._saveSessionChat();
+        this._updateFabBadge();
+
+        await this._appendAiResponse(resp, promptText, { instant: false });
       } catch (err) {
         console.error('AI Insight error:', err);
         if (err.quota) this._updateQuotaUI(err.quota);
@@ -400,9 +565,10 @@
       }
     },
 
-    _appendAiResponse(resp, originalPrompt) {
+    async _appendAiResponse(resp, originalPrompt, opts = {}) {
       const stream = document.getElementById('jcAiChatStream');
       if (!stream) return;
+      const isInstant = !!(opts && opts.instant);
       const d = resp.data || {};
       const titleText = (d.title || '').trim();
       const rawHealth = (d.health_status || '').trim();
@@ -411,39 +577,158 @@
       const introText = (d.intro_text || '').trim();
       const footNote = resp.cached ? 'Cached · exp 00:00 WIB' : '';
 
+      const reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      const ctrl = { cancelled: false, skip: isInstant || reducedMotion };
+      if (!isInstant) this._activeStream = ctrl;
+
+      const sleep = (ms) => (ctrl.skip || ctrl.cancelled)
+        ? Promise.resolve()
+        : new Promise((resolve) => setTimeout(resolve, ms));
+
+      const scrollIfNear = () => {
+        const dist = stream.scrollHeight - stream.scrollTop - stream.clientHeight;
+        if (dist < 160) stream.scrollTop = stream.scrollHeight;
+      };
+
+      const streamRichInto = async (el, rawText, wordsPerTick = 1, tickMs = 46) => {
+        const tokens = buildRichWordTokens(rawText);
+        if (!tokens.length || ctrl.skip) {
+          el.innerHTML = fmtRichText(rawText);
+          scrollIfNear();
+          return;
+        }
+        const caret = '<span class="jc-stream-caret" aria-hidden="true"></span>';
+        for (let i = wordsPerTick; i <= tokens.length; i += wordsPerTick) {
+          if (ctrl.cancelled) return;
+          if (ctrl.skip) break;
+          el.innerHTML = renderRichTokensHtml(tokens, i) + caret;
+          scrollIfNear();
+          const lastWord = (tokens[Math.min(i, tokens.length) - 1]?.text || '').trim();
+          const extraPause = /[.!?:]$/.test(lastWord) ? 75 : 0;
+          await sleep(tickMs + extraPause);
+        }
+        if (!ctrl.cancelled) {
+          el.innerHTML = fmtRichText(rawText);
+          scrollIfNear();
+        }
+      };
+
+      const msgEl = document.createElement('div');
+      msgEl.className = 'jc-chat-msg is-ai';
+      msgEl.innerHTML = `
+        <div class="jc-chat-avatar"><i class="bi bi-stars"></i></div>
+        <div class="jc-chat-bubble">
+          <div class="jc-chat-stream-body" style="display:flex; flex-direction:column; gap:10px;"></div>
+          <div class="jc-chat-msg-foot">
+            <span class="jc-chat-meta-note mono">${getLang() === 'en' ? 'Writing…' : 'Menulis…'}</span>
+            <button type="button" class="jc-chat-regen-link jc-chat-skip-link">
+              <i class="bi bi-fast-forward"></i> <span>${getLang() === 'en' ? 'Skip' : 'Selesai cepat'}</span>
+            </button>
+          </div>
+        </div>
+      `;
+      stream.appendChild(msgEl);
+      stream.scrollTop = stream.scrollHeight;
+
+      const bodyWrap = msgEl.querySelector('.jc-chat-stream-body');
+      const footEl = msgEl.querySelector('.jc-chat-msg-foot');
+      footEl?.querySelector('.jc-chat-skip-link')?.addEventListener('click', () => {
+        ctrl.skip = true;
+      });
+
+      const bindBrandClicks = (root) => {
+        root.querySelectorAll('[data-ai-focus-brand]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const b = btn.getAttribute('data-ai-focus-brand');
+            if (b && typeof this._cfg?.onFocusBrand === 'function') {
+              this._cfg.onFocusBrand(b);
+            }
+          });
+        });
+      };
+
+      // 0. Cross-Page / Historical Tool Source Pills (if agent fetched extra modules)
+      const toolsUsed = Array.isArray(resp.tools_used) ? resp.tools_used.filter(Boolean) : [];
+      if (!ctrl.cancelled && toolsUsed.length) {
+        const strip = document.createElement('div');
+        strip.className = 'jc-ai-tools-strip jc-stream-in';
+        const lbl = getLang() === 'en' ? 'Cross-page data:' : 'Sumber data tambahan:';
+        strip.innerHTML = `
+          <span class="jc-ai-tools-lbl"><i class="bi bi-database-check"></i> ${esc(lbl)}</span>
+          ${toolsUsed.map(t => `<span class="jc-ai-tool-pill">${esc(t)}</span>`).join('')}
+        `;
+        bodyWrap.appendChild(strip);
+        scrollIfNear();
+        await sleep(160);
+      }
+
+      // 1. Header (Title + Health Status)
+      if (!ctrl.cancelled && (titleText || healthRaw)) {
+        const head = document.createElement('div');
+        head.className = 'jc-chat-meta-top jc-stream-in';
+        head.innerHTML = `
+          ${titleText ? `<span class="jc-chat-msg-title">${esc(titleText)}</span>` : '<span></span>'}
+          ${healthRaw ? `<span class="jc-chat-status is-${esc(hs)}">${esc(healthRaw)}</span>` : ''}
+        `;
+        bodyWrap.appendChild(head);
+        scrollIfNear();
+        await sleep(180);
+      }
+
+      // 2. Intro Text (streamed word-by-word)
+      if (!ctrl.cancelled && introText) {
+        const p = document.createElement('p');
+        p.className = 'jc-chat-para is-lead';
+        bodyWrap.appendChild(p);
+        await streamRichInto(p, introText, 1, 46);
+        await sleep(200);
+      }
+
+      // 3. Highlights (staggered graphic cards)
       const toneMap = { primary: '', alert: 'tone-alert', warm: 'tone-warm', deep: 'tone-deep' };
       const highlights = (d.highlights || []).slice(0, 2);
-      const highlightsHtml = highlights.length ? `
-        <div class="jc-chat-highlights">
-          ${highlights.map((h, i) => `
-            <article class="jc-gcard jc-chat-gcard ${toneMap[h.tone] || ''}">
-              <div class="jc-gcard-hero">
-                <svg class="jc-gcard-wave" viewBox="0 0 320 140" preserveAspectRatio="none" aria-hidden="true">
-                  <path d="M-20,${90 - i * 12} C70,${28 + i * 10} 165,${115 - i * 10} 340,${22 + i * 12}" fill="none" stroke="#FFFFFF" stroke-width="1.4"/>
+      if (!ctrl.cancelled && highlights.length) {
+        const hlGrid = document.createElement('div');
+        hlGrid.className = 'jc-chat-highlights';
+        bodyWrap.appendChild(hlGrid);
+        for (let i = 0; i < highlights.length; i++) {
+          if (ctrl.cancelled) break;
+          const h = highlights[i];
+          const card = document.createElement('article');
+          card.className = `jc-gcard jc-chat-gcard jc-stream-in ${toneMap[h.tone] || ''}`;
+          card.innerHTML = `
+            <div class="jc-gcard-hero">
+              <svg class="jc-gcard-wave" viewBox="0 0 320 140" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M-20,${90 - i * 12} C70,${28 + i * 10} 165,${115 - i * 10} 340,${22 + i * 12}" fill="none" stroke="#FFFFFF" stroke-width="1.4"/>
+              </svg>
+              <span class="jc-gcard-badge">${esc(h.badge)}</span>
+              <div class="jc-gcard-val mono">${esc(h.metric)}</div>
+              <div class="jc-gcard-sub">${esc(h.label)}</div>
+              <div class="jc-gcard-slash" aria-hidden="true">
+                <svg viewBox="0 0 400 24" preserveAspectRatio="none">
+                  <polygon class="jc-gcard-slash-ribbon" points="0,12 400,2 400,10 0,22"></polygon>
+                  <polygon class="jc-gcard-slash-surface" points="0,22 400,10 400,24 0,24"></polygon>
                 </svg>
-                <span class="jc-gcard-badge">${esc(h.badge)}</span>
-                <div class="jc-gcard-val mono">${esc(h.metric)}</div>
-                <div class="jc-gcard-sub">${esc(h.label)}</div>
-                <div class="jc-gcard-slash" aria-hidden="true">
-                  <svg viewBox="0 0 400 24" preserveAspectRatio="none">
-                    <polygon class="jc-gcard-slash-ribbon" points="0,12 400,2 400,10 0,22"></polygon>
-                    <polygon class="jc-gcard-slash-surface" points="0,22 400,10 400,24 0,24"></polygon>
-                  </svg>
-                </div>
               </div>
-              <div class="jc-gcard-body">
-                <p class="jc-gcard-desc">${fmtRichText(h.note)}</p>
-                ${(h.focus_brand && typeof this._cfg?.onFocusBrand === 'function') ? `
-                  <div class="jc-gcard-foot align-end">
-                    <button type="button" class="jc-gcard-cta" data-ai-focus-brand="${esc(h.focus_brand)}">
-                      <span>Filter ${esc(h.focus_brand)}</span> <i class="bi bi-arrow-right"></i>
-                    </button>
-                  </div>` : ''}
-              </div>
-            </article>
-          `).join('')}
-        </div>` : '';
+            </div>
+            <div class="jc-gcard-body">
+              <p class="jc-gcard-desc">${fmtRichText(h.note)}</p>
+              ${(h.focus_brand && typeof this._cfg?.onFocusBrand === 'function') ? `
+                <div class="jc-gcard-foot align-end">
+                  <button type="button" class="jc-gcard-cta" data-ai-focus-brand="${esc(h.focus_brand)}">
+                    <span>Filter ${esc(h.focus_brand)}</span> <i class="bi bi-arrow-right"></i>
+                  </button>
+                </div>` : ''}
+            </div>
+          `;
+          hlGrid.appendChild(card);
+          bindBrandClicks(card);
+          scrollIfNear();
+          await sleep(260);
+        }
+      }
 
+      // 4. Inline Chart (mounts right in sequence so Chart.js animates organically)
       const chartTypeLabels = {
         bar: 'Bar',
         horizontalBar: 'Horizontal Bar',
@@ -455,124 +740,168 @@
         polarArea: 'Polar Area',
         radar: 'Radar',
       };
-      let chartCanvasId = null;
-      let chartHtml = '';
-      if (d.chart && Array.isArray(d.chart.labels) && d.chart.labels.length >= 2) {
+      if (!ctrl.cancelled && d.chart && Array.isArray(d.chart.labels) && d.chart.labels.length >= 2) {
         this._chartSeq += 1;
-        chartCanvasId = `jcAiChart_${this._chartSeq}`;
+        const chartCanvasId = `jcAiChart_${this._chartSeq}`;
         const rawType = d.chart.type || 'bar';
         const isRadial = ['doughnut', 'pie', 'polarArea', 'radar'].includes(rawType);
         const typeLabel = (rawType === 'bar' && Array.isArray(d.chart.series) && d.chart.series.length > 1)
           ? 'Grouped Bar'
           : (chartTypeLabels[rawType] || rawType);
-        chartHtml = `
-          <div class="jc-chat-chart-card">
-            <div class="jc-chat-chart-head">
-              <div class="jc-chat-chart-title-wrap">
-                <strong>${esc(d.chart.title)}</strong>
-                ${d.chart.subtitle ? `<span>${esc(d.chart.subtitle)}</span>` : ''}
-              </div>
-              <span class="jc-chat-chart-type-pill">${esc(typeLabel)}</span>
+        const chartCard = document.createElement('div');
+        chartCard.className = 'jc-chat-chart-card jc-stream-in';
+        chartCard.innerHTML = `
+          <div class="jc-chat-chart-head">
+            <div class="jc-chat-chart-title-wrap">
+              <strong>${esc(d.chart.title)}</strong>
+              ${d.chart.subtitle ? `<span>${esc(d.chart.subtitle)}</span>` : ''}
             </div>
-            <div class="jc-chat-chart-wrap${isRadial ? ' is-radial' : ''}">
-              <canvas id="${chartCanvasId}"></canvas>
-            </div>
+            <span class="jc-chat-chart-type-pill">${esc(typeLabel)}</span>
+          </div>
+          <div class="jc-chat-chart-wrap${isRadial ? ' is-radial' : ''}">
+            <canvas id="${chartCanvasId}"></canvas>
           </div>
         `;
-      }
-
-      const sectionsHtml = (d.analysis_sections || []).map(sec => {
-        const bullets = (sec.bullets || []).length
-          ? `<ul class="jc-chat-bullets">${sec.bullets.map(b => `<li>${fmtRichText(b)}</li>`).join('')}</ul>`
-          : '';
-        return `
-          <div class="jc-chat-sec">
-            <div class="jc-chat-sec-head">${esc(sec.heading)}</div>
-            <p class="jc-chat-para">${fmtRichText(sec.body)}</p>
-            ${bullets}
-          </div>
-        `;
-      }).join('');
-
-      const mits = d.mitigations || [];
-      const mitsHtml = mits.length ? `
-        <div class="jc-chat-mit-block">
-          <div class="jc-chat-sec-head">${getLang() === 'en' ? 'Prioritized Mitigation & Actions' : 'Rencana Mitigasi & Aksi Prioritas'}</div>
-          <div class="jc-ai-plan-list">
-            ${mits.map(m => `
-              <div class="jc-ai-plan-row">
-                <span class="jc-ai-prio is-${esc((m.priority || 'p2').toLowerCase())} mono">${esc(m.priority)}</span>
-                <div class="jc-ai-plan-main">
-                  <div class="jc-ai-plan-top">
-                    <strong>${fmtRichText(m.action)}</strong>
-                    <span class="jc-ai-owner-pill">${esc(m.owner)}</span>
-                  </div>
-                  <div class="jc-ai-plan-impact">${fmtRichText(m.impact)}</div>
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        </div>` : '';
-
-      const focusBrands = (d.focus_brands || []).filter(b => b && typeof this._cfg?.onFocusBrand === 'function');
-      const brandsHtml = focusBrands.length ? `
-        <div class="jc-ai-focus-bar">
-          <span class="jc-ai-focus-lbl">${getLang() === 'en' ? 'Quick Filter:' : 'Filter Cepat:'}</span>
-          ${focusBrands.map(b => `
-            <button type="button" class="jc-gcard-cta" data-ai-focus-brand="${esc(b)}">
-              <span>${esc(b)}</span> <i class="bi bi-arrow-right"></i>
-            </button>
-          `).join('')}
-        </div>` : '';
-
-      const headerHtml = (titleText || healthRaw) ? `
-        <div class="jc-chat-meta-top">
-          ${titleText ? `<span class="jc-chat-msg-title">${esc(titleText)}</span>` : '<span></span>'}
-          ${healthRaw ? `<span class="jc-chat-status is-${esc(hs)}">${esc(healthRaw)}</span>` : ''}
-        </div>` : '';
-
-      const introHtml = introText ? `<p class="jc-chat-para is-lead">${fmtRichText(introText)}</p>` : '';
-
-      const msgEl = document.createElement('div');
-      msgEl.className = 'jc-chat-msg is-ai';
-      msgEl.innerHTML = `
-        <div class="jc-chat-avatar"><i class="bi bi-stars"></i></div>
-        <div class="jc-chat-bubble">
-          ${headerHtml}
-          ${introHtml}
-          ${highlightsHtml}
-          ${chartHtml}
-          ${sectionsHtml}
-          ${mitsHtml}
-          ${brandsHtml}
-          <div class="jc-chat-msg-foot">
-            <span class="jc-chat-meta-note mono">${esc(footNote)}</span>
-            <button type="button" class="jc-chat-regen-link">
-              <i class="bi bi-arrow-clockwise"></i> <span>Regenerate</span>
-            </button>
-          </div>
-        </div>
-      `;
-
-      stream.appendChild(msgEl);
-
-      if (chartCanvasId && d.chart) {
+        bodyWrap.appendChild(chartCard);
         this._mountChart(chartCanvasId, d.chart);
+        scrollIfNear();
+        await sleep(380);
       }
 
-      msgEl.querySelectorAll('[data-ai-focus-brand]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const b = btn.getAttribute('data-ai-focus-brand');
-          if (b && typeof this._cfg?.onFocusBrand === 'function') {
-            this._cfg.onFocusBrand(b);
-          }
-        });
-      });
-      msgEl.querySelector('.jc-chat-regen-link')?.addEventListener('click', () => {
-        this.askFreeText(originalPrompt, true);
-      });
+      // 5. Analysis Sections (heading -> streamed body -> streamed bullets)
+      const sections = d.analysis_sections || [];
+      for (const sec of sections) {
+        if (ctrl.cancelled) break;
+        const secEl = document.createElement('div');
+        secEl.className = 'jc-chat-sec';
+        bodyWrap.appendChild(secEl);
 
-      stream.scrollTop = stream.scrollHeight;
+        if (sec.heading) {
+          const sh = document.createElement('div');
+          sh.className = 'jc-chat-sec-head jc-stream-in';
+          sh.textContent = sec.heading;
+          secEl.appendChild(sh);
+          scrollIfNear();
+          await sleep(150);
+        }
+        if (sec.body) {
+          const sp = document.createElement('p');
+          sp.className = 'jc-chat-para';
+          secEl.appendChild(sp);
+          await streamRichInto(sp, sec.body, 1, 42);
+        }
+        const bullets = sec.bullets || [];
+        if (bullets.length && !ctrl.cancelled) {
+          const ul = document.createElement('ul');
+          ul.className = 'jc-chat-bullets';
+          secEl.appendChild(ul);
+          for (const b of bullets) {
+            if (ctrl.cancelled) break;
+            const li = document.createElement('li');
+            ul.appendChild(li);
+            await streamRichInto(li, b, 1, 40);
+            await sleep(90);
+          }
+        }
+        await sleep(140);
+      }
+
+      // 6. Mitigations (staggered P1/P2/P3 rows)
+      const mits = d.mitigations || [];
+      if (!ctrl.cancelled && mits.length) {
+        const mitBlock = document.createElement('div');
+        mitBlock.className = 'jc-chat-mit-block';
+        mitBlock.innerHTML = `
+          <div class="jc-chat-sec-head jc-stream-in">${getLang() === 'en' ? 'Prioritized Mitigation & Actions' : 'Rencana Mitigasi & Aksi Prioritas'}</div>
+          <div class="jc-ai-plan-list"></div>
+        `;
+        bodyWrap.appendChild(mitBlock);
+        const listEl = mitBlock.querySelector('.jc-ai-plan-list');
+        scrollIfNear();
+        await sleep(160);
+
+        for (const m of mits) {
+          if (ctrl.cancelled) break;
+          const row = document.createElement('div');
+          row.className = 'jc-ai-plan-row jc-stream-in';
+          row.innerHTML = `
+            <span class="jc-ai-prio is-${esc((m.priority || 'p2').toLowerCase())} mono">${esc(m.priority)}</span>
+            <div class="jc-ai-plan-main">
+              <div class="jc-ai-plan-top">
+                <strong>${fmtRichText(m.action)}</strong>
+                <span class="jc-ai-owner-pill">${esc(m.owner)}</span>
+              </div>
+              <div class="jc-ai-plan-impact">${fmtRichText(m.impact)}</div>
+            </div>
+          `;
+          listEl.appendChild(row);
+          scrollIfNear();
+          await sleep(240);
+        }
+      }
+
+      // 7. Cross-Page Quick Actions (deep-links to any page with pre-applied filters) & In-Page Brand Filters
+      const quickActions = Array.isArray(d.quick_actions) ? d.quick_actions.filter(a => a && a.url) : [];
+      const coveredBrands = new Set(quickActions.map(a => (a.in_page_brand || '').toLowerCase()).filter(Boolean));
+      const focusBrands = (d.focus_brands || []).filter(
+        b => b && typeof this._cfg?.onFocusBrand === 'function' && !coveredBrands.has(String(b).toLowerCase())
+      );
+
+      if (!ctrl.cancelled && (quickActions.length || focusBrands.length)) {
+        const bar = document.createElement('div');
+        bar.className = 'jc-ai-actions-bar jc-stream-in';
+        const lbl = quickActions.length
+          ? (getLang() === 'en' ? 'Quick Actions:' : 'Aksi Cepat:')
+          : (getLang() === 'en' ? 'Quick Filter:' : 'Filter Cepat:');
+
+        const actionsHtml = quickActions.map((a) => {
+          if (a.is_same_page && a.in_page_brand && typeof this._cfg?.onFocusBrand === 'function') {
+            return `
+              <button type="button" class="jc-ai-action-pill is-inpage" data-ai-focus-brand="${esc(a.in_page_brand)}" title="Filter di halaman ini">
+                <i class="bi ${esc(a.icon || 'bi-funnel')}"></i>
+                <span>${esc(a.label)}</span>
+                <i class="bi bi-arrow-right jc-ai-action-arrow"></i>
+              </button>
+            `;
+          }
+          return `
+            <a href="${esc(a.url)}" class="jc-ai-action-pill" title="Buka ${esc(a.page_name || 'halaman')} dengan filter ini">
+              <i class="bi ${esc(a.icon || 'bi-box-arrow-up-right')}"></i>
+              <span>${esc(a.label)}</span>
+              <i class="bi bi-arrow-up-right jc-ai-action-arrow"></i>
+            </a>
+          `;
+        }).join('');
+
+        const brandsHtml = focusBrands.map((b) => `
+          <button type="button" class="jc-gcard-cta" data-ai-focus-brand="${esc(b)}">
+            <span>${esc(b)}</span> <i class="bi bi-arrow-right"></i>
+          </button>
+        `).join('');
+
+        bar.innerHTML = `<span class="jc-ai-focus-lbl">${esc(lbl)}</span>${actionsHtml}${brandsHtml}`;
+        bodyWrap.appendChild(bar);
+        bindBrandClicks(bar);
+        scrollIfNear();
+      }
+
+      // 8. Final Footer (Cached label + Regenerate)
+      if (!ctrl.cancelled && footEl) {
+        footEl.innerHTML = `
+          <span class="jc-chat-meta-note mono">${esc(footNote)}</span>
+          <button type="button" class="jc-chat-regen-link">
+            <i class="bi bi-arrow-clockwise"></i> <span>Regenerate</span>
+          </button>
+        `;
+        footEl.querySelector('.jc-chat-regen-link')?.addEventListener('click', () => {
+          this.askFreeText(originalPrompt, true);
+        });
+        scrollIfNear();
+      }
+
+      if (this._activeStream === ctrl) {
+        this._activeStream = null;
+      }
     },
 
     _mountChart(canvasId, spec) {

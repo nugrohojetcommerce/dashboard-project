@@ -1410,12 +1410,12 @@
           <path d="M-20,60 C110,-10 210,95 340,12" fill="none" stroke="#FFFFFF" stroke-width="1"/>
         </svg>
         <div class="jc-gcard-top-row">
-          <span class="jc-gcard-badge" id="kpiPeriodPill">Semua Periode</span>
+          <span class="jc-gcard-badge" id="kpiPeriodPill" data-i18n="tm.kpi.all_periods">All Periods</span>
         </div>
         <div class="jc-gcard-val tm-mono">
           <span style="font-size: 0.95rem; font-weight: 700; opacity: 0.88; margin-right: 4px;">Rp</span><span id="kpiTotalTarget">0</span>
         </div>
-        <div class="jc-gcard-sub">Aggregate Target Terjadwal</div>
+        <div class="jc-gcard-sub" data-i18n="tm.kpi.agg_sub">Scheduled Aggregate Target</div>
         <div class="jc-gcard-slash" aria-hidden="true">
           <svg viewBox="0 0 400 34" preserveAspectRatio="none">
             <polygon class="jc-gcard-slash-ribbon" points="0,17 400,2 400,14 0,32"></polygon>
@@ -1425,15 +1425,15 @@
       </div>
       <div class="jc-gcard-body">
         <div class="jc-gcard-meta-row">
-          <span class="tm-mono" id="kpiTotalTargetDesc">Rp 0 total target aktif</span>
-          <strong class="tm-mono" id="kpiTargetDistributedPct">100% Scheduled</strong>
+          <span class="tm-mono" id="kpiTotalTargetDesc">Rp 0</span>
+          <strong class="tm-mono" id="kpiTargetDistributedPct" data-i18n="tm.kpi.scheduled">100% Scheduled</strong>
         </div>
         <div class="tm-progress-track">
           <div class="tm-progress-bar tm-progress-bar-hero" id="kpiTargetMeterFill" style="width: 100%;"></div>
         </div>
         <div class="jc-gcard-foot align-end">
           <button type="button" class="jc-gcard-cta" onclick="openDistributeModal()">
-            <span>Target Calculator</span> <i class="bi bi-arrow-right"></i>
+            <span data-i18n="tm.kpi.calc_cta">Target Calculator</span> <i class="bi bi-arrow-right"></i>
           </button>
         </div>
       </div>
@@ -1445,45 +1445,45 @@
       <div class="tm-stat-card">
         <div>
           <div class="tm-stat-top">
-            <span class="tm-stat-label">Daily Run-Rate</span>
+            <span class="tm-stat-label" data-i18n="tm.kpi.daily_runrate">Daily Run-Rate</span>
           </div>
           <div class="tm-stat-value tm-mono" id="kpiDailyAvg">Rp 0</div>
-          <div class="tm-stat-desc" id="kpiDailyAvgDesc">Pace penjualan harian</div>
+          <div class="tm-stat-desc" id="kpiDailyAvgDesc" data-i18n="tm.kpi.daily_pace">Daily sales pace</div>
         </div>
-        <div class="tm-stat-desc" style="margin-top: 8px;">Target Rata-Rata / Hari</div>
+        <div class="tm-stat-desc" style="margin-top: 8px;" data-i18n="tm.kpi.avg_per_day">Average Target / Day</div>
       </div>
 
       <!-- Card 3: Portfolio Scope -->
       <div class="tm-stat-card">
         <div>
           <div class="tm-stat-top">
-            <span class="tm-stat-label">Portfolio Scope</span>
+            <span class="tm-stat-label" data-i18n="tm.kpi.portfolio_scope">Portfolio Scope</span>
           </div>
           <div class="tm-stat-value tm-mono">
             <span id="kpiComboCount">0</span>
-            <span class="tm-unit-badge">Pasang</span>
+            <span class="tm-unit-badge" data-i18n="tm.kpi.pairs">Pairs</span>
           </div>
           <div class="tm-portfolio-chips">
             <span class="tm-sub-chip"><strong id="kpiUniqueBrands">0</strong> Brand</span>
             <span class="tm-sub-chip"><strong id="kpiUniquePlatforms">0</strong> Platform</span>
           </div>
         </div>
-        <div class="tm-stat-desc" id="kpiComboDesc" style="margin-top: 8px;">Kombinasi aktif terdaftar</div>
+        <div class="tm-stat-desc" id="kpiComboDesc" style="margin-top: 8px;" data-i18n="tm.kpi.active_combos">Active registered combinations</div>
       </div>
 
       <!-- Card 4: Schedule Coverage -->
       <div class="tm-stat-card">
         <div>
           <div class="tm-stat-top">
-            <span class="tm-stat-label">Schedule Coverage</span>
+            <span class="tm-stat-label" data-i18n="tm.kpi.schedule_cov">Schedule Coverage</span>
           </div>
-          <div class="tm-stat-value tm-mono" id="kpiDayCount">0 Hari</div>
+          <div class="tm-stat-value tm-mono" id="kpiDayCount">0 Days</div>
           <div class="tm-progress-track" style="margin-top: 10px;">
             <div class="tm-progress-bar tm-progress-bar-purple" id="kpiCoverageBar" style="width: 100%;"></div>
           </div>
         </div>
-        <div class="tm-card-tag-pill purple" id="kpiCoverageStatus">
-          Ledger Harian Siap
+        <div class="tm-card-tag-pill purple" id="kpiCoverageStatus" data-i18n="tm.kpi.ledger_ready">
+          Daily Ledger Ready
         </div>
       </div>
     </div>
@@ -2149,10 +2149,11 @@
   }
   const DEFAULT_FILTER_MONTH = getCurrentYearMonth();
 
-  // Active state (Defaults: Semua Brand, Semua Platform, Current Month)
-  let selectedFilterBrand = '';
-  let selectedFilterPlatform = '';
-  let selectedFilterMonth = DEFAULT_FILTER_MONTH;
+  // Active state (Defaults: Semua Brand, Semua Platform, Current Month; honors deep-link URL params)
+  const _tmUrlParams = new URLSearchParams(window.location.search);
+  let selectedFilterBrand = (_tmUrlParams.get('brand') || '').trim();
+  let selectedFilterPlatform = (_tmUrlParams.get('platform') || '').trim();
+  let selectedFilterMonth = (_tmUrlParams.get('month') || DEFAULT_FILTER_MONTH).trim();
   let searchQuery = '';
 
   // Modal active group state
@@ -2454,6 +2455,9 @@
     return (months[idx] || parts[1]) + ' ' + parts[0];
   }
 
+  function _tmIsId() { return !!(window.BII18n && window.BII18n.current === 'id'); }
+  function _tmT(en, id) { return _tmIsId() ? id : en; }
+
   function updateKPICards(grandTotalTarget, grandTotalDays, monthlyList) {
     const dailyAvg = grandTotalDays > 0 ? (grandTotalTarget / grandTotalDays) : 0;
     const uniqueBrands = new Set(monthlyList.map(m => m.brand.toLowerCase())).size;
@@ -2464,17 +2468,20 @@
     const elTotal = document.getElementById('kpiTotalTarget');
     if (elTotal) elTotal.textContent = formatCompactNumber(grandTotalTarget);
     const elTotalDesc = document.getElementById('kpiTotalTargetDesc');
-    if (elTotalDesc) elTotalDesc.textContent = `${formatRupiah(grandTotalTarget)} total target aktif`;
+    if (elTotalDesc) elTotalDesc.textContent = _tmT(
+      `${formatRupiah(grandTotalTarget)} active target total`,
+      `${formatRupiah(grandTotalTarget)} total target aktif`
+    );
     const elPeriod = document.getElementById('kpiPeriodPill');
     if (elPeriod) {
-      elPeriod.textContent = selectedFilterMonth ? formatMonthLabel(selectedFilterMonth) : 'Semua Periode';
+      elPeriod.textContent = selectedFilterMonth ? formatMonthLabel(selectedFilterMonth) : _tmT('All Periods', 'Semua Periode');
     }
 
     // 2. Daily Run-rate Pace
     const elDaily = document.getElementById('kpiDailyAvg');
     if (elDaily) elDaily.textContent = formatCompactNumber(dailyAvg);
     const elDailyDesc = document.getElementById('kpiDailyAvgDesc');
-    if (elDailyDesc) elDailyDesc.textContent = `${formatRupiah(Math.round(dailyAvg))} / hari`;
+    if (elDailyDesc) elDailyDesc.textContent = `${formatRupiah(Math.round(dailyAvg))} / ${_tmT('day', 'hari')}`;
 
     // 3. Portfolio Scope
     const elCombo = document.getElementById('kpiComboCount');
@@ -2484,11 +2491,14 @@
     const elPlatforms = document.getElementById('kpiUniquePlatforms');
     if (elPlatforms) elPlatforms.textContent = uniquePlatforms;
     const elComboDesc = document.getElementById('kpiComboDesc');
-    if (elComboDesc) elComboDesc.textContent = `${uniqueBrands} Brand · ${uniquePlatforms} Platform terdaftar`;
+    if (elComboDesc) elComboDesc.textContent = _tmT(
+      `${uniqueBrands} Brands · ${uniquePlatforms} Platforms registered`,
+      `${uniqueBrands} Brand · ${uniquePlatforms} Platform terdaftar`
+    );
 
     // 4. Schedule Coverage & Health
     const elDays = document.getElementById('kpiDayCount');
-    if (elDays) elDays.textContent = `${grandTotalDays} Hari`;
+    if (elDays) elDays.textContent = `${grandTotalDays} ${_tmT('Days', 'Hari')}`;
     const elCovBar = document.getElementById('kpiCoverageBar');
     const elCovStatus = document.getElementById('kpiCoverageStatus');
     if (elCovBar) {
@@ -2496,10 +2506,13 @@
     }
     if (elCovStatus) {
       if (grandTotalDays > 0) {
-        elCovStatus.textContent = `Ledger Harian Siap (${grandTotalDays} record)`;
+        elCovStatus.textContent = _tmT(
+          `Daily Ledger Ready (${grandTotalDays} records)`,
+          `Ledger Harian Siap (${grandTotalDays} record)`
+        );
         elCovStatus.className = 'tm-card-tag-pill purple';
       } else {
-        elCovStatus.textContent = 'Belum Ada Target';
+        elCovStatus.textContent = _tmT('No Targets Yet', 'Belum Ada Target');
         elCovStatus.className = 'tm-card-tag-pill warn';
       }
     }
@@ -2513,12 +2526,12 @@
       tbody.innerHTML = `
         <tr>
           <td colspan="8" style="text-align: center; padding: 48px 16px; color: var(--text-muted);">
-            <span style="font-size: 0.9rem; font-weight: 700; color: var(--text-primary);">Tidak ada data target bulanan</span>
-            <div style="font-size: 0.78rem; margin-top: 4px;">Gunakan tombol <strong>Set Target Bulanan</strong> atau <strong>Bulk Import Excel</strong> untuk memasukkan target.</div>
+            <span style="font-size: 0.9rem; font-weight: 700; color: var(--text-primary);">${_tmT('No monthly target data', 'Tidak ada data target bulanan')}</span>
+            <div style="font-size: 0.78rem; margin-top: 4px;">${_tmT('Use <strong>Set Monthly Target</strong> or <strong>Bulk Import Excel</strong> to add targets.', 'Gunakan tombol <strong>Set Target Bulanan</strong> atau <strong>Bulk Import Excel</strong> untuk memasukkan target.')}</div>
           </td>
         </tr>
       `;
-      document.getElementById('paginationInfo').textContent = 'Menampilkan 0 ringkasan target';
+      document.getElementById('paginationInfo').textContent = _tmT('Showing 0 target summaries', 'Menampilkan 0 ringkasan target');
       return;
     }
 
@@ -4207,11 +4220,15 @@
   function formatCompactNumber(num) {
     if (num == null || isNaN(num)) return '0';
     const n = Number(num);
-    if (n >= 1e12) return (n / 1e12).toFixed(2) + ' Triliun';
-    if (n >= 1e9)  return (n / 1e9).toFixed(2) + ' Miliar';
-    if (n >= 1e6)  return (n / 1e6).toFixed(2) + ' Juta';
+    if (n >= 1e12) return (n / 1e12).toFixed(2) + _tmT('T', ' Triliun');
+    if (n >= 1e9)  return (n / 1e9).toFixed(2) + _tmT('B', ' Miliar');
+    if (n >= 1e6)  return (n / 1e6).toFixed(2) + _tmT('M', ' Juta');
     return n.toLocaleString('id-ID');
   }
+
+  document.addEventListener('bilangchange', () => {
+    try { if (typeof applyFilters === 'function') applyFilters(); } catch (e) {}
+  });
 
   function escapeHtml(str) {
     return String(str ?? '').replace(/[&<>"']/g, c => ({
@@ -4221,7 +4238,7 @@
 </script>
 
 {% include "partials/ai_insight_panel.html" %}
-<script src="{% static 'js/ai_insights.js' %}?v=6"></script>
+<script src="{% static 'js/ai_insights.js' %}?v=11"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   if (!window.JCAIInsights) return;

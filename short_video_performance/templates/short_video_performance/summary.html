@@ -29,7 +29,7 @@
         <div class="svp-ms" data-ms="brand">
           <button type="button" class="svp-ms-trigger bp2-filter-pill" title="Filter brands">
             <i class="bi bi-tag"></i>
-            <span class="svp-ms-trigger-text">All Brands</span>
+            <span class="svp-ms-trigger-text" data-i18n="common.all_brands">All Brands</span>
             <i class="bi bi-chevron-down"></i>
           </button>
           <div class="svp-ms-panel">
@@ -55,7 +55,7 @@
         <div class="svp-ms" data-ms="brand_group">
           <button type="button" class="svp-ms-trigger bp2-filter-pill" title="Filter brand groups">
             <i class="bi bi-collection"></i>
-            <span class="svp-ms-trigger-text">All Brand Groups</span>
+            <span class="svp-ms-trigger-text" data-i18n="common.all_brand_groups">All Brand Groups</span>
             <i class="bi bi-chevron-down"></i>
           </button>
           <div class="svp-ms-panel">
@@ -81,7 +81,7 @@
         <div class="svp-ms" data-ms="platform">
           <button type="button" class="svp-ms-trigger bp2-filter-pill" title="Filter platforms">
             <i class="bi bi-shop"></i>
-            <span class="svp-ms-trigger-text">All Platforms</span>
+            <span class="svp-ms-trigger-text" data-i18n="common.all_platforms">All Platforms</span>
             <i class="bi bi-chevron-down"></i>
           </button>
           <div class="svp-ms-panel">
@@ -133,7 +133,7 @@
       <div class="svp-card-header">
         <div>
           <h3 class="svp-card-title" data-i18n="svp.chart.trend">30-Day Performance Trend</h3>
-          <p class="svp-card-subtitle">Daily Video GMV vs. Views (rolling 30 days)</p>
+          <p class="svp-card-subtitle" data-i18n="svp.chart.trend_sub">Daily Video GMV vs. Views (rolling 30 days)</p>
         </div>
         <select id="svpTrendMetric" class="svp-select" style="height:30px;font-size:.74rem;">
           <option value="views">Overlay: Views</option>
@@ -150,7 +150,7 @@
       <div class="svp-card-header">
         <div>
           <h3 class="svp-card-title" data-i18n="svp.chart.platform">Platform Comparison (MTD)</h3>
-          <p class="svp-card-subtitle">TikTok vs. Shopee share &amp; efficiency</p>
+          <p class="svp-card-subtitle" data-i18n="svp.chart.platform_sub">TikTok vs. Shopee share &amp; efficiency</p>
         </div>
       </div>
       <div class="svp-card-body" id="svpPlatformComparisonBody">
@@ -197,7 +197,7 @@
         <h3 class="svp-card-title">
           <span id="svpBreakdownTitle">Brand Breakdown (MTD)</span>
         </h3>
-        <p class="svp-card-subtitle">Each metric paired with MoM % growth • Click headers to sort</p>
+        <p class="svp-card-subtitle" data-i18n="svp.breakdown.sub">Each metric paired with MoM % growth • Click headers to sort</p>
       </div>
       <div class="d-flex align-items-center gap-2 flex-wrap">
         <span class="svp-scroll-hint">Scrollable</span>
@@ -242,8 +242,8 @@
 {% endblock %}
 
 {% block extra_js %}
-<script type="module" src="{% static 'short_video_performance/js/summary.js' %}?v=7"></script>
-<script src="{% static 'js/ai_insights.js' %}?v=6"></script>
+<script type="module" src="{% static 'short_video_performance/js/summary.js' %}?v=8"></script>
+<script src="{% static 'js/ai_insights.js' %}?v=11"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   if (!window.JCAIInsights) return;

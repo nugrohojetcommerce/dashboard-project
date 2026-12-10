@@ -938,6 +938,182 @@ def get_brand_breakdown_payload(
     }
 
 
+def get_creator_breakdown_payload(
+    user: User,
+    start_date: date,
+    end_date: date,
+    selected_brands: Optional[list[str]] = None,
+    selected_platforms: Optional[list[str]] = None,
+    selected_creator_types: Optional[list[str]] = None,
+    granularity: str = "all",
+    platform_mode: str = "all_combined",
+) -> dict[str, Any]:
+    """
+    Computes Account Performance rows broken down by:
+      - granularity: 'all' | 'monthly' | 'daily'
+      - platform_mode: 'all_combined' | 'all_split' | 'Shopee' | 'TikTok'
+    Strictly enforces UserBrand access via _resolve_raw_brands.
+    """
+    gran = (granularity or "all").strip().lower()
+    if gran not in ("all", "monthly", "daily"):
+        gran = "all"
+
+    pmode = (platform_mode or "all_combined").strip()
+    if pmode.lower() == "shopee":
+        pmode = "Shopee"
+    elif pmode.lower() == "tiktok":
+        pmode = "TikTok"
+    elif pmode not in ("all_combined", "all_split"):
+        pmode = "all_combined"
+
+    chosen_brands, raw_brands = _resolve_raw_brands(user, selected_brands)
+    period_days = max(1, (end_date - start_date).days + 1)
+    if not raw_brands:
+        return {"granularity": gran, "platform_mode": pmode, "total_rows": 0, "rows": []}
+
+    eff_platforms: Optional[list[str]] = list(selected_platforms) if selected_platforms else None
+    if pmode in ("Shopee", "TikTok"):
+        if eff_platforms:
+            eff_platforms = [p for p in eff_platforms if p.lower() == pmode.lower()]
+            if not eff_platforms:
+                return {"granularity": gran, "platform_mode": pmode, "total_rows": 0, "rows": []}
+        else:
+            eff_platforms = [pmode]
+
+    qs = LivestreamMartCreatorDaily.objects.filter(
+        brand__in=raw_brands,
+        date__gte=start_date,
+        date__lte=end_date,
+    )
+    if eff_platforms:
+        qs = qs.filter(platform__in=eff_platforms)
+    if selected_creator_types:
+        qs = qs.filter(creator_type__in=selected_creator_types)
+
+    rows = list(
+        qs.values(
+            "date",
+            "brand",
+            "platform",
+            "creator_type",
+            "creator_id",
+            "creator_name",
+            "live_duration_min",
+            "live_hours",
+            "gmv",
+            "gross_orders",
+            "net_orders",
+            "items_sold",
+            "buyers",
+            "viewers",
+            "views",
+            "avg_viewing_duration_sec",
+            "comments",
+            "shares",
+            "likes",
+            "new_followers",
+            "ctr",
+            "ctor",
+        )
+    )
+    if not rows:
+        return {"granularity": gran, "platform_mode": pmode, "total_rows": 0, "rows": []}
+
+    def _period_key_and_label(d: date) -> tuple[str, str]:
+        if gran == "monthly":
+            return d.strftime("%Y-%m"), d.strftime("%b %Y")
+        if gran == "daily":
+            return d.isoformat(), d.strftime("%d %b %Y")
+        return "all", f"{start_date.strftime('%d %b %Y')} – {end_date.strftime('%d %b %Y')}"
+
+    split_plat = pmode != "all_combined"
+    bucket_acc: dict[tuple[str, ...], _MetricsAccumulator] = defaultdict(_MetricsAccumulator)
+    bucket_meta: dict[tuple[str, ...], dict[str, Any]] = {}
+    bucket_dates: dict[tuple[str, ...], set[date]] = defaultdict(set)
+    bucket_platforms: dict[tuple[str, ...], set[str]] = defaultdict(set)
+    bucket_primary_plat_gmv: dict[tuple[str, ...], tuple[float, str, str]] = {}
+    period_labels: dict[str, str] = {}
+    period_total_gmv: dict[str, float] = defaultdict(float)
+
+    for r in rows:
+        d = r.get("date")
+        if not d:
+            continue
+        pk, plbl = _period_key_and_label(d)
+        period_labels[pk] = plbl
+        canon_brand = standardize_brand_name(r.get("brand"))
+        plat = (r.get("platform") or "").strip() or "Other"
+        cid = (r.get("creator_id") or r.get("creator_name") or "unknown").strip()
+        cname = (r.get("creator_name") or cid).strip()
+        ctype = (r.get("creator_type") or "official").strip().lower()
+
+        if split_plat:
+            bkey = (pk, cid, canon_brand, plat)
+        else:
+            bkey = (pk, cname.lower(), canon_brand, ctype)
+
+        bucket_acc[bkey].add(r)
+        hrs = float(r.get("live_hours") or 0)
+        gmv = float(r.get("gmv") or 0)
+        period_total_gmv[pk] += gmv
+        if hrs > 0 or gmv > 0:
+            bucket_dates[bkey].add(d)
+            bucket_platforms[bkey].add(plat)
+
+        prev_best = bucket_primary_plat_gmv.get(bkey)
+        if prev_best is None or gmv >= prev_best[0]:
+            bucket_primary_plat_gmv[bkey] = (gmv, cid, plat)
+
+        if bkey not in bucket_meta:
+            bucket_meta[bkey] = {
+                "period": pk,
+                "period_label": plbl,
+                "creator_id": cid,
+                "creator_name": cname,
+                "brand": canon_brand,
+                "platform": plat,
+                "creator_type": ctype,
+            }
+
+    out_rows: list[dict[str, Any]] = []
+    for bkey, acc in bucket_acc.items():
+        cm = acc.to_metrics()
+        meta = dict(bucket_meta[bkey])
+        plats = sorted(bucket_platforms.get(bkey, set())) or [meta["platform"]]
+        best_pair = bucket_primary_plat_gmv.get(bkey)
+        if best_pair:
+            meta["creator_id"] = best_pair[1]
+            meta["platform"] = best_pair[2] if len(plats) == 1 else " / ".join(plats)
+            meta["drawer_platform"] = best_pair[2]
+        else:
+            meta["drawer_platform"] = plats[0]
+        meta["platforms"] = plats
+
+        active_days = len(bucket_dates[bkey])
+        p_tot = period_total_gmv.get(meta["period"], 0.0)
+        cm.update(meta)
+        cm["active_days"] = active_days
+        cm["consistency_pct"] = round((active_days / period_days * 100.0), 1)
+        cm["gmv_share_pct"] = round((cm["gmv"] / p_tot * 100.0) if p_tot > 0 else 0.0, 1)
+        out_rows.append(cm)
+
+    if out_rows:
+        diag_days = 1 if gran == "daily" else (30 if gran == "monthly" else period_days)
+        diagnose_creators(out_rows, diag_days)
+
+    if gran == "all":
+        out_rows.sort(key=lambda x: x["gmv"], reverse=True)
+    else:
+        out_rows.sort(key=lambda x: (x["period"], x["gmv"]), reverse=True)
+
+    return {
+        "granularity": gran,
+        "platform_mode": pmode,
+        "total_rows": len(out_rows),
+        "rows": out_rows,
+    }
+
+
 def get_creators_payload(
     user: User,
     start_date: date,

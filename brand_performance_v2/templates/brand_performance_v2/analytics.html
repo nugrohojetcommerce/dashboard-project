@@ -5494,13 +5494,17 @@
             <p class="bp2-card-subtitle" id="perfBlockSubtitle" data-i18n="bp2.ana.perf_desc">Pivoted period metrics per SKU and product with clear period indicators</p>
           </div>
           <div class="bp2-card-actions">
-            <!-- View Toggle: Monthly Breakdown vs Total Period -->
+            <!-- View Toggle: Monthly Pivot vs Monthly Flat (Brand Tech) vs Total Period -->
             <div class="bp2-segment" id="prodBreakdownModeSegment" aria-label="Breakdown view toggle">
-              <button type="button" class="active" id="btnModeMonthly" onclick="setProductBreakdownMode('monthly')" data-i18n="bp2.ana.monthly_mode">Monthly Breakdown</button>
+              <button type="button" class="active" id="btnModeMonthly" onclick="setProductBreakdownMode('monthly')" data-i18n="bp2.ana.monthly_pivot">Monthly (Pivot)</button>
+              <button type="button" id="btnModeFlat" onclick="setProductBreakdownMode('monthly_flat')" data-i18n="bp2.ana.monthly_flat">Monthly (Flat)</button>
               <button type="button" id="btnModeTotal" onclick="setProductBreakdownMode('total')" data-i18n="bp2.ana.total_mode">Total Period</button>
             </div>
+            <button type="button" class="bp2-btn" id="btnCopyProdPerf" onclick="copyProductPerformanceTable()" title="Copy rows (Tab-separated for Excel / Sheets)">
+              <i class="bi bi-clipboard"></i> <span data-i18n="common.copy">Copy</span>
+            </button>
             <button type="button" class="bp2-btn" onclick="exportProductPerformanceExcel()" title="Export Excel (.xlsx)">
-              <i class="bi bi-download"></i> Excel
+              <i class="bi bi-file-earmark-excel"></i> Excel
             </button>
           </div>
         </div>
@@ -5551,6 +5555,13 @@
               <!-- Populated via JS -->
             </tbody>
           </table>
+        </div>
+        <div id="prodFlatPager" style="display:none; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; border-top:1px solid var(--border); font-size:.75rem; color:var(--muted-foreground);">
+          <span id="prodFlatPagerInfo">—</span>
+          <div style="display:inline-flex; gap:6px;">
+            <button type="button" class="bp2-btn" id="btnProdFlatPrev" onclick="changeProdFlatPage(-1)"><i class="bi bi-chevron-left"></i></button>
+            <button type="button" class="bp2-btn" id="btnProdFlatNext" onclick="changeProdFlatPage(1)"><i class="bi bi-chevron-right"></i></button>
+          </div>
         </div>
       </div>
     </div>
@@ -6281,6 +6292,7 @@
     }
     try { if (typeof syncProductLevelUI === 'function') syncProductLevelUI(); } catch (e) {}
     try { if (typeof renderProductDonut === 'function') renderProductDonut(); } catch (e) {}
+    try { if (typeof renderProductPerformanceTable === 'function') renderProductPerformanceTable(); } catch (e) {}
     try { if (typeof renderScatterPlotMatrix === 'function' && scatterDataCalculated) renderScatterPlotMatrix(); } catch (e) {}
     if (cancelAnalyticsData) {
       try { renderCancelPlatformVuln(cancelAnalyticsData.platform_vulnerability || []); } catch (e) {}
@@ -7803,11 +7815,12 @@
           sku_code: groupLabel(ctx, g, brand),
           product_name: groupCoverageText(ctx, g, brand),
           product_group: g,
-          net_qty: 0, nmv: 0, gmv: 0, gross_orders: 0, net_orders: 0, platform_discount: 0, seller_discount: 0
+          net_qty: 0, gross_qty: 0, nmv: 0, gmv: 0, gross_orders: 0, net_orders: 0, platform_discount: 0, seller_discount: 0
         };
         map.set(key, it);
       }
       it.net_qty += Number(p.net_qty) || 0;
+      it.gross_qty += Number(p.gross_qty) || 0;
       it.nmv += Number(p.nmv) || 0;
       it.gmv += Number(p.gmv) || 0;
       it.gross_orders += Number(p.gross_orders) || 0;
@@ -7964,6 +7977,7 @@
     renderScatterPlotMatrix();
     renderPricePlatformToggle();
     filterPriceTable();
+    prodFlatPage = 1;
     renderProdPlatformToggle();
     renderProductPerformanceTable();
   }
@@ -10193,6 +10207,7 @@
 
   function setProdPlatformFilter(plat) {
     currentProdPlatform = plat;
+    prodFlatPage = 1;
     renderProdPlatformToggle();
     renderProductPerformanceTable();
   }
@@ -10201,7 +10216,7 @@
     const wrap = document.getElementById('monthDropdownWrap');
     if (!wrap) return;
 
-    if (currentProductMode !== 'monthly') {
+    if (currentProductMode !== 'monthly' && currentProductMode !== 'monthly_flat') {
       wrap.style.display = 'none';
       return;
     }
@@ -10268,22 +10283,326 @@
     return `<span class="chip ${cls} sm">${arrow} ${sign}${pct.toFixed(1)}%</span>`;
   }
 
+  let prodFlatSortKey = 'default';
+  let prodFlatSortDir = 'desc';
+  let prodFlatPage = 1;
+  const PROD_FLAT_PAGE_SIZE = 50;
+
   function setProductBreakdownMode(mode) {
     currentProductMode = mode;
-    document.getElementById('btnModeMonthly').classList.toggle('active', mode === 'monthly');
-    document.getElementById('btnModeTotal').classList.toggle('active', mode === 'total');
+    prodFlatPage = 1;
+    document.getElementById('btnModeMonthly')?.classList.toggle('active', mode === 'monthly');
+    document.getElementById('btnModeFlat')?.classList.toggle('active', mode === 'monthly_flat');
+    document.getElementById('btnModeTotal')?.classList.toggle('active', mode === 'total');
     initMonthDropdown();
     renderProductPerformanceTable();
+  }
+
+  function sortProdFlatTable(key) {
+    if (prodFlatSortKey === key) {
+      prodFlatSortDir = prodFlatSortDir === 'desc' ? 'asc' : 'desc';
+    } else {
+      prodFlatSortKey = key;
+      const ascCols = ['platform', 'brand_tech', 'brand', 'sku_code', 'product_name'];
+      prodFlatSortDir = ascCols.includes(key) ? 'asc' : 'desc';
+    }
+    prodFlatPage = 1;
+    renderProductPerformanceTable();
+  }
+
+  function changeProdFlatPage(delta) {
+    prodFlatPage = Math.max(1, prodFlatPage + delta);
+    renderProductPerformanceTable();
+  }
+
+  function buildMonthlyFlatRows(applySearch = true) {
+    const isGroup = productLevel === 'group';
+    const allSlices = rawProdMonthlyList || [];
+    if (!allSlices.length) return [];
+
+    // Chronological order (oldest -> newest) to compute true MoM Growth % against immediate previous month
+    const sortedSlices = [...allSlices].sort((a, b) => {
+      const ya = Number(a.year || 0), yb = Number(b.year || 0);
+      if (ya !== yb) return ya - yb;
+      return Number(a.month || 0) - Number(b.month || 0);
+    });
+
+    const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const prevNmvByEntity = new Map();
+    const allFlatRows = [];
+
+    sortedSlices.forEach((s, sliceIdx) => {
+      const yearNum = Number(s.year || 0);
+      const monthNum = Number(s.month || 0);
+      const monthShort = s.month_short || MONTH_NAMES[Math.max(0, monthNum - 1)] || s.month_label || '';
+
+      let prods = s.products || [];
+      if (currentProdPlatform !== 'All') {
+        prods = prods.filter(p => p.platform === currentProdPlatform);
+      }
+
+      const bucketMap = new Map();
+      prods.forEach(p => {
+        const plat = (p.platform || '-').trim();
+        const rawGroup = (p.product_group || UNMAPPED_GROUP).trim();
+        const isUnmapped = !rawGroup || rawGroup === UNMAPPED_GROUP;
+        const brandTechExport = isUnmapped ? '' : rawGroup;
+        const brandTechDisplay = isUnmapped ? _anaBi('Unmapped', 'Belum Terpetakan') : rawGroup;
+        const brand = (p.brand || '-').trim();
+        const sku = (p.sku_code || '').trim();
+        const pname = (p.product_name || '-').trim();
+
+        const entityKey = isGroup
+          ? `${plat}|||${brandTechExport.toLowerCase()}`
+          : `${plat}|||${brand.toLowerCase()}|||${sku.toLowerCase()}`;
+
+        let it = bucketMap.get(entityKey);
+        if (!it) {
+          it = {
+            entityKey,
+            year: yearNum,
+            month_num: monthNum,
+            month: monthShort,
+            month_label: s.month_label || `${monthShort} ${yearNum}`,
+            platform: plat,
+            brand: brand,
+            sku_code: sku,
+            product_name: pname,
+            brand_tech: brandTechDisplay,
+            brand_tech_export: brandTechExport,
+            is_unmapped: isUnmapped,
+            nmv: 0,
+            orders_net: 0,
+            quantity_net: 0,
+            gmv: 0,
+            order_gross: 0,
+            quantity_gross: 0,
+            platform_discount: 0,
+            seller_discount: 0,
+          };
+          bucketMap.set(entityKey, it);
+        }
+        it.nmv += Number(p.nmv) || 0;
+        it.orders_net += Number(p.net_orders) || 0;
+        it.quantity_net += Number(p.net_qty) || 0;
+        it.gmv += Number(p.gmv) || 0;
+        it.order_gross += Number(p.gross_orders) || 0;
+        it.quantity_gross += Number(p.gross_qty) || 0;
+        it.platform_discount += Number(p.platform_discount) || 0;
+        it.seller_discount += Number(p.seller_discount) || 0;
+      });
+
+      const isSelected = selectedMonths.size === 0 || selectedMonths.has(s.month_label);
+      const currNmvMap = new Map();
+
+      bucketMap.forEach((it, eKey) => {
+        currNmvMap.set(eKey, it.nmv);
+        const prevNmv = prevNmvByEntity.has(eKey) ? prevNmvByEntity.get(eKey) : null;
+        let momPct = null;
+        if (sliceIdx > 0 && prevNmv !== null) {
+          if (prevNmv > 0) momPct = ((it.nmv - prevNmv) / prevNmv) * 100;
+          else if (it.nmv > 0) momPct = 100;
+          else momPct = 0;
+        }
+        it.mom_growth_pct = momPct;
+        it.cr_pct = it.order_gross > 0 ? ((it.order_gross - it.orders_net) / it.order_gross) * 100 : 0;
+        it.aov = it.orders_net > 0 ? (it.nmv / it.orders_net) : 0;
+        it.asp = it.quantity_net > 0 ? (it.nmv / it.quantity_net) : 0;
+        it.abs = it.orders_net > 0 ? (it.quantity_net / it.orders_net) : 0;
+
+        if (isSelected) {
+          allFlatRows.push(it);
+        }
+      });
+
+      prevNmvByEntity.clear();
+      currNmvMap.forEach((val, k) => prevNmvByEntity.set(k, val));
+    });
+
+    const searchQ = applySearch ? (document.getElementById('prodSearchInput')?.value || '').toLowerCase().trim() : '';
+    let filtered = allFlatRows;
+    if (searchQ) {
+      filtered = allFlatRows.filter(r =>
+        String(r.year).includes(searchQ) ||
+        (r.month || '').toLowerCase().includes(searchQ) ||
+        (r.month_label || '').toLowerCase().includes(searchQ) ||
+        (r.platform || '').toLowerCase().includes(searchQ) ||
+        (r.brand_tech || '').toLowerCase().includes(searchQ) ||
+        (!isGroup && (
+          (r.sku_code || '').toLowerCase().includes(searchQ) ||
+          (r.product_name || '').toLowerCase().includes(searchQ) ||
+          (r.brand || '').toLowerCase().includes(searchQ)
+        ))
+      );
+    }
+
+    if (prodFlatSortKey === 'default') {
+      filtered.sort((a, b) => {
+        if (a.year !== b.year) return b.year - a.year;
+        if (a.month_num !== b.month_num) return b.month_num - a.month_num;
+        const pCmp = (a.platform || '').localeCompare(b.platform || '');
+        if (pCmp !== 0) return pCmp;
+        return (b.nmv || 0) - (a.nmv || 0);
+      });
+    } else {
+      const k = prodFlatSortKey;
+      const dir = prodFlatSortDir === 'asc' ? 1 : -1;
+      filtered.sort((a, b) => {
+        const va = a[k];
+        const vb = b[k];
+        if (va == null && vb == null) return 0;
+        if (va == null) return 1;
+        if (vb == null) return -1;
+        if (typeof va === 'string' || typeof vb === 'string') {
+          return String(va).localeCompare(String(vb)) * dir;
+        }
+        return ((Number(va) || 0) - (Number(vb) || 0)) * dir;
+      });
+    }
+
+    return filtered;
   }
 
   function renderProductPerformanceTable() {
     const thead = document.getElementById('productPerformanceHead');
     const tbody = document.getElementById('productPerformanceBody');
+    const flatPager = document.getElementById('prodFlatPager');
     if (!tbody || !thead) return;
 
     thead.innerHTML = '';
     tbody.innerHTML = '';
+    if (flatPager) flatPager.style.display = 'none';
     const searchQ = (document.getElementById('prodSearchInput')?.value || '').toLowerCase().trim();
+
+    if (currentProductMode === 'monthly_flat') {
+      const isGroup = productLevel === 'group';
+      const rows = buildMonthlyFlatRows(true);
+
+      const thSort = (key, label, align = 'num') => {
+        const active = prodFlatSortKey === key;
+        const arrow = active ? (prodFlatSortDir === 'asc' ? ' ↑' : ' ↓') : '';
+        return `<th class="${align}" style="cursor:pointer; white-space:nowrap; ${active ? 'color:var(--primary);' : ''}" onclick="sortProdFlatTable('${key}')">${label}${arrow}</th>`;
+      };
+
+      const dimHeaders = isGroup
+        ? `
+            ${thSort('year', 'Year', '')}
+            ${thSort('month_num', 'Month', '')}
+            ${thSort('platform', 'Platform', '')}
+            ${thSort('brand_tech', 'Brand Tech', '')}
+          `
+        : `
+            ${thSort('year', 'Year', '')}
+            ${thSort('month_num', 'Month', '')}
+            ${thSort('platform', 'Platform', '')}
+            ${thSort('brand', 'Brand', '')}
+            ${thSort('sku_code', 'SKU Code', '')}
+            ${thSort('product_name', 'Product Name', '')}
+            ${thSort('brand_tech', 'Brand Tech', '')}
+          `;
+
+      thead.innerHTML = `
+        <tr>
+          ${dimHeaders}
+          ${thSort('nmv', 'NMV')}
+          ${thSort('orders_net', 'Net Orders')}
+          ${thSort('quantity_net', 'Net Qty')}
+          ${thSort('gmv', 'GMV')}
+          ${thSort('order_gross', 'Gross Orders')}
+          ${thSort('quantity_gross', 'Gross Qty')}
+          ${thSort('mom_growth_pct', 'MoM %', 'num text-center')}
+          ${thSort('cr_pct', 'CR (%)', 'num text-center')}
+          ${thSort('aov', 'AOV')}
+          ${thSort('asp', 'ASP')}
+          ${thSort('abs', 'ABS')}
+          ${thSort('platform_discount', 'Plat Disc')}
+          ${thSort('seller_discount', 'Seller Disc')}
+        </tr>
+      `;
+
+      const platSuffix = currentProdPlatform === 'All' ? '' : ` (${currentProdPlatform})`;
+      document.getElementById('prodTableCount').textContent = _anaBi(
+        `Showing ${rows.length} flat monthly rows${platSuffix}`,
+        `Menampilkan ${rows.length} baris bulanan flat${platSuffix}`
+      );
+
+      const totalCols = (isGroup ? 4 : 7) + 13;
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="${totalCols}" class="text-center" style="padding:20px;">${_anaBi('No matching monthly rows found.', 'Tidak ada baris bulanan yang cocok.')}</td></tr>`;
+        return;
+      }
+
+      const totalPages = Math.max(1, Math.ceil(rows.length / PROD_FLAT_PAGE_SIZE));
+      if (prodFlatPage > totalPages) prodFlatPage = totalPages;
+      const startIdx = (prodFlatPage - 1) * PROD_FLAT_PAGE_SIZE;
+      const pageRows = rows.length > PROD_FLAT_PAGE_SIZE ? rows.slice(startIdx, startIdx + PROD_FLAT_PAGE_SIZE) : rows;
+
+      if (flatPager && rows.length > PROD_FLAT_PAGE_SIZE) {
+        flatPager.style.display = 'flex';
+        document.getElementById('prodFlatPagerInfo').textContent = _anaBi(
+          `Showing ${startIdx + 1}–${Math.min(startIdx + PROD_FLAT_PAGE_SIZE, rows.length)} of ${rows.length} rows (Page ${prodFlatPage}/${totalPages})`,
+          `Menampilkan ${startIdx + 1}–${Math.min(startIdx + PROD_FLAT_PAGE_SIZE, rows.length)} dari ${rows.length} baris (Halaman ${prodFlatPage}/${totalPages})`
+        );
+        document.getElementById('btnProdFlatPrev').disabled = prodFlatPage <= 1;
+        document.getElementById('btnProdFlatNext').disabled = prodFlatPage >= totalPages;
+      }
+
+      pageRows.forEach(r => {
+        let momHtml = '<span class="chip flat sm">Base</span>';
+        if (r.mom_growth_pct !== null && r.mom_growth_pct !== undefined) {
+          if (isConfidentialActive()) {
+            momHtml = '<span class="chip flat sm">•••%</span>';
+          } else {
+            const up = r.mom_growth_pct >= 0;
+            momHtml = `<span class="chip ${up ? 'up' : 'down'} sm">${up ? '▲ +' : '▼ '}${r.mom_growth_pct.toFixed(1)}%</span>`;
+          }
+        }
+        const crPill = isConfidentialActive()
+          ? '<span class="pill sm pill-flat">•••%</span>'
+          : `<span class="pill sm ${r.cr_pct > 15 ? 'pill-down' : 'pill-flat'}">${r.cr_pct.toFixed(1)}%</span>`;
+
+        const btCell = r.is_unmapped
+          ? `<span style="color:var(--muted-foreground); font-style:italic;">${escapeHtml(r.brand_tech)}</span>`
+          : `<b>${escapeHtml(r.brand_tech)}</b>`;
+
+        const dimCells = isGroup
+          ? `
+              <td class="mono">${r.year}</td>
+              <td class="mono">${escapeHtml(r.month)}</td>
+              <td>${renderPlatformBadge(r.platform)}</td>
+              <td title="${escapeHtml(r.brand_tech)}">${btCell}</td>
+            `
+          : `
+              <td class="mono">${r.year}</td>
+              <td class="mono">${escapeHtml(r.month)}</td>
+              <td>${renderPlatformBadge(r.platform)}</td>
+              <td class="cell-truncate-brand" title="${escapeHtml(r.brand)}"><span style="display:inline-flex; align-items:center; gap:6px;">${renderBrandIcon(r.brand, 20)} <span>${escapeHtml(r.brand)}</span></span></td>
+              <td class="cell-truncate-sku mono" title="${escapeHtml(r.sku_code)}"><b>${escapeHtml(r.sku_code)}</b></td>
+              <td class="cell-truncate-prod" title="${escapeHtml(r.product_name)}">${escapeHtml(r.product_name)}</td>
+              <td title="${escapeHtml(r.brand_tech)}">${btCell}</td>
+            `;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          ${dimCells}
+          <td class="num mono"><b>${formatCurrency(r.nmv)}</b></td>
+          <td class="num mono">${formatNumber(r.orders_net)}</td>
+          <td class="num mono">${formatNumber(r.quantity_net)}</td>
+          <td class="num mono">${formatCurrency(r.gmv)}</td>
+          <td class="num mono">${formatNumber(r.order_gross)}</td>
+          <td class="num mono">${formatNumber(r.quantity_gross)}</td>
+          <td class="num text-center">${momHtml}</td>
+          <td class="num text-center mono">${crPill}</td>
+          <td class="num mono">${formatCurrency(r.aov)}</td>
+          <td class="num mono">${formatCurrency(r.asp)}</td>
+          <td class="num mono">${isConfidentialActive() ? '•••' : r.abs.toFixed(2)}</td>
+          <td class="num mono">${formatCurrency(r.platform_discount)}</td>
+          <td class="num mono">${formatCurrency(r.seller_discount)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+      return;
+    }
 
     if (currentProductMode === 'monthly') {
       const allSlices = prodMonthlyListFull || [];
@@ -10335,7 +10654,7 @@
         const isLast = i === activeSlices.length - 1;
         const borderRt = !isLast ? 'border-right: 2px solid var(--bp2-border) !important;' : '';
         tier1Html += `
-          <th colspan="9" class="text-center" style="background: color-mix(in srgb, ${col} 12%, var(--bp2-surface-2)) !important; ${borderRt}">
+          <th colspan="10" class="text-center" style="background: color-mix(in srgb, ${col} 12%, var(--bp2-surface-2)) !important; ${borderRt}">
             <span class="period-badge" style="color: ${col}; background: color-mix(in srgb, ${col} 15%, transparent); border: 1px solid color-mix(in srgb, ${col} 30%, transparent);">
               <i class="bi bi-calendar-event"></i> Month ${i + 1} (${escapeHtml(s.month_label)})
             </span>
@@ -10352,6 +10671,7 @@
         const borderRt = !isLast ? 'border-right: 2px solid var(--bp2-border) !important;' : '';
         tier2Html += `
           <th class="num" style="background: ${bgCol} !important;">Net Qty</th>
+          <th class="num" style="background: ${bgCol} !important;">Gross Qty</th>
           <th class="num" style="background: ${bgCol} !important;">NMV</th>
           <th class="num text-center" style="background: ${bgCol} !important;" title="Month-over-Month Net Merchandise Value Growth">MoM %</th>
           <th class="num" style="background: ${bgCol} !important;">GMV</th>
@@ -10384,6 +10704,7 @@
           } else {
             const it = m.get(k);
             it.net_qty = (Number(it.net_qty) || 0) + (Number(p.net_qty) || 0);
+            it.gross_qty = (Number(it.gross_qty) || 0) + (Number(p.gross_qty) || 0);
             it.nmv = (Number(it.nmv) || 0) + (Number(p.nmv) || 0);
             it.gmv = (Number(it.gmv) || 0) + (Number(p.gmv) || 0);
             it.gross_orders = (Number(it.gross_orders) || 0) + (Number(p.gross_orders) || 0);
@@ -10422,6 +10743,7 @@
           const cr = go > 0 ? ((go - no) / go * 100) : 0;
           const d = it ? {
             net_qty: it.net_qty || 0,
+            gross_qty: it.gross_qty || 0,
             nmv: it.nmv || 0,
             gmv: it.gmv || 0,
             gross_orders: go,
@@ -10429,7 +10751,7 @@
             cr: cr,
             platform_discount: it.platform_discount || 0,
             seller_discount: it.seller_discount || 0
-          } : { net_qty: 0, nmv: 0, gmv: 0, gross_orders: 0, net_orders: 0, cr: 0, platform_discount: 0, seller_discount: 0 };
+          } : { net_qty: 0, gross_qty: 0, nmv: 0, gmv: 0, gross_orders: 0, net_orders: 0, cr: 0, platform_discount: 0, seller_discount: 0 };
           totalNmv += d.nmv;
           return d;
         });
@@ -10462,7 +10784,7 @@
       document.getElementById('prodTableCount').textContent = `Showing ${filtered.length} products${platSuffix} (across ${activeSlices.length} month${activeSlices.length > 1 ? 's' : ''})`;
 
       if (filtered.length === 0) {
-        const totalCols = 3 + (activeSlices.length * 9);
+        const totalCols = 3 + (activeSlices.length * 10);
         tbody.innerHTML = `<tr><td colspan="${totalCols}" class="text-center" style="padding:20px;">No matching products found.</td></tr>`;
         return;
       }
@@ -10494,6 +10816,7 @@
 
           rowHtml += `
             <td class="num mono">${formatNumber(m.net_qty)}</td>
+            <td class="num mono">${formatNumber(m.gross_qty)}</td>
             <td class="num mono">${formatCurrency(m.nmv)}</td>
             <td class="num text-center">${momChip}</td>
             <td class="num mono">${formatCurrency(m.gmv)}</td>
@@ -10517,12 +10840,13 @@
           <th rowspan="2" class="cell-truncate-sku" style="vertical-align: middle;">${prodLabels().code}</th>
           <th rowspan="2" class="cell-truncate-prod" style="vertical-align: middle;">${prodLabels().name}</th>
           <th rowspan="2" class="cell-truncate-brand" style="vertical-align: middle;">Brand</th>
-          <th colspan="8" class="text-center th-period-total">
+          <th colspan="9" class="text-center th-period-total">
             <span class="period-badge badge-total"><i class="bi bi-calendar2-range"></i> ${escapeHtml(totalLabel)}</span>
           </th>
         </tr>
         <tr>
           <th class="num">Net Qty</th>
+          <th class="num">Gross Qty</th>
           <th class="num">NMV</th>
           <th class="num">GMV</th>
           <th class="num">Net Order</th>
@@ -10549,6 +10873,7 @@
         } else {
           const it = totalMap.get(k);
           it.net_qty = (Number(it.net_qty) || 0) + (Number(p.net_qty) || 0);
+          it.gross_qty = (Number(it.gross_qty) || 0) + (Number(p.gross_qty) || 0);
           it.nmv = (Number(it.nmv) || 0) + (Number(p.nmv) || 0);
           it.gmv = (Number(it.gmv) || 0) + (Number(p.gmv) || 0);
           it.gross_orders = (Number(it.gross_orders) || 0) + (Number(p.gross_orders) || 0);
@@ -10579,7 +10904,7 @@
       document.getElementById('prodTableCount').textContent = `Showing ${prods.length} total period products${platSuffix}`;
 
       if (prods.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="11" class="text-center" style="padding:20px;">No product records found.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="12" class="text-center" style="padding:20px;">No product records found.</td></tr>';
         return;
       }
 
@@ -10599,6 +10924,7 @@
           <td class="cell-truncate-prod" title="${escapeHtml(p.product_name)}">${escapeHtml(p.product_name)}</td>
           <td class="cell-truncate-brand" title="${escapeHtml(p.brand)}"><span style="display:inline-flex; align-items:center; gap:6px;">${renderBrandIcon(p.brand, 24)} <span>${escapeHtml(p.brand)}</span></span></td>
           <td class="num mono">${formatNumber(p.net_qty)}</td>
+          <td class="num mono">${formatNumber(p.gross_qty)}</td>
           <td class="num mono">${formatCurrency(p.nmv)}</td>
           <td class="num mono">${formatCurrency(p.gmv)}</td>
           <td class="num mono">${formatNumber(no)}</td>
@@ -10613,6 +10939,7 @@
   }
 
   function filterProdTable() {
+    prodFlatPage = 1;
     renderProductPerformanceTable();
   }
 
@@ -11376,8 +11703,109 @@
     });
   }
 
+  function copyProductPerformanceTable() {
+    if (currentProductMode === 'monthly_flat') {
+      const rows = buildMonthlyFlatRows(true);
+      if (!rows.length) {
+        if (window.BIToast) window.BIToast('No product data to copy.', 'warning');
+        return;
+      }
+      const isGroup = productLevel === 'group';
+      const headers = isGroup
+        ? ['year', 'month', 'platform', 'brand_tech', 'nmv', 'orders_net', 'quantity_net', 'gmv', 'order_gross', 'quantity_gross', 'mom_growth_pct', 'cr_pct', 'aov', 'asp', 'abs', 'platform_discount', 'seller_discount']
+        : ['year', 'month', 'platform', 'brand', 'sku_code', 'product_name', 'brand_tech', 'nmv', 'orders_net', 'quantity_net', 'gmv', 'order_gross', 'quantity_gross', 'mom_growth_pct', 'cr_pct', 'aov', 'asp', 'abs', 'platform_discount', 'seller_discount'];
+      const clean = (v) => String(v === null || v === undefined ? '' : v).replace(/[\t\r\n]+/g, ' ');
+      const lines = [headers.join('\t')];
+      rows.forEach(r => {
+        const dims = isGroup
+          ? [r.year, r.month, r.platform, r.brand_tech_export]
+          : [r.year, r.month, r.platform, r.brand, r.sku_code, r.product_name, r.brand_tech_export];
+        const vals = [
+          Math.round(r.nmv), Math.round(r.orders_net), Math.round(r.quantity_net),
+          Math.round(r.gmv), Math.round(r.order_gross), Math.round(r.quantity_gross),
+          r.mom_growth_pct !== null ? `${r.mom_growth_pct.toFixed(2)}%` : '',
+          `${r.cr_pct.toFixed(2)}%`,
+          Math.round(r.aov), Math.round(r.asp), Number(r.abs.toFixed(2)),
+          Math.round(r.platform_discount), Math.round(r.seller_discount),
+        ];
+        lines.push([...dims, ...vals].map(clean).join('\t'));
+      });
+      const tsv = lines.join('\n');
+      const onDone = () => {
+        if (window.BIToast) window.BIToast(`Copied ${rows.length} rows (ready to paste into Excel / Sheets).`, 'success');
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(tsv).then(onDone).catch(() => fallbackCopyText(tsv, onDone));
+      } else {
+        fallbackCopyText(tsv, onDone);
+      }
+      return;
+    }
+
+    const table = document.getElementById('productPerformanceTable');
+    if (!table) return;
+    const trs = Array.from(table.querySelectorAll('tr'));
+    const tsv = trs.map(tr => Array.from(tr.querySelectorAll('th, td')).map(c => c.innerText.replace(/[\t\r\n]+/g, ' ').trim()).join('\t')).join('\n');
+    const onDone = () => { if (window.BIToast) window.BIToast('Table copied to clipboard.', 'success'); };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(tsv).then(onDone).catch(() => fallbackCopyText(tsv, onDone));
+    } else {
+      fallbackCopyText(tsv, onDone);
+    }
+  }
+
   function exportProductPerformanceExcel() {
-    let rowsToExport = [];
+    const platTag = (currentProdPlatform === 'All' ? 'All_Platforms' : currentProdPlatform).replace(/\s+/g, '_');
+    const dateTag = `${globalAnalyticsData?.start_date || ''}_to_${globalAnalyticsData?.end_date || ''}`;
+
+    if (currentProductMode === 'monthly_flat') {
+      const rows = buildMonthlyFlatRows(true);
+      if (!rows.length) {
+        window.BIToast('No product data to export.', 'warning');
+        return;
+      }
+      const isGroup = productLevel === 'group';
+      const columns = isGroup
+        ? [
+            { header: 'year', key: 'year', type: 'int', numFmt: '0' },
+            { header: 'month', key: 'month', type: 'text' },
+            { header: 'platform', key: 'platform', type: 'text' },
+            { header: 'brand_tech', key: 'brand_tech_export', type: 'text' },
+          ]
+        : [
+            { header: 'year', key: 'year', type: 'int', numFmt: '0' },
+            { header: 'month', key: 'month', type: 'text' },
+            { header: 'platform', key: 'platform', type: 'text' },
+            { header: 'brand', key: 'brand', type: 'text' },
+            { header: 'sku_code', key: 'sku_code', type: 'text' },
+            { header: 'product_name', key: 'product_name', type: 'text' },
+            { header: 'brand_tech', key: 'brand_tech_export', type: 'text' },
+          ];
+      columns.push(
+        { header: 'nmv', key: 'nmv', type: 'currency' },
+        { header: 'orders_net', key: 'orders_net', type: 'int' },
+        { header: 'quantity_net', key: 'quantity_net', type: 'int' },
+        { header: 'gmv', key: 'gmv', type: 'currency' },
+        { header: 'order_gross', key: 'order_gross', type: 'int' },
+        { header: 'quantity_gross', key: 'quantity_gross', type: 'int' },
+        { header: 'mom_growth_pct', key: 'mom_growth_pct', type: 'pct' },
+        { header: 'cr_pct', key: 'cr_pct', type: 'pct' },
+        { header: 'aov', key: 'aov', type: 'currency' },
+        { header: 'asp', key: 'asp', type: 'currency' },
+        { header: 'abs', key: 'abs', type: 'dec2' },
+        { header: 'platform_discount', key: 'platform_discount', type: 'currency' },
+        { header: 'seller_discount', key: 'seller_discount', type: 'currency' },
+      );
+
+      window.JCExcelExport.download({
+        filename: `Product_Performance_${productLevel}_${platTag}_monthly_flat_${dateTag}.xlsx`,
+        sheetName: `Monthly_Flat_${platTag}`.slice(0, 31),
+        columns,
+        rows,
+      });
+      return;
+    }
+
     if (currentProductMode === 'monthly') {
       const activeSlices = (prodMonthlyListFull || []).filter(s => selectedMonths.has(s.month_label));
       if (activeSlices.length === 0) {
@@ -11401,6 +11829,7 @@
           } else {
             const it = m.get(k);
             it.net_qty = (Number(it.net_qty) || 0) + (Number(p.net_qty) || 0);
+            it.gross_qty = (Number(it.gross_qty) || 0) + (Number(p.gross_qty) || 0);
             it.nmv = (Number(it.nmv) || 0) + (Number(p.nmv) || 0);
             it.gmv = (Number(it.gmv) || 0) + (Number(p.gmv) || 0);
             it.gross_orders = (Number(it.gross_orders) || 0) + (Number(p.gross_orders) || 0);
@@ -11416,127 +11845,129 @@
       });
 
       const allKeys = new Set();
-      sliceMaps.forEach(m => {
-        for (const k of m.keys()) allKeys.add(k);
+      sliceMaps.forEach(m => { for (const k of m.keys()) allKeys.add(k); });
+
+      const columns = [
+        { header: prodLabels().code, key: 'code', type: 'text' },
+        { header: prodLabels().name, key: 'name', type: 'text' },
+        { header: 'Brand', key: 'brand', type: 'text' },
+        { header: 'Platform', key: 'platform', type: 'text' },
+      ];
+      activeSlices.forEach((s, i) => {
+        const lbl = s.month_label;
+        columns.push(
+          { header: `[${lbl}] Net Qty`, key: `m${i}_net_qty`, type: 'int' },
+          { header: `[${lbl}] Gross Qty`, key: `m${i}_gross_qty`, type: 'int' },
+          { header: `[${lbl}] NMV (Rp)`, key: `m${i}_nmv`, type: 'currency' },
+          { header: `[${lbl}] MoM Growth`, key: `m${i}_mom`, type: i === 0 ? 'text' : 'pct' },
+          { header: `[${lbl}] GMV (Rp)`, key: `m${i}_gmv`, type: 'currency' },
+          { header: `[${lbl}] Net Orders`, key: `m${i}_net_orders`, type: 'int' },
+          { header: `[${lbl}] Gross Orders`, key: `m${i}_gross_orders`, type: 'int' },
+          { header: `[${lbl}] CR`, key: `m${i}_cr`, type: 'pct' },
+          { header: `[${lbl}] Platform Discount (Rp)`, key: `m${i}_pdisc`, type: 'currency' },
+          { header: `[${lbl}] Seller Discount (Rp)`, key: `m${i}_sdisc`, type: 'currency' },
+        );
       });
 
+      const rows = [];
       allKeys.forEach(k => {
         let base = null;
-        for (const m of sliceMaps) {
-          if (m.has(k)) { base = m.get(k); break; }
-        }
+        for (const m of sliceMaps) { if (m.has(k)) { base = m.get(k); break; } }
         if (!base) return;
-
-        const row = {
-          [prodLabels().code]: base.sku_code,
-          [prodLabels().name]: base.product_name,
-          'Brand': base.brand,
-          'Platform': currentProdPlatform,
-        };
-
+        const row = { code: base.sku_code, name: base.product_name, brand: base.brand, platform: currentProdPlatform };
         let prevNmv = null;
         activeSlices.forEach((s, i) => {
           const it = sliceMaps[i].get(k);
-          const curNmv = it?.nmv || 0;
-          const go = it?.gross_orders || 0;
-          const no = it?.net_orders || 0;
-          const cr = go > 0 ? ((go - no) / go * 100) : 0;
-          row[`[${s.month_label}] Net Qty`] = it?.net_qty || 0;
-          row[`[${s.month_label}] NMV`] = curNmv;
+          const curNmv = Number(it?.nmv) || 0;
+          const go = Number(it?.gross_orders) || 0;
+          const no = Number(it?.net_orders) || 0;
+          row[`m${i}_net_qty`] = Number(it?.net_qty) || 0;
+          row[`m${i}_gross_qty`] = Number(it?.gross_qty) || 0;
+          row[`m${i}_nmv`] = curNmv;
           if (i === 0) {
-            row[`[${s.month_label}] MoM Growth (%)`] = 'Base';
+            row[`m${i}_mom`] = 'Base';
           } else {
-            if (prevNmv && prevNmv > 0) {
-              row[`[${s.month_label}] MoM Growth (%)`] = `${(((curNmv - prevNmv) / prevNmv) * 100).toFixed(2)}%`;
-            } else if (curNmv > 0) {
-              row[`[${s.month_label}] MoM Growth (%)`] = '+100.00%';
-            } else {
-              row[`[${s.month_label}] MoM Growth (%)`] = '0.00%';
-            }
+            row[`m${i}_mom`] = (prevNmv && prevNmv > 0) ? ((curNmv - prevNmv) / prevNmv * 100) : (curNmv > 0 ? 100 : 0);
           }
-          row[`[${s.month_label}] GMV`] = it?.gmv || 0;
-          row[`[${s.month_label}] Net Order`] = no;
-          row[`[${s.month_label}] Gross Order`] = go;
-          row[`[${s.month_label}] CR (%)`] = `${cr.toFixed(2)}%`;
-          row[`[${s.month_label}] Platform Discount`] = it?.platform_discount || 0;
-          row[`[${s.month_label}] Seller Discount`] = it?.seller_discount || 0;
+          row[`m${i}_gmv`] = Number(it?.gmv) || 0;
+          row[`m${i}_net_orders`] = no;
+          row[`m${i}_gross_orders`] = go;
+          row[`m${i}_cr`] = go > 0 ? ((go - no) / go * 100) : 0;
+          row[`m${i}_pdisc`] = Number(it?.platform_discount) || 0;
+          row[`m${i}_sdisc`] = Number(it?.seller_discount) || 0;
           prevNmv = curNmv;
         });
-
-        rowsToExport.push(row);
+        rows.push(row);
       });
 
-      // Sort by Brand, SKU
-      rowsToExport.sort((a, b) => {
-        const bCmp = (a.Brand || '').localeCompare(b.Brand || '');
-        if (bCmp !== 0) return bCmp;
-        return (a[prodLabels().code] || '').localeCompare(b[prodLabels().code] || '');
-      });
-
-    } else {
-      const totalExpMap = new Map();
-      let rawList = prodTotalListFull || [];
-      if (currentProdPlatform !== 'All') {
-        rawList = rawList.filter(p => p.platform === currentProdPlatform);
+      rows.sort((a, b) => (a.brand || '').localeCompare(b.brand || '') || (a.code || '').localeCompare(b.code || ''));
+      if (!rows.length) {
+        window.BIToast('No product data to export.', 'warning');
+        return;
       }
-      rawList.forEach(p => {
-        const rawSku = (p.sku_code || '').trim();
-        const k = `${rawSku || (p.product_name || '').trim()}|||${(p.brand || '').trim()}`;
-        if (!k) return;
-
-        if (!totalExpMap.has(k)) {
-          totalExpMap.set(k, { ...p, platform: currentProdPlatform });
-        } else {
-          const it = totalExpMap.get(k);
-          it.net_qty = (Number(it.net_qty) || 0) + (Number(p.net_qty) || 0);
-          it.nmv = (Number(it.nmv) || 0) + (Number(p.nmv) || 0);
-          it.gmv = (Number(it.gmv) || 0) + (Number(p.gmv) || 0);
-          it.gross_orders = (Number(it.gross_orders) || 0) + (Number(p.gross_orders) || 0);
-          it.net_orders = (Number(it.net_orders) || 0) + (Number(p.net_orders) || 0);
-          it.platform_discount = (Number(it.platform_discount) || 0) + (Number(p.platform_discount) || 0);
-          it.seller_discount = (Number(it.seller_discount) || 0) + (Number(p.seller_discount) || 0);
-          if ((!it.product_name || it.product_name === '-') && p.product_name) {
-            it.product_name = p.product_name;
-          }
-        }
+      window.JCExcelExport.download({
+        filename: `Product_Performance_${productLevel}_${platTag}_monthly_pivot_${dateTag}.xlsx`,
+        sheetName: `Monthly_Pivot_${platTag}`.slice(0, 31),
+        columns,
+        rows,
       });
-      const list = Array.from(totalExpMap.values());
-      list.sort((a, b) => {
-        const bCmp = (a.brand || '').localeCompare(b.brand || '');
-        if (bCmp !== 0) return bCmp;
-        return (Number(b.nmv) || 0) - (Number(a.nmv) || 0);
-      });
-      rowsToExport = list.map(p => {
-        const go = Number(p.gross_orders) || 0;
-        const no = Number(p.net_orders) || 0;
-        const cr = go > 0 ? ((go - no) / go * 100) : 0;
-        return {
-          [prodLabels().code]: p.sku_code,
-          [prodLabels().name]: p.product_name,
-          'Brand': p.brand,
-          'Platform': currentProdPlatform,
-          'Net Qty': Number(p.net_qty) || 0,
-          'NMV': Number(p.nmv) || 0,
-          'GMV': Number(p.gmv) || 0,
-          'Net Order': no,
-          'Gross Order': go,
-          'CR (%)': `${cr.toFixed(2)}%`,
-          'Platform Discount': Number(p.platform_discount) || 0,
-          'Seller Discount': Number(p.seller_discount) || 0
-        };
-      });
+      return;
     }
 
-    if (!rowsToExport || rowsToExport.length === 0) {
+    const totalExpMap = new Map();
+    let rawList = prodTotalListFull || [];
+    if (currentProdPlatform !== 'All') {
+      rawList = rawList.filter(p => p.platform === currentProdPlatform);
+    }
+    rawList.forEach(p => {
+      const rawSku = (p.sku_code || '').trim();
+      const k = `${rawSku || (p.product_name || '').trim()}|||${(p.brand || '').trim()}`;
+      if (!k) return;
+      if (!totalExpMap.has(k)) {
+        totalExpMap.set(k, { ...p, platform: currentProdPlatform });
+      } else {
+        const it = totalExpMap.get(k);
+        it.net_qty = (Number(it.net_qty) || 0) + (Number(p.net_qty) || 0);
+        it.gross_qty = (Number(it.gross_qty) || 0) + (Number(p.gross_qty) || 0);
+        it.nmv = (Number(it.nmv) || 0) + (Number(p.nmv) || 0);
+        it.gmv = (Number(it.gmv) || 0) + (Number(p.gmv) || 0);
+        it.gross_orders = (Number(it.gross_orders) || 0) + (Number(p.gross_orders) || 0);
+        it.net_orders = (Number(it.net_orders) || 0) + (Number(p.net_orders) || 0);
+        it.platform_discount = (Number(it.platform_discount) || 0) + (Number(p.platform_discount) || 0);
+        it.seller_discount = (Number(it.seller_discount) || 0) + (Number(p.seller_discount) || 0);
+      }
+    });
+    const list = Array.from(totalExpMap.values());
+    list.sort((a, b) => (a.brand || '').localeCompare(b.brand || '') || ((Number(b.nmv) || 0) - (Number(a.nmv) || 0)));
+    if (!list.length) {
       window.BIToast('No product data to export.', 'warning');
       return;
     }
-    const ws = XLSX.utils.json_to_sheet(rowsToExport);
-    const wb = XLSX.utils.book_new();
-    const platTag = currentProdPlatform === 'All' ? 'All_Platforms' : currentProdPlatform;
-    const sheetName = currentProductMode === 'monthly' ? `Monthly_Breakdown_${platTag}` : `Total_Period_${platTag}`;
-    XLSX.utils.book_append_sheet(wb, ws, sheetName.substring(0, 31));
-    XLSX.writeFile(wb, `Product_Performance_${productLevel}_${platTag}_${currentProductMode}.xlsx`);
+    const rows = list.map(p => {
+      const go = Number(p.gross_orders) || 0;
+      const no = Number(p.net_orders) || 0;
+      return { ...p, cr_pct: go > 0 ? ((go - no) / go * 100) : 0 };
+    });
+    window.JCExcelExport.download({
+      filename: `Product_Performance_${productLevel}_${platTag}_total_${dateTag}.xlsx`,
+      sheetName: `Total_Period_${platTag}`.slice(0, 31),
+      columns: [
+        { header: prodLabels().code, key: 'sku_code', type: 'text' },
+        { header: prodLabels().name, key: 'product_name', type: 'text' },
+        { header: 'Brand', key: 'brand', type: 'text' },
+        { header: 'Platform', key: 'platform', type: 'text' },
+        { header: 'Net Qty', key: 'net_qty', type: 'int' },
+        { header: 'Gross Qty', key: 'gross_qty', type: 'int' },
+        { header: 'NMV (Rp)', key: 'nmv', type: 'currency' },
+        { header: 'GMV (Rp)', key: 'gmv', type: 'currency' },
+        { header: 'Net Orders', key: 'net_orders', type: 'int' },
+        { header: 'Gross Orders', key: 'gross_orders', type: 'int' },
+        { header: 'CR', key: 'cr_pct', type: 'pct' },
+        { header: 'Platform Discount (Rp)', key: 'platform_discount', type: 'currency' },
+        { header: 'Seller Discount (Rp)', key: 'seller_discount', type: 'currency' },
+      ],
+      rows,
+    });
   }
 
   function exportFullAnalyticsExcel() {

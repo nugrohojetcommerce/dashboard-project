@@ -121,12 +121,13 @@
 
     const ws = XLSX.utils.aoa_to_sheet(aoa);
 
-    // Apply explicit Excel cell types & locale-proof number formats (numFmt)
+    // Apply explicit Excel cell types & plain numeric formats (no thousands separator)
+    // so numbers stay pure numeric values without locale dot/comma confusion across Excel setups.
     const fmtMap = {
-      int: '#,##0',
-      currency: '#,##0',
-      dec1: '#,##0.0',
-      dec2: '#,##0.00',
+      int: '0',
+      currency: '0',
+      dec1: '0.0',
+      dec2: '0.00',
       pct: '0.00%',
       pct1: '0.0%',
       pct_ratio: '0.00%',
@@ -144,7 +145,7 @@
           cell.t = 's';
           cell.z = '@';
         } else if (cell.t === 'n') {
-          cell.z = col.numFmt || fmtMap[t] || (Number.isInteger(cell.v) ? '#,##0' : '#,##0.00');
+          cell.z = col.numFmt || fmtMap[t] || (Number.isInteger(cell.v) ? '0' : '0.00');
         }
       }
     }

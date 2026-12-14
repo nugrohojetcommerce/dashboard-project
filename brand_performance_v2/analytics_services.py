@@ -1121,6 +1121,7 @@ def get_analytics_performance_data(
         ).annotate(
             product_name=Max("product_name"),
             net_qty=Sum("net_quantity"),
+            gross_qty=Sum("gross_quantity"),
             nmv=Sum("nmv"),
             gmv=Sum("gmv"),
             gross_orders=Sum("gross_order"),
@@ -1151,6 +1152,7 @@ def get_analytics_performance_data(
                 "product_group": cat,
                 "platform": r.get("platform") or "-",
                 "net_qty": float(r.get("net_qty") or 0),
+                "gross_qty": float(r.get("gross_qty") or 0),
                 "nmv": float(r.get("nmv") or 0),
                 "gmv": float(r.get("gmv") or 0),
                 "gross_orders": gross_ord,
@@ -1162,6 +1164,7 @@ def get_analytics_performance_data(
 
         prod_monthly_breakdown.append({
             "month_label": m_slice["label"],
+            "month_short": m_slice["start"].strftime("%b"),
             "year": m_slice["year"],
             "month": m_slice["month"],
             "start": m_slice["start"].isoformat(),
@@ -1175,6 +1178,7 @@ def get_analytics_performance_data(
     ).annotate(
         product_name=Max("product_name"),
         net_qty=Sum("net_quantity"),
+        gross_qty=Sum("gross_quantity"),
         nmv=Sum("nmv"),
         gmv=Sum("gmv"),
         gross_orders=Sum("gross_order"),
@@ -1206,6 +1210,7 @@ def get_analytics_performance_data(
             "product_group": cat,
             "platform": r.get("platform") or "-",
             "net_qty": float(r.get("net_qty") or 0),
+            "gross_qty": float(r.get("gross_qty") or 0),
             "nmv": float(r.get("nmv") or 0),
             "gmv": float(r.get("gmv") or 0),
             "gross_orders": gross_ord,

@@ -1,0 +1,713 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Affiliate Performance — Jetcommerce{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'affiliate_performance/css/affiliate.css' %}?v=2">
+{% endblock %}
+
+{% block content %}
+<div class="af-page" id="afApp"
+     data-api-summary="{% url 'affiliate_api_summary' %}"
+     data-api-brand-breakdown="{% url 'affiliate_api_brand_breakdown' %}"
+     data-api-creator-overview="{% url 'affiliate_api_creator_overview' %}"
+     data-api-creators="{% url 'affiliate_api_creators' %}"
+     data-api-creator-detail="{% url 'affiliate_api_creator_detail' %}">
+
+  <!-- ── SINGLE-ROW STICKY CONTROL & FILTER BAR ── -->
+  <div class="af-topbar">
+    <div class="af-topbar-left">
+      <!-- 2-Tab Switcher: Summary & Creator Level -->
+      <div class="af-segment" role="tablist" aria-label="Affiliate views">
+        <button type="button" class="af-segment-btn {% if active_tab != 'creators' %}active{% endif %}"
+                data-tab="summary" id="afTabSummary" role="tab" data-i18n="af.tab.summary">
+          Summary
+        </button>
+        <button type="button" class="af-segment-btn {% if active_tab == 'creators' %}active{% endif %}"
+                data-tab="creators" id="afTabCreators" role="tab" data-i18n="af.tab.creators">
+          Creator Level
+        </button>
+      </div>
+
+      <!-- Date Range + Presets + Brand Multi-Select -->
+      <div class="af-topbar-filters">
+        <div class="af-filter-pill" title="Start Date">
+          <i class="bi bi-calendar-event"></i>
+          <input type="date" id="afStartDate" value="{{ selected_start }}" min="{{ filter_meta.min_date }}" max="{{ filter_meta.max_date }}">
+        </div>
+        <span style="font-size:.74rem;color:var(--muted-foreground);font-weight:600;">–</span>
+        <div class="af-filter-pill" title="End Date">
+          <i class="bi bi-calendar-check"></i>
+          <input type="date" id="afEndDate" value="{{ selected_end }}" min="{{ filter_meta.min_date }}" max="{{ filter_meta.max_date }}">
+        </div>
+
+        <div class="af-segment" id="afPresets">
+          <button type="button" class="af-segment-btn" data-preset="7d">7D</button>
+          <button type="button" class="af-segment-btn" data-preset="14d">14D</button>
+          <button type="button" class="af-segment-btn" data-preset="30d">30D</button>
+          <button type="button" class="af-segment-btn active" data-preset="mtd">MTD</button>
+          <button type="button" class="af-segment-btn" data-preset="last_month" data-i18n="common.last_month">Last M</button>
+        </div>
+
+        <!-- Brand Multi-Select -->
+        <div class="af-dd-wrap" id="afBrandDdWrap">
+          <button type="button" class="af-filter-pill" id="afBrandDdTrigger">
+            <i class="bi bi-tag"></i>
+            <span id="afBrandDdLabel" data-i18n="common.all_brands">All brands</span>
+            <span class="af-dd-badge d-none" id="afBrandDdBadge">0</span>
+            <i class="bi bi-chevron-down" style="font-size:.7rem;"></i>
+          </button>
+          <div class="af-dd-menu" id="afBrandDdMenu">
+            <div class="af-dd-search">
+              <i class="bi bi-search"></i>
+              <input type="text" id="afBrandSearch" data-i18n-placeholder="common.search_brand" placeholder="Search brand…">
+            </div>
+            <div class="af-dd-actions">
+              <button type="button" id="afBrandSelectAll" data-i18n="common.select_all">Select all</button>
+              <button type="button" id="afBrandClearAll" data-i18n="common.clear">Clear</button>
+            </div>
+            <div class="af-dd-list" id="afBrandOptions"></div>
+            <div class="af-dd-footer">
+              <button type="button" class="af-btn af-btn-primary" id="afBrandDone" style="height:28px;padding:0 12px;" data-i18n="common.done">Done</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="af-topbar-right">
+      <!-- Platform Segmented Control -->
+      <div class="af-segment" id="afPlatformSegment">
+        <button type="button" class="af-segment-btn active" data-platform="all" data-i18n="common.all">All</button>
+        <button type="button" class="af-segment-btn" data-platform="TikTok">TikTok</button>
+        <button type="button" class="af-segment-btn" data-platform="Shopee">Shopee</button>
+      </div>
+      <button type="button" class="af-btn af-btn-icon" id="afBtnReset" title="Reset filters" aria-label="Reset filters">
+        <i class="bi bi-arrow-counterclockwise"></i>
+      </button>
+      <button type="button" class="af-btn af-btn-primary" id="afBtnApply" data-i18n="common.apply">Apply</button>
+    </div>
+  </div>
+
+  <!-- Active Single-Brand Drilldown Banner -->
+  <div class="af-drill-banner" id="afDrillBanner">
+    <div>Drilling down into: <strong id="afDrillBrandName">—</strong></div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button type="button" class="af-btn" id="afBtnDrillCreators" style="height:28px;">View Creators</button>
+      <button type="button" class="af-btn af-btn-primary" id="afBtnClearDrill" style="height:28px;">Clear Drilldown</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       TAB 1: SUMMARY — 5-ACT EXECUTIVE STORYLINE
+  ═══════════════════════════════════════════════════════════════════════════ -->
+  <section class="af-tab-panel {% if active_tab != 'creators' %}active{% endif %}" id="afPanelSummary">
+
+    <!-- ACT 1: EXECUTIVE PULSE (UNIFIED 6-CELL HAIRLINE STRIP) -->
+    <div class="af-sec-head">
+      <h2 data-i18n="af.sec.pulse">Executive Pulse</h2>
+      <span class="af-sec-meta">
+        <span id="afPeriodMeta">—</span> ·
+        <span id="afPortfolioMeta">0 brands</span> ·
+        Prior: <strong class="mono" id="afPriorMeta">—</strong>
+      </span>
+    </div>
+
+    <div class="af-kpi-strip">
+      <!-- Cell 1: Total Affiliate GMV + Platform Split Bar -->
+      <div class="af-kpi-cell">
+        <div>
+          <div class="af-kpi-top">
+            <span class="af-kpi-label">Total Affiliate GMV</span>
+            <span class="af-pill muted mono" id="kpiGmvGrowth">—</span>
+          </div>
+          <div class="af-kpi-value mono" id="kpiTotalGmv">Rp 0</div>
+          <div class="af-kpi-sub" id="kpiPriorGmv">vs Rp 0 prior period</div>
+        </div>
+        <div>
+          <div class="af-split-track">
+            <div class="af-split-seg-1" id="kpiSplitTiktokBar" style="width:50%;"></div>
+            <div class="af-split-seg-2" id="kpiSplitShopeeBar" style="width:50%;"></div>
+          </div>
+          <div class="af-split-legend">
+            <span><span class="af-dot af-dot-1"></span>TikTok <strong class="mono" id="kpiSplitTiktokTxt">0%</strong></span>
+            <span><span class="af-dot af-dot-2"></span>Shopee <strong class="mono" id="kpiSplitShopeeTxt">0%</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cell 2: Total Commissions & Effective CPS -->
+      <div class="af-kpi-cell">
+        <div>
+          <div class="af-kpi-top">
+            <span class="af-kpi-label">Total Commissions</span>
+            <span class="af-pill muted mono" id="kpiCommGrowth">—</span>
+          </div>
+          <div class="af-kpi-value mono" id="kpiCommissions">Rp 0</div>
+          <div class="af-kpi-sub" id="kpiPriorComm">vs Rp 0 prior period</div>
+        </div>
+        <div class="af-kpi-foot">
+          <span>Weighted Effective CPS</span>
+          <strong class="mono" id="kpiCpsPct">0.00%</strong>
+        </div>
+      </div>
+
+      <!-- Cell 3: Affiliate ROI -->
+      <div class="af-kpi-cell">
+        <div>
+          <div class="af-kpi-top">
+            <span class="af-kpi-label">Affiliate ROI (GMV ÷ Comm.)</span>
+            <span class="af-pill muted" id="kpiRoiVerdict">—</span>
+          </div>
+          <div class="af-kpi-value mono" id="kpiRoiVal">0.0x</div>
+          <div class="af-kpi-sub" id="kpiPriorRoi">Prior: 0.0x ROI</div>
+        </div>
+        <div class="af-kpi-foot">
+          <span>ROI Change</span>
+          <span class="af-pill muted mono" id="kpiRoiGrowth">—</span>
+        </div>
+      </div>
+
+      <!-- Cell 4: Orders & Basket Economics -->
+      <div class="af-kpi-cell">
+        <div>
+          <div class="af-kpi-top">
+            <span class="af-kpi-label">Affiliate Orders</span>
+            <span class="af-pill muted mono" id="kpiOrdersGrowth">—</span>
+          </div>
+          <div class="af-kpi-value mono" id="kpiOrdersVal">0</div>
+          <div class="af-kpi-sub" id="kpiItemsBuyers">0 items sold · 0 buyers</div>
+        </div>
+        <div class="af-kpi-foot">
+          <span>AOV &amp; Basket (UPT)</span>
+          <strong class="mono" id="kpiAovUpt">Rp 0 · 0.00</strong>
+        </div>
+      </div>
+
+      <!-- Cell 5: Active Selling Affiliates -->
+      <div class="af-kpi-cell">
+        <div>
+          <div class="af-kpi-top">
+            <span class="af-kpi-label">Selling Affiliates (Distinct)</span>
+            <span class="af-pill muted mono" id="kpiSellingGrowth">—</span>
+          </div>
+          <div class="af-kpi-value mono" id="kpiSellingAff">0</div>
+          <div class="af-kpi-sub" id="kpiGmvPerAff">Avg Rp 0 / selling affiliate</div>
+        </div>
+        <div class="af-kpi-foot">
+          <span>TikTok vs Shopee Sellers</span>
+          <strong class="mono" id="kpiPlatformSellers">0 TT · 0 SH</strong>
+        </div>
+      </div>
+
+      <!-- Cell 6: Net Quality & Acquisition Signal -->
+      <div class="af-kpi-cell">
+        <div>
+          <div class="af-kpi-top">
+            <span class="af-kpi-label">Net Affiliate GMV</span>
+            <span class="af-pill muted mono" id="kpiRefundBadge">Refund 0.0%</span>
+          </div>
+          <div class="af-kpi-value mono" id="kpiNetGmv">Rp 0</div>
+          <div class="af-kpi-sub" id="kpiRefundSub">TikTok refunded: Rp 0</div>
+        </div>
+        <div class="af-kpi-foot">
+          <span>Shopee New Buyer Share</span>
+          <strong class="mono" id="kpiNewBuyerFoot">0.0% (0)</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACT 2: EXECUTIVE VERDICT & MITIGATION -->
+    <div class="af-sec-head">
+      <h2 data-i18n="af.sec.verdict">Executive Verdict &amp; Mitigation</h2>
+      <span class="af-sec-meta" data-i18n="af.sec.verdict_desc">Automated commission efficiency, format mix, and risk diagnostics</span>
+    </div>
+    <div class="af-verdict-grid" id="afVerdictGrid"></div>
+
+    <!-- ACT 3: DAILY MOMENTUM & PLATFORM ECONOMICS -->
+    <div class="af-sec-head">
+      <h2 data-i18n="af.sec.momentum">Daily Momentum &amp; Platform Economics</h2>
+      <span class="af-sec-meta" data-i18n="af.sec.momentum_desc">Daily cross-platform affiliate GMV trajectory and Shopee vs TikTok ROI comparison</span>
+    </div>
+
+    <div class="af-grid-65-35">
+      <div class="af-card">
+        <div class="af-card-head">
+          <div>
+            <h3 class="af-card-title" data-i18n="af.card.daily_title">Daily Affiliate GMV &amp; Efficiency Trend</h3>
+            <p class="af-card-sub">Stacked TikTok + Shopee GMV with switchable efficiency overlay</p>
+          </div>
+          <select id="afTrendOverlay" class="af-select">
+            <option value="roi">Overlay: ROI (x)</option>
+            <option value="cps_pct">Overlay: Effective CPS (%)</option>
+            <option value="orders">Overlay: Orders</option>
+            <option value="selling_affiliates">Overlay: Daily Selling Affiliates</option>
+          </select>
+        </div>
+        <div class="af-chart-box"><canvas id="afDailyChart"></canvas></div>
+      </div>
+
+      <div class="af-card">
+        <div class="af-card-head">
+          <div>
+            <h3 class="af-card-title" data-i18n="af.card.platform_title">Platform Economics (TikTok vs Shopee)</h3>
+            <p class="af-card-sub">GMV share, commission efficiency &amp; revenue per active creator</p>
+          </div>
+        </div>
+        <div id="afPlatformCards" style="display:flex;flex-direction:column;gap:10px;flex:1;"></div>
+      </div>
+    </div>
+
+    <!-- ACT 4: CHANNEL MECHANICS — TIKTOK VS SHOPEE DEEP-DIVE -->
+    <div class="af-sec-head">
+      <h2 data-i18n="af.sec.mechanics">Channel Mechanics — TikTok vs Shopee Deep-Dive</h2>
+      <span class="af-sec-meta" data-i18n="af.sec.mechanics_desc">Platform-native levers: TikTok content format, collab mix &amp; refunds vs Shopee buyer acquisition &amp; click CVR</span>
+    </div>
+
+    <div class="af-grid-2">
+      <!-- Left: TikTok Mechanics -->
+      <div class="af-card">
+        <div class="af-card-head">
+          <div>
+            <h3 class="af-card-title" data-i18n="af.card.tiktok_title">TikTok Affiliate Mechanics</h3>
+            <p class="af-card-sub">Content format mix, Open vs Target Collab ROI &amp; refund hygiene</p>
+          </div>
+          <span class="af-pill orange mono" id="afTtActiveBadge">Active Rate 0.0%</span>
+        </div>
+
+        <div id="afTikTokContent">
+          <div style="display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center;">
+            <div style="height:145px;position:relative;"><canvas id="afFormatDonut"></canvas></div>
+            <div id="afFormatBreakdown" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+
+          <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-size:.76rem;font-weight:600;">
+              <span>Open Collab vs Target Collab</span>
+              <span class="mono" style="color:var(--muted-foreground);" id="afCollabShareLabel">—</span>
+            </div>
+            <div class="af-split-track">
+              <div class="af-split-seg-1" id="afOpenBar" style="width:50%;"></div>
+              <div class="af-split-seg-2" id="afTargetBar" style="width:50%;"></div>
+            </div>
+            <div class="af-stat-grid" style="margin-top:10px;" id="afCollabStats"></div>
+          </div>
+
+          <div class="af-stat-grid-4" style="margin-top:12px;" id="afTtBottomStrip"></div>
+        </div>
+      </div>
+
+      <!-- Right: Shopee Mechanics -->
+      <div class="af-card">
+        <div class="af-card-head">
+          <div>
+            <h3 class="af-card-title" data-i18n="af.card.shopee_title">Shopee Affiliate Mechanics</h3>
+            <p class="af-card-sub">New vs returning buyer acquisition &amp; click-to-order conversion</p>
+          </div>
+          <span class="af-pill orange mono" id="afShNewBuyerBadge">New Buyer 0.0%</span>
+        </div>
+
+        <div id="afShopeeContent">
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-size:.76rem;font-weight:600;">
+              <span>Buyer Acquisition Mix (New vs Returning)</span>
+              <span class="mono" style="color:var(--muted-foreground);" id="afShBuyerMixLabel">—</span>
+            </div>
+            <div class="af-split-track">
+              <div class="af-split-seg-1" id="afShNewBar" style="width:50%;"></div>
+              <div class="af-split-seg-2" id="afShRetBar" style="width:50%;"></div>
+            </div>
+            <div class="af-split-legend">
+              <span><span class="af-dot af-dot-1"></span>New Buyers <strong class="mono" id="afShNewTxt">0</strong></span>
+              <span><span class="af-dot af-dot-2"></span>Returning Buyers <strong class="mono" id="afShRetTxt">0</strong></span>
+            </div>
+          </div>
+
+          <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+            <div style="font-size:.76rem;font-weight:600;margin-bottom:10px;">Click-to-Order Funnel</div>
+            <div class="af-funnel-list" id="afShopeeFunnel"></div>
+          </div>
+
+          <div class="af-stat-grid-3" style="margin-top:14px;" id="afShBottomStrip"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACT 5: STRATEGIC ALLOCATION — BRAND SCALE VS ROI + LEADERBOARD -->
+    <div class="af-sec-head">
+      <h2 data-i18n="af.sec.allocation">Strategic Allocation — Brand Scale vs ROI</h2>
+      <span class="af-sec-meta" data-i18n="af.sec.allocation_desc">Quadrant classification by affiliate GMV scale and commission ROI efficiency</span>
+    </div>
+
+    <div class="af-grid-60-40">
+      <div class="af-card">
+        <div class="af-card-head">
+          <div>
+            <h3 class="af-card-title" data-i18n="af.card.quad_title">Brand Affiliate GMV vs ROI Matrix</h3>
+            <p class="af-card-sub" id="afQuadSub">Dashed lines show portfolio median GMV &amp; ROI · Bubble size = Selling Affiliates</p>
+          </div>
+        </div>
+        <div class="af-chart-box lg"><canvas id="afQuadChart"></canvas></div>
+      </div>
+
+      <div class="af-card">
+        <div class="af-card-head">
+          <div>
+            <h3 class="af-card-title">Quadrant Playbook</h3>
+            <p class="af-card-sub">Recommended affiliate strategy per brand tier</p>
+          </div>
+        </div>
+        <div class="af-quad-list" id="afQuadPlaybook"></div>
+      </div>
+    </div>
+
+    <!-- Brand Leaderboard Table -->
+    <div class="af-sec-head">
+      <h2 data-i18n="af.sec.leaderboard">Brand Affiliate Leaderboard</h2>
+      <span class="af-sec-meta" data-i18n="af.sec.leaderboard_desc">Click any brand row to drill down or jump straight to its creator roster</span>
+    </div>
+
+    <div class="af-card">
+      <div class="af-table-toolbar">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="af-segment" id="afBrandGranSeg">
+            <button type="button" class="af-segment-btn active" data-gran="all">Total</button>
+            <button type="button" class="af-segment-btn" data-gran="monthly">Monthly</button>
+            <button type="button" class="af-segment-btn" data-gran="daily">Daily</button>
+          </div>
+          <div class="af-segment" id="afBrandPlatSeg">
+            <button type="button" class="af-segment-btn active" data-pmode="all_combined">Combined</button>
+            <button type="button" class="af-segment-btn" data-pmode="all_split">Split Platform</button>
+            <button type="button" class="af-segment-btn" data-pmode="TikTok">TikTok</button>
+            <button type="button" class="af-segment-btn" data-pmode="Shopee">Shopee</button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <input type="text" id="afBrandTableSearch" class="af-input" placeholder="Filter brand…" style="width:180px;">
+          <button type="button" class="af-btn" id="afExportBrands">
+            <i class="bi bi-download"></i> Export .xlsx
+          </button>
+        </div>
+      </div>
+
+      <div class="af-table-wrap">
+        <table class="af-table" id="afBrandTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th class="d-none" id="afBrandColPeriod">Period</th>
+              <th>Brand</th>
+              <th>Platform</th>
+              <th class="num sortable" data-bsort="gmv">Affiliate GMV</th>
+              <th class="num">Share</th>
+              <th class="num sortable" data-bsort="commissions">Commissions</th>
+              <th class="num sortable" data-bsort="cps_pct">CPS %</th>
+              <th class="num sortable" data-bsort="roi">ROI</th>
+              <th class="num sortable" data-bsort="orders">Orders</th>
+              <th class="num sortable" data-bsort="aov">AOV</th>
+              <th class="num sortable" data-bsort="selling_affiliates">Selling Aff.</th>
+              <th class="num sortable" data-bsort="gmv_per_affiliate">GMV / Aff.</th>
+              <th class="num sortable" data-bsort="refund_rate_pct">TT Refund %</th>
+              <th class="num sortable" data-bsort="new_buyer_rate_pct">SH New Buyer %</th>
+              <th>Quadrant</th>
+            </tr>
+          </thead>
+          <tbody id="afBrandTableBody">
+            <tr><td colspan="16" class="af-empty-state">Loading brand performance…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
+       TAB 2: CREATOR LEVEL — 4-ACT PORTFOLIO & INDIVIDUAL STORYLINE
+  ═══════════════════════════════════════════════════════════════════════════ -->
+  <section class="af-tab-panel {% if active_tab == 'creators' %}active{% endif %}" id="afPanelCreators">
+
+    <!-- ACT 1: CREATOR SPOTLIGHTS (3-CARD EDITORIAL GRAPHIC STRIP) + PORTFOLIO & PARETO -->
+    <div class="af-sec-head">
+      <h2 data-i18n="af.sec.portfolio">Creator Portfolio &amp; Concentration Risk</h2>
+      <span class="af-sec-meta" data-i18n="af.sec.portfolio_desc">Active selling base, multi-brand reach, and 80/20 Pareto dependency check</span>
+    </div>
+
+    <div class="jc-gcard-grid-3" id="afCreatorSpotlights" style="margin-bottom:14px;"></div>
+
+    <div class="af-grid-2">
+      <div class="af-card">
+        <div class="af-card-head">
+          <div>
+            <h3 class="af-card-title" data-i18n="af.card.portfolio_title">Creator Portfolio Health</h3>
+            <p class="af-card-sub">Distinct creator universe vs active sellers &amp; cross-brand footprint</p>
+          </div>
+          <span class="af-pill orange mono" id="afPortRoiBadge">ROI 0.0x</span>
+        </div>
+        <div class="af-stat-grid-3" id="afPortfolioTiles"></div>
+        <div class="af-footnote" id="afPortfolioNote">—</div>
+      </div>
+
+      <div class="af-card">
+        <div class="af-card-head">
+          <div>
+            <h3 class="af-card-title" data-i18n="af.card.pareto_title">Pareto Concentration Risk (80/20)</h3>
+            <p class="af-card-sub">Share of affiliate GMV concentrated in top creators</p>
+          </div>
+          <span class="af-pill muted" id="afParetoBadge">—</span>
+        </div>
+        <div class="af-funnel-list" id="afParetoBars"></div>
+        <div class="af-verdict-action" id="afParetoVerdict">—</div>
+      </div>
+    </div>
+
+    <!-- ACT 2: FOLLOWER TIER ECONOMICS (TIKTOK) & TOP 10 AFFILIATES -->
+    <div class="af-sec-head">
+      <h2 data-i18n="af.sec.tiers">Follower Tier Economics &amp; Top Affiliates</h2>
+      <span class="af-sec-meta" data-i18n="af.sec.tiers_desc">TikTok creator tier efficiency (Nano to Mega) alongside top 10 revenue drivers</span>
+    </div>
+
+    <div class="af-grid-2">
+      <div class="af-card">
+        <div class="af-card-head">
+          <div>
+            <h3 class="af-card-title" data-i18n="af.card.tier_title">TikTok Follower Tier Efficiency</h3>
+            <p class="af-card-sub">GMV Share % (bars) vs Commission ROI (line) across follower tiers</p>
+          </div>
+        </div>
+        <div id="afTierBody">
+          <div class="af-chart-box sm"><canvas id="afTierChart"></canvas></div>
+          <div class="af-table-wrap" style="margin-top:10px;">
+            <table class="af-table">
+              <thead>
+                <tr>
+                  <th>Tier</th>
+                  <th class="num">Sellers</th>
+                  <th class="num">GMV</th>
+                  <th class="num">Share</th>
+                  <th class="num">CPS %</th>
+                  <th class="num">ROI</th>
+                  <th>Top Format</th>
+                </tr>
+              </thead>
+              <tbody id="afTierTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="af-card">
+        <div class="af-card-head">
+          <div>
+            <h3 class="af-card-title" data-i18n="af.card.top10_title">Top 10 Selling Affiliates (GMV)</h3>
+            <p class="af-card-sub">Click any bar to inspect daily history &amp; multi-brand breakdown</p>
+          </div>
+        </div>
+        <div class="af-chart-box lg"><canvas id="afTop10Chart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- ACT 3: ACTIONABLE CREATOR SEGMENTS -->
+    <div class="af-sec-head">
+      <h2 data-i18n="af.sec.segments">Actionable Creator Segments</h2>
+      <span class="af-sec-meta" data-i18n="af.sec.segments_desc">One-click diagnostic cohorts to isolate upgrade gems, refund risks, and high-reach idle creators</span>
+    </div>
+
+    <div class="af-seg-chips" id="afSegmentChips">
+      <button type="button" class="af-seg-chip active" data-seg="all_selling">
+        <span>All Selling</span><span class="af-seg-count" id="segCntAll">0</span>
+      </button>
+      <button type="button" class="af-seg-chip" data-seg="power_affiliate">
+        <span>Power Affiliates</span><span class="af-seg-count" id="segCntPower">0</span>
+      </button>
+      <button type="button" class="af-seg-chip" data-seg="rising_gem">
+        <span>Rising Gems</span><span class="af-seg-count" id="segCntRising">0</span>
+      </button>
+      <button type="button" class="af-seg-chip" data-seg="high_refund">
+        <span>High Refund Risk (TT)</span><span class="af-seg-count" id="segCntRefund">0</span>
+      </button>
+      <button type="button" class="af-seg-chip" data-seg="new_buyer_hunter">
+        <span>New-Buyer Hunters (SH)</span><span class="af-seg-count" id="segCntNewBuyer">0</span>
+      </button>
+      <button type="button" class="af-seg-chip" data-seg="cross_brand">
+        <span>Cross-Brand Stars</span><span class="af-seg-count" id="segCntCross">0</span>
+      </button>
+      <button type="button" class="af-seg-chip" data-seg="low_roi">
+        <span>High Commission / Tight ROI</span><span class="af-seg-count" id="segCntLowRoi">0</span>
+      </button>
+      <button type="button" class="af-seg-chip" data-seg="zero_sales_reach">
+        <span>High Reach, Zero Sales (TT)</span><span class="af-seg-count" id="segCntZero">Hunt</span>
+      </button>
+    </div>
+
+    <!-- ACT 4: CREATOR ROSTER TABLE (DB-PAGINATED) -->
+    <div class="af-sec-head">
+      <h2 data-i18n="af.sec.roster">Affiliate Creator Roster</h2>
+      <span class="af-sec-meta" data-i18n="af.sec.roster_desc">Click any creator row to open daily trend, multi-brand footprint, and coaching playbook</span>
+    </div>
+
+    <div class="af-card">
+      <div class="af-table-toolbar">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <input type="text" id="afCreatorSearch" class="af-input" data-i18n-placeholder="af.search_creator" placeholder="Search creator handle or name…" style="width:230px;">
+          <select id="afFilterTier" class="af-select" title="TikTok Follower Tier">
+            <option value="all">Tier: All</option>
+            <option value="nano">Nano (&lt;10K)</option>
+            <option value="micro">Micro (10K–100K)</option>
+            <option value="mid">Mid (100K–500K)</option>
+            <option value="macro">Macro (500K–1M)</option>
+            <option value="mega">Mega (&gt;1M)</option>
+          </select>
+          <select id="afFilterCollab" class="af-select" title="TikTok Collab Type">
+            <option value="all">Collab: All</option>
+            <option value="open">Open Collab (TT)</option>
+            <option value="target">Target Collab (TT)</option>
+          </select>
+          <select id="afFilterFmt" class="af-select" title="TikTok Content Format">
+            <option value="all">Format: All</option>
+            <option value="video">Video Dominant</option>
+            <option value="live">Live Dominant</option>
+            <option value="other">Showcase / Other</option>
+          </select>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <select id="afCreatorSort" class="af-select">
+            <option value="gmv">Sort: Affiliate GMV</option>
+            <option value="roi">Sort: ROI (x)</option>
+            <option value="orders">Sort: Orders</option>
+            <option value="commissions">Sort: Commissions</option>
+            <option value="followers">Sort: Followers (TT)</option>
+            <option value="active_days">Sort: Active Days</option>
+            <option value="refund_rate_pct">Sort: Refund % (TT)</option>
+            <option value="new_buyers">Sort: New Buyers (SH)</option>
+            <option value="impressions">Sort: Impressions (TT)</option>
+          </select>
+          <select id="afPageSize" class="af-select">
+            <option value="20">20 / page</option>
+            <option value="50">50 / page</option>
+            <option value="100">100 / page</option>
+          </select>
+          <button type="button" class="af-btn" id="afExportCreators">
+            <i class="bi bi-download"></i> Export .xlsx
+          </button>
+        </div>
+      </div>
+
+      <div class="af-table-wrap">
+        <table class="af-table" id="afCreatorTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Creator</th>
+              <th>Platform</th>
+              <th>Brands</th>
+              <th class="num">Followers</th>
+              <th class="num">Active Days</th>
+              <th class="num">GMV</th>
+              <th class="num">Commissions</th>
+              <th class="num">CPS %</th>
+              <th class="num">ROI</th>
+              <th class="num">Orders</th>
+              <th class="num">AOV</th>
+              <th>Format / Collab (TT)</th>
+              <th class="num">Signal</th>
+              <th>Diagnosis</th>
+            </tr>
+          </thead>
+          <tbody id="afCreatorBody">
+            <tr><td colspan="15" class="af-empty-state">Switch to Creator Level to load affiliate roster…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="af-pagination">
+        <span id="afPageInfo">—</span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" class="af-btn" id="afPrevPage" disabled>
+            <i class="bi bi-chevron-left"></i> Prev
+          </button>
+          <button type="button" class="af-btn" id="afNextPage" disabled>
+            Next <i class="bi bi-chevron-right"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ── CREATOR DEEP-DIVE SLIDE-OVER DRAWER ── -->
+<div class="af-drawer-backdrop" id="afDrawerBackdrop"></div>
+<aside class="af-drawer" id="afDrawer" role="dialog" aria-modal="true" aria-labelledby="afDrawerName">
+  <div class="af-drawer-head">
+    <svg class="jc-gcard-wave" viewBox="0 0 420 140" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M-20,95 C80,25 200,120 440,20" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+      <path d="M-20,120 C110,50 230,135 440,55" fill="none" stroke="#FFFFFF" stroke-width="1.2"/>
+    </svg>
+    <div style="min-width:0;position:relative;z-index:2;">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <h3 id="afDrawerName" style="font-size:1.1rem;font-weight:800;margin:0;letter-spacing:-0.02em;">—</h3>
+        <span class="af-pill" id="afDrawerPlat">—</span>
+        <span class="af-pill" id="afDrawerDiag">—</span>
+      </div>
+      <div class="af-drawer-head-meta" style="display:flex;align-items:center;gap:10px;margin-top:6px;font-size:.74rem;flex-wrap:wrap;">
+        <span class="mono" id="afDrawerHandle">@—</span>
+        <span id="afDrawerFollowers"></span>
+        <a href="#" target="_blank" rel="noopener noreferrer" class="af-link-ext d-none" id="afDrawerExtLink">
+          Open TikTok <i class="bi bi-box-arrow-up-right"></i>
+        </a>
+      </div>
+    </div>
+    <button type="button" class="af-btn af-btn-icon" id="afDrawerClose" aria-label="Close drawer">
+      <i class="bi bi-x-lg"></i>
+    </button>
+    <div class="jc-gcard-slash" aria-hidden="true">
+      <svg viewBox="0 0 400 34" preserveAspectRatio="none">
+        <polygon class="jc-gcard-slash-ribbon" points="0,17 400,2 400,14 0,32"></polygon>
+        <polygon class="jc-gcard-slash-surface" points="0,32 400,14 400,34 0,34"></polygon>
+      </svg>
+    </div>
+  </div>
+
+  <div class="af-drawer-body" id="afDrawerBody">
+    <div class="af-drawer-kpi" id="afDrawerKpi"></div>
+
+    <div>
+      <div style="font-size:.82rem;font-weight:700;margin-bottom:8px;">Daily Affiliate GMV &amp; Orders</div>
+      <div style="height:190px;position:relative;"><canvas id="afDrawerChart"></canvas></div>
+    </div>
+
+    <div id="afDrawerChannelBox"></div>
+
+    <div>
+      <div style="font-size:.82rem;font-weight:700;margin-bottom:8px;">Brand Footprint</div>
+      <div class="af-table-wrap">
+        <table class="af-table">
+          <thead>
+            <tr>
+              <th>Brand</th>
+              <th class="num">GMV</th>
+              <th class="num">Share</th>
+              <th class="num">CPS %</th>
+              <th class="num">ROI</th>
+              <th class="num">Orders</th>
+              <th class="num">Days</th>
+            </tr>
+          </thead>
+          <tbody id="afDrawerBrandsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="af-verdict-action" id="afDrawerPlaybookBox"></div>
+  </div>
+</aside>
+
+<script id="afFilterMetaJson" type="application/json">{{ filter_meta_json|safe }}</script>
+<script id="afSelectedBrandsJson" type="application/json">{{ selected_brands_json|safe }}</script>
+<script id="afSelectedPlatformsJson" type="application/json">{{ selected_platforms_json|safe }}</script>
+<script id="afInitialSummaryJson" type="application/json">{{ initial_summary_json|safe }}</script>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'affiliate_performance/js/affiliate.js' %}?v=2"></script>
+{% endblock %}

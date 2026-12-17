@@ -27,6 +27,7 @@ urlpatterns = [
     path('data_management/', include('data_management.urls')),
     path('double_date/', include('double_date.urls')),
     path('livestream/', include('livestream.urls')),
+    path('affiliate/', include('affiliate_performance.urls')),
     # path('accounts/', include('django.contrib.auth.urls')),
 ]
 

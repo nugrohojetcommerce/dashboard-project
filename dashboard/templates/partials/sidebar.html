@@ -56,6 +56,13 @@
         <i class="jc-nav-icon bi bi-play-btn"></i>
         <span class="jc-nav-label" data-i18n="nav.short_video">Short Video Performance</span>
       </a>
+      <a href="/affiliate/"
+         class="jc-nav-link {% if '/affiliate/' in request.path %}active{% endif %}"
+         {% if '/affiliate/' in request.path %}aria-current="page"{% endif %}
+         title="Affiliate Performance">
+        <i class="jc-nav-icon bi bi-people"></i>
+        <span class="jc-nav-label" data-i18n="nav.affiliate">Affiliate Performance</span>
+      </a>
     </div>
 
     <div class="jc-nav-group-sep"></div>

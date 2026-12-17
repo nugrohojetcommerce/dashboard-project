@@ -62,6 +62,7 @@ INSTALLED_APPS = [
     'data_management',
     'double_date',
     'livestream',
+    'affiliate_performance',
     # "debug_toolbar",
 ]
 

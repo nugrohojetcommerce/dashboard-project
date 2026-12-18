@@ -3222,6 +3222,126 @@
     padding-top: 4px;
     font-style: italic;
   }
+  /* ── Payment, Logistics & Regional Pulse Strip (Summary MTD) ── */
+  .bp2-pd-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  @media (max-width: 1199.98px) {
+    .bp2-pd-grid { grid-template-columns: 1fr; }
+  }
+  .bp2-pd-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+  .bp2-pd-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .bp2-pd-head h3 {
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin: 0;
+    color: var(--foreground);
+  }
+  .bp2-pd-head p {
+    font-size: 0.72rem;
+    color: var(--muted-foreground);
+    margin: 2px 0 0;
+  }
+  .bp2-pd-kpis {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .bp2-pd-kpi {
+    background: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 11px;
+  }
+  .bp2-pd-kpi-lbl {
+    font-size: 0.7rem;
+    color: var(--muted-foreground);
+  }
+  .bp2-pd-kpi-val {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--foreground);
+    margin-top: 2px;
+  }
+  .bp2-pd-kpi-sub {
+    font-size: 0.69rem;
+    color: var(--muted-foreground);
+    margin-top: 1px;
+  }
+  .bp2-pd-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .bp2-pd-row-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.74rem;
+  }
+  .bp2-pd-track {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--muted);
+    overflow: hidden;
+    margin-top: 3px;
+  }
+  .bp2-pd-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--primary);
+  }
+  .bp2-pd-split {
+    display: flex;
+    height: 7px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--border);
+    gap: 1px;
+  }
+  .bp2-pd-split-a { background: var(--orange-500); height: 100%; }
+  .bp2-pd-split-b { background: var(--orange-300); height: 100%; }
+  [data-theme="dark"] .bp2-pd-split-b { background: var(--orange-800); }
+  .bp2-pd-foot {
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.72rem;
+    color: var(--muted-foreground);
+  }
+  .bp2-pd-link {
+    color: var(--primary);
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.76rem;
+    white-space: nowrap;
+  }
+  .bp2-pd-link:hover { text-decoration: underline; }
 </style>
 <link rel="stylesheet" href="{% static 'css/bp2-shadcn.css' %}?v=11">
 {% endblock %}
@@ -3786,6 +3906,103 @@
   </div>
 
   <!-- ═══════════════════════════════════════════════════════════════════════
+       SECTION 3B: PAYMENT, LOGISTICS & REGIONAL PULSE (MTD)
+  ═══════════════════════════════════════════════════════════════════════════ -->
+  <div class="bp2-sec-block" id="bp2PaymentDeliverySec">
+    <div class="bp2-sec-head">
+      <div>
+        <h2>Payment, Logistics &amp; Regional Pulse</h2>
+        <p id="bp2PdSubtitle">MTD checkout mix, fulfillment speed, and Java vs Ex-Java footprint</p>
+      </div>
+      <a href="{% url 'brand_performance_v2_analytics' %}?subtab=payment_delivery" class="bp2-pd-link" id="bp2PdDeepDiveLink">
+        <span>Deep-dive in Analytics</span> <i class="bi bi-arrow-right"></i>
+      </a>
+    </div>
+
+    <div class="bp2-pd-grid">
+      <!-- Card 1: Payment Mix -->
+      <div class="bp2-pd-card">
+        <div class="bp2-pd-head">
+          <div>
+            <h3>Payment Mix (MTD)</h3>
+            <p>NMV share, MoM growth &amp; cancel rate</p>
+          </div>
+          <span class="chip" id="sumPdPayAlert">—</span>
+        </div>
+        <div class="bp2-pd-kpis">
+          <div class="bp2-pd-kpi">
+            <div class="bp2-pd-kpi-lbl">COD Share</div>
+            <div class="bp2-pd-kpi-val mono" id="sumPdCodShare">—</div>
+            <div class="bp2-pd-kpi-sub mono" id="sumPdCodOrdSub">0% of orders</div>
+          </div>
+          <div class="bp2-pd-kpi">
+            <div class="bp2-pd-kpi-lbl">Paylater Share</div>
+            <div class="bp2-pd-kpi-val mono" id="sumPdPaylaterShare">—</div>
+            <div class="bp2-pd-kpi-sub mono" id="sumPdPaylaterAov">AOV —</div>
+          </div>
+        </div>
+        <div class="bp2-pd-list" id="sumPdPaymentList">
+          <div style="font-size:.75rem;color:var(--muted-foreground);">Loading payment mix…</div>
+        </div>
+      </div>
+
+      <!-- Card 2: Delivery & Fulfillment -->
+      <div class="bp2-pd-card">
+        <div class="bp2-pd-head">
+          <div>
+            <h3>Delivery &amp; Fulfillment (MTD)</h3>
+            <p>Service tier share, ABS &amp; cancel hygiene</p>
+          </div>
+          <span class="chip" id="sumPdFastBadge">—</span>
+        </div>
+        <div class="bp2-pd-kpis">
+          <div class="bp2-pd-kpi">
+            <div class="bp2-pd-kpi-lbl">Fast (Instant + Same Day)</div>
+            <div class="bp2-pd-kpi-val mono" id="sumPdFastShare">—</div>
+            <div class="bp2-pd-kpi-sub">Express NMV share</div>
+          </div>
+          <div class="bp2-pd-kpi">
+            <div class="bp2-pd-kpi-lbl">Kargo Share</div>
+            <div class="bp2-pd-kpi-val mono" id="sumPdKargoShare">—</div>
+            <div class="bp2-pd-kpi-sub">Bulky / heavy orders</div>
+          </div>
+        </div>
+        <div class="bp2-pd-list" id="sumPdDeliveryList">
+          <div style="font-size:.75rem;color:var(--muted-foreground);">Loading delivery mix…</div>
+        </div>
+      </div>
+
+      <!-- Card 3: Regional Footprint -->
+      <div class="bp2-pd-card">
+        <div class="bp2-pd-head">
+          <div>
+            <h3>Regional Footprint (MTD)</h3>
+            <p>Java vs Ex-Java NMV &amp; cancel comparison</p>
+          </div>
+          <span class="chip" id="sumPdExJavaBadge">—</span>
+        </div>
+        <div>
+          <div class="bp2-pd-split">
+            <div class="bp2-pd-split-a" id="sumPdJavaBar" style="width:70%;"></div>
+            <div class="bp2-pd-split-b" id="sumPdExJavaBar" style="width:30%;"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:.72rem;color:var(--muted-foreground);">
+            <span>Java <strong class="mono" id="sumPdJavaTxt" style="color:var(--foreground);">0%</strong> · CR <span class="mono" id="sumPdJavaCr">0%</span></span>
+            <span>Ex-Java <strong class="mono" id="sumPdExJavaTxt" style="color:var(--foreground);">0%</strong> · CR <span class="mono" id="sumPdExJavaCr">0%</span></span>
+          </div>
+        </div>
+        <div class="bp2-pd-list" id="sumPdProvinceList">
+          <div style="font-size:.75rem;color:var(--muted-foreground);">Loading regional split…</div>
+        </div>
+        <div class="bp2-pd-foot">
+          <span>Top 5 Provinces by MTD NMV</span>
+          <a href="{% url 'brand_performance_v2_analytics' %}?subtab=payment_delivery" class="bp2-pd-link" id="bp2PdMapLink">Open Map &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
        SECTION 4: BRAND LEADERBOARD & METRICS MATRIX
   ═══════════════════════════════════════════════════════════════════════════ -->
   <div class="bp2-sec-block">
@@ -3906,6 +4123,8 @@
        Config
        ================================================================ */
     const API_URL = "{% url 'brand_performance_v2_summary_api' %}";
+    const SUMMARY_PD_API_URL = "{% url 'brand_performance_v2_summary_payment_delivery_api' %}";
+    let pdSummaryAbort = null;
 
     const GROUPS = {
       sales: { label: 'Sales', color: '#FF6B00' },
@@ -4334,6 +4553,9 @@
         state.selectedPlatforms.forEach(p => url.searchParams.append('platform', p));
       }
 
+      // Fire lightweight MTD Payment, Delivery & Regional pulse in parallel (non-blocking)
+      loadSummaryPaymentDelivery(url.searchParams);
+
       try {
         const res = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
         if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -4364,6 +4586,124 @@
       renderPivotTable();
       renderLeaderboard();
       applySearch();
+    }
+
+    async function loadSummaryPaymentDelivery(searchParams) {
+      if (pdSummaryAbort) pdSummaryAbort.abort();
+      pdSummaryAbort = new AbortController();
+      const pdUrl = new URL(SUMMARY_PD_API_URL, window.location.origin);
+      searchParams.forEach((v, k) => pdUrl.searchParams.append(k, v));
+
+      const ddBase = "{% url 'brand_performance_v2_analytics' %}";
+      const ddParams = new URLSearchParams();
+      ddParams.set('subtab', 'payment_delivery');
+      if (state.dimension) ddParams.set('dimension', state.dimension);
+      if (state.dimension === 'brand_group' && state.selectedBrandGroups.size === 1) {
+        ddParams.set('brand_group', [...state.selectedBrandGroups][0]);
+      } else if (state.dimension === 'brand' && state.selectedBrands.size === 1) {
+        ddParams.set('brand', [...state.selectedBrands][0]);
+      }
+      const ddHref = `${ddBase}?${ddParams.toString()}`;
+      if ($('bp2PdDeepDiveLink')) $('bp2PdDeepDiveLink').href = ddHref;
+      if ($('bp2PdMapLink')) $('bp2PdMapLink').href = ddHref;
+
+      try {
+        const res = await fetch(pdUrl, { signal: pdSummaryAbort.signal });
+        if (!res.ok) return;
+        const d = await res.json();
+        renderSummaryPaymentDelivery(d);
+      } catch (err) {
+        if (err.name !== 'AbortError') console.error('Summary PD pulse error:', err);
+      }
+    }
+
+    function renderSummaryPaymentDelivery(d) {
+      if (!d || !d.payment) return;
+      const pay = d.payment;
+      const del = d.delivery;
+      const reg = d.regional;
+      const meta = d.meta || {};
+      if ($('bp2PdSubtitle') && meta.mtd_start && meta.mtd_end) {
+        $('bp2PdSubtitle').textContent = `MTD (${meta.mtd_start} → ${meta.mtd_end}) checkout mix, fulfillment speed & Java vs Ex-Java footprint`;
+      }
+
+      // Payment card
+      $('sumPdCodShare').textContent = `${(pay.cod_nmv_share_pct || 0).toFixed(1)}%`;
+      $('sumPdCodOrdSub').textContent = `${(pay.cod_order_share_pct || 0).toFixed(1)}% of net orders`;
+      $('sumPdPaylaterShare').textContent = `${(pay.paylater_nmv_share_pct || 0).toFixed(1)}%`;
+      $('sumPdPaylaterAov').textContent = `AOV ${fmtCurr(pay.paylater_aov || 0)}`;
+      const alertEl = $('sumPdPayAlert');
+      if (pay.highest_cancel) {
+        const cr = Number(pay.highest_cancel.cancel_rate_pct || 0);
+        alertEl.className = 'chip ' + (cr >= 22 ? 'down' : 'flat');
+        alertEl.textContent = `${pay.highest_cancel.payment_type} CR ${cr.toFixed(1)}%`;
+      } else {
+        alertEl.className = 'chip flat';
+        alertEl.textContent = 'MTD';
+      }
+      const payRows = (pay.mix || []).slice(0, 5);
+      $('sumPdPaymentList').innerHTML = payRows.length
+        ? payRows.map(r => {
+            const g = r.mom_nmv_growth;
+            const gHtml = (g !== null && g !== undefined)
+              ? `<span class="chip ${g >= 0 ? 'up' : 'down'} mono" style="padding:1px 6px;font-size:.66rem;">${g >= 0 ? '+' : ''}${Number(g).toFixed(1)}%</span>`
+              : '';
+            return `
+              <div>
+                <div class="bp2-pd-row-top">
+                  <span><strong>${esc(r.payment_type)}</strong> <span class="mono" style="color:var(--muted-foreground);">· CR ${r.cancel_rate_pct.toFixed(1)}%</span></span>
+                  <span style="display:inline-flex;align-items:center;gap:6px;">
+                    <strong class="mono">${r.nmv_share_pct.toFixed(1)}%</strong>
+                    ${gHtml}
+                  </span>
+                </div>
+                <div class="bp2-pd-track"><div class="bp2-pd-fill" style="width:${Math.min(100, r.nmv_share_pct)}%;"></div></div>
+              </div>`;
+          }).join('')
+        : '<div style="font-size:.75rem;color:var(--muted-foreground);">No payment records.</div>';
+
+      // Delivery card
+      $('sumPdFastShare').textContent = `${(del.fast_delivery_share_pct || 0).toFixed(1)}%`;
+      $('sumPdKargoShare').textContent = `${(del.kargo_share_pct || 0).toFixed(1)}%`;
+      const fBadge = $('sumPdFastBadge');
+      fBadge.className = 'chip up';
+      fBadge.textContent = `Fast ${(del.fast_delivery_share_pct || 0).toFixed(1)}%`;
+
+      const delRows = (del.mix || []).slice(0, 5);
+      $('sumPdDeliveryList').innerHTML = delRows.length
+        ? delRows.map(r => `
+            <div>
+              <div class="bp2-pd-row-top">
+                <span><strong>${esc(r.delivery_category)}</strong> <span class="mono" style="color:var(--muted-foreground);">· ABS ${r.abs.toFixed(2)} · CR ${r.cancel_rate_pct.toFixed(1)}%</span></span>
+                <strong class="mono">${r.nmv_share_pct.toFixed(1)}%</strong>
+              </div>
+              <div class="bp2-pd-track"><div class="bp2-pd-fill" style="width:${Math.min(100, r.nmv_share_pct)}%;"></div></div>
+            </div>`).join('')
+        : '<div style="font-size:.75rem;color:var(--muted-foreground);">No delivery records.</div>';
+
+      // Regional card
+      $('sumPdJavaBar').style.width = `${reg.java_share_pct || 0}%`;
+      $('sumPdExJavaBar').style.width = `${reg.ex_java_share_pct || 0}%`;
+      $('sumPdJavaTxt').textContent = `${(reg.java_share_pct || 0).toFixed(1)}%`;
+      $('sumPdExJavaTxt').textContent = `${(reg.ex_java_share_pct || 0).toFixed(1)}%`;
+      $('sumPdJavaCr').textContent = `${(reg.java_cancel_pct || 0).toFixed(1)}%`;
+      $('sumPdExJavaCr').textContent = `${(reg.ex_java_cancel_pct || 0).toFixed(1)}%`;
+      const exGap = (reg.ex_java_cancel_pct || 0) - (reg.java_cancel_pct || 0);
+      const exBadge = $('sumPdExJavaBadge');
+      exBadge.className = 'chip ' + (exGap >= 3 ? 'down' : 'flat');
+      exBadge.textContent = `Ex-Java ${exGap >= 0 ? '+' : ''}${exGap.toFixed(1)}pp CR`;
+
+      const provs = reg.top_provinces || [];
+      $('sumPdProvinceList').innerHTML = provs.length
+        ? provs.map((p, i) => `
+            <div>
+              <div class="bp2-pd-row-top">
+                <span><span class="mono" style="color:var(--muted-foreground);margin-right:4px;">#${i + 1}</span><strong>${esc(p.short_name)}</strong></span>
+                <span class="mono"><strong>${fmtCurr(p.nmv)}</strong> <span style="color:var(--muted-foreground);">(${p.nmv_share_pct.toFixed(1)}% · CR ${p.cancel_rate_pct.toFixed(1)}%)</span></span>
+              </div>
+              <div class="bp2-pd-track"><div class="bp2-pd-fill" style="width:${Math.min(100, (p.nmv_share_pct / Math.max(provs[0].nmv_share_pct, 1)) * 100)}%;"></div></div>
+            </div>`).join('')
+        : '<div style="font-size:.75rem;color:var(--muted-foreground);">No regional records.</div>';
     }
 
     /* ================================================================

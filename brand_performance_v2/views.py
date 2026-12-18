@@ -21,6 +21,11 @@ from .services import get_filter_options, get_summary_performance_data
 from .analytics_services import (
     get_analytics_filter_options,
     get_analytics_performance_data,
+    get_analytics_raw_daily_data,
+)
+from .payment_delivery_services import (
+    get_analytics_payment_delivery_data,
+    get_summary_payment_delivery_data,
 )
 
 
@@ -113,6 +118,30 @@ def summary_api(request: HttpRequest) -> JsonResponse:
 
 @never_cache
 @login_required
+def summary_payment_delivery_api(request: HttpRequest) -> JsonResponse:
+    """Lightweight MTD vs MoM Payment, Delivery & Regional pulse for Sales Summary."""
+    dimension = request.GET.get("dimension", "brand").lower()
+    if dimension not in ("brand", "brand_group"):
+        dimension = "brand"
+
+    as_of_date = request.GET.get("as_of_date")
+    selected_brand_groups = [x.strip() for bg in request.GET.getlist("brand_group") for x in bg.split(",") if x.strip()]
+    selected_brands = [x.strip() for b in request.GET.getlist("brand") for x in b.split(",") if x.strip()]
+    selected_platforms = [x.strip() for p in request.GET.getlist("platform") for x in p.split(",") if x.strip()]
+
+    data = get_summary_payment_delivery_data(
+        user=request.user,
+        as_of_date_str=as_of_date,
+        selected_brand_group=selected_brand_groups if selected_brand_groups else None,
+        selected_brand=selected_brands if selected_brands else None,
+        selected_platform=selected_platforms if selected_platforms else None,
+        dimension=dimension,
+    )
+    return JsonResponse(data)
+
+
+@never_cache
+@login_required
 def analytics_view(request: HttpRequest) -> HttpResponse:
     """Renders the Brand Performance v2 Periodic Analytics page."""
     dimension = request.GET.get("dimension", "brand").lower()
@@ -160,10 +189,7 @@ def analytics_view(request: HttpRequest) -> HttpResponse:
     return render(request, "brand_performance_v2/analytics.html", context)
 
 
-@never_cache
-@login_required
-def analytics_api(request: HttpRequest) -> JsonResponse:
-    """Returns calculated periodic analytics data (OrderMartSummary & ProductMartSummary)."""
+def _parse_analytics_request_filters(request: HttpRequest) -> tuple[dict[str, Any] | None, JsonResponse | None]:
     dimension = request.GET.get("dimension", "brand").lower()
     if dimension not in ("brand", "brand_group"):
         dimension = "brand"
@@ -179,16 +205,17 @@ def analytics_api(request: HttpRequest) -> JsonResponse:
     user_brands = filter_options.get("brands", [])
     default_brand = "Senka" if "Senka" in user_brands else (user_brands[0] if user_brands else None)
 
-    if start_date and end_date:
-        if end_date < start_date:
-            return JsonResponse({
+    if start_date and end_date and end_date < start_date:
+        return None, JsonResponse(
+            {
                 "status": "error",
                 "message": "End Date Cannot be earlier than Start Date.",
-                "code": "INVALID_DATE_RANGE"
-            },status=400)
+                "code": "INVALID_DATE_RANGE",
+            },
+            status=400,
+        )
 
     if dimension == "brand_group":
-        # Single-select brand group in brand_group dimension
         selected_brands = None
         raw_brand_groups = request.GET.getlist("brand_group")
         selected_brand_groups = []
@@ -203,7 +230,6 @@ def analytics_api(request: HttpRequest) -> JsonResponse:
             target_brand_group = selected_brand_groups[0]
     else:
         target_brand_group = None
-        # Single or multi-select brand in brand dimension
         raw_brands = request.GET.getlist("brand")
         selected_brands = []
         for b in raw_brands:
@@ -219,17 +245,97 @@ def analytics_api(request: HttpRequest) -> JsonResponse:
     for p in raw_platforms:
         selected_platforms.extend([x.strip() for x in p.split(",") if x.strip()])
 
+    return {
+        "dimension": dimension,
+        "start_date": start_date,
+        "end_date": end_date,
+        "preset": preset,
+        "target_brand_group": target_brand_group,
+        "selected_brands": selected_brands if selected_brands else None,
+        "selected_platforms": selected_platforms if selected_platforms else None,
+    }, None
+
+
+@never_cache
+@login_required
+def analytics_api(request: HttpRequest) -> JsonResponse:
+    """Returns calculated periodic analytics data (OrderMartSummary & ProductMartSummary)."""
+    parsed, err = _parse_analytics_request_filters(request)
+    if err is not None:
+        return err
+
     data = get_analytics_performance_data(
         user=request.user,
-        start_date_str=start_date,
-        end_date_str=end_date,
-        preset=preset,
-        dimension=dimension,
-        selected_brand_group=target_brand_group,
-        selected_brands=selected_brands if selected_brands else None,
-        selected_platforms=selected_platforms if selected_platforms else None,
+        start_date_str=parsed["start_date"],
+        end_date_str=parsed["end_date"],
+        preset=parsed["preset"],
+        dimension=parsed["dimension"],
+        selected_brand_group=parsed["target_brand_group"],
+        selected_brands=parsed["selected_brands"],
+        selected_platforms=parsed["selected_platforms"],
     )
 
+    return JsonResponse(data)
+
+
+@never_cache
+@login_required
+def analytics_raw_daily_api(request: HttpRequest) -> JsonResponse:
+    """Lazy-loaded, server-paginated Daily Raw Data API (plus full on-demand export with export=1)."""
+    parsed, err = _parse_analytics_request_filters(request)
+    if err is not None:
+        return err
+
+    search = request.GET.get("search", "").strip()
+    export_all = request.GET.get("export", "").strip().lower() in ("1", "true", "yes")
+    try:
+        page = int(request.GET.get("page", "1"))
+    except ValueError:
+        page = 1
+    try:
+        page_size = int(request.GET.get("page_size", "50"))
+    except ValueError:
+        page_size = 50
+
+    data = get_analytics_raw_daily_data(
+        user=request.user,
+        start_date_str=parsed["start_date"],
+        end_date_str=parsed["end_date"],
+        dimension=parsed["dimension"],
+        selected_brand_group=parsed["target_brand_group"],
+        selected_brands=parsed["selected_brands"],
+        selected_platforms=parsed["selected_platforms"],
+        search=search,
+        page=page,
+        page_size=page_size,
+        export_all=export_all,
+    )
+    return JsonResponse(data)
+
+
+@never_cache
+@login_required
+def analytics_payment_delivery_api(request: HttpRequest) -> JsonResponse:
+    """Lazy-loaded Payment, Delivery & Regional deep-dive API for Sales Analytics."""
+    parsed, err = _parse_analytics_request_filters(request)
+    if err is not None:
+        return err
+
+    exclude_others = request.GET.get("exclude_others", "").strip().lower() in ("1", "true", "yes")
+    export_all = request.GET.get("export", "").strip().lower() in ("1", "true", "yes")
+
+    data = get_analytics_payment_delivery_data(
+        user=request.user,
+        start_date_str=parsed["start_date"],
+        end_date_str=parsed["end_date"],
+        preset=parsed["preset"],
+        dimension=parsed["dimension"],
+        selected_brand_group=parsed["target_brand_group"],
+        selected_brands=parsed["selected_brands"],
+        selected_platforms=parsed["selected_platforms"],
+        exclude_others=exclude_others,
+        export_all=export_all,
+    )
     return JsonResponse(data)
 
 

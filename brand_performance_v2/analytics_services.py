@@ -6,7 +6,8 @@ from typing import Any
 import time
 
 from dateutil.relativedelta import relativedelta
-from django.db.models import Max, Min, Q, Sum
+from django.db.models import CharField, Max, Min, Q, Sum
+from django.db.models.functions import Cast
 from dashboard.models import User
 from .models import OrderMartSummary, ProductMartSummary, CancelMartSummary
 from .services import apply_brand_access_filter, get_user_brands, get_filter_options, calc_growth
@@ -1221,72 +1222,9 @@ def get_analytics_performance_data(
         })
 
     # -------------------------------------------------------------
-    # 8. Raw Data Export: Daily All Metrics Level (from OrderMartSummary)
+    # 8. Raw Data Export Count (full paginated/export rows served lazily via /api/analytics/raw-daily/)
     # -------------------------------------------------------------
-    raw_daily_qs = order_curr_qs.values(
-        "create_order_date_time_date",
-        "brand",
-        "brand_group",
-        "platform",
-        "total_nmv",
-        "total_gmv",
-        "net_orders",
-        "gross_orders",
-        "net_quantity",
-        "gross_quantity",
-        "total_platform_voucher",
-        "total_seller_voucher",
-        "platform_discount",
-        "seller_discount",
-        "page_view",
-        "visitors",
-    ).order_by("-create_order_date_time_date", "brand", "platform")[:500]
-
-    daily_raw_rows: list[dict[str, Any]] = []
-    for r in raw_daily_qs:
-        d_val = r["create_order_date_time_date"].isoformat() if r["create_order_date_time_date"] else ""
-        nmv = float(r.get("total_nmv") or 0)
-        gmv = float(r.get("total_gmv") or 0)
-        no = float(r.get("net_orders") or 0)
-        go = float(r.get("gross_orders") or 0)
-        nq = float(r.get("net_quantity") or 0)
-        gq = float(r.get("gross_quantity") or 0)
-        pv = float(r.get("total_platform_voucher") or 0)
-        sv = float(r.get("total_seller_voucher") or 0)
-        pd = float(r.get("platform_discount") or 0)
-        sd = float(r.get("seller_discount") or 0)
-        views = float(r.get("page_view") or 0)
-        vis = float(r.get("visitors") or 0)
-
-        aov = (nmv / no) if no > 0 else 0.0
-        asp = (nmv / nq) if nq > 0 else 0.0
-        abs_val = (nq / no) if no > 0 else 0.0
-        cvr = (no / vis * 100) if vis > 0 else 0.0
-        cr = ((go - no) / go * 100) if go > 0 else 0.0
-
-        daily_raw_rows.append({
-            "date": d_val,
-            "brand": r.get("brand") or "",
-            "brand_group": r.get("brand_group") or "",
-            "platform": r.get("platform") or "",
-            "nmv": nmv,
-            "net_order": no,
-            "net_quantity": nq,
-            "abs": round(abs_val, 2),
-            "aov": round(aov),
-            "asp": round(asp),
-            "gmv": gmv,
-            "gross_order": go,
-            "gross_quantity": gq,
-            "page_views": views,
-            "visitors": vis,
-            "cvr": round(cvr, 2),
-            "cr": round(cr, 2),
-            "voucher_paid_by_platform": pv,
-            "voucher_paid_by_seller": sv,
-            "discount_from_platform": pd,
-            "discount_from_seller": sd,
-        })
+    raw_daily_total_count = order_curr_qs.count()
 
     cancel_analytics = get_cancel_analytics_data(
         user=user,
@@ -1338,6 +1276,177 @@ def get_analytics_performance_data(
             "total_period": prod_total_period,
             "total_period_label": total_period_label,
         },
-        "raw_daily_metrics": daily_raw_rows,
+        "raw_daily_total_count": raw_daily_total_count,
         "cancellation_analytics": cancel_analytics,
+    }
+
+
+RAW_DAILY_FIELDS = (
+    "create_order_date_time_date",
+    "brand",
+    "brand_group",
+    "platform",
+    "total_nmv",
+    "total_gmv",
+    "net_orders",
+    "gross_orders",
+    "net_quantity",
+    "gross_quantity",
+    "total_platform_voucher",
+    "total_seller_voucher",
+    "platform_discount",
+    "seller_discount",
+    "page_view",
+    "visitors",
+)
+
+
+def _serialize_raw_daily_row(r: dict[str, Any]) -> dict[str, Any]:
+    d_val = r["create_order_date_time_date"].isoformat() if r["create_order_date_time_date"] else ""
+    nmv = float(r.get("total_nmv") or 0)
+    gmv = float(r.get("total_gmv") or 0)
+    no = float(r.get("net_orders") or 0)
+    go = float(r.get("gross_orders") or 0)
+    nq = float(r.get("net_quantity") or 0)
+    gq = float(r.get("gross_quantity") or 0)
+    pv = float(r.get("total_platform_voucher") or 0)
+    sv = float(r.get("total_seller_voucher") or 0)
+    pd = float(r.get("platform_discount") or 0)
+    sd = float(r.get("seller_discount") or 0)
+    views = float(r.get("page_view") or 0)
+    vis = float(r.get("visitors") or 0)
+
+    aov = (nmv / no) if no > 0 else 0.0
+    asp = (nmv / nq) if nq > 0 else 0.0
+    abs_val = (nq / no) if no > 0 else 0.0
+    cvr = (no / vis * 100) if vis > 0 else 0.0
+    cr = ((go - no) / go * 100) if go > 0 else 0.0
+
+    return {
+        "date": d_val,
+        "brand": r.get("brand") or "",
+        "brand_group": r.get("brand_group") or "",
+        "platform": r.get("platform") or "",
+        "nmv": nmv,
+        "net_order": no,
+        "net_quantity": nq,
+        "abs": round(abs_val, 2),
+        "aov": round(aov),
+        "asp": round(asp),
+        "gmv": gmv,
+        "gross_order": go,
+        "gross_quantity": gq,
+        "page_views": views,
+        "visitors": vis,
+        "cvr": round(cvr, 2),
+        "cr": round(cr, 2),
+        "voucher_paid_by_platform": pv,
+        "voucher_paid_by_seller": sv,
+        "discount_from_platform": pd,
+        "discount_from_seller": sd,
+    }
+
+
+def get_analytics_raw_daily_data(
+    user: User,
+    start_date_str: str | None = None,
+    end_date_str: str | None = None,
+    dimension: str = "brand",
+    selected_brand_group: str | list[str] | None = None,
+    selected_brands: list[str] | None = None,
+    selected_platforms: list[str] | None = None,
+    search: str = "",
+    page: int = 1,
+    page_size: int = 50,
+    export_all: bool = False,
+) -> dict[str, Any]:
+    """
+    Lazy-loaded, server-paginated Daily Raw Data query over `OrderMartSummary`.
+    Removes the 500-row cap while keeping UI payloads tiny (~15KB/page) and
+    supporting full-dataset on-demand exports (`export_all=True`).
+    Strictly enforces UserBrand authorization via `apply_brand_access_filter`.
+    """
+    if dimension not in ("brand", "brand_group"):
+        dimension = "brand"
+    is_bg = (dimension == "brand_group")
+
+    filter_opts = get_analytics_filter_options(user)
+    def_start = date.fromisoformat(filter_opts["default_start_date"])
+    def_end = date.fromisoformat(filter_opts["default_end_date"])
+
+    start_d = parse_date(start_date_str, def_start)
+    end_d = parse_date(end_date_str, def_end)
+    if start_d > end_d:
+        start_d, end_d = end_d, start_d
+
+    qs = apply_brand_access_filter(
+        OrderMartSummary.objects.filter(create_order_date_time_date__range=(start_d, end_d)),
+        user,
+    )
+
+    if is_bg:
+        if selected_brand_group:
+            if isinstance(selected_brand_group, (list, tuple, set)):
+                clean_bgs = [str(bg).lower().strip() for bg in selected_brand_group if bg and str(bg).lower().strip() != "all"]
+            elif "," in str(selected_brand_group):
+                clean_bgs = [str(bg).lower().strip() for bg in str(selected_brand_group).split(",") if bg.strip() and str(bg).lower().strip() != "all"]
+            elif str(selected_brand_group).lower().strip() != "all":
+                clean_bgs = [str(selected_brand_group).lower().strip()]
+            else:
+                clean_bgs = []
+            if clean_bgs:
+                qs = qs.filter(brand_group__in=clean_bgs)
+    else:
+        if not selected_brands:
+            avail_brands = filter_opts.get("brands") or []
+            if avail_brands:
+                selected_brands = ["Senka"] if "Senka" in avail_brands else [avail_brands[0]]
+        if selected_brands:
+            clean_brands = [b for b in selected_brands if b and b.lower() != "all"]
+            if clean_brands:
+                qs = qs.filter(brand__in=clean_brands)
+
+    if selected_platforms:
+        clean_plats = [p for p in selected_platforms if p and p.lower() != "all"]
+        if clean_plats:
+            qs = qs.filter(platform__in=clean_plats)
+
+    q_clean = (search or "").strip()
+    if q_clean:
+        qs = qs.annotate(date_str=Cast("create_order_date_time_date", CharField())).filter(
+            Q(brand__icontains=q_clean)
+            | Q(brand_group__icontains=q_clean)
+            | Q(platform__icontains=q_clean)
+            | Q(date_str__icontains=q_clean)
+        )
+
+    ordered_qs = qs.values(*RAW_DAILY_FIELDS).order_by("-create_order_date_time_date", "brand", "platform")
+
+    if export_all:
+        rows = [_serialize_raw_daily_row(r) for r in ordered_qs.iterator(chunk_size=2000)]
+        return {
+            "status": "ok",
+            "start_date": start_d.isoformat(),
+            "end_date": end_d.isoformat(),
+            "total_rows": len(rows),
+            "rows": rows,
+        }
+
+    total_rows = qs.count()
+    safe_page_size = min(250, max(25, int(page_size or 50)))
+    total_pages = (total_rows + safe_page_size - 1) // safe_page_size if total_rows > 0 else 0
+    safe_page = min(max(1, int(page or 1)), total_pages) if total_pages > 0 else 1
+    offset = (safe_page - 1) * safe_page_size
+
+    page_rows = [_serialize_raw_daily_row(r) for r in ordered_qs[offset : offset + safe_page_size]]
+
+    return {
+        "status": "ok",
+        "start_date": start_d.isoformat(),
+        "end_date": end_d.isoformat(),
+        "total_rows": total_rows,
+        "page": safe_page,
+        "page_size": safe_page_size,
+        "total_pages": total_pages,
+        "rows": page_rows,
     }

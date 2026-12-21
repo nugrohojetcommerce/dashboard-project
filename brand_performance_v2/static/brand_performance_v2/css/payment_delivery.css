@@ -1,0 +1,407 @@
+/* ==========================================================================
+   SALES ANALYTICS — PAYMENT, LOGISTICS & REGIONAL DEEP-DIVE (.pd-wrap)
+   Strictly adheres to DESIGN.md (Monochrome Signal Orange, .jc-gcard hero
+   headers, hairline KPI strips, borderless soft-fill semantic pills).
+   ========================================================================== */
+
+.pd-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.pd-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pd-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pd-check-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+}
+
+.pd-check-pill input[type="checkbox"] {
+  accent-color: var(--primary);
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+}
+
+/* ── Unified 6-Cell Hairline KPI Strip ── */
+.pd-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+@media (max-width: 1099.98px) {
+  .pd-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 639.98px) {
+  .pd-kpi-strip { grid-template-columns: 1fr; }
+}
+
+.pd-kpi-cell {
+  padding: 15px 18px;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pd-kpi-cell:nth-child(3n) { border-right: 0; }
+.pd-kpi-cell:nth-last-child(-n+3) { border-bottom: 0; }
+
+@media (max-width: 1099.98px) {
+  .pd-kpi-cell:nth-child(3n) { border-right: 1px solid var(--border); }
+  .pd-kpi-cell:nth-child(2n) { border-right: 0; }
+  .pd-kpi-cell:nth-last-child(-n+3) { border-bottom: 1px solid var(--border); }
+  .pd-kpi-cell:nth-last-child(-n+2) { border-bottom: 0; }
+}
+
+@media (max-width: 639.98px) {
+  .pd-kpi-cell { border-right: 0 !important; border-bottom: 1px solid var(--border) !important; }
+  .pd-kpi-cell:last-child { border-bottom: 0 !important; }
+}
+
+.pd-kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pd-kpi-lbl {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+.pd-kpi-val {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--foreground);
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.pd-kpi-sub {
+  font-size: 0.73rem;
+  color: var(--muted-foreground);
+}
+
+/* ── 4-Col Editorial Graphic Verdict Grid (.jc-gcard) ── */
+.pd-verdict-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+
+@media (max-width: 1279.98px) {
+  .pd-verdict-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 639.98px) {
+  .pd-verdict-grid { grid-template-columns: 1fr; }
+}
+
+.pd-gcard-mit {
+  background: var(--muted);
+  border-radius: var(--radius-sm);
+  padding: 9px 11px;
+  font-size: 0.73rem;
+  color: var(--foreground);
+  line-height: 1.45;
+}
+
+.pd-gcard-mit-lbl {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--primary);
+  margin-bottom: 3px;
+}
+
+/* ── Section Layout Grids ── */
+.pd-subhead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  margin-top: 6px;
+}
+
+.pd-subhead h3 {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--foreground);
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.pd-subhead span {
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+.pd-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.pd-grid-58-42 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 14px;
+}
+
+@media (max-width: 1149.98px) {
+  .pd-grid-2,
+  .pd-grid-58-42 { grid-template-columns: 1fr; }
+}
+
+.pd-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.pd-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pd-card-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--foreground);
+  margin: 0;
+}
+
+.pd-card-sub {
+  font-size: 0.74rem;
+  color: var(--muted-foreground);
+  margin: 2px 0 0;
+}
+
+.pd-chart-box {
+  position: relative;
+  width: 100%;
+  height: 270px;
+}
+
+.pd-map-box {
+  position: relative;
+  width: 100%;
+  height: 390px;
+}
+
+/* ── Platform x Payment Mini Cards ── */
+.pd-pp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 639.98px) {
+  .pd-pp-grid { grid-template-columns: 1fr; }
+}
+
+.pd-pp-card {
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pd-pp-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.74rem;
+}
+
+/* ── Segmented Toggle ── */
+.pd-seg {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  gap: 2px;
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.pd-seg button {
+  border: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 0.72rem;
+  font-weight: 500;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.pd-seg button.active {
+  background: var(--card);
+  color: var(--foreground);
+  font-weight: 600;
+  box-shadow: var(--shadow-xs);
+}
+
+/* ── Borderless Pills ── */
+.pd-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 0;
+  font-size: 0.69rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pd-pill.good { background: var(--positive-bg); color: var(--positive); }
+.pd-pill.bad  { background: var(--destructive-bg); color: var(--destructive); }
+.pd-pill.warn { background: var(--warning-bg); color: var(--warning); }
+.pd-pill.orange { background: var(--primary-subtle); color: var(--primary); }
+.pd-pill.muted { background: var(--muted); color: var(--muted-foreground); }
+
+/* ── Cross-Dimensional Heatmap Table ── */
+.pd-hm-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.pd-hm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.76rem;
+}
+
+.pd-hm-table th {
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.pd-hm-table th:first-child {
+  text-align: left;
+}
+
+.pd-hm-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.pd-hm-table td:first-child {
+  text-align: left;
+  font-weight: 600;
+  background: var(--card);
+  color: var(--foreground);
+}
+
+.pd-hm-table td:last-child {
+  border-right: 0;
+}
+
+.pd-hm-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.pd-hm-val {
+  display: block;
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+.pd-hm-sub {
+  display: block;
+  font-size: 0.67rem;
+  opacity: 0.82;
+  margin-top: 2px;
+}
+
+/* ── Region Strip & Province Scroll Table ── */
+.pd-region-pills {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pd-region-tile {
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px 11px;
+  font-size: 0.73rem;
+}
+
+.pd-prov-scroll {
+  max-height: 290px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}

@@ -8,6 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.8/dist/html2canvas-pro.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link rel="stylesheet" href="{% static 'brand_performance_v2/css/payment_delivery.css' %}?v=1">
 
 <style>
   /* =====================================================================
@@ -4617,6 +4618,9 @@
       <button type="button" class="bp2-ana-tab-btn" role="tab" aria-selected="false" data-ana-trigger="cancellation" onclick="switchAnalyticsSubTab('cancellation')" data-i18n="bp2.ana.subtab.cancellation">
         Cancellation Forensics
       </button>
+      <button type="button" class="bp2-ana-tab-btn" role="tab" aria-selected="false" data-ana-trigger="payment_delivery" onclick="switchAnalyticsSubTab('payment_delivery')" data-i18n="bp2.ana.subtab.payment_delivery">
+        Payment &amp; Logistics
+      </button>
       <button type="button" class="bp2-ana-tab-btn" role="tab" aria-selected="false" data-ana-trigger="raw_daily" onclick="switchAnalyticsSubTab('raw_daily')" data-i18n="bp2.ana.subtab.raw_daily">
         Daily Raw Data
       </button>
@@ -5787,6 +5791,213 @@
   </section>
 
   <!-- =====================================================================
+       SECTION 4B — PAYMENT, LOGISTICS & REGIONAL DEEP-DIVE (LAZY-LOADED)
+       ===================================================================== -->
+  <section class="bp2-sec-block bp2-ana-hidden is-first" data-ana-tab="payment_delivery" aria-label="Payment, Logistics & Regional Deep-Dive">
+    <div class="pd-wrap">
+      <!-- Act 1: Header + Controls + 6-Cell Hairline KPI Strip + 4 Editorial Verdicts -->
+      <div class="pd-toolbar">
+        <div class="bp2-sec-head" style="margin:0;border:0;padding:0;">
+          <div>
+            <h2>Payment, Logistics &amp; Regional Deep-Dive</h2>
+            <p id="pdMetaLabel">Checkout economics, delivery SLA cancellation forensics, and Indonesia province heatmap</p>
+          </div>
+        </div>
+        <div class="pd-toolbar-actions">
+          <label class="pd-check-pill" title="Exclude 'Others' bucket from charts & tables">
+            <input type="checkbox" id="pdExcludeOthers">
+            <span>Exclude &lsquo;Others&rsquo;</span>
+          </label>
+          <button type="button" class="bp2-btn" id="pdExportExcelBtn">
+            <i class="bi bi-file-earmark-excel"></i> Export .xlsx
+          </button>
+        </div>
+      </div>
+
+      <div class="pd-kpi-strip" id="pdKpiStrip">
+        <div class="pd-kpi-cell"><div class="pd-kpi-lbl">Loading Payment &amp; Logistics metrics…</div></div>
+      </div>
+
+      <div class="pd-verdict-grid" id="pdVerdictGrid"></div>
+
+      <!-- Act 2: Payment Method Economics -->
+      <div class="pd-subhead" id="pdPaymentSection">
+        <h3>Payment Method Economics</h3>
+        <span>Basket size (AOV) vs cancellation leakage across payment channels &amp; marketplaces</span>
+      </div>
+
+      <div class="pd-grid-58-42">
+        <div class="pd-card">
+          <div class="pd-card-head">
+            <div>
+              <h4 class="pd-card-title">Payment Breakdown (Current vs Comparison)</h4>
+              <p class="pd-card-sub">NMV share, period growth, basket size (AOV / ABS), cancel rate &amp; GMV→NMV gap</p>
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table class="bp2-tbl">
+              <thead>
+                <tr>
+                  <th>Payment Type</th>
+                  <th class="num">NMV</th>
+                  <th class="num">Share</th>
+                  <th class="num">Growth</th>
+                  <th class="num">Net Orders</th>
+                  <th class="num">AOV</th>
+                  <th class="num">ABS</th>
+                  <th class="num">Cancel %</th>
+                  <th class="num">GMV Gap</th>
+                </tr>
+              </thead>
+              <tbody id="pdPayTableBody">
+                <tr><td colspan="9" style="text-align:center;padding:18px;color:var(--muted-foreground);">Open this tab to load data…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="pd-card">
+          <div class="pd-card-head">
+            <div>
+              <h4 class="pd-card-title">AOV vs Cancel Rate by Payment</h4>
+              <p class="pd-card-sub">Bars = Average Order Value (Rp) · Line = Cancel Rate (%)</p>
+            </div>
+          </div>
+          <div class="pd-chart-box"><canvas id="pdPayAovCrChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="pd-card">
+        <div class="pd-card-head">
+          <div>
+            <h4 class="pd-card-title">Marketplace Payment Behavior (Platform &times; Payment)</h4>
+            <p class="pd-card-sub">Top payment methods and cancel rates inside each marketplace</p>
+          </div>
+        </div>
+        <div class="pd-pp-grid" id="pdPlatPayGrid"></div>
+      </div>
+
+      <!-- Act 3: Delivery & Fulfillment Forensics -->
+      <div class="pd-subhead" id="pdDeliverySection">
+        <h3>Delivery &amp; Fulfillment Forensics</h3>
+        <span>Service tier evolution over time, basket bulkiness (ABS), and delivery-tier cancellation</span>
+      </div>
+
+      <div class="pd-grid-2">
+        <div class="pd-card">
+          <div class="pd-card-head">
+            <div>
+              <h4 class="pd-card-title">Delivery Category NMV Trend</h4>
+              <p class="pd-card-sub">Stacked NMV across Regular, Kargo, Regular Hemat &amp; Fast (Instant + Same Day)</p>
+            </div>
+          </div>
+          <div class="pd-chart-box"><canvas id="pdDelTrendChart"></canvas></div>
+        </div>
+
+        <div class="pd-card">
+          <div class="pd-card-head">
+            <div>
+              <h4 class="pd-card-title">Delivery Tier Quality Table</h4>
+              <p class="pd-card-sub">Compare volume, basket size &amp; cancel risk per fulfillment service</p>
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table class="bp2-tbl">
+              <thead>
+                <tr>
+                  <th>Delivery Category</th>
+                  <th class="num">NMV</th>
+                  <th class="num">Share</th>
+                  <th class="num">Growth</th>
+                  <th class="num">Net Orders</th>
+                  <th class="num">AOV</th>
+                  <th class="num">ABS</th>
+                  <th class="num">Cancel %</th>
+                </tr>
+              </thead>
+              <tbody id="pdDelTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Act 4: Interactive Indonesia Choropleth Map & Regional Deep-Dive -->
+      <div class="pd-subhead" id="pdMapSection">
+        <h3>Indonesia Regional Footprint &amp; Province Map</h3>
+        <span>Geographic sales density, COD dependency, and Java vs Ex-Java cancellation gap</span>
+      </div>
+
+      <div class="pd-grid-58-42">
+        <div class="pd-card">
+          <div class="pd-card-head">
+            <div>
+              <h4 class="pd-card-title">Indonesia Province Choropleth Map</h4>
+              <p class="pd-card-sub">Hover any province for NMV, Orders, AOV, Cancel Rate, COD % &amp; top channels · Scroll to zoom</p>
+            </div>
+            <div class="pd-seg" id="pdMapMetricSeg">
+              <button type="button" class="active" data-metric="nmv">NMV</button>
+              <button type="button" data-metric="net_orders">Orders</button>
+              <button type="button" data-metric="aov">AOV</button>
+              <button type="button" data-metric="cancel_rate_pct">Cancel %</button>
+              <button type="button" data-metric="cod_share_pct">COD %</button>
+            </div>
+          </div>
+          <div class="pd-map-box" id="pdIndonesiaMap"></div>
+        </div>
+
+        <div class="pd-card">
+          <div class="pd-card-head">
+            <div>
+              <h4 class="pd-card-title">Region Rollup &amp; Province Leaderboard</h4>
+              <p class="pd-card-sub">Island cluster share and full 34-province breakdown</p>
+            </div>
+            <input type="text" id="pdProvSearch" class="bp2-btn" style="height:30px;width:155px;text-align:left;cursor:text;" placeholder="Search province…">
+          </div>
+          <div class="pd-region-pills" id="pdRegionTiles"></div>
+          <div class="pd-prov-scroll">
+            <table class="bp2-tbl">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Province</th>
+                  <th class="num">NMV</th>
+                  <th class="num">Share</th>
+                  <th class="num">Orders</th>
+                  <th class="num">CR %</th>
+                  <th class="num">COD %</th>
+                  <th>Top Mix</th>
+                </tr>
+              </thead>
+              <tbody id="pdProvTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Act 5: Cross-Dimensional Payment x Delivery Risk Matrix -->
+      <div class="pd-subhead" id="pdHeatmapSection">
+        <h3>Cross-Dimensional Risk Matrix (Payment &times; Delivery)</h3>
+        <span>Pinpoint exact payment-delivery combinations driving cancellation leakage or premium AOV</span>
+      </div>
+
+      <div class="pd-card">
+        <div class="pd-card-head">
+          <div>
+            <h4 class="pd-card-title">Payment Type &times; Delivery Category Heatmap</h4>
+            <p class="pd-card-sub">Switch metric to isolate high-cancel combinations (e.g. COD &times; Regular Hemat) vs high-AOV pockets</p>
+          </div>
+          <div class="pd-seg" id="pdHmMetricSeg">
+            <button type="button" class="active" data-metric="cancel_rate_pct">Cancel Rate %</button>
+            <button type="button" data-metric="nmv_share_pct">NMV Share %</button>
+            <button type="button" data-metric="aov">AOV (Rp)</button>
+          </div>
+        </div>
+        <div class="pd-hm-wrap" id="pdHeatmapWrap"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
        SECTION 5 — DAILY RAW DATA EXPORT (AGGREGATED DAILY LEVEL)
        ===================================================================== -->
   <section class="bp2-sec-block bp2-ana-hidden is-first" data-ana-tab="raw_daily" aria-label="Daily Raw Data Export">
@@ -5818,7 +6029,14 @@
           <input type="text" id="rawSearchInput" data-i18n-placeholder="common.search_raw" placeholder="Search daily facts by brand, platform, or date…"
             oninput="filterRawDailyTable()">
         </div>
-        <div class="table-info-count" id="rawTableCount">Showing 0 records</div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <select id="rawPageSizeSelect" class="bp2-btn" style="height:30px;padding:0 8px;font-size:.75rem;" onchange="changeRawPageSize(this.value)" aria-label="Rows per page">
+            <option value="50" selected>50 / page</option>
+            <option value="100">100 / page</option>
+            <option value="250">250 / page</option>
+          </select>
+          <div class="table-info-count" id="rawTableCount">Showing 0 records</div>
+        </div>
       </div>
       <div class="table-wrapper">
         <table class="bp2-tbl" id="dailyRawMetricsTable">
@@ -5852,12 +6070,14 @@
           </tbody>
         </table>
       </div>
-      <!-- Client-side pagination for raw metrics table -->
+      <!-- Server-side pagination for raw metrics table (no 500-row cap) -->
       <div class="table-pagination">
         <span id="rawPaginationInfo">Page 1 of 1</span>
         <div class="table-pagination-btns">
+          <button type="button" class="page-btn" id="btnRawFirst" onclick="goRawPage(1)" disabled title="First page">&laquo;</button>
           <button type="button" class="page-btn" id="btnRawPrev" onclick="changeRawPage(-1)" disabled data-i18n="common.previous">Previous</button>
           <button type="button" class="page-btn" id="btnRawNext" onclick="changeRawPage(1)" disabled data-i18n="common.next">Next</button>
+          <button type="button" class="page-btn" id="btnRawLast" onclick="goRawPage(rawDailyTotalPages)" disabled title="Last page">&raquo;</button>
         </div>
       </div>
     </div>
@@ -5907,11 +6127,16 @@
   let selectedBrandGroup = '{{ selected_brand_group }}';
   let selectedPlatforms = [];
 
-  // Raw table pagination state
-  let rawDailyFullList = [];
-  let rawDailyFiltered = [];
+  // Raw table server-side pagination state (lazy-loaded, no 500-row cap)
+  let rawDailyPageRows = [];
+  let rawDailyTotalRows = 0;
+  let rawDailyTotalPages = 0;
   let rawDailyCurrentPage = 1;
-  const rawDailyPageSize = 50;
+  let rawDailyPageSize = 50;
+  let rawDailyLoadedKey = null;
+  let rawDailyAbortController = null;
+  let rawDailySearchTimer = null;
+  let rawDailyActiveTab = 'overview';
 
   // Price & Prod table cached lists for searching
   let priceListFull = [];
@@ -7048,11 +7273,20 @@
     // 11. Cancellation & Order Leakage Forensics
     renderCancellationForensics(data.cancellation_analytics);
 
-    // 12. Raw Data Export: Daily All Metrics Level Table
-    rawDailyFullList = data.raw_daily_metrics || [];
-    rawDailyFiltered = [...rawDailyFullList];
+    // 12. Raw Data Export: invalidate cache & lazy-load only when Raw Daily tab is active
+    rawDailyLoadedKey = null;
     rawDailyCurrentPage = 1;
-    renderRawDailyTable();
+    rawDailyTotalRows = Number(data.raw_daily_total_count || 0);
+    const rawCountEl = document.getElementById('rawTableCount');
+    if (rawCountEl) {
+      rawCountEl.textContent = `${rawDailyTotalRows.toLocaleString('en-US')} total records`;
+    }
+    if (rawDailyActiveTab === 'raw_daily') {
+      fetchRawDailyPage(1);
+    }
+    if (window.BPPaymentDelivery) {
+      window.BPPaymentDelivery.onFilterChanged(rawDailyActiveTab === 'payment_delivery');
+    }
   }
 
   /* =====================================================================
@@ -11512,43 +11746,126 @@
   const exportCancelDiagnosticCSV = exportCancelDiagnosticExcel;
 
   /* =====================================================================
-     12. RAW DATA EXPORT: DAILY ALL METRICS LEVEL TABLE & PAGINATION
+     12. RAW DATA EXPORT: SERVER-SIDE PAGINATED TABLE & FULL ON-DEMAND EXPORT
      ===================================================================== */
+  function buildRawDailyQueryParams(extra) {
+    const startDate = document.getElementById('startDateFilter')?.value || '';
+    const endDate = document.getElementById('endDateFilter')?.value || '';
+    const params = new URLSearchParams();
+    if (startDate) params.append('start_date', startDate);
+    if (endDate) params.append('end_date', endDate);
+    params.append('dimension', currentDimension);
+    if (currentDimension === 'brand_group') {
+      if (selectedBrandGroup) params.append('brand_group', selectedBrandGroup);
+    } else {
+      if (selectedBrand) params.append('brand', selectedBrand);
+    }
+    if (selectedPlatforms && selectedPlatforms.length > 0) {
+      selectedPlatforms.forEach(p => params.append('platform', p));
+    }
+    const q = (document.getElementById('rawSearchInput')?.value || '').trim();
+    if (q) params.append('search', q);
+    if (extra) {
+      Object.entries(extra).forEach(([k, v]) => {
+        if (v !== undefined && v !== null && v !== '') params.append(k, String(v));
+      });
+    }
+    return params;
+  }
+
+  function currentRawFilterKey() {
+    return buildRawDailyQueryParams({ page: rawDailyCurrentPage, page_size: rawDailyPageSize }).toString();
+  }
+
+  async function fetchRawDailyPage(targetPage) {
+    if (typeof targetPage === 'number' && targetPage >= 1) {
+      rawDailyCurrentPage = targetPage;
+    }
+    const tbody = document.getElementById('dailyRawMetricsBody');
+    const qs = buildRawDailyQueryParams({ page: rawDailyCurrentPage, page_size: rawDailyPageSize }).toString();
+
+    if (rawDailyAbortController) {
+      rawDailyAbortController.abort();
+    }
+    rawDailyAbortController = new AbortController();
+
+    if (tbody) {
+      tbody.innerHTML = '<tr><td colspan="21" class="text-center" style="padding:24px;color:var(--muted-foreground);">Loading daily records…</td></tr>';
+    }
+
+    try {
+      const url = `{% url 'brand_performance_v2_analytics_raw_daily_api' %}?${qs}`;
+      const res = await fetch(url, { signal: rawDailyAbortController.signal });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const payload = await res.json();
+
+      rawDailyPageRows = payload.rows || [];
+      rawDailyTotalRows = Number(payload.total_rows || 0);
+      rawDailyTotalPages = Number(payload.total_pages || 0);
+      rawDailyCurrentPage = Number(payload.page || 1);
+      rawDailyLoadedKey = qs;
+      renderRawDailyTable();
+    } catch (err) {
+      if (err.name === 'AbortError') return;
+      console.error('Failed to load raw daily page:', err);
+      if (tbody) {
+        tbody.innerHTML = '<tr><td colspan="21" class="text-center" style="padding:20px;color:var(--destructive);">Failed to load raw daily records.</td></tr>';
+      }
+    }
+  }
+
+  function ensureRawDailyLoaded() {
+    const key = currentRawFilterKey();
+    if (rawDailyLoadedKey !== key) {
+      fetchRawDailyPage(rawDailyCurrentPage);
+    }
+  }
+
   function filterRawDailyTable() {
-    const q = document.getElementById('rawSearchInput').value.toLowerCase().trim();
-    rawDailyFiltered = rawDailyFullList.filter(r =>
-      !q ||
-      r.brand.toLowerCase().includes(q) ||
-      r.platform.toLowerCase().includes(q) ||
-      r.date.includes(q) ||
-      r.brand_group.toLowerCase().includes(q)
-    );
+    clearTimeout(rawDailySearchTimer);
+    rawDailySearchTimer = setTimeout(() => {
+      rawDailyCurrentPage = 1;
+      fetchRawDailyPage(1);
+    }, 300);
+  }
+
+  function changeRawPageSize(val) {
+    const parsed = parseInt(val, 10);
+    rawDailyPageSize = [50, 100, 250].includes(parsed) ? parsed : 50;
     rawDailyCurrentPage = 1;
-    renderRawDailyTable();
+    fetchRawDailyPage(1);
   }
 
   function renderRawDailyTable() {
     const tbody = document.getElementById('dailyRawMetricsBody');
+    if (!tbody) return;
     tbody.innerHTML = '';
 
-    const total = rawDailyFiltered.length;
-    document.getElementById('rawTableCount').textContent = `Showing ${total} records`;
+    const total = rawDailyTotalRows;
+    const totalPages = rawDailyTotalPages;
+    document.getElementById('rawTableCount').textContent = `Showing ${total.toLocaleString('en-US')} records`;
 
-    if (total === 0) {
+    const setNav = (firstDis, prevDis, nextDis, lastDis) => {
+      const f = document.getElementById('btnRawFirst');
+      const p = document.getElementById('btnRawPrev');
+      const n = document.getElementById('btnRawNext');
+      const l = document.getElementById('btnRawLast');
+      if (f) f.disabled = firstDis;
+      if (p) p.disabled = prevDis;
+      if (n) n.disabled = nextDis;
+      if (l) l.disabled = lastDis;
+    };
+
+    if (total === 0 || rawDailyPageRows.length === 0) {
       tbody.innerHTML = '<tr><td colspan="21" class="text-center" style="padding:20px;">No raw daily metric records found.</td></tr>';
       document.getElementById('rawPaginationInfo').textContent = 'Page 0 of 0';
-      document.getElementById('btnRawPrev').disabled = true;
-      document.getElementById('btnRawNext').disabled = true;
+      setNav(true, true, true, true);
       return;
     }
 
-    const totalPages = Math.ceil(total / rawDailyPageSize);
-    rawDailyCurrentPage = Math.min(Math.max(rawDailyCurrentPage, 1), totalPages);
-
     const startIdx = (rawDailyCurrentPage - 1) * rawDailyPageSize;
-    const pageItems = rawDailyFiltered.slice(startIdx, startIdx + rawDailyPageSize);
-
-    pageItems.forEach(r => {
+    const frag = document.createDocumentFragment();
+    rawDailyPageRows.forEach(r => {
       const tr = document.createElement('tr');
       tr.innerHTML = `
       <td class="mono"><b>${r.date}</b></td>
@@ -11573,17 +11890,39 @@
       <td class="num mono">${formatCurrency(r.discount_from_platform)}</td>
       <td class="num mono">${formatCurrency(r.discount_from_seller)}</td>
     `;
-      tbody.appendChild(tr);
+      frag.appendChild(tr);
     });
+    tbody.appendChild(frag);
 
-    document.getElementById('rawPaginationInfo').textContent = `Page ${rawDailyCurrentPage} of ${totalPages} (${startIdx + 1} - ${Math.min(startIdx + rawDailyPageSize, total)} of ${total})`;
-    document.getElementById('btnRawPrev').disabled = rawDailyCurrentPage <= 1;
-    document.getElementById('btnRawNext').disabled = rawDailyCurrentPage >= totalPages;
+    const endNum = Math.min(startIdx + rawDailyPageRows.length, total);
+    document.getElementById('rawPaginationInfo').textContent =
+      `Page ${rawDailyCurrentPage.toLocaleString('en-US')} of ${totalPages.toLocaleString('en-US')} (${(startIdx + 1).toLocaleString('en-US')} – ${endNum.toLocaleString('en-US')} of ${total.toLocaleString('en-US')})`;
+    setNav(
+      rawDailyCurrentPage <= 1,
+      rawDailyCurrentPage <= 1,
+      rawDailyCurrentPage >= totalPages,
+      rawDailyCurrentPage >= totalPages
+    );
   }
 
   function changeRawPage(delta) {
-    rawDailyCurrentPage += delta;
-    renderRawDailyTable();
+    const next = Math.min(Math.max(1, rawDailyCurrentPage + delta), Math.max(1, rawDailyTotalPages));
+    if (next !== rawDailyCurrentPage) fetchRawDailyPage(next);
+  }
+
+  function goRawPage(pageNum) {
+    const target = Math.min(Math.max(1, Number(pageNum || 1)), Math.max(1, rawDailyTotalPages));
+    if (target !== rawDailyCurrentPage) fetchRawDailyPage(target);
+  }
+
+  async function fetchAllRawDailyForExport(includeSearch) {
+    const params = buildRawDailyQueryParams({ export: '1' });
+    if (!includeSearch) params.delete('search');
+    const url = `{% url 'brand_performance_v2_analytics_raw_daily_api' %}?${params.toString()}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const payload = await res.json();
+    return payload.rows || [];
   }
 
   /* =====================================================================
@@ -11608,45 +11947,67 @@
     URL.revokeObjectURL(url);
   }
 
-  function copyRawDailyTable() {
-    const rows = (rawDailyFiltered && rawDailyFiltered.length > 0) ? rawDailyFiltered : rawDailyFullList;
-    if (!rows || rows.length === 0) {
+  async function copyRawDailyTable() {
+    if (rawDailyTotalRows === 0) {
       if (window.BIToast) window.BIToast('No daily raw data to copy.', 'warning');
       return;
     }
-    const headers = [
-      'Date', 'Brand', 'Brand Group', 'Platform', 'NMV', 'Net Order', 'Net Qty',
-      'ABS', 'AOV', 'ASP', 'GMV', 'Gross Order', 'Gross Qty', 'Pageviews',
-      'Visitors', 'CVR (%)', 'CR (%)', 'Platform Voucher', 'Seller Voucher',
-      'Platform Discount', 'Seller Discount'
-    ];
-    const cleanCell = (v) => String(v === null || v === undefined ? '' : v).replace(/[\t\r\n]+/g, ' ');
-    const lines = [headers.join('\t')];
-    rows.forEach(r => {
-      lines.push([
-        r.date, r.brand, r.brand_group, r.platform,
-        r.nmv, r.net_order, r.net_quantity, r.abs, r.aov, r.asp,
-        r.gmv, r.gross_order, r.gross_quantity, r.page_views, r.visitors,
-        r.cvr, r.cr, r.voucher_paid_by_platform, r.voucher_paid_by_seller,
-        r.discount_from_platform, r.discount_from_seller
-      ].map(cleanCell).join('\t'));
-    });
-    const tsv = lines.join('\n');
-
-    const onSuccess = () => {
-      if (window.BIToast) window.BIToast(`Copied ${rows.length} daily records (ready to paste into Excel / Sheets).`, 'success');
-      const btn = document.getElementById('btnCopyRawDaily');
-      if (btn) {
-        const orig = btn.innerHTML;
-        btn.innerHTML = '<i class="bi bi-check2"></i> <span>Copied!</span>';
-        setTimeout(() => { btn.innerHTML = orig; }, 1800);
+    if (rawDailyTotalRows > 20000) {
+      if (window.BIToast) window.BIToast(`${rawDailyTotalRows.toLocaleString('en-US')} rows is too large for clipboard — please use Excel export instead.`, 'warning');
+      return;
+    }
+    const btn = document.getElementById('btnCopyRawDaily');
+    const origHtml = btn ? btn.innerHTML : '';
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="bi bi-hourglass-split"></i> <span>Copying…</span>';
+    }
+    try {
+      const rows = await fetchAllRawDailyForExport(true);
+      if (!rows || rows.length === 0) {
+        if (window.BIToast) window.BIToast('No daily raw data to copy.', 'warning');
+        return;
       }
-    };
+      const headers = [
+        'Date', 'Brand', 'Brand Group', 'Platform', 'NMV', 'Net Order', 'Net Qty',
+        'ABS', 'AOV', 'ASP', 'GMV', 'Gross Order', 'Gross Qty', 'Pageviews',
+        'Visitors', 'CVR (%)', 'CR (%)', 'Platform Voucher', 'Seller Voucher',
+        'Platform Discount', 'Seller Discount'
+      ];
+      const cleanCell = (v) => String(v === null || v === undefined ? '' : v).replace(/[\t\r\n]+/g, ' ');
+      const lines = [headers.join('\t')];
+      rows.forEach(r => {
+        lines.push([
+          r.date, r.brand, r.brand_group, r.platform,
+          r.nmv, r.net_order, r.net_quantity, r.abs, r.aov, r.asp,
+          r.gmv, r.gross_order, r.gross_quantity, r.page_views, r.visitors,
+          r.cvr, r.cr, r.voucher_paid_by_platform, r.voucher_paid_by_seller,
+          r.discount_from_platform, r.discount_from_seller
+        ].map(cleanCell).join('\t'));
+      });
+      const tsv = lines.join('\n');
 
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(tsv).then(onSuccess).catch(() => fallbackCopyText(tsv, onSuccess));
-    } else {
-      fallbackCopyText(tsv, onSuccess);
+      const onSuccess = () => {
+        if (window.BIToast) window.BIToast(`Copied ${rows.length.toLocaleString('en-US')} daily records (ready to paste into Excel / Sheets).`, 'success');
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="bi bi-check2"></i> <span>Copied!</span>';
+          setTimeout(() => { btn.innerHTML = origHtml; }, 1800);
+        }
+      };
+
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(tsv).then(onSuccess).catch(() => fallbackCopyText(tsv, onSuccess));
+      } else {
+        fallbackCopyText(tsv, onSuccess);
+      }
+    } catch (err) {
+      console.error('Copy raw daily failed:', err);
+      if (window.BIToast) window.BIToast('Could not fetch daily raw data to copy.', 'error');
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
     }
   }
 
@@ -11667,40 +12028,49 @@
     }
   }
 
-  function exportRawMetricsExcel() {
-    const rows = (rawDailyFiltered && rawDailyFiltered.length > 0) ? rawDailyFiltered : rawDailyFullList;
-    if (!rows || rows.length === 0) {
-      window.BIToast('No data to export.', 'warning');
-      return;
+  async function exportRawMetricsExcel() {
+    if (window.JCShowLoading) window.JCShowLoading('Preparing full Excel export…');
+    try {
+      const rows = await fetchAllRawDailyForExport(true);
+      if (!rows || rows.length === 0) {
+        if (window.BIToast) window.BIToast('No data to export.', 'warning');
+        return;
+      }
+      await window.JCExcelExport.download({
+        filename: `Daily_All_Metrics_${globalAnalyticsData?.start_date || ''}_to_${globalAnalyticsData?.end_date || ''}.xlsx`,
+        sheetName: 'Daily_Metrics_Raw',
+        columns: [
+          { header: 'Date', key: 'date', type: 'text' },
+          { header: 'Brand', key: 'brand', type: 'text' },
+          { header: 'Brand Group', key: 'brand_group', type: 'text' },
+          { header: 'Platform', key: 'platform', type: 'text' },
+          { header: 'NMV (Rp)', key: 'nmv', type: 'currency' },
+          { header: 'Net Orders', key: 'net_order', type: 'int' },
+          { header: 'Net Qty', key: 'net_quantity', type: 'int' },
+          { header: 'ABS', key: 'abs', type: 'dec2' },
+          { header: 'AOV (Rp)', key: 'aov', type: 'currency' },
+          { header: 'ASP (Rp)', key: 'asp', type: 'currency' },
+          { header: 'GMV (Rp)', key: 'gmv', type: 'currency' },
+          { header: 'Gross Orders', key: 'gross_order', type: 'int' },
+          { header: 'Gross Qty', key: 'gross_quantity', type: 'int' },
+          { header: 'Pageviews', key: 'page_views', type: 'int' },
+          { header: 'Visitors', key: 'visitors', type: 'int' },
+          { header: 'CVR', key: 'cvr', type: 'pct' },
+          { header: 'CR', key: 'cr', type: 'pct' },
+          { header: 'Platform Voucher (Rp)', key: 'voucher_paid_by_platform', type: 'currency' },
+          { header: 'Seller Voucher (Rp)', key: 'voucher_paid_by_seller', type: 'currency' },
+          { header: 'Platform Discount (Rp)', key: 'discount_from_platform', type: 'currency' },
+          { header: 'Seller Discount (Rp)', key: 'discount_from_seller', type: 'currency' },
+        ],
+        rows,
+      });
+      if (window.BIToast) window.BIToast(`Exported ${rows.length.toLocaleString('en-US')} daily records to Excel.`, 'success');
+    } catch (err) {
+      console.error('Export raw daily failed:', err);
+      if (window.BIToast) window.BIToast('Failed to export full daily raw data.', 'error');
+    } finally {
+      if (window.JCHideLoading) window.JCHideLoading();
     }
-    window.JCExcelExport.download({
-      filename: `Daily_All_Metrics_${globalAnalyticsData?.start_date || ''}_to_${globalAnalyticsData?.end_date || ''}.xlsx`,
-      sheetName: 'Daily_Metrics_Raw',
-      columns: [
-        { header: 'Date', key: 'date', type: 'text' },
-        { header: 'Brand', key: 'brand', type: 'text' },
-        { header: 'Brand Group', key: 'brand_group', type: 'text' },
-        { header: 'Platform', key: 'platform', type: 'text' },
-        { header: 'NMV (Rp)', key: 'nmv', type: 'currency' },
-        { header: 'Net Orders', key: 'net_order', type: 'int' },
-        { header: 'Net Qty', key: 'net_quantity', type: 'int' },
-        { header: 'ABS', key: 'abs', type: 'dec2' },
-        { header: 'AOV (Rp)', key: 'aov', type: 'currency' },
-        { header: 'ASP (Rp)', key: 'asp', type: 'currency' },
-        { header: 'GMV (Rp)', key: 'gmv', type: 'currency' },
-        { header: 'Gross Orders', key: 'gross_order', type: 'int' },
-        { header: 'Gross Qty', key: 'gross_quantity', type: 'int' },
-        { header: 'Pageviews', key: 'page_views', type: 'int' },
-        { header: 'Visitors', key: 'visitors', type: 'int' },
-        { header: 'CVR', key: 'cvr', type: 'pct' },
-        { header: 'CR', key: 'cr', type: 'pct' },
-        { header: 'Platform Voucher (Rp)', key: 'voucher_paid_by_platform', type: 'currency' },
-        { header: 'Seller Voucher (Rp)', key: 'voucher_paid_by_seller', type: 'currency' },
-        { header: 'Platform Discount (Rp)', key: 'discount_from_platform', type: 'currency' },
-        { header: 'Seller Discount (Rp)', key: 'discount_from_seller', type: 'currency' },
-      ],
-      rows,
-    });
   }
 
   function copyProductPerformanceTable() {
@@ -11970,11 +12340,13 @@
     });
   }
 
-  function exportFullAnalyticsExcel() {
+  async function exportFullAnalyticsExcel() {
     if (!globalAnalyticsData) {
       window.BIToast('Data is still loading.', 'info');
       return;
     }
+    if (window.JCShowLoading) window.JCShowLoading('Generating full analytics workbook…');
+    try {
     const wb = XLSX.utils.book_new();
 
     // Sheet 1: Comprehensive Metrics
@@ -12020,12 +12392,19 @@
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(globalAnalyticsData.price_analytics), 'Price_Analytics');
     }
 
-    // Sheet 4: Raw Daily Facts
-    if (globalAnalyticsData.raw_daily_metrics) {
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(globalAnalyticsData.raw_daily_metrics), 'Daily_Raw_Data');
+    // Sheet 4: Raw Daily Facts (full dataset, on-demand without 500-row cap)
+    const fullRawRows = await fetchAllRawDailyForExport(false);
+    if (fullRawRows && fullRawRows.length > 0) {
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(fullRawRows), 'Daily_Raw_Data');
     }
 
     XLSX.writeFile(wb, `Brand_Performance_Analytics_${globalAnalyticsData.start_date}_to_${globalAnalyticsData.end_date}.xlsx`);
+    } catch (err) {
+      console.error('Full Excel export failed:', err);
+      if (window.BIToast) window.BIToast('Failed to export workbook.', 'error');
+    } finally {
+      if (window.JCHideLoading) window.JCHideLoading();
+    }
   }
 
   /* =====================================================================
@@ -12072,8 +12451,9 @@
   /* ── Analytics Functional Sub-Tab Controller (Overview | Products | Cancellation | Daily Raw Data) ── */
   const ANA_SUBTAB_KEY = 'bp2_analytics_subtab';
   function switchAnalyticsSubTab(tabKey) {
-    const valid = ['overview', 'products', 'cancellation', 'raw_daily'];
+    const valid = ['overview', 'products', 'cancellation', 'payment_delivery', 'raw_daily'];
     const active = valid.includes(tabKey) ? tabKey : 'overview';
+    rawDailyActiveTab = active;
     try { sessionStorage.setItem(ANA_SUBTAB_KEY, active); } catch (e) {}
 
     document.querySelectorAll('[data-ana-trigger]').forEach(btn => {
@@ -12086,6 +12466,12 @@
       const match = sec.getAttribute('data-ana-tab') === active;
       sec.classList.toggle('bp2-ana-hidden', !match);
     });
+
+    if (active === 'raw_daily') {
+      ensureRawDailyLoaded();
+    } else if (active === 'payment_delivery' && window.BPPaymentDelivery) {
+      window.BPPaymentDelivery.ensureLoaded();
+    }
 
     requestAnimationFrame(() => {
       try {
@@ -12106,8 +12492,35 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
+    if (window.BPPaymentDelivery) {
+      window.BPPaymentDelivery.init({
+        apiUrl: "{% url 'brand_performance_v2_analytics_payment_delivery_api' %}",
+        geoJsonUrl: "{% static 'maps/indonesia-province.geojson' %}",
+        getFilterParams: () => {
+          const params = new URLSearchParams();
+          const startDate = document.getElementById('startDateFilter')?.value || '';
+          const endDate = document.getElementById('endDateFilter')?.value || '';
+          if (startDate) params.append('start_date', startDate);
+          if (endDate) params.append('end_date', endDate);
+          const activePresetBtn = document.querySelector('.bp2-preset-pill.active');
+          const activePreset = activePresetBtn ? activePresetBtn.getAttribute('data-preset') : '';
+          if (activePreset) params.append('preset', activePreset);
+          params.append('dimension', currentDimension);
+          if (currentDimension === 'brand_group') {
+            if (selectedBrandGroup) params.append('brand_group', selectedBrandGroup);
+          } else {
+            if (selectedBrand) params.append('brand', selectedBrand);
+          }
+          if (selectedPlatforms && selectedPlatforms.length > 0) {
+            selectedPlatforms.forEach(p => params.append('platform', p));
+          }
+          return params;
+        },
+      });
+    }
+    const urlSubtab = new URLSearchParams(window.location.search).get('subtab');
     let saved = 'overview';
-    try { saved = sessionStorage.getItem(ANA_SUBTAB_KEY) || 'overview'; } catch (e) {}
+    try { saved = urlSubtab || sessionStorage.getItem(ANA_SUBTAB_KEY) || 'overview'; } catch (e) {}
     switchAnalyticsSubTab(saved);
   });
 
@@ -12163,5 +12576,7 @@
     }
   });
 </script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<script src="{% static 'brand_performance_v2/js/payment_delivery.js' %}?v=1"></script>
 <script src="{% static 'js/ai_insights.js' %}?v=11"></script>
 {% endblock %}

@@ -3343,7 +3343,7 @@
   }
   .bp2-pd-link:hover { text-decoration: underline; }
 </style>
-<link rel="stylesheet" href="{% static 'css/bp2-shadcn.css' %}?v=11">
+<link rel="stylesheet" href="{% static 'css/bp2-shadcn.css' %}?v=18">
 {% endblock %}
 
 {% block content %}
@@ -4100,6 +4100,7 @@
   </div>
 </div>
 
+<script src="{% static 'brand_performance_v2/js/rebate_rules.js' %}?v=3"></script>
 <script>
   (function () {
 
@@ -5051,9 +5052,44 @@
         const sellerVouch = t.voucher_paid_by_seller || 0;
         const totalPlat = platDisc + platVouch;
         const totalSeller = sellerDisc + sellerVouch;
+        const totalVouch = platVouch + sellerVouch;
+        const totalDisc = platDisc + sellerDisc;
         const totalInvest = totalPlat + totalSeller;
         const platPct = totalInvest > 0 ? (totalPlat / totalInvest * 100) : 50;
         const sellerPct = totalInvest > 0 ? (totalSeller / totalInvest * 100) : 50;
+
+        // Rebate-to-NMV intensity (% of NMV) for Today, Yesterday (D-1), and 7D Avg
+        const prevNmvVal = pd.nmv || 0;
+        const p7NmvVal = p7.nmv || 0;
+        const pctOfNmv = (amt, baseNmv) => (baseNmv > 0 ? (amt / baseNmv * 100) : 0);
+        const fmtNmvPct = (v) => (isConfidentialActive() ? '•••%' : `${Number(v || 0).toFixed(1)}%`);
+        const fmtPpDelta = (currPct, prevPct, hasPrev) => {
+          if (isConfidentialActive()) return '•••pp';
+          if (!hasPrev) return '—';
+          const d = currPct - prevPct;
+          if (Math.abs(d) < 0.05) return '0.0pp';
+          return `${d > 0 ? '↑ +' : '↓ '}${d.toFixed(1)}pp`;
+        };
+
+        const rebateData = {
+          nmv: nmvVal,
+          prevNmv: prevNmvVal,
+          p7Nmv: p7NmvVal,
+          items: {
+            plat_vouch: { label: 'Plat Vouch', curr: platVouch, prev: pd.voucher_paid_by_platform || 0, p7: p7.voucher_paid_by_platform || 0 },
+            seller_vouch: { label: 'Seller Vouch', curr: sellerVouch, prev: pd.voucher_paid_by_seller || 0, p7: p7.voucher_paid_by_seller || 0 },
+            plat_disc: { label: 'Plat Disc', curr: platDisc, prev: pd.discount_from_platform || 0, p7: p7.discount_from_platform || 0 },
+            seller_disc: { label: 'Seller Disc', curr: sellerDisc, prev: pd.discount_from_seller || 0, p7: p7.discount_from_seller || 0 },
+          },
+        };
+        const totalRebateNmvPct = pctOfNmv(totalInvest, nmvVal);
+        const combos = [
+          { key: 'total', label: 'Total Rebate', keys: ['plat_vouch', 'seller_vouch', 'plat_disc', 'seller_disc'], curr: totalInvest, prev: (pd.voucher_paid_by_platform || 0) + (pd.voucher_paid_by_seller || 0) + (pd.discount_from_platform || 0) + (pd.discount_from_seller || 0), p7: (p7.voucher_paid_by_platform || 0) + (p7.voucher_paid_by_seller || 0) + (p7.discount_from_platform || 0) + (p7.discount_from_seller || 0) },
+          { key: 'platform', label: 'Platform Only', keys: ['plat_vouch', 'plat_disc'], curr: totalPlat, prev: (pd.voucher_paid_by_platform || 0) + (pd.discount_from_platform || 0), p7: (p7.voucher_paid_by_platform || 0) + (p7.discount_from_platform || 0) },
+          { key: 'seller', label: 'Seller Only', keys: ['seller_vouch', 'seller_disc'], curr: totalSeller, prev: (pd.voucher_paid_by_seller || 0) + (pd.discount_from_seller || 0), p7: (p7.voucher_paid_by_seller || 0) + (p7.discount_from_seller || 0) },
+          { key: 'voucher', label: 'Voucher Only', keys: ['plat_vouch', 'seller_vouch'], curr: totalVouch, prev: (pd.voucher_paid_by_platform || 0) + (pd.voucher_paid_by_seller || 0), p7: (p7.voucher_paid_by_platform || 0) + (p7.voucher_paid_by_seller || 0) },
+          { key: 'discount', label: 'Discount Only', keys: ['plat_disc', 'seller_disc'], curr: totalDisc, prev: (pd.discount_from_platform || 0) + (pd.discount_from_seller || 0), p7: (p7.discount_from_platform || 0) + (p7.discount_from_seller || 0) },
+        ];
 
         const _t = (k, fb) => (window.BII18n ? window.BII18n.t(k, fb) : fb);
         const vsYestLbl = _t('bp2.pulse.vs_yesterday', 'vs yesterday');
@@ -5192,44 +5228,95 @@
             </div>
           </div>
 
-          <!-- Segment 3: Rebate & Promo Investment (Recessed Footer Band, Aligned 4-Col + Full-Width Bar) -->
-          <div class="jc-pulse-rebate">
+          <!-- Segment 3: Rebate & Promo Investment (Recessed Footer Band, Aligned 4-Col + 5-Col % NMV Combo Strip + Subsidy Bar) -->
+          <div class="jc-pulse-rebate" id="sumPulseRebate">
             <div class="jc-pulse-rebate-head">
-              <span class="jc-pulse-seg-label" style="margin:0;">${_t('bp2.pulse.seg_rebate', 'Rebate & Promo Investment')}</span>
-              <span class="jc-pulse-sub">${_t('bp2.pulse.total_investment', 'Total Investment')} <b class="mono">${fmtCurr(totalInvest)}</b></span>
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <span class="jc-pulse-seg-label" style="margin:0;">${_t('bp2.pulse.seg_rebate', 'Rebate & Promo Investment')}</span>
+                <span class="jc-rebate-hint">Click cards to build custom % of NMV</span>
+              </div>
+              <div class="jc-rebate-head-right">
+                <span id="sumRebateCustomPill" style="display:none;"></span>
+                <span class="jc-pulse-sub">${_t('bp2.pulse.total_investment', 'Total Investment')} <b class="mono">${fmtCurr(totalInvest)}</b> · <b class="mono">${fmtNmvPct(totalRebateNmvPct)} NMV</b></span>
+              </div>
             </div>
 
             <div class="jc-pulse-rebate-grid">
-              <div>
+              <div class="jc-rebate-item" data-rebate-key="plat_vouch" title="Click to include/exclude in custom % of NMV">
                 <div class="jc-pulse-inline-head">
                   <span class="jc-pulse-lbl">${_t('bp2.pulse.plat_vouch', 'Platform Voucher')}</span>
+                  <span class="jc-rebate-nmv-pill">${fmtNmvPct(pctOfNmv(platVouch, nmvVal))} NMV</span>
                 </div>
                 <div class="jc-pulse-stat-num mono">${fmtCurr(t.voucher_paid_by_platform)}</div>
                 ${renderCmpRows(g.plat_vouch_d1, fmtCurr(pd.voucher_paid_by_platform), g.plat_vouch_7d, fmtCurr(p7.voucher_paid_by_platform))}
               </div>
 
-              <div>
+              <div class="jc-rebate-item" data-rebate-key="seller_vouch" title="Click to include/exclude in custom % of NMV">
                 <div class="jc-pulse-inline-head">
                   <span class="jc-pulse-lbl">${_t('bp2.pulse.seller_vouch', 'Seller Voucher')}</span>
+                  <span class="jc-rebate-nmv-pill">${fmtNmvPct(pctOfNmv(sellerVouch, nmvVal))} NMV</span>
                 </div>
                 <div class="jc-pulse-stat-num mono">${fmtCurr(t.voucher_paid_by_seller)}</div>
                 ${renderCmpRows(g.seller_vouch_d1, fmtCurr(pd.voucher_paid_by_seller), g.seller_vouch_7d, fmtCurr(p7.voucher_paid_by_seller))}
               </div>
 
-              <div>
+              <div class="jc-rebate-item" data-rebate-key="plat_disc" title="Click to include/exclude in custom % of NMV">
                 <div class="jc-pulse-inline-head">
                   <span class="jc-pulse-lbl">${_t('bp2.pulse.plat_disc', 'Platform Discount')}</span>
+                  <span class="jc-rebate-nmv-pill">${fmtNmvPct(pctOfNmv(platDisc, nmvVal))} NMV</span>
                 </div>
                 <div class="jc-pulse-stat-num mono">${fmtCurr(t.discount_from_platform)}</div>
                 ${renderCmpRows(g.plat_disc_d1, fmtCurr(pd.discount_from_platform), g.plat_disc_7d, fmtCurr(p7.discount_from_platform))}
               </div>
 
-              <div>
+              <div class="jc-rebate-item" data-rebate-key="seller_disc" title="Click to include/exclude in custom % of NMV">
                 <div class="jc-pulse-inline-head">
                   <span class="jc-pulse-lbl">${_t('bp2.pulse.seller_disc', 'Seller Discount')}</span>
+                  <span class="jc-rebate-nmv-pill">${fmtNmvPct(pctOfNmv(sellerDisc, nmvVal))} NMV</span>
                 </div>
                 <div class="jc-pulse-stat-num mono">${fmtCurr(t.discount_from_seller)}</div>
                 ${renderCmpRows(g.seller_disc_d1, fmtCurr(pd.discount_from_seller), g.seller_disc_7d, fmtCurr(p7.discount_from_seller))}
+              </div>
+            </div>
+
+            <!-- 5-Combination Rebate % of NMV Strip (Over/Under-Invest Check) -->
+            <div class="jc-rebate-combo-strip" id="sumRebateComboStrip">
+              ${combos.map(c => {
+                const cPct = pctOfNmv(c.curr, nmvVal);
+                const pPct = pctOfNmv(c.prev, prevNmvVal);
+                const p7Pct = pctOfNmv(c.p7, p7NmvVal);
+                const barW = Math.min(100, Math.max(0, cPct));
+                const tip = `${c.label}: ${fmtNmvPct(cPct)} of NMV (${fmtCurr(c.curr)}) · vs Yesterday ${fmtNmvPct(pPct)} · vs 7D avg ${fmtNmvPct(p7Pct)}`;
+                return `
+                  <button type="button" class="jc-rebate-combo-cell" data-combo-keys="${c.keys.join(',')}" title="${esc(tip)}">
+                    <div class="jc-rebate-combo-top">
+                      <span class="jc-rebate-combo-lbl">${esc(c.label)}</span>
+                      <span class="jc-rebate-combo-pp">${fmtPpDelta(cPct, pPct, prevNmvVal > 0)}</span>
+                    </div>
+                    <div class="jc-rebate-combo-val">${fmtNmvPct(cPct)}<span>of NMV</span></div>
+                    <div class="jc-rebate-combo-sub">${fmtCurr(c.curr)}</div>
+                    <div class="jc-rebate-combo-track" aria-hidden="true"><div class="jc-rebate-combo-fill" style="width:${barW.toFixed(1)}%;"></div></div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Highlighted Signal Orange Verdict & Mitigation Card + Rules Guide (?) -->
+            <div class="jc-rebate-verdict" id="sumRebateVerdict"></div>
+
+            <!-- Full-Width Unified Sliding Rebate vs 100% NMV Bar -->
+            <div class="jc-nmv-bar-block" id="sumRebateNmvBarBlock">
+              <div class="jc-nmv-bar-head">
+                <span id="sumRebateNmvBarLabel"><strong>Total Rebate vs NMV</strong> · All 4 components</span>
+                <span class="mono" id="sumRebateNmvBarStat"><strong>${fmtNmvPct(totalRebateNmvPct)}</strong> of NMV · ${fmtCurr(totalInvest)}</span>
+              </div>
+              <div class="jc-nmv-track" title="Rebate investment relative to 100% NMV">
+                <div class="jc-nmv-fill" id="sumRebateNmvFill" style="transform:scaleX(${(Math.min(100, Math.max(0, totalRebateNmvPct)) / 100).toFixed(4)});"></div>
+              </div>
+              <div class="jc-nmv-legend">
+                <span class="mono">0%</span>
+                <span id="sumRebateNmvBarScope">Rebate / NMV Ratio</span>
+                <span class="mono">100% NMV (${fmtCurr(nmvVal)})</span>
               </div>
             </div>
 
@@ -5245,6 +5332,134 @@
             </div>
           </div>
         `;
+
+        // Bind Option 3 Hybrid interactive custom combiner inside Summary Pulse
+        (function bindSummaryRebateCombiner() {
+          const root = $('sumPulseRebate');
+          const pillWrap = $('sumRebateCustomPill');
+          if (!root || !pillWrap) return;
+          const selected = new Set();
+
+          const syncUI = () => {
+            root.querySelectorAll('.jc-rebate-item').forEach((el) => {
+              el.classList.toggle('is-selected', selected.has(el.dataset.rebateKey));
+            });
+            const selArr = [...selected].sort().join(',');
+            root.querySelectorAll('.jc-rebate-combo-cell').forEach((btn) => {
+              const btnKeys = (btn.dataset.comboKeys || '').split(',').sort().join(',');
+              btn.classList.toggle('is-active', selected.size > 0 && btnKeys === selArr);
+            });
+
+            const barStatEl = $('sumRebateNmvBarStat');
+            const barLblEl = $('sumRebateNmvBarLabel');
+            const barFillEl = $('sumRebateNmvFill');
+            const barScopeEl = $('sumRebateNmvBarScope');
+            const verdictEl = $('sumRebateVerdict');
+            const selPlats = Array.from(state.selectedPlatforms || []);
+            const isLazadaOnly = selPlats.length === 1 && String(selPlats[0]).toLowerCase() === 'lazada';
+            const sellerVouchPct = pctOfNmv(sellerVouch, nmvVal);
+
+            if (selected.size === 0) {
+              pillWrap.style.display = 'none';
+              pillWrap.innerHTML = '';
+              if (barFillEl) barFillEl.style.transform = `scaleX(${(Math.min(100, Math.max(0, totalRebateNmvPct)) / 100).toFixed(4)})`;
+              if (barLblEl) barLblEl.innerHTML = `<strong>Total Rebate vs NMV</strong> · All 4 components`;
+              if (barStatEl) barStatEl.innerHTML = `<strong>${fmtNmvPct(totalRebateNmvPct)}</strong> of NMV · ${fmtCurr(totalInvest)}`;
+              if (barScopeEl) barScopeEl.textContent = 'Rebate / NMV Ratio';
+              if (verdictEl && window.BP2RebateRules) {
+                window.BP2RebateRules.renderVerdict(verdictEl, {
+                  presetKey: 'total',
+                  scopeLabel: 'Total Rebate',
+                  currPct: totalRebateNmvPct,
+                  prevPct: pctOfNmv(combos[0].prev, prevNmvVal),
+                  hasPrev: prevNmvVal > 0,
+                  nmvCurr: nmvVal,
+                  nmvPrev: prevNmvVal,
+                  compLbl: 'D-1',
+                  totalRebateCurr: totalInvest,
+                  sellerShareOfRebate: sellerPct,
+                  sellerVouchPct,
+                  isLazadaOnly,
+                });
+              }
+              return;
+            }
+            let sumCurr = 0, sumPrev = 0;
+            const labels = [];
+            selected.forEach((k) => {
+              const it = rebateData.items[k];
+              if (it) {
+                sumCurr += it.curr;
+                sumPrev += it.prev;
+                labels.push(it.label);
+              }
+            });
+            const currP = pctOfNmv(sumCurr, rebateData.nmv);
+            const prevP = pctOfNmv(sumPrev, rebateData.prevNmv);
+            const ppTxt = fmtPpDelta(currP, prevP, rebateData.prevNmv > 0);
+            const matchedCombo = combos.find(c => [...c.keys].sort().join(',') === selArr);
+            const scopeTitle = matchedCombo ? matchedCombo.label : labels.join(' + ');
+            if (barFillEl) barFillEl.style.transform = `scaleX(${(Math.min(100, Math.max(0, currP)) / 100).toFixed(4)})`;
+            if (barLblEl) barLblEl.innerHTML = `<strong>${esc(scopeTitle)} vs NMV</strong>`;
+            if (barStatEl) barStatEl.innerHTML = `<strong style="color:var(--primary);">${fmtNmvPct(currP)}</strong> of NMV · ${fmtCurr(sumCurr)}`;
+            if (barScopeEl) barScopeEl.textContent = labels.join(' + ');
+            if (verdictEl && window.BP2RebateRules) {
+              window.BP2RebateRules.renderVerdict(verdictEl, {
+                presetKey: matchedCombo ? matchedCombo.key : 'custom',
+                scopeLabel: scopeTitle,
+                currPct: currP,
+                prevPct: prevP,
+                hasPrev: rebateData.prevNmv > 0,
+                nmvCurr: nmvVal,
+                nmvPrev: prevNmvVal,
+                compLbl: 'D-1',
+                totalRebateCurr: totalInvest,
+                sellerShareOfRebate: sellerPct,
+                sellerVouchPct,
+                isLazadaOnly,
+              });
+            }
+            const titleTxt = selected.size === 4 ? 'All (4)' : `Custom (${selected.size})`;
+            pillWrap.style.display = 'inline-flex';
+            pillWrap.innerHTML = `
+              <span class="jc-rebate-custom-pill" title="${esc(labels.join(' + '))}">
+                <span>${titleTxt}:</span>
+                <b>${fmtNmvPct(currP)} NMV</b>
+                <span>· ${fmtCurr(sumCurr)} (${ppTxt})</span>
+                <button type="button" class="jc-rebate-custom-clear" aria-label="Clear custom rebate selection"><svg viewBox="0 0 12 12" width="10" height="10" fill="none" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+              </span>`;
+            pillWrap.querySelector('.jc-rebate-custom-clear')?.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              selected.clear();
+              syncUI();
+            });
+          };
+
+          root.querySelectorAll('.jc-rebate-item').forEach((el) => {
+            el.addEventListener('click', () => {
+              const k = el.dataset.rebateKey;
+              if (selected.has(k)) selected.delete(k);
+              else selected.add(k);
+              syncUI();
+            });
+          });
+
+          root.querySelectorAll('.jc-rebate-combo-cell').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const keys = (btn.dataset.comboKeys || '').split(',').filter(Boolean);
+              const targetKey = [...keys].sort().join(',');
+              const currentKey = [...selected].sort().join(',');
+              selected.clear();
+              if (targetKey !== currentKey) {
+                keys.forEach((k) => selected.add(k));
+              }
+              syncUI();
+            });
+          });
+
+          // Render initial Total Rebate diagnostic verdict & rules button immediately
+          syncUI();
+        })();
         return;
       }
 

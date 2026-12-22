@@ -4403,7 +4403,7 @@
     font-style: italic;
   }
 </style>
-<link rel="stylesheet" href="{% static 'css/bp2-shadcn.css' %}?v=11">
+<link rel="stylesheet" href="{% static 'css/bp2-shadcn.css' %}?v=18">
 {% endblock %}
 
 {% block content %}
@@ -4817,17 +4817,24 @@
           </div>
         </div>
 
-        <!-- Segment 3: Rebate & Promo Investment (Recessed Footer Band, Aligned 4-Col + Full-Width Bar) -->
-        <div class="jc-pulse-rebate">
+        <!-- Segment 3: Rebate & Promo Investment (Recessed Footer Band, Aligned 4-Col + 5-Col % NMV Combo Strip + Full-Width Bar) -->
+        <div class="jc-pulse-rebate" id="anaPulseRebate">
           <div class="jc-pulse-rebate-head">
-            <span class="jc-pulse-seg-label" style="margin:0;" data-i18n="bp2.pulse.seg_rebate">Rebate &amp; Promo Investment</span>
-            <span class="jc-pulse-sub" id="kpiSubsidySplit" data-i18n="bp2.pulse.subsidy_split">Subsidy Split</span>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span class="jc-pulse-seg-label" style="margin:0;" data-i18n="bp2.pulse.seg_rebate">Rebate &amp; Promo Investment</span>
+              <span class="jc-rebate-hint">Click cards to build custom % of NMV</span>
+            </div>
+            <div class="jc-rebate-head-right">
+              <span id="anaRebateCustomPill" style="display:none;"></span>
+              <span class="jc-pulse-sub" id="kpiSubsidySplit" data-i18n="bp2.pulse.subsidy_split">Subsidy Split</span>
+            </div>
           </div>
 
           <div class="jc-pulse-rebate-grid">
-            <div>
+            <div class="jc-rebate-item" data-rebate-key="plat_vouch" title="Click to include/exclude in custom % of NMV">
               <div class="jc-pulse-inline-head">
                 <span class="jc-pulse-lbl" data-i18n="bp2.pulse.plat_vouch">Platform Voucher</span>
+                <span class="jc-rebate-nmv-pill" id="kpiPctPlatVouch">0.0% NMV</span>
               </div>
               <div class="jc-pulse-stat-num mono" id="kpiValPlatVouch">Rp 0</div>
               <div class="jc-pulse-cmp-list">
@@ -4838,9 +4845,10 @@
               </div>
             </div>
 
-            <div>
+            <div class="jc-rebate-item" data-rebate-key="seller_vouch" title="Click to include/exclude in custom % of NMV">
               <div class="jc-pulse-inline-head">
                 <span class="jc-pulse-lbl" data-i18n="bp2.pulse.seller_vouch">Seller Voucher</span>
+                <span class="jc-rebate-nmv-pill" id="kpiPctSellerVouch">0.0% NMV</span>
               </div>
               <div class="jc-pulse-stat-num mono" id="kpiValSellerVouch">Rp 0</div>
               <div class="jc-pulse-cmp-list">
@@ -4851,9 +4859,10 @@
               </div>
             </div>
 
-            <div>
+            <div class="jc-rebate-item" data-rebate-key="plat_disc" title="Click to include/exclude in custom % of NMV">
               <div class="jc-pulse-inline-head">
                 <span class="jc-pulse-lbl" data-i18n="bp2.pulse.plat_disc">Platform Discount</span>
+                <span class="jc-rebate-nmv-pill" id="kpiPctPlatDisc">0.0% NMV</span>
               </div>
               <div class="jc-pulse-stat-num mono" id="kpiValPlatDisc">Rp 0</div>
               <div class="jc-pulse-cmp-list">
@@ -4864,9 +4873,10 @@
               </div>
             </div>
 
-            <div>
+            <div class="jc-rebate-item" data-rebate-key="seller_disc" title="Click to include/exclude in custom % of NMV">
               <div class="jc-pulse-inline-head">
                 <span class="jc-pulse-lbl" data-i18n="bp2.pulse.seller_disc">Seller Discount</span>
+                <span class="jc-rebate-nmv-pill" id="kpiPctSellerDisc">0.0% NMV</span>
               </div>
               <div class="jc-pulse-stat-num mono" id="kpiValSellerDisc">Rp 0</div>
               <div class="jc-pulse-cmp-list">
@@ -4875,6 +4885,28 @@
                   <span class="jc-pulse-cmp-badge"><span id="badgeSellerDiscGrowth" class="chip flat">—</span></span>
                 </div>
               </div>
+            </div>
+          </div>
+
+          <!-- 5-Combination Rebate % of NMV Strip (Over/Under-Invest Check) -->
+          <div class="jc-rebate-combo-strip" id="anaRebateComboStrip"></div>
+
+          <!-- Highlighted Signal Orange Verdict & Mitigation Card + Rules Guide (?) -->
+          <div class="jc-rebate-verdict" id="anaRebateVerdict"></div>
+
+          <!-- Full-Width Unified Sliding Rebate vs 100% NMV Bar -->
+          <div class="jc-nmv-bar-block" id="anaRebateNmvBarBlock">
+            <div class="jc-nmv-bar-head">
+              <span id="anaRebateNmvBarLabel"><strong>Total Rebate vs NMV</strong> · All 4 components</span>
+              <span class="mono" id="anaRebateNmvBarStat"><strong>0.0%</strong> of NMV</span>
+            </div>
+            <div class="jc-nmv-track" title="Rebate investment relative to 100% NMV">
+              <div class="jc-nmv-fill" id="anaRebateNmvFill" style="transform:scaleX(0);"></div>
+            </div>
+            <div class="jc-nmv-legend">
+              <span class="mono">0%</span>
+              <span id="anaRebateNmvBarScope">Rebate / NMV Ratio</span>
+              <span class="mono" id="anaRebateNmvBarMax">100% NMV</span>
             </div>
           </div>
 
@@ -6089,6 +6121,7 @@
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
+<script src="{% static 'brand_performance_v2/js/rebate_rules.js' %}?v=3"></script>
 <script>
 
   // Reusable Toast Notification
@@ -7324,7 +7357,7 @@
         curr = formatPercent(m.current_value);
         prev = formatPercent(m.previous_value);
       }
-      return { curr, prev, numCurr: Number(m.current_value || 0), growth: m.growth || { formatted: '0.00%', value: 0 } };
+      return { curr, prev, numCurr: Number(m.current_value || 0), numPrev: Number(m.previous_value || 0), growth: m.growth || { formatted: '0.00%', value: 0 } };
     }
 
     // 1. Revenue & Volume
@@ -7443,9 +7476,97 @@
       document.getElementById('subsidyBarSeller').style.width = sellerPct.toFixed(1) + '%';
       document.getElementById('txtSubsidyPlatPct').textContent = isConfidentialActive() ? '•••%' : platPct.toFixed(1) + '%';
       document.getElementById('txtSubsidySellerPct').textContent = isConfidentialActive() ? '•••%' : sellerPct.toFixed(1) + '%';
-      document.getElementById('kpiSubsidySplit').innerHTML = isConfidentialActive() ?
-        `Subsidy: <b>•••% Plat / •••% Seller</b>` :
-        `Subsidy: <b>${platPct.toFixed(0)}% Plat / ${sellerPct.toFixed(0)}% Seller</b>`;
+
+      // Option 3 Hybrid: Inline % of NMV + 5-Combination Strip + Custom Click Combiner
+      const nmvCurr = nmvF.numCurr || 0;
+      const nmvPrev = nmvF.numPrev || 0;
+      const compLbl = globalAnalyticsData?.comp_type || 'M-1';
+      const pctNmv = (amt, base) => (base > 0 ? (amt / base * 100) : 0);
+      const fmtNmvPct = (v) => (isConfidentialActive() ? '•••%' : `${Number(v || 0).toFixed(1)}%`);
+      const fmtPp = (cPct, pPct, hasPrev) => {
+        if (isConfidentialActive()) return '•••pp';
+        if (!hasPrev) return '—';
+        const d = cPct - pPct;
+        if (Math.abs(d) < 0.05) return '0.0pp';
+        return `${d > 0 ? '↑ +' : '↓ '}${d.toFixed(1)}pp`;
+      };
+
+      const setInlinePct = (id, amt) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = `${fmtNmvPct(pctNmv(amt, nmvCurr))} NMV`;
+      };
+      setInlinePct('kpiPctPlatVouch', pvouchF.numCurr);
+      setInlinePct('kpiPctSellerVouch', svouchF.numCurr);
+      setInlinePct('kpiPctPlatDisc', pdiscF.numCurr);
+      setInlinePct('kpiPctSellerDisc', sdiscF.numCurr);
+
+      const totalNmvPct = pctNmv(promoTotal, nmvCurr);
+      document.getElementById('kpiSubsidySplit').innerHTML = isConfidentialActive()
+        ? `Total <b>Rp •••</b> · <b>•••% NMV</b>`
+        : `Total <b class="mono">${formatCurrency(promoTotal)}</b> · <b class="mono">${totalNmvPct.toFixed(1)}% NMV</b>`;
+
+      const anaRebateCtx = {
+        nmvCurr,
+        nmvPrev,
+        compLbl,
+        items: {
+          plat_vouch: { label: 'Plat Vouch', curr: pvouchF.numCurr, prev: pvouchF.numPrev },
+          seller_vouch: { label: 'Seller Vouch', curr: svouchF.numCurr, prev: svouchF.numPrev },
+          plat_disc: { label: 'Plat Disc', curr: pdiscF.numCurr, prev: pdiscF.numPrev },
+          seller_disc: { label: 'Seller Disc', curr: sdiscF.numCurr, prev: sdiscF.numPrev },
+        },
+      };
+      window._anaRebateCtx = anaRebateCtx;
+
+      const vouchCurr = pvouchF.numCurr + svouchF.numCurr;
+      const vouchPrev = pvouchF.numPrev + svouchF.numPrev;
+      const discCurr = pdiscF.numCurr + sdiscF.numCurr;
+      const discPrev = pdiscF.numPrev + sdiscF.numPrev;
+      const platPrev = pvouchF.numPrev + pdiscF.numPrev;
+      const sellerPrev = svouchF.numPrev + sdiscF.numPrev;
+      const promoPrev = platPrev + sellerPrev;
+
+      const anaCombos = [
+        { key: 'total', label: 'Total Rebate', keys: ['plat_vouch', 'seller_vouch', 'plat_disc', 'seller_disc'], curr: promoTotal, prev: promoPrev },
+        { key: 'platform', label: 'Platform Only', keys: ['plat_vouch', 'plat_disc'], curr: platTotal, prev: platPrev },
+        { key: 'seller', label: 'Seller Only', keys: ['seller_vouch', 'seller_disc'], curr: sellerTotal, prev: sellerPrev },
+        { key: 'voucher', label: 'Voucher Only', keys: ['plat_vouch', 'seller_vouch'], curr: vouchCurr, prev: vouchPrev },
+        { key: 'discount', label: 'Discount Only', keys: ['plat_disc', 'seller_disc'], curr: discCurr, prev: discPrev },
+      ];
+
+      const stripEl = document.getElementById('anaRebateComboStrip');
+      if (stripEl) {
+        stripEl.innerHTML = anaCombos.map(c => {
+          const cPct = pctNmv(c.curr, nmvCurr);
+          const pPct = pctNmv(c.prev, nmvPrev);
+          const barW = Math.min(100, Math.max(0, cPct));
+          const tip = `${c.label}: ${fmtNmvPct(cPct)} of NMV (${formatCurrency(c.curr)}) · vs ${compLbl} ${fmtNmvPct(pPct)}`;
+          return `
+            <button type="button" class="jc-rebate-combo-cell" data-combo-keys="${c.keys.join(',')}" title="${escapeHtml(tip)}">
+              <div class="jc-rebate-combo-top">
+                <span class="jc-rebate-combo-lbl">${escapeHtml(c.label)}</span>
+                <span class="jc-rebate-combo-pp">${fmtPp(cPct, pPct, nmvPrev > 0)}</span>
+              </div>
+              <div class="jc-rebate-combo-val">${fmtNmvPct(cPct)}<span>of NMV</span></div>
+              <div class="jc-rebate-combo-sub">${formatCurrency(c.curr)}</div>
+              <div class="jc-rebate-combo-track" aria-hidden="true"><div class="jc-rebate-combo-fill" style="width:${barW.toFixed(1)}%;"></div></div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      // Store totals for unified sliding Rebate vs 100% NMV bar + diagnostic rules engine
+      anaRebateCtx.totalNmvPct = totalNmvPct;
+      anaRebateCtx.promoTotal = promoTotal;
+      anaRebateCtx.promoPrev = promoPrev;
+      anaRebateCtx.sellerSharePct = sellerPct;
+      anaRebateCtx.sellerVouchPct = pctNmv(svouchF.numCurr, nmvCurr);
+      anaRebateCtx.isLazadaOnly = Array.isArray(selectedPlatforms) && selectedPlatforms.length === 1 && String(selectedPlatforms[0]).toLowerCase() === 'lazada';
+      anaRebateCtx.combos = anaCombos;
+      const barMaxEl = document.getElementById('anaRebateNmvBarMax');
+      if (barMaxEl) barMaxEl.textContent = `100% NMV (${formatCurrency(nmvCurr)})`;
+
+      bindAnalyticsRebateCombiner();
     }
 
     // Also populate Table body for toggle mode
@@ -7486,6 +7607,151 @@
         tbody.appendChild(tr);
       });
     }
+  }
+
+  // Option 3 Hybrid interactive custom rebate combiner for Analytics Pulse
+  const anaRebateSelected = new Set();
+  let anaRebateItemsBound = false;
+
+  function syncAnalyticsRebateSelection() {
+    const root = document.getElementById('anaPulseRebate');
+    const pillWrap = document.getElementById('anaRebateCustomPill');
+    const ctx = window._anaRebateCtx;
+    if (!root || !pillWrap || !ctx) return;
+
+    root.querySelectorAll('.jc-rebate-item').forEach((el) => {
+      el.classList.toggle('is-selected', anaRebateSelected.has(el.dataset.rebateKey));
+    });
+    const selKey = [...anaRebateSelected].sort().join(',');
+    root.querySelectorAll('.jc-rebate-combo-cell').forEach((btn) => {
+      const btnKey = (btn.dataset.comboKeys || '').split(',').sort().join(',');
+      btn.classList.toggle('is-active', anaRebateSelected.size > 0 && btnKey === selKey);
+    });
+
+    const barStatEl = document.getElementById('anaRebateNmvBarStat');
+    const barLblEl = document.getElementById('anaRebateNmvBarLabel');
+    const barFillEl = document.getElementById('anaRebateNmvFill');
+    const barScopeEl = document.getElementById('anaRebateNmvBarScope');
+    const verdictEl = document.getElementById('anaRebateVerdict');
+
+    if (anaRebateSelected.size === 0) {
+      pillWrap.style.display = 'none';
+      pillWrap.innerHTML = '';
+      const totVal = Number(ctx.totalNmvPct || 0);
+      const totPrevPct = ctx.nmvPrev > 0 ? ((ctx.promoPrev || 0) / ctx.nmvPrev * 100) : 0;
+      if (barFillEl) barFillEl.style.transform = `scaleX(${(Math.min(100, Math.max(0, totVal)) / 100).toFixed(4)})`;
+      if (barLblEl) barLblEl.innerHTML = `<strong>Total Rebate vs NMV</strong> · All 4 components`;
+      if (barStatEl) {
+        const totTxt = isConfidentialActive() ? '•••%' : `${totVal.toFixed(1)}%`;
+        barStatEl.innerHTML = `<strong>${totTxt}</strong> of NMV · ${formatCurrency(ctx.promoTotal || 0)}`;
+      }
+      if (barScopeEl) barScopeEl.textContent = 'Rebate / NMV Ratio';
+      if (verdictEl && window.BP2RebateRules) {
+        window.BP2RebateRules.renderVerdict(verdictEl, {
+          presetKey: 'total',
+          scopeLabel: 'Total Rebate',
+          currPct: totVal,
+          prevPct: totPrevPct,
+          hasPrev: ctx.nmvPrev > 0,
+          nmvCurr: ctx.nmvCurr,
+          nmvPrev: ctx.nmvPrev,
+          compLbl: ctx.compLbl || 'M-1',
+          totalRebateCurr: ctx.promoTotal || 0,
+          sellerShareOfRebate: ctx.sellerSharePct || 0,
+          sellerVouchPct: ctx.sellerVouchPct || 0,
+          isLazadaOnly: Boolean(ctx.isLazadaOnly),
+        });
+      }
+      return;
+    }
+
+    let sumCurr = 0, sumPrev = 0;
+    const labels = [];
+    anaRebateSelected.forEach((k) => {
+      const it = ctx.items[k];
+      if (it) {
+        sumCurr += it.curr;
+        sumPrev += it.prev;
+        labels.push(it.label);
+      }
+    });
+    const currPct = ctx.nmvCurr > 0 ? (sumCurr / ctx.nmvCurr * 100) : 0;
+    const prevPct = ctx.nmvPrev > 0 ? (sumPrev / ctx.nmvPrev * 100) : 0;
+    const pctTxt = isConfidentialActive() ? '•••%' : `${currPct.toFixed(1)}%`;
+    const matchedCombo = (ctx.combos || []).find(c => [...c.keys].sort().join(',') === selKey);
+    const scopeTitle = matchedCombo ? matchedCombo.label : labels.join(' + ');
+    if (barFillEl) barFillEl.style.transform = `scaleX(${(Math.min(100, Math.max(0, currPct)) / 100).toFixed(4)})`;
+    if (barLblEl) barLblEl.innerHTML = `<strong>${escapeHtml(scopeTitle)} vs NMV</strong>`;
+    if (barStatEl) {
+      barStatEl.innerHTML = `<strong style="color:var(--primary);">${pctTxt}</strong> of NMV · ${formatCurrency(sumCurr)}`;
+    }
+    if (barScopeEl) barScopeEl.textContent = labels.join(' + ');
+    if (verdictEl && window.BP2RebateRules) {
+      window.BP2RebateRules.renderVerdict(verdictEl, {
+        presetKey: matchedCombo ? matchedCombo.key : 'custom',
+        scopeLabel: scopeTitle,
+        currPct,
+        prevPct,
+        hasPrev: ctx.nmvPrev > 0,
+        nmvCurr: ctx.nmvCurr,
+        nmvPrev: ctx.nmvPrev,
+        compLbl: ctx.compLbl || 'M-1',
+        totalRebateCurr: ctx.promoTotal || 0,
+        sellerShareOfRebate: ctx.sellerSharePct || 0,
+        sellerVouchPct: ctx.sellerVouchPct || 0,
+        isLazadaOnly: Boolean(ctx.isLazadaOnly),
+      });
+    }
+    let ppTxt = '—';
+    if (isConfidentialActive()) {
+      ppTxt = '•••pp';
+    } else if (ctx.nmvPrev > 0) {
+      const d = currPct - prevPct;
+      ppTxt = Math.abs(d) < 0.05 ? '0.0pp' : `${d > 0 ? '↑ +' : '↓ '}${d.toFixed(1)}pp`;
+    }
+    const titleTxt = anaRebateSelected.size === 4 ? 'All (4)' : `Custom (${anaRebateSelected.size})`;
+    pillWrap.style.display = 'inline-flex';
+    pillWrap.innerHTML = `
+      <span class="jc-rebate-custom-pill" title="${escapeHtml(labels.join(' + '))}">
+        <span>${titleTxt}:</span>
+        <b>${pctTxt} NMV</b>
+        <span>· ${formatCurrency(sumCurr)} (${ppTxt} vs ${escapeHtml(ctx.compLbl)})</span>
+        <button type="button" class="jc-rebate-custom-clear" aria-label="Clear custom rebate selection"><svg viewBox="0 0 12 12" width="10" height="10" fill="none" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      </span>`;
+    pillWrap.querySelector('.jc-rebate-custom-clear')?.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      anaRebateSelected.clear();
+      syncAnalyticsRebateSelection();
+    });
+  }
+
+  function bindAnalyticsRebateCombiner() {
+    const root = document.getElementById('anaPulseRebate');
+    if (!root) return;
+    if (!anaRebateItemsBound) {
+      anaRebateItemsBound = true;
+      root.querySelectorAll('.jc-rebate-item').forEach((el) => {
+        el.addEventListener('click', () => {
+          const k = el.dataset.rebateKey;
+          if (anaRebateSelected.has(k)) anaRebateSelected.delete(k);
+          else anaRebateSelected.add(k);
+          syncAnalyticsRebateSelection();
+        });
+      });
+    }
+    root.querySelectorAll('.jc-rebate-combo-cell').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const keys = (btn.dataset.comboKeys || '').split(',').filter(Boolean);
+        const targetKey = [...keys].sort().join(',');
+        const currentKey = [...anaRebateSelected].sort().join(',');
+        anaRebateSelected.clear();
+        if (targetKey !== currentKey) {
+          keys.forEach((k) => anaRebateSelected.add(k));
+        }
+        syncAnalyticsRebateSelection();
+      });
+    });
+    syncAnalyticsRebateSelection();
   }
 
   /* =====================================================================

@@ -3552,7 +3552,7 @@
   /* ── Pre-Write Overwrite Collision Preview (Frontend Safeguard Only — Zero Backend Changes) ── */
   function analyzeTargetOverwriteImpact(recordsToSave) {
     const existingKeys = new Set(
-      (allTargets || []).map(r => `${String(r.brand || '').toLowerCase()}|${String(r.platform || '').toLowerCase()}|${String(r.date || '')}`)
+      (targetLedger || []).map(r => `${String(r.brand || '').toLowerCase()}|${String(r.platform || '').toLowerCase()}|${String(r.date || '')}`)
     );
     let newCount = 0;
     let overwriteCount = 0;

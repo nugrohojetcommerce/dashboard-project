@@ -16,7 +16,7 @@ from .analytics_services import (
     parse_date,
 )
 from .models import PaymentDeliveryMart
-from .services import apply_brand_access_filter, calc_growth, get_filter_options
+from .services import apply_brand_access_filter, calc_growth, get_filter_options, resolve_summary_date_window
 
 
 # Exact 1-to-1 mapping from DB `province` -> GeoJSON `properties.name` in indonesia-province.geojson
@@ -237,9 +237,13 @@ def get_summary_payment_delivery_data(
     selected_brand: list[str] | str | None = None,
     selected_platform: list[str] | str | None = None,
     dimension: str = "brand",
+    start_date_str: str | None = None,
+    end_date_str: str | None = None,
+    preset: str | None = None,
 ) -> dict[str, Any]:
     """
-    Lightweight MTD vs MoM pulse for Sales Summary (`summary.html`):
+    Lightweight Payment, Delivery & Regional pulse for Sales Summary (`summary.html`):
+    - Supports both MTD and Custom Date Range (<=31d -> M-1; >31d -> preceding P-ND)
     - Payment Mix Snapshot (Top payment types, COD %, Paylater %, highest-cancel payment)
     - Delivery Mix Snapshot (Regular, Kargo, Fast Delivery Instant+Same Day %, Hemat)
     - Regional Footprint (Java vs Ex-Java NMV & Cancel Rate, Top 5 Provinces)
@@ -249,12 +253,17 @@ def get_summary_payment_delivery_data(
 
     opts = get_filter_options(user)
     default_as_of = date.fromisoformat(opts.get("latest_date") or (date.today() - timedelta(days=1)).isoformat())
-    as_of = parse_date(as_of_date_str, default_as_of)
-
-    mtd_start = as_of.replace(day=1)
-    prev_m_start = (as_of - relativedelta(months=1)).replace(day=1)
-    _, max_prev_day = calendar.monthrange(prev_m_start.year, prev_m_start.month)
-    prev_m_end = prev_m_start.replace(day=min(as_of.day, max_prev_day))
+    win = resolve_summary_date_window(
+        latest_date=default_as_of,
+        start_date_str=start_date_str,
+        end_date_str=end_date_str,
+        as_of_date_str=as_of_date_str,
+        preset=preset,
+    )
+    mtd_start = win["start_d"]
+    as_of = win["end_d"]
+    prev_m_start = win["prev_start_d"]
+    prev_m_end = win["prev_end_d"]
 
     brands_list = [selected_brand] if isinstance(selected_brand, str) else selected_brand
     plats_list = [selected_platform] if isinstance(selected_platform, str) else selected_platform
@@ -287,6 +296,7 @@ def get_summary_payment_delivery_data(
         m = _calc_metrics(r)
         pm = pay_prev_map.get(ptype, _calc_metrics({}))
         m["payment_type"] = ptype
+        m["prev_nmv"] = pm["nmv"]
         m["nmv_share_pct"] = round((m["nmv"] / total_mtd_nmv * 100.0) if total_mtd_nmv > 0 else 0.0, 1)
         m["order_share_pct"] = round((m["net_orders"] / total_mtd_orders * 100.0) if total_mtd_orders > 0 else 0.0, 1)
         m["mom_nmv_growth"] = calc_growth(m["nmv"], pm["nmv"])
@@ -311,6 +321,7 @@ def get_summary_payment_delivery_data(
         m = _calc_metrics(r)
         pm = del_prev_map.get(dcat, _calc_metrics({}))
         m["delivery_category"] = dcat
+        m["prev_nmv"] = pm["nmv"]
         m["nmv_share_pct"] = round((m["nmv"] / total_mtd_nmv * 100.0) if total_mtd_nmv > 0 else 0.0, 1)
         m["mom_nmv_growth"] = calc_growth(m["nmv"], pm["nmv"])
         delivery_mix.append(m)
@@ -358,6 +369,12 @@ def get_summary_payment_delivery_data(
             "mtd_end": as_of.isoformat(),
             "mom_start": prev_m_start.isoformat(),
             "mom_end": prev_m_end.isoformat(),
+            "is_mtd": win["is_mtd"],
+            "num_days": win["num_days"],
+            "prev_num_days": win["prev_num_days"],
+            "comp_type": win["comp_type"],
+            "comp_label": win["comp_label"],
+            "period_label": win["period_label"],
             "total_nmv": round(total_mtd_nmv, 2),
         },
         "payment": {
@@ -619,18 +636,25 @@ def get_analytics_payment_delivery_data(
     if export_all:
         export_rows = []
         raw_exp = (
-            curr_qs.values("platform", "province", "payment_type", "delivery_category")
+            curr_qs.values(
+                "platform", "province", "district_code", "district_clean",
+                "payment_type", "delivery_category",
+            )
             .annotate(**_agg_fields())
             .order_by("-nmv")
         )
         for r in raw_exp.iterator(chunk_size=2000):
             m = _calc_metrics(r)
             pname = (r["province"] or "Other").strip()
+            dcode = (r.get("district_code") or "").strip()
+            dclean = (r.get("district_clean") or "Unknown").strip()
             export_rows.append(
                 {
                     "platform": _normalize_platform_name(r["platform"]),
                     "region": PROVINCE_TO_REGION.get(pname, "Other"),
                     "province": PROVINCE_SHORT_LABEL.get(pname, pname),
+                    "district_code": dcode,
+                    "district_clean": dclean,
                     "payment_type": (r["payment_type"] or "Others").strip(),
                     "delivery_category": (r["delivery_category"] or "Others").strip(),
                     **m,
@@ -799,49 +823,112 @@ def get_analytics_payment_delivery_data(
         for k in sorted(trend_labels.keys())
     ]
 
-    # 5. Province Breakdown + Top Payment / Top Delivery / COD Share per Province
-    prov_curr_raw = list(curr_qs.values("province").annotate(**_agg_fields()))
-    prov_prev_map = {
-        (r["province"] or "Other").strip(): _calc_metrics(r)
-        for r in prev_qs.values("province").annotate(**_agg_fields())
-    }
-    # Province x Payment (for COD share & top payment)
-    prov_pay_raw = list(curr_qs.values("province", "payment_type").annotate(nmv=Sum("nmv")))
-    prov_cod_nmv: dict[str, float] = defaultdict(float)
-    prov_best_pay: dict[str, tuple[float, str]] = {}
-    for r in prov_pay_raw:
-        pn = (r["province"] or "Other").strip()
-        pt = (r["payment_type"] or "Others").strip()
-        v = float(r.get("nmv") or 0)
-        if pt == "COD":
-            prov_cod_nmv[pn] += v
-        if pn not in prov_best_pay or v > prov_best_pay[pn][0]:
-            prov_best_pay[pn] = (v, pt)
+    # 5. Unified Province (34) + District (514) Breakdown via 3 lean scans (instead of 4+4)
+    def _empty_acc() -> dict[str, float]:
+        return {"nmv": 0.0, "gmv": 0.0, "net_orders": 0, "gross_orders": 0, "net_quantity": 0.0, "gross_quantity": 0.0}
 
-    # Province x Delivery (for fast delivery share & top delivery)
-    prov_del_raw = list(curr_qs.values("province", "delivery_category").annotate(nmv=Sum("nmv")))
-    prov_fast_nmv: dict[str, float] = defaultdict(float)
-    prov_best_del: dict[str, tuple[float, str]] = {}
-    for r in prov_del_raw:
+    # Scan A: District x Province x Payment (feeds district totals, province totals, COD share, COD cancel %, top payment)
+    geo_pay_raw = list(
+        curr_qs.values("district_code", "district_clean", "province", "payment_type").annotate(**_agg_fields())
+    )
+    prov_acc: dict[str, dict[str, float]] = defaultdict(_empty_acc)
+    prov_cod_nmv: dict[str, float] = defaultdict(float)
+    prov_cod_go: dict[str, int] = defaultdict(int)
+    prov_cod_no: dict[str, int] = defaultdict(int)
+    prov_pay_nmv: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
+
+    dist_acc: dict[str, dict[str, float]] = defaultdict(_empty_acc)
+    dist_name_map: dict[str, str] = {}
+    dist_prov_nmv: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
+    dist_cod_nmv: dict[str, float] = defaultdict(float)
+    dist_cod_go: dict[str, int] = defaultdict(int)
+    dist_cod_no: dict[str, int] = defaultdict(int)
+    dist_pay_nmv: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
+
+    for r in geo_pay_raw:
         pn = (r["province"] or "Other").strip()
-        dc = (r["delivery_category"] or "Others").strip()
+        dc_code = (r.get("district_code") or "").strip()
+        dc_name = (r.get("district_clean") or "Unknown").strip()
+        pt = (r["payment_type"] or "Others").strip()
+        nmv = float(r.get("nmv") or 0)
+        gmv = float(r.get("gmv") or 0)
+        no = int(r.get("net_orders") or 0)
+        go = int(r.get("gross_orders") or 0)
+        nq = float(r.get("net_quantity") or 0)
+        gq = float(r.get("gross_quantity") or 0)
+
+        pa = prov_acc[pn]
+        pa["nmv"] += nmv
+        pa["gmv"] += gmv
+        pa["net_orders"] += no
+        pa["gross_orders"] += go
+        pa["net_quantity"] += nq
+        pa["gross_quantity"] += gq
+        prov_pay_nmv[pn][pt] += nmv
+        if pt == "COD":
+            prov_cod_nmv[pn] += nmv
+            prov_cod_go[pn] += go
+            prov_cod_no[pn] += no
+
+        if dc_code:
+            da = dist_acc[dc_code]
+            da["nmv"] += nmv
+            da["gmv"] += gmv
+            da["net_orders"] += no
+            da["gross_orders"] += go
+            da["net_quantity"] += nq
+            da["gross_quantity"] += gq
+            if dc_code not in dist_name_map or (dist_name_map[dc_code] == "Unknown" and dc_name != "Unknown"):
+                dist_name_map[dc_code] = dc_name
+            dist_prov_nmv[dc_code][pn] += nmv if nmv > 0 else float(go)
+            dist_pay_nmv[dc_code][pt] += nmv
+            if pt == "COD":
+                dist_cod_nmv[dc_code] += nmv
+                dist_cod_go[dc_code] += go
+                dist_cod_no[dc_code] += no
+
+    # Scan B: District x Province x Delivery (feeds fast delivery share & top delivery for both provinces & districts)
+    geo_del_raw = list(
+        curr_qs.values("district_code", "province", "delivery_category").annotate(nmv=Sum("nmv"))
+    )
+    prov_fast_nmv: dict[str, float] = defaultdict(float)
+    prov_del_nmv: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
+    dist_fast_nmv: dict[str, float] = defaultdict(float)
+    dist_del_nmv: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
+
+    for r in geo_del_raw:
+        pn = (r["province"] or "Other").strip()
+        dc_code = (r.get("district_code") or "").strip()
+        dcat = (r["delivery_category"] or "Others").strip()
         v = float(r.get("nmv") or 0)
-        if dc in FAST_DELIVERY_CATS:
+        prov_del_nmv[pn][dcat] += v
+        if dcat in FAST_DELIVERY_CATS:
             prov_fast_nmv[pn] += v
-        if pn not in prov_best_del or v > prov_best_del[pn][0]:
-            prov_best_del[pn] = (v, dc)
+        if dc_code:
+            dist_del_nmv[dc_code][dcat] += v
+            if dcat in FAST_DELIVERY_CATS:
+                dist_fast_nmv[dc_code] += v
+
+    # Scan C: Previous period NMV for both provinces & districts
+    geo_prev_raw = list(prev_qs.values("district_code", "province").annotate(nmv=Sum("nmv")))
+    prov_prev_nmv: dict[str, float] = defaultdict(float)
+    dist_prev_nmv: dict[str, float] = defaultdict(float)
+    for r in geo_prev_raw:
+        pn = (r["province"] or "Other").strip()
+        dc_code = (r.get("district_code") or "").strip()
+        v = float(r.get("nmv") or 0)
+        prov_prev_nmv[pn] += v
+        if dc_code:
+            dist_prev_nmv[dc_code] += v
 
     provinces: list[dict[str, Any]] = []
-    region_acc: dict[str, dict[str, float]] = defaultdict(
-        lambda: {"nmv": 0.0, "gmv": 0.0, "net_orders": 0, "gross_orders": 0, "net_quantity": 0.0, "gross_quantity": 0.0}
-    )
+    region_acc: dict[str, dict[str, float]] = defaultdict(_empty_acc)
     java_nmv = ex_java_nmv = 0.0
     java_go = java_no = ex_go = ex_no = 0
 
-    for r in prov_curr_raw:
-        pname = (r["province"] or "Other").strip()
-        m = _calc_metrics(r)
-        pm = prov_prev_map.get(pname, _calc_metrics({}))
+    for pname, raw_p in prov_acc.items():
+        m = _calc_metrics(raw_p)
+        p_prev = prov_prev_nmv.get(pname, 0.0)
         is_java = pname in JAVA_PROVINCES
         reg = PROVINCE_TO_REGION.get(pname, "Other")
 
@@ -858,6 +945,12 @@ def get_analytics_payment_delivery_data(
         for fld in ("nmv", "gmv", "net_orders", "gross_orders", "net_quantity", "gross_quantity"):
             region_acc[reg][fld] += m[fld]
 
+        best_pay = max(prov_pay_nmv[pname].items(), key=lambda x: x[1])[0] if prov_pay_nmv.get(pname) else "—"
+        best_del = max(prov_del_nmv[pname].items(), key=lambda x: x[1])[0] if prov_del_nmv.get(pname) else "—"
+        c_go = prov_cod_go.get(pname, 0)
+        c_no = prov_cod_no.get(pname, 0)
+        cod_cr = round(((c_go - c_no) / c_go * 100.0) if c_go > 0 else 0.0, 1)
+
         provinces.append(
             {
                 "province": pname,
@@ -866,15 +959,57 @@ def get_analytics_payment_delivery_data(
                 "region": reg,
                 "is_java": is_java,
                 "nmv_share_pct": round((m["nmv"] / total_nmv * 100.0) if total_nmv > 0 else 0.0, 2),
-                "nmv_growth_pct": calc_growth(m["nmv"], pm["nmv"]),
+                "nmv_growth_pct": calc_growth(m["nmv"], p_prev),
                 "cod_share_pct": round((prov_cod_nmv[pname] / m["nmv"] * 100.0) if m["nmv"] > 0 else 0.0, 1),
+                "cod_cancel_pct": cod_cr,
                 "fast_delivery_share_pct": round((prov_fast_nmv[pname] / m["nmv"] * 100.0) if m["nmv"] > 0 else 0.0, 1),
-                "top_payment": prov_best_pay[pname][1] if pname in prov_best_pay else "—",
-                "top_delivery": prov_best_del[pname][1] if pname in prov_best_del else "—",
+                "top_payment": best_pay,
+                "top_delivery": best_del,
                 **m,
             }
         )
     provinces.sort(key=lambda x: x["nmv"], reverse=True)
+
+    districts: list[dict[str, Any]] = []
+    for dc_code, raw_d in dist_acc.items():
+        m = _calc_metrics(raw_d)
+        # Pick primary non-"Other" province for this district if available
+        p_counts = dist_prov_nmv.get(dc_code, {})
+        non_other = {k: v for k, v in p_counts.items() if k and k != "Other"}
+        if non_other:
+            pname = max(non_other.items(), key=lambda x: x[1])[0]
+        elif p_counts:
+            pname = max(p_counts.items(), key=lambda x: x[1])[0]
+        else:
+            pname = "Other"
+
+        d_prev = dist_prev_nmv.get(dc_code, 0.0)
+        best_pay = max(dist_pay_nmv[dc_code].items(), key=lambda x: x[1])[0] if dist_pay_nmv.get(dc_code) else "—"
+        best_del = max(dist_del_nmv[dc_code].items(), key=lambda x: x[1])[0] if dist_del_nmv.get(dc_code) else "—"
+        c_go = dist_cod_go.get(dc_code, 0)
+        c_no = dist_cod_no.get(dc_code, 0)
+        cod_cr = round(((c_go - c_no) / c_go * 100.0) if c_go > 0 else 0.0, 1)
+
+        districts.append(
+            {
+                "code": dc_code,
+                "name": dist_name_map.get(dc_code, dc_code),
+                "province": pname,
+                "short_province": PROVINCE_SHORT_LABEL.get(pname, pname),
+                "geo_prov": PROVINCE_TO_GEOJSON.get(pname, ""),
+                "region": PROVINCE_TO_REGION.get(pname, "Other"),
+                "is_java": pname in JAVA_PROVINCES,
+                "nmv_share_pct": round((m["nmv"] / total_nmv * 100.0) if total_nmv > 0 else 0.0, 2),
+                "nmv_growth_pct": calc_growth(m["nmv"], d_prev),
+                "cod_share_pct": round((dist_cod_nmv[dc_code] / m["nmv"] * 100.0) if m["nmv"] > 0 else 0.0, 1),
+                "cod_cancel_pct": cod_cr,
+                "fast_delivery_share_pct": round((dist_fast_nmv[dc_code] / m["nmv"] * 100.0) if m["nmv"] > 0 else 0.0, 1),
+                "top_payment": best_pay,
+                "top_delivery": best_del,
+                **m,
+            }
+        )
+    districts.sort(key=lambda x: x["nmv"], reverse=True)
 
     regions: list[dict[str, Any]] = []
     for reg_name, raw_r in region_acc.items():
@@ -933,6 +1068,7 @@ def get_analytics_payment_delivery_data(
         "highest_risk_payment": risk_pay["payment_type"] if risk_pay else "—",
         "highest_risk_payment_cr": risk_pay["cancel_rate_pct"] if risk_pay else 0.0,
         "active_provinces": len([p for p in provinces if p["province"] != "Other" and p["nmv"] > 0]),
+        "active_districts": len([d for d in districts if d["nmv"] > 0]),
     }
 
     verdicts = _build_pd_verdicts(kpis, payment_breakdown, delivery_breakdown, provinces, regions)
@@ -956,6 +1092,7 @@ def get_analytics_payment_delivery_data(
         "delivery_breakdown": delivery_breakdown,
         "delivery_trend": delivery_trend,
         "provinces": provinces,
+        "districts": districts,
         "regions": regions,
         "payment_delivery_matrix": pd_matrix,
     }

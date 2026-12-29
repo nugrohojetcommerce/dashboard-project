@@ -177,17 +177,19 @@
     </style>
 
     <script>
-      // Prevent theme & sidebar flash before first paint
+      // Prevent theme, language & sidebar flash before first paint
       (function () {
         try {
           var t = localStorage.getItem('jetcommerce-bi-theme') || 'light';
           document.documentElement.setAttribute('data-theme', t);
+          var l = localStorage.getItem('jetcommerce-bi-lang');
+          if (l === 'en' || l === 'id') document.documentElement.setAttribute('lang', l);
         } catch (e) {}
       })();
     </script>
 
     <script src="{% static 'js/brand_logos.js' %}"></script>
-    <script src="{% static 'js/i18n.js' %}?v=15"></script>
+    <script src="{% static 'js/i18n.js' %}?v=17"></script>
     <script src="{% static 'js/excel_export.js' %}?v=2"></script>
 
     {% block extra_css %}{% endblock %}

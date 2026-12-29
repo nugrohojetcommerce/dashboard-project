@@ -3,23 +3,41 @@
 
   const state = {
     apiUrl: '',
-    geoJsonUrl: '/static/maps/indonesia-province.geojson',
+    districtGeoJsonUrl: '/static/maps/indonesia-districts.geojson?v=4',
+    provinceGeoJsonUrl: '/static/maps/indonesia-provinces-wgs84.geojson?v=2',
     getFilterParams: null,
     loadedKey: null,
     data: null,
     excludeOthers: false,
-    mapMetric: 'nmv',       // nmv | net_orders | aov | cancel_rate_pct | cod_share_pct
+    mapLevel: 'district',   // 'district' | 'province'
+    mapMetric: 'nmv',       // nmv | net_orders | aov | cancel_rate_pct | cod_share_pct | fast_delivery_share_pct
     hmMetric: 'cancel_rate_pct', // cancel_rate_pct | nmv_share_pct | aov
     provSearch: '',
+    filterProvince: null,   // optional province filter when drilling from Provinces -> Districts
+    selectedGeoKey: null,
+    selectedGeoLabel: null,
+    focusedProv: null,      // { geoName, province, label } when a province is clicked in province mode
     abortCtrl: null,
-    geoRegistered: false,
-    geoLoading: null,
+    geoRegistered: { district: false, province: false },
+    geoLoading: { district: null, province: null },
+    boundsByLevel: { district: {}, province: {} },
+    centroidsByLevel: { district: {}, province: {} },
     charts: {
       payAovCr: null,
       delTrend: null,
       map: null,
     },
   };
+
+  const DEFAULT_CAMERA = { center: [118.0, -2.2], zoom: 1.18 };
+
+  function isConf() {
+    try {
+      return typeof window.isConfidentialActive === 'function' && window.isConfidentialActive();
+    } catch (_) {
+      return false;
+    }
+  }
 
   function getLang() {
     try {
@@ -45,6 +63,7 @@
   }
 
   function fmtRp(val) {
+    if (isConf()) return 'Rp •••';
     const n = Number(val || 0);
     const abs = Math.abs(n);
     if (abs >= 1e9) return 'Rp ' + (n / 1e9).toFixed(2) + 'B';
@@ -54,6 +73,7 @@
   }
 
   function fmtInt(val) {
+    if (isConf()) return '•••';
     return Math.round(Number(val || 0)).toLocaleString('en-US');
   }
 
@@ -75,14 +95,17 @@
       orange4: dark ? '#9A3412' : '#FDBA74',
       orange5: dark ? '#7C2D12' : '#FED7AA',
       zinc: dark ? '#3F3F46' : '#E4E4E7',
-      mapEmpty: dark ? '#18181B' : '#F1F2F5',
-      mapBorder: dark ? '#27272A' : '#FFFFFF',
+      mapEmpty: dark ? '#2C3545' : '#FFFFFF',
+      mapBorder: dark ? '#4B5870' : '#94A3B8',
       mapRamp: dark
-        ? ['#27272A', '#7C2D12', '#C2410C', '#EA580C', '#FF7A1A']
-        : ['#FFEDD5', '#FDBA74', '#FB923C', '#EA580C', '#FF6B00'],
+        ? ['#3B485E', '#9A3412', '#EA580C', '#FF6B00', '#FDBA74']
+        : ['#FFEDD5', '#FDBA74', '#FB923C', '#FF6B00', '#9A3412'],
       crRamp: dark
-        ? ['#14532D', '#78350F', '#B45309', '#DC2626', '#EF4444']
-        : ['#DCFCE7', '#FEF3C7', '#FDBA74', '#F87171', '#DC2626'],
+        ? ['#1E293B', '#78350F', '#D97706', '#DC2626', '#991B1B']
+        : ['#D1FAE5', '#FEF08A', '#F59E0B', '#EF4444', '#991B1B'],
+      fastRamp: dark
+        ? ['#1E293B', '#065F46', '#059669', '#10B981', '#34D399']
+        : ['#F1F5F9', '#A7F3D0', '#34D399', '#10B981', '#047857'],
     };
   }
 
@@ -104,27 +127,67 @@
     return params.toString();
   }
 
-  async function ensureGeoJson() {
-    if (state.geoRegistered) return true;
-    if (typeof window.echarts === 'undefined') return false;
-    if (state.geoLoading) return state.geoLoading;
+  function computeFeatureGeoStats(level, geo) {
+    const bmap = {};
+    const cmap = {};
+    if (!geo || !Array.isArray(geo.features)) return;
+    geo.features.forEach((ft) => {
+      const name = ft?.properties?.name;
+      if (!name || !ft.geometry) return;
+      let minLon = Infinity, maxLon = -Infinity, minLat = Infinity, maxLat = -Infinity;
+      const visit = (coords) => {
+        if (!Array.isArray(coords) || !coords.length) return;
+        if (typeof coords[0] === 'number' && typeof coords[1] === 'number') {
+          const lon = coords[0], lat = coords[1];
+          if (lon < minLon) minLon = lon;
+          if (lon > maxLon) maxLon = lon;
+          if (lat < minLat) minLat = lat;
+          if (lat > maxLat) maxLat = lat;
+        } else {
+          for (let i = 0; i < coords.length; i++) visit(coords[i]);
+        }
+      };
+      visit(ft.geometry.coordinates);
+      if (isFinite(minLon) && isFinite(minLat)) {
+        const cLon = (minLon + maxLon) / 2;
+        const cLat = (minLat + maxLat) / 2;
+        bmap[name] = {
+          center: [cLon, cLat],
+          spanLon: Math.max(0.05, maxLon - minLon),
+          spanLat: Math.max(0.05, maxLat - minLat),
+        };
+        cmap[name] = [cLon, cLat];
+      }
+    });
+    state.boundsByLevel[level] = bmap;
+    state.centroidsByLevel[level] = cmap;
+  }
 
-    state.geoLoading = fetch(state.geoJsonUrl)
+  async function ensureGeoJson(level) {
+    const lv = level === 'province' ? 'province' : 'district';
+    if (state.geoRegistered[lv]) return true;
+    if (typeof window.echarts === 'undefined') return false;
+    if (state.geoLoading[lv]) return state.geoLoading[lv];
+
+    const url = lv === 'district' ? state.districtGeoJsonUrl : state.provinceGeoJsonUrl;
+    const mapName = lv === 'district' ? 'pd_indonesia_districts' : 'pd_indonesia_provinces';
+
+    state.geoLoading[lv] = fetch(url)
       .then((r) => r.json())
       .then((geo) => {
-        // Filter out the placeholder null-name feature (id-3700)
         if (geo && Array.isArray(geo.features)) {
           geo.features = geo.features.filter((ft) => ft && ft.properties && ft.properties.name);
         }
-        window.echarts.registerMap('indonesia', geo);
-        state.geoRegistered = true;
+        computeFeatureGeoStats(lv, geo);
+        window.echarts.registerMap(mapName, geo);
+        state.geoRegistered[lv] = true;
         return true;
       })
       .catch((err) => {
-        console.error('Failed to load Indonesia GeoJSON:', err);
+        console.error('Failed to load Payment & Logistics GeoJSON:', lv, err);
         return false;
       });
-    return state.geoLoading;
+    return state.geoLoading[lv];
   }
 
   async function loadData(force) {
@@ -139,12 +202,12 @@
     state.abortCtrl = new AbortController();
 
     const loadingNote = document.getElementById('pdMetaLabel');
-    if (loadingNote) loadingNote.textContent = 'Loading payment, logistics & regional analytics…';
+    if (loadingNote) loadingNote.textContent = 'Loading payment, logistics & 514-district regional analytics…';
 
     try {
       const [res] = await Promise.all([
         fetch(`${state.apiUrl}?${qs}`, { signal: state.abortCtrl.signal }),
-        ensureGeoJson(),
+        ensureGeoJson(state.mapLevel),
       ]);
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
@@ -170,7 +233,7 @@
     renderVerdicts(data.verdicts || []);
     renderPaymentSection(data.payment_breakdown || [], data.platform_payment || []);
     renderDeliverySection(data.delivery_breakdown || [], data.delivery_trend || []);
-    renderRegionalSection(data.provinces || [], data.regions || []);
+    renderRegionalSection(data.provinces || [], data.districts || [], data.regions || []);
     renderHeatmap(data.payment_delivery_matrix || [], data.payment_breakdown || [], data.delivery_breakdown || []);
   }
 
@@ -226,8 +289,8 @@
 
       <div class="pd-kpi-cell">
         <div class="pd-kpi-top">
-          <span class="pd-kpi-lbl">Active Provinces &amp; Cancel</span>
-          <span class="pd-pill muted mono">${fmtInt(k.active_provinces)} / 34</span>
+          <span class="pd-kpi-lbl">Active Districts &amp; Cancel</span>
+          <span class="pd-pill muted mono">${fmtInt(k.active_districts || 0)} / 514 · ${fmtInt(k.active_provinces)} Prov</span>
         </div>
         <div class="pd-kpi-val mono">${(k.overall_cancel_pct || 0).toFixed(1)}%</div>
         <div class="pd-kpi-sub mono">${fmtInt(k.net_orders)} net / ${fmtInt(k.gross_orders)} gross orders</div>
@@ -480,10 +543,94 @@
     }
   }
 
-  function renderRegionalSection(provinces, regions) {
-    renderIndonesiaMap(provinces);
+  function updateMapFocusPill(label, showDrill) {
+    const pill = document.getElementById('pdMapFocusPill');
+    const nameEl = document.getElementById('pdMapFocusName');
+    const drillBtn = document.getElementById('pdMapDrillBtn');
+    if (!pill || !nameEl) return;
+    if (label) {
+      nameEl.textContent = label;
+      pill.classList.add('is-visible');
+      if (drillBtn) drillBtn.style.display = showDrill ? 'inline-flex' : 'none';
+    } else {
+      pill.classList.remove('is-visible');
+      if (drillBtn) drillBtn.style.display = 'none';
+    }
+  }
 
-    // Region tiles
+  function updateProvFilterChip() {
+    const chip = document.getElementById('pdProvFilterChip');
+    const nameEl = document.getElementById('pdProvFilterChipName');
+    if (!chip || !nameEl) return;
+    if (state.mapLevel === 'district' && state.filterProvince) {
+      nameEl.textContent = state.filterProvince;
+      chip.classList.add('is-visible');
+    } else {
+      chip.classList.remove('is-visible');
+    }
+  }
+
+  function buildFocusPinData(level, key, label) {
+    if (!key) return [];
+    const pt = state.centroidsByLevel[level]?.[key];
+    if (!pt) return [];
+    return [{ name: label || key, value: [pt[0], pt[1], 1] }];
+  }
+
+  function flyToEntity(level, key, label) {
+    const chart = state.charts.map;
+    if (!chart || !key) return;
+    const b = state.boundsByLevel[level]?.[key];
+    if (!b) return;
+    const zoomLon = 42.0 / Math.max(b.spanLon * 2.5, 0.35);
+    const zoomLat = 16.0 / Math.max(b.spanLat * 2.5, 0.35);
+    const maxZ = level === 'district' ? 18 : 7.5;
+    const minZ = level === 'district' ? 4.5 : 2.6;
+    const targetZoom = Math.max(minZ, Math.min(maxZ, Math.min(zoomLon, zoomLat)));
+    const pinData = buildFocusPinData(level, key, label);
+    chart.setOption({
+      geo: [{ center: b.center, zoom: targetZoom }],
+      series: [{ id: 'focus_pin', data: pinData }],
+    }, false);
+  }
+
+  function zoomMapBy(factor) {
+    const chart = state.charts.map;
+    if (!chart) return;
+    const opt = chart.getOption();
+    const g = opt?.geo?.[0];
+    if (!g) return;
+    const nextZoom = Math.max(1.0, Math.min(28, Number(g.zoom || 1.18) * factor));
+    chart.setOption({ geo: [{ center: g.center || DEFAULT_CAMERA.center, zoom: nextZoom }] }, false);
+  }
+
+  function resetMapView() {
+    state.selectedGeoKey = null;
+    state.selectedGeoLabel = null;
+    state.focusedProv = null;
+    updateMapFocusPill(null, false);
+    if (state.charts.map) {
+      state.charts.map.setOption({
+        geo: [{ center: DEFAULT_CAMERA.center, zoom: DEFAULT_CAMERA.zoom }],
+        series: [{ id: 'focus_pin', data: [] }],
+      }, false);
+    }
+    highlightLeaderboardRow(null);
+  }
+
+  function highlightLeaderboardRow(key) {
+    const tbody = document.getElementById('pdProvTableBody');
+    if (!tbody) return;
+    tbody.querySelectorAll('tr.is-selected').forEach((tr) => tr.classList.remove('is-selected'));
+    if (key) {
+      const target = tbody.querySelector(`tr[data-geo-key="${CSS.escape(key)}"]`);
+      if (target) target.classList.add('is-selected');
+    }
+  }
+
+  function renderRegionalSection(provinces, districts, regions) {
+    renderIndonesiaMap({ preserveCamera: false });
+
     const regEl = document.getElementById('pdRegionTiles');
     if (regEl) {
       regEl.innerHTML = (regions || [])
@@ -504,46 +651,161 @@
         .join('');
     }
 
-    renderProvinceTable(provinces);
+    renderGeoLeaderboard();
   }
 
-  function renderProvinceTable(provinces) {
+  function renderGeoLeaderboard() {
     const tbody = document.getElementById('pdProvTableBody');
-    if (!tbody) return;
+    if (!tbody || !state.data) return;
+
+    const isDist = state.mapLevel === 'district';
+    const titleEl = document.getElementById('pdGeoTableTitle');
+    const subEl = document.getElementById('pdGeoTableSub');
+    const colEl = document.getElementById('pdGeoColLabel');
+    const searchEl = document.getElementById('pdProvSearch');
+    if (titleEl) titleEl.textContent = isDist ? 'Region Rollup & District Leaderboard' : 'Region Rollup & Province Leaderboard';
+    if (subEl) subEl.textContent = isDist
+      ? 'Click any Kab/Kota to fly on the map · Hover to highlight polygon'
+      : 'Island cluster share and full 34-province breakdown';
+    if (colEl) colEl.textContent = isDist ? 'District' : 'Province';
+    if (searchEl) searchEl.placeholder = isDist ? 'Search district or province…' : 'Search province…';
+    updateProvFilterChip();
+
     const q = state.provSearch.trim().toLowerCase();
-    const list = q
-      ? provinces.filter((p) => p.short_name.toLowerCase().includes(q) || p.province.toLowerCase().includes(q) || p.region.toLowerCase().includes(q))
-      : provinces;
+    let list;
+    if (isDist) {
+      list = (state.data.districts || []).slice();
+      if (state.filterProvince) {
+        list = list.filter((d) => d.province === state.filterProvince || d.short_province === state.filterProvince);
+      }
+      if (q) {
+        list = list.filter(
+          (d) =>
+            (d.name || '').toLowerCase().includes(q) ||
+            (d.short_province || '').toLowerCase().includes(q) ||
+            (d.province || '').toLowerCase().includes(q) ||
+            (d.region || '').toLowerCase().includes(q) ||
+            (d.code || '').includes(q)
+        );
+      }
+      list = list.slice(0, 120);
+    } else {
+      list = (state.data.provinces || []).slice();
+      if (q) {
+        list = list.filter(
+          (p) =>
+            (p.short_name || '').toLowerCase().includes(q) ||
+            (p.province || '').toLowerCase().includes(q) ||
+            (p.region || '').toLowerCase().includes(q)
+        );
+      }
+    }
 
     tbody.innerHTML = list.length
       ? list
-          .map((p, idx) => {
-            const crCls = p.cancel_rate_pct >= 22 ? 'bad' : (p.cancel_rate_pct >= 17 ? 'warn' : 'good');
+          .map((item, idx) => {
+            const crCls = item.cancel_rate_pct >= 22 ? 'bad' : (item.cancel_rate_pct >= 17 ? 'warn' : 'good');
+            const geoKey = isDist ? item.code : (item.geo_name || '');
+            const primaryLbl = isDist ? item.name : item.short_name;
+            const subLbl = isDist ? `${item.short_province} · ${item.region}` : item.region;
+            const selected = state.selectedGeoKey && geoKey === state.selectedGeoKey;
             return `
-              <tr>
+              <tr class="pd-geo-row${selected ? ' is-selected' : ''}" data-geo-key="${esc(geoKey)}" data-geo-label="${esc(primaryLbl)}" data-prov-name="${esc(item.province || '')}">
                 <td class="mono" style="color:var(--muted-foreground);">${idx + 1}</td>
                 <td>
-                  <strong>${esc(p.short_name)}</strong>
-                  <div style="font-size:.68rem;color:var(--muted-foreground);">${esc(p.region)}</div>
+                  <strong>${esc(primaryLbl)}</strong>
+                  <div style="font-size:.68rem;color:var(--muted-foreground);">${esc(subLbl)}</div>
                 </td>
-                <td class="num mono"><strong>${fmtRp(p.nmv)}</strong></td>
-                <td class="num mono">${p.nmv_share_pct.toFixed(1)}%</td>
-                <td class="num mono">${fmtInt(p.net_orders)}</td>
-                <td class="num"><span class="pd-pill ${crCls} mono">${p.cancel_rate_pct.toFixed(1)}%</span></td>
-                <td class="num mono">${p.cod_share_pct.toFixed(0)}%</td>
-                <td style="font-size:.72rem;color:var(--muted-foreground);">${esc(p.top_payment)} · ${esc(p.top_delivery)}</td>
+                <td class="num mono"><strong>${fmtRp(item.nmv)}</strong></td>
+                <td class="num mono">${Number(item.nmv_share_pct || 0).toFixed(1)}%</td>
+                <td class="num mono">${fmtInt(item.net_orders)}</td>
+                <td class="num"><span class="pd-pill ${crCls} mono">${Number(item.cancel_rate_pct || 0).toFixed(1)}%</span></td>
+                <td class="num mono">${Number(item.cod_share_pct || 0).toFixed(0)}%</td>
+                <td style="font-size:.72rem;color:var(--muted-foreground);">${esc(item.top_payment)} · ${esc(item.top_delivery)}</td>
               </tr>`;
           })
           .join('')
-      : '<tr><td colspan="8" style="text-align:center;padding:18px;color:var(--muted-foreground);">No provinces matched.</td></tr>';
+      : `<tr><td colspan="8" style="text-align:center;padding:18px;color:var(--muted-foreground);">No ${isDist ? 'districts' : 'provinces'} matched.</td></tr>`;
+
+    tbody.querySelectorAll('tr.pd-geo-row').forEach((tr) => {
+      const geoKey = tr.getAttribute('data-geo-key');
+      const geoLabel = tr.getAttribute('data-geo-label');
+      const provName = tr.getAttribute('data-prov-name');
+      tr.addEventListener('click', () => {
+        if (!geoKey) return;
+        state.selectedGeoKey = geoKey;
+        state.selectedGeoLabel = geoLabel;
+        if (state.mapLevel === 'province') {
+          state.focusedProv = { geoName: geoKey, province: provName, label: geoLabel };
+          updateMapFocusPill(geoLabel, true);
+        } else {
+          state.focusedProv = null;
+          updateMapFocusPill(geoLabel, false);
+        }
+        highlightLeaderboardRow(geoKey);
+        flyToEntity(state.mapLevel, geoKey, geoLabel);
+      });
+      tr.addEventListener('mouseenter', () => {
+        if (geoKey && state.charts.map) {
+          try { state.charts.map.dispatchAction({ type: 'highlight', seriesIndex: 0, name: geoKey }); } catch (_) {}
+        }
+      });
+      tr.addEventListener('mouseleave', () => {
+        if (geoKey && state.charts.map) {
+          try { state.charts.map.dispatchAction({ type: 'downplay', seriesIndex: 0, name: geoKey }); } catch (_) {}
+        }
+      });
+    });
   }
 
-  function renderIndonesiaMap(provinces) {
+  async function renderIndonesiaMap(opts = {}) {
     const dom = document.getElementById('pdIndonesiaMap');
-    if (!dom || typeof window.echarts === 'undefined' || !state.geoRegistered) return;
+    if (!dom || typeof window.echarts === 'undefined' || !state.data) return;
+
+    const lv = state.mapLevel;
+    const ok = await ensureGeoJson(lv);
+    if (!ok) return;
+
+    const titleEl = document.getElementById('pdMapTitle');
+    if (titleEl) {
+      titleEl.textContent = lv === 'district'
+        ? 'Indonesia 514-District Choropleth Map'
+        : 'Indonesia 34-Province Choropleth Map';
+    }
 
     if (!state.charts.map) {
       state.charts.map = window.echarts.init(dom);
+      state.charts.map.on('click', (params) => {
+        if (!params || !params.data) return;
+        const d = params.data.raw;
+        if (!d) return;
+        if (state.mapLevel === 'district') {
+          state.selectedGeoKey = d.code;
+          state.selectedGeoLabel = d.name;
+          state.focusedProv = null;
+          updateMapFocusPill(`${d.name} (${d.short_province})`, false);
+          highlightLeaderboardRow(d.code);
+          flyToEntity('district', d.code, d.name);
+        } else {
+          state.selectedGeoKey = d.geo_name;
+          state.selectedGeoLabel = d.short_name;
+          state.focusedProv = { geoName: d.geo_name, province: d.province, label: d.short_name };
+          updateMapFocusPill(d.short_name, true);
+          highlightLeaderboardRow(d.geo_name);
+          flyToEntity('province', d.geo_name, d.short_name);
+        }
+      });
+    }
+
+    // Preserve current camera if requested
+    let camCenter = DEFAULT_CAMERA.center;
+    let camZoom = DEFAULT_CAMERA.zoom;
+    if (opts.preserveCamera) {
+      try {
+        const curGeo = state.charts.map.getOption()?.geo?.[0];
+        if (curGeo && curGeo.center) camCenter = curGeo.center;
+        if (curGeo && curGeo.zoom) camZoom = curGeo.zoom;
+      } catch (_) {}
     }
 
     const tc = themeColors();
@@ -554,50 +816,112 @@
       aov: { label: 'AOV (Rp)', fmt: (v) => fmtRp(v), ramp: tc.mapRamp },
       cancel_rate_pct: { label: 'Cancel Rate (%)', fmt: (v) => Number(v || 0).toFixed(1) + '%', ramp: tc.crRamp },
       cod_share_pct: { label: 'COD Share (%)', fmt: (v) => Number(v || 0).toFixed(1) + '%', ramp: tc.mapRamp },
+      fast_delivery_share_pct: { label: 'Fast Delivery (%)', fmt: (v) => Number(v || 0).toFixed(1) + '%', ramp: tc.fastRamp },
     }[metric] || { label: 'NMV (Rp)', fmt: (v) => fmtRp(v), ramp: tc.mapRamp };
 
+    const rows = lv === 'district' ? (state.data.districts || []) : (state.data.provinces || []);
     const seriesData = [];
-    const lookupByGeo = {};
-    let maxVal = 0;
-    (provinces || []).forEach((p) => {
-      if (!p.geo_name) return;
-      const v = Number(p[metric] || 0);
-      if (v > maxVal) maxVal = v;
-      lookupByGeo[p.geo_name] = p;
-      seriesData.push({ name: p.geo_name, value: v });
+    const lookupByKey = {};
+    const vals = [];
+
+    rows.forEach((r) => {
+      const key = lv === 'district' ? r.code : r.geo_name;
+      if (!key) return;
+      const v = Number(r[metric] || 0);
+      vals.push(v);
+      lookupByKey[key] = r;
+      seriesData.push({ name: key, value: v, raw: r });
     });
+
+    // Use P96 cap for skew-heavy metrics (nmv, net_orders) so Tier-2 cities stay distinct
+    let maxVal = 1;
+    if (vals.length) {
+      const sorted = vals.slice().sort((a, b) => a - b);
+      if (metric === 'nmv' || metric === 'net_orders') {
+        const p96 = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.96))];
+        maxVal = Math.max(p96 || sorted[sorted.length - 1] || 1, 1);
+      } else if (metric === 'cancel_rate_pct') {
+        maxVal = Math.min(50, Math.max(25, sorted[Math.floor(sorted.length * 0.95)] || 35));
+      } else {
+        maxVal = Math.max(sorted[sorted.length - 1] || 1, 1);
+      }
+    }
+
+    const mapName = lv === 'district' ? 'pd_indonesia_districts' : 'pd_indonesia_provinces';
+    const vmBg = tc.dark ? 'rgba(24, 24, 27, 0.92)' : 'rgba(255, 255, 255, 0.94)';
+    const vmBorder = tc.dark ? '#3F3F46' : '#CBD5E1';
+    const vmText = tc.dark ? '#D4D4D8' : '#334155';
 
     state.charts.map.setOption(
       {
+        backgroundColor: 'transparent',
+        animationDurationUpdate: 360,
+        animationEasingUpdate: 'cubicOut',
         tooltip: {
           trigger: 'item',
+          confine: true,
           backgroundColor: tc.tooltipBg,
           borderColor: tc.tooltipBorder,
           borderWidth: 1,
+          padding: [10, 12],
           textStyle: { color: tc.tooltipBody, fontSize: 12 },
+          extraCssText: tc.dark
+            ? 'box-shadow: 0 10px 28px rgba(0,0,0,0.55); border-radius: 8px; pointer-events: none;'
+            : 'box-shadow: 0 10px 28px rgba(15,23,42,0.14); border-radius: 8px; pointer-events: none;',
           formatter: (params) => {
-            const p = lookupByGeo[params.name];
-            if (!p) return `<strong>${esc(params.name)}</strong><br/>No sales recorded`;
+            const r = lookupByKey[params.name];
+            if (!r) return `<div style="font-weight:700;">${esc(params.name)}</div><div style="opacity:.7;font-size:11px;">No orders in selected period</div>`;
+            const head = lv === 'district' ? r.name : r.short_name;
+            const sub = lv === 'district' ? `${r.short_province} · ${r.region}` : r.region;
             return `
-              <div style="min-width:190px;">
-                <div style="font-weight:700;margin-bottom:4px;">${esc(p.short_name)} <span style="font-weight:500;color:${tc.muted};">(${esc(p.region)})</span></div>
-                <div>NMV: <strong>${fmtRp(p.nmv)}</strong> (${p.nmv_share_pct.toFixed(1)}%)</div>
-                <div>Orders: <strong>${fmtInt(p.net_orders)}</strong> · AOV: <strong>${fmtRp(p.aov)}</strong></div>
-                <div>Cancel Rate: <strong>${p.cancel_rate_pct.toFixed(1)}%</strong> · COD: <strong>${p.cod_share_pct.toFixed(1)}%</strong></div>
-                <div style="margin-top:3px;font-size:11px;color:${tc.muted};">Top: ${esc(p.top_payment)} · ${esc(p.top_delivery)}</div>
+              <div style="min-width:205px;">
+                <div style="font-weight:700;font-size:12.5px;margin-bottom:2px;">${esc(head)}</div>
+                <div style="font-size:11px;opacity:.7;margin-bottom:6px;">${esc(sub)}</div>
+                <div style="display:flex;justify-content:space-between;gap:12px;"><span>NMV</span><b>${fmtRp(r.nmv)} (${Number(r.nmv_share_pct || 0).toFixed(1)}%)</b></div>
+                <div style="display:flex;justify-content:space-between;gap:12px;"><span>Orders · AOV</span><b>${fmtInt(r.net_orders)} · ${fmtRp(r.aov)}</b></div>
+                <div style="display:flex;justify-content:space-between;gap:12px;"><span>Cancel Rate</span><b>${Number(r.cancel_rate_pct || 0).toFixed(1)}%</b></div>
+                <div style="display:flex;justify-content:space-between;gap:12px;"><span>COD Share / CR</span><b>${Number(r.cod_share_pct || 0).toFixed(1)}% · CR ${Number(r.cod_cancel_pct || 0).toFixed(1)}%</b></div>
+                <div style="display:flex;justify-content:space-between;gap:12px;"><span>Fast Delivery</span><b>${Number(r.fast_delivery_share_pct || 0).toFixed(1)}%</b></div>
+                <div style="margin-top:4px;font-size:11px;color:${tc.muted};">Top Mix: ${esc(r.top_payment)} · ${esc(r.top_delivery)}</div>
               </div>`;
+          },
+        },
+        geo: {
+          map: mapName,
+          roam: true,
+          center: camCenter,
+          zoom: camZoom,
+          scaleLimit: { min: 1.0, max: 28 },
+          selectedMode: false,
+          itemStyle: {
+            areaColor: tc.mapEmpty,
+            borderColor: tc.mapBorder,
+            borderWidth: lv === 'district' ? 0.65 : 1.0,
+          },
+          emphasis: {
+            label: { show: false },
+            itemStyle: {
+              areaColor: '#FF6B00',
+              borderColor: tc.dark ? '#FFFFFF' : '#18181B',
+              borderWidth: 1.4,
+            },
           },
         },
         visualMap: {
           min: 0,
-          max: maxVal > 0 ? maxVal : 1,
-          left: 10,
-          bottom: 10,
+          max: maxVal,
+          left: 12,
+          bottom: 12,
           orient: 'horizontal',
-          itemWidth: 12,
+          itemWidth: 10,
           itemHeight: 110,
+          backgroundColor: vmBg,
+          borderColor: vmBorder,
+          borderWidth: 1,
+          borderRadius: 6,
+          padding: [6, 10],
           text: [metricMeta.fmt(maxVal), '0'],
-          textStyle: { color: tc.muted, fontSize: 10 },
+          textStyle: { color: vmText, fontSize: 10, fontWeight: 600 },
           inRange: { color: metricMeta.ramp },
           calculable: false,
         },
@@ -605,21 +929,34 @@
           {
             name: metricMeta.label,
             type: 'map',
-            map: 'indonesia',
-            roam: true,
-            zoom: 1.18,
-            scaleLimit: { min: 1, max: 5 },
-            itemStyle: {
-              areaColor: tc.mapEmpty,
-              borderColor: tc.mapBorder,
-              borderWidth: 0.8,
-            },
-            emphasis: {
-              label: { show: true, color: tc.tooltipBody, fontSize: 10, fontWeight: 600 },
-              itemStyle: { areaColor: tc.orange1, borderColor: '#FFFFFF', borderWidth: 1.2 },
-            },
-            select: { disabled: true },
+            geoIndex: 0,
             data: seriesData,
+          },
+          {
+            id: 'focus_pin',
+            name: 'Selected',
+            type: 'scatter',
+            coordinateSystem: 'geo',
+            silent: true,
+            zlevel: 3,
+            symbolSize: 10,
+            itemStyle: {
+              color: '#18181B',
+              borderColor: '#FFFFFF',
+              borderWidth: 2.2,
+            },
+            label: {
+              show: true,
+              position: 'top',
+              distance: 6,
+              color: '#FFFFFF',
+              backgroundColor: '#18181B',
+              padding: [3, 7],
+              borderRadius: 4,
+              fontSize: 10,
+              fontWeight: 600,
+            },
+            data: buildFocusPinData(lv, state.selectedGeoKey, state.selectedGeoLabel),
           },
         ],
       },
@@ -715,6 +1052,8 @@
           { header: 'Platform', key: 'platform', type: 'text' },
           { header: 'Region', key: 'region', type: 'text' },
           { header: 'Province', key: 'province', type: 'text' },
+          { header: 'District Code', key: 'district_code', type: 'text' },
+          { header: 'District', key: 'district_clean', type: 'text' },
           { header: 'Payment Type', key: 'payment_type', type: 'text' },
           { header: 'Delivery Category', key: 'delivery_category', type: 'text' },
           { header: 'NMV (Rp)', key: 'nmv', type: 'currency' },
@@ -751,12 +1090,62 @@
 
     document.getElementById('pdExportExcelBtn')?.addEventListener('click', exportExcel);
 
+    document.querySelectorAll('#pdMapLevelSeg button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextLv = btn.dataset.level === 'province' ? 'province' : 'district';
+        if (nextLv === state.mapLevel) return;
+        state.mapLevel = nextLv;
+        state.selectedGeoKey = null;
+        state.selectedGeoLabel = null;
+        state.focusedProv = null;
+        if (nextLv === 'province') state.filterProvince = null;
+        document.querySelectorAll('#pdMapLevelSeg button').forEach((b) => b.classList.toggle('active', b === btn));
+        updateMapFocusPill(null, false);
+        if (state.data) {
+          renderIndonesiaMap({ preserveCamera: true });
+          renderGeoLeaderboard();
+        }
+      });
+    });
+
     document.querySelectorAll('#pdMapMetricSeg button').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.mapMetric = btn.dataset.metric;
         document.querySelectorAll('#pdMapMetricSeg button').forEach((b) => b.classList.toggle('active', b === btn));
-        if (state.data) renderIndonesiaMap(state.data.provinces || []);
+        if (state.data) renderIndonesiaMap({ preserveCamera: true });
       });
+    });
+
+    document.getElementById('pdZoomInBtn')?.addEventListener('click', () => zoomMapBy(1.65));
+    document.getElementById('pdZoomOutBtn')?.addEventListener('click', () => zoomMapBy(1 / 1.65));
+    document.getElementById('pdZoomResetBtn')?.addEventListener('click', resetMapView);
+    document.getElementById('pdMapResetFocusBtn')?.addEventListener('click', resetMapView);
+
+    document.getElementById('pdMapDrillBtn')?.addEventListener('click', async () => {
+      if (!state.focusedProv) return;
+      const fp = state.focusedProv;
+      state.mapLevel = 'district';
+      state.filterProvince = fp.province;
+      state.selectedGeoKey = null;
+      state.selectedGeoLabel = null;
+      state.focusedProv = null;
+      document.querySelectorAll('#pdMapLevelSeg button').forEach((b) => {
+        b.classList.toggle('active', b.dataset.level === 'district');
+      });
+      updateMapFocusPill(`${fp.label} Districts`, false);
+      await renderIndonesiaMap({ preserveCamera: true });
+      renderGeoLeaderboard();
+      // Zoom smoothly to the drilled province's bounding box
+      const pb = state.boundsByLevel.province?.[fp.geoName];
+      if (pb && state.charts.map) {
+        const z = Math.max(3.2, Math.min(9.5, Math.min(42 / Math.max(pb.spanLon * 2.1, 0.5), 16 / Math.max(pb.spanLat * 2.1, 0.5))));
+        state.charts.map.setOption({ geo: [{ center: pb.center, zoom: z }] }, false);
+      }
+    });
+
+    document.getElementById('pdProvFilterClearBtn')?.addEventListener('click', () => {
+      state.filterProvince = null;
+      renderGeoLeaderboard();
     });
 
     document.querySelectorAll('#pdHmMetricSeg button').forEach((btn) => {
@@ -769,11 +1158,16 @@
 
     document.getElementById('pdProvSearch')?.addEventListener('input', (e) => {
       state.provSearch = e.target.value;
-      if (state.data) renderProvinceTable(state.data.provinces || []);
+      if (state.data) renderGeoLeaderboard();
     });
 
     document.addEventListener('bithemechange', () => {
-      if (state.data) renderAll(state.data);
+      if (state.data) {
+        renderPaymentSection(state.data.payment_breakdown || [], state.data.platform_payment || []);
+        renderDeliverySection(state.data.delivery_breakdown || [], state.data.delivery_trend || []);
+        renderIndonesiaMap({ preserveCamera: true });
+        renderHeatmap(state.data.payment_delivery_matrix || [], state.data.payment_breakdown || [], state.data.delivery_breakdown || []);
+      }
     });
     document.addEventListener('bilangchange', () => {
       if (state.data) renderVerdicts(state.data.verdicts || []);
@@ -784,7 +1178,8 @@
   window.BPPaymentDelivery = {
     init(opts) {
       state.apiUrl = opts.apiUrl || '';
-      state.geoJsonUrl = opts.geoJsonUrl || state.geoJsonUrl;
+      if (opts.districtGeoJsonUrl) state.districtGeoJsonUrl = opts.districtGeoJsonUrl;
+      if (opts.provinceGeoJsonUrl) state.provinceGeoJsonUrl = opts.provinceGeoJsonUrl;
       state.getFilterParams = opts.getFilterParams || null;
       bindControls();
     },

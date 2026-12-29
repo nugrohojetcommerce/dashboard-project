@@ -238,7 +238,158 @@
 .pd-map-box {
   position: relative;
   width: 100%;
-  height: 390px;
+  height: 430px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: #DCE4EE;
+  border: 1px solid var(--border);
+}
+
+[data-theme="dark"] .pd-map-box {
+  background: #090B10;
+}
+
+.pd-map-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.pd-map-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pd-map-nav {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 4px 14px rgba(9, 9, 11, 0.10);
+  overflow: hidden;
+}
+
+[data-theme="dark"] .pd-map-nav {
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.pd-map-nav-btn {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  color: var(--foreground);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.pd-map-nav-btn:last-child {
+  border-bottom: 0;
+}
+
+.pd-map-nav-btn:hover {
+  background: var(--muted);
+  color: var(--primary);
+}
+
+.pd-map-focus-pill {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 6;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 14px rgba(9, 9, 11, 0.12);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.pd-map-focus-pill.is-visible {
+  display: inline-flex;
+}
+
+.pd-map-focus-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--primary);
+  flex-shrink: 0;
+}
+
+.pd-map-focus-pill button {
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+.pd-map-focus-pill button:hover {
+  text-decoration: underline;
+}
+
+.pd-map-drill-btn {
+  border: 0 !important;
+  background: var(--primary) !important;
+  color: #FFFFFF !important;
+  padding: 2px 8px !important;
+  border-radius: 999px;
+  font-size: 0.68rem !important;
+  font-weight: 600 !important;
+}
+
+.pd-map-drill-btn:hover {
+  text-decoration: none !important;
+  opacity: 0.92;
+}
+
+.pd-prov-filter-chip {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--primary-subtle, rgba(255, 107, 0, 0.12));
+  color: var(--primary);
+  font-size: 0.71rem;
+  font-weight: 600;
+  width: fit-content;
+}
+
+.pd-prov-filter-chip.is-visible {
+  display: inline-flex;
+}
+
+.pd-prov-filter-chip button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+  font-size: 0.85rem;
 }
 
 /* ── Platform x Payment Mini Cards ── */
@@ -400,8 +551,21 @@
 }
 
 .pd-prov-scroll {
-  max-height: 290px;
+  max-height: 325px;
   overflow-y: auto;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
+}
+
+.pd-prov-scroll tbody tr.pd-geo-row {
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.pd-prov-scroll tbody tr.pd-geo-row:hover {
+  background: var(--muted);
+}
+
+.pd-prov-scroll tbody tr.pd-geo-row.is-selected {
+  background: color-mix(in srgb, var(--primary) 12%, var(--card));
 }

@@ -488,3 +488,105 @@ def tiktok_shop_callback(request):
         f"<p>Auth Code: <code>{auth_code}</code></p>"
         f"<p>You can close this page or proceed to exchange this code for an access token.</p>"
     )
+
+
+@login_required
+def guide_book(request):
+    """
+    Bilingual (EN/ID), print-ready A4 PDF Guide Book covering the entire
+    Jetcommerce BI Dashboard (overview, data coverage, how-to, and insight playbook).
+    """
+    from datetime import date as _date
+    from .guide_book_data import (
+        DATA_COVERAGE,
+        FORMULA_REFERENCE,
+        GOVERNANCE_NOTES,
+        GUIDE_CHAPTERS,
+        GUIDE_META,
+        PLAYBOOK_RECIPES,
+        TOC_GROUPS_META,
+    )
+
+    all_toc_items = [
+        {
+            "id": ch["id"],
+            "group": ch["group"],
+            "num": ch["num"],
+            "title_en": ch["title_en"],
+            "title_id": ch["title_id"],
+            "scope_en": ch["scope_en"],
+            "scope_id": ch["scope_id"],
+            "children": [
+                {
+                    "id": st["id"],
+                    "code": st["code"],
+                    "title_en": st["name_en"],
+                    "title_id": st["name_id"],
+                }
+                for st in ch.get("subtabs", [])
+            ],
+        }
+        for ch in GUIDE_CHAPTERS
+    ] + [
+        {
+            "id": "ch-playbook",
+            "group": "reference",
+            "num": "08",
+            "title_en": "Decision playbook & formula cheat sheet",
+            "title_id": "Playbook keputusan & kamus rumus",
+            "scope_en": "8 signal-to-action recipes & 13 master commercial/social formulas",
+            "scope_id": "8 resep sinyal-ke-aksi & 13 rumus komersial/social commerce utama",
+            "children": [
+                {"id": "sub-8-a", "code": "8A", "title_en": "Signal → Action Playbook", "title_id": "Playbook Gejala → Aksi"},
+                {"id": "sub-8-b", "code": "8B", "title_en": "Master Formula Reference", "title_id": "Kamus Rumus Utama"},
+            ],
+        },
+        {
+            "id": "ch-data-coverage",
+            "group": "reference",
+            "num": "09",
+            "title_en": "Data coverage & governance",
+            "title_id": "Cakupan data & tata kelola",
+            "scope_en": "8 plain-language datasets, granularity & brand isolation rules",
+            "scope_id": "8 kelompok data bisnis, tingkat detail & aturan isolasi brand",
+            "children": [],
+        },
+    ]
+
+    # Attach prev / next links for smooth chapter-to-chapter reading flow
+    nav_map = {}
+    for idx, item in enumerate(all_toc_items):
+        nav_map[item["id"]] = {
+            "prev": all_toc_items[idx - 1] if idx > 0 else None,
+            "next": all_toc_items[idx + 1] if idx + 1 < len(all_toc_items) else None,
+        }
+
+    chapters_with_nav = []
+    for ch in GUIDE_CHAPTERS:
+        ch_copy = dict(ch)
+        ch_copy["nav"] = nav_map.get(ch["id"], {})
+        chapters_with_nav.append(ch_copy)
+
+    toc_groups = [
+        {
+            **grp,
+            "items": [it for it in all_toc_items if it["group"] == grp["key"]],
+        }
+        for grp in TOC_GROUPS_META
+    ]
+
+    context = {
+        "meta": GUIDE_META,
+        "chapters": chapters_with_nav,
+        "toc_items": all_toc_items,
+        "toc_groups": toc_groups,
+        "playbook_nav": nav_map["ch-playbook"],
+        "coverage_nav": nav_map["ch-data-coverage"],
+        "playbook_recipes": PLAYBOOK_RECIPES,
+        "formula_ref": FORMULA_REFERENCE,
+        "data_coverage": DATA_COVERAGE,
+        "governance_notes": GOVERNANCE_NOTES,
+        "exported_date": _date.today().strftime("%d %b %Y"),
+    }
+    return render(request, "guide_book.html", context)
+

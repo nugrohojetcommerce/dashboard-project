@@ -101,11 +101,145 @@ def get_filter_options(user: User) -> dict[str, Any]:
         )
     )
 
+    min_date = date(2025, 1, 1)
+    default_start_date = max(min_date, latest_date.replace(day=1))
+
     return {
+        "min_date": min_date.isoformat(),
         "latest_date": latest_date.isoformat(),
+        "default_start_date": default_start_date.isoformat(),
+        "default_end_date": latest_date.isoformat(),
         "brand_groups": brand_groups,
         "brands": brands,
         "platforms": platforms,
+    }
+
+
+def _parse_iso_date(date_str: str | None) -> date | None:
+    if not date_str:
+        return None
+    try:
+        return datetime.strptime(str(date_str).strip(), "%Y-%m-%d").date()
+    except (ValueError, TypeError):
+        return None
+
+
+def resolve_summary_date_window(
+    latest_date: date,
+    start_date_str: str | None = None,
+    end_date_str: str | None = None,
+    as_of_date_str: str | None = None,
+    preset: str | None = None,
+) -> dict[str, Any]:
+    """
+    Resolve Sales Summary date window & comparison baseline.
+    Supports both custom [start_date, end_date] + presets AND legacy as_of_date.
+    Comparison logic mirrors Sales Analytics (<=31d or monthly preset -> M-1; >31d -> preceding P-ND).
+    """
+    preset_lower = (preset or "").strip().lower()
+    s_parsed = _parse_iso_date(start_date_str)
+    e_parsed = _parse_iso_date(end_date_str)
+    as_of_parsed = _parse_iso_date(as_of_date_str)
+
+    if s_parsed or e_parsed:
+        end_d = e_parsed or latest_date
+        start_d = s_parsed or end_d.replace(day=1)
+    elif as_of_parsed:
+        end_d = as_of_parsed
+        start_d = end_d.replace(day=1)
+    else:
+        end_d = latest_date
+        start_d = end_d.replace(day=1)
+
+    if end_d < start_d:
+        start_d, end_d = end_d, start_d
+
+    num_days = (end_d - start_d).days + 1
+    _, max_curr_day = calendar.monthrange(start_d.year, start_d.month)
+    is_same_month = (start_d.year == end_d.year and start_d.month == end_d.month)
+    is_full_month = (start_d.day == 1 and is_same_month and end_d.day == max_curr_day)
+    is_month_start_same_m = (start_d.day == 1 and is_same_month)
+
+    if preset_lower in ("mtd", "this_month"):
+        is_mtd = True
+    elif preset_lower in ("7d", "14d", "30d", "last_month", "prev_month", "custom"):
+        is_mtd = False
+    else:
+        # Infer MTD when no explicit non-MTD preset: starts on 1st of same month and isn't a finished past full month
+        is_mtd = bool(is_month_start_same_m and not (is_full_month and end_d < latest_date))
+
+    # Comparison period: exact same rules as Sales Analytics
+    if num_days <= 31 or preset_lower in ("mtd", "this_month", "last_month", "prev_month", "7d", "14d", "30d", "1d"):
+        prev_start_d = start_d - relativedelta(months=1)
+        prev_end_d = end_d - relativedelta(months=1)
+        if is_full_month:
+            prev_start_d = prev_start_d.replace(day=1)
+            _, max_prev_day = calendar.monthrange(prev_start_d.year, prev_start_d.month)
+            prev_end_d = prev_start_d.replace(day=max_prev_day)
+        elif is_month_start_same_m:
+            prev_start_d = prev_start_d.replace(day=1)
+            _, max_prev_day = calendar.monthrange(prev_start_d.year, prev_start_d.month)
+            prev_end_d = prev_start_d.replace(day=min(end_d.day, max_prev_day))
+        comp_type = "M-1"
+        if prev_start_d == prev_end_d:
+            comp_label = f"M-1 ({prev_start_d.strftime('%d %b %Y')})"
+        else:
+            comp_label = f"M-1 ({prev_start_d.strftime('%d %b %Y')} – {prev_end_d.strftime('%d %b %Y')})"
+    else:
+        prev_end_d = start_d - timedelta(days=1)
+        prev_start_d = start_d - timedelta(days=num_days)
+        comp_type = f"P-{num_days}D"
+        comp_label = f"Prev {num_days}D ({prev_start_d.strftime('%d %b %Y')} – {prev_end_d.strftime('%d %b %Y')})"
+
+    prev_num_days = (prev_end_d - prev_start_d).days + 1
+    prev_day = end_d - timedelta(days=1)
+    prev_7d_start = end_d - timedelta(days=7)
+    prev_7d_end = end_d - timedelta(days=1)
+    prev_month_day = end_d - relativedelta(months=1)
+
+    if is_mtd:
+        period_label = f"MTD {start_d.strftime('%d %b')}–{end_d.strftime('%d %b %Y')}"
+    elif start_d == end_d:
+        period_label = end_d.strftime("%d %b %Y")
+    elif start_d.year == end_d.year:
+        period_label = f"{start_d.strftime('%d %b')}–{end_d.strftime('%d %b %Y')} ({num_days}d)"
+    else:
+        period_label = f"{start_d.strftime('%d %b %Y')}–{end_d.strftime('%d %b %Y')} ({num_days}d)"
+
+    return {
+        "start_d": start_d,
+        "end_d": end_d,
+        "prev_start_d": prev_start_d,
+        "prev_end_d": prev_end_d,
+        "prev_day": prev_day,
+        "prev_7d_start": prev_7d_start,
+        "prev_7d_end": prev_7d_end,
+        "prev_month_day": prev_month_day,
+        "is_mtd": is_mtd,
+        "num_days": num_days,
+        "prev_num_days": prev_num_days,
+        "comp_type": comp_type,
+        "comp_label": comp_label,
+        "period_label": period_label,
+        "date_meta": {
+            "is_mtd": is_mtd,
+            "mode": "mtd" if is_mtd else "period",
+            "preset": preset_lower or ("mtd" if is_mtd else "custom"),
+            "start_date": start_d.isoformat(),
+            "end_date": end_d.isoformat(),
+            "num_days": num_days,
+            "prev_start_date": prev_start_d.isoformat(),
+            "prev_end_date": prev_end_d.isoformat(),
+            "prev_num_days": prev_num_days,
+            "comp_type": comp_type,
+            "comp_label": comp_label,
+            "period_label": period_label,
+            "today_date": end_d.isoformat(),
+            "prev_day_date": prev_day.isoformat(),
+            "prev_7d_start": prev_7d_start.isoformat(),
+            "prev_7d_end": prev_7d_end.isoformat(),
+            "prev_month_day": prev_month_day.isoformat(),
+        },
     }
 
 
@@ -170,12 +304,21 @@ def get_cancel_summary_data(
     selected_platform: str | list[str] | None = None,
     gross_orders_mtd: float = 0,
     gross_gmv_mtd: float = 0,
+    start_date: date | None = None,
+    end_date: date | None = None,
+    prev_start_date: date | None = None,
+    prev_end_date: date | None = None,
 ) -> dict[str, Any]:
     """Calculates high-impact cancellation summary metrics & responsibility split for summary page."""
-    start_of_month = today.replace(day=1)
-    prev_month_start = (today - relativedelta(months=1)).replace(day=1)
-    _, max_prev_day = calendar.monthrange(prev_month_start.year, prev_month_start.month)
-    prev_month_end = prev_month_start.replace(day=min(today.day, max_prev_day))
+    curr_end = end_date or today
+    curr_start = start_date or curr_end.replace(day=1)
+    if prev_start_date and prev_end_date:
+        prev_month_start = prev_start_date
+        prev_month_end = prev_end_date
+    else:
+        prev_month_start = (curr_end - relativedelta(months=1)).replace(day=1)
+        _, max_prev_day = calendar.monthrange(prev_month_start.year, prev_month_start.month)
+        prev_month_end = prev_month_start.replace(day=min(curr_end.day, max_prev_day))
 
     base_qs = CancelMartSummary.objects.all()
 
@@ -239,7 +382,7 @@ def get_cancel_summary_data(
         else:
             base_qs = base_qs.filter(platform=selected_platform)
 
-    curr_qs = base_qs.filter(date__range=(start_of_month, today))
+    curr_qs = base_qs.filter(date__range=(curr_start, curr_end))
     prev_qs = base_qs.filter(date__range=(prev_month_start, prev_month_end))
 
     curr_agg = curr_qs.aggregate(
@@ -323,13 +466,16 @@ def get_cancel_summary_data(
     return {
         "kpis": {
             "lost_gmv": lost_gmv,
+            "prev_lost_gmv": prev_lost_gmv,
             "lost_gmv_mom": calc_growth(lost_gmv, prev_lost_gmv),
             "lost_orders": lost_orders,
+            "prev_lost_orders": prev_lost_orders,
             "lost_orders_mom": calc_growth(lost_orders, prev_lost_orders),
             "lost_qty": lost_qty,
             "cancel_rate_orders": cancel_rate_orders,
             "cancel_rate_gmv": cancel_rate_gmv,
             "seller_lost_gmv": seller_lost_gmv,
+            "prev_seller_lost_gmv": prev_seller_lost_gmv,
             "seller_lost_gmv_mom": calc_growth(seller_lost_gmv, prev_seller_lost_gmv),
             "seller_lost_orders": seller_lost_orders,
             "avoidable_loss_pct": round(seller_lost_gmv / lost_gmv * 100, 1) if lost_gmv > 0 else 0.0,
@@ -357,108 +503,81 @@ def get_summary_performance_data(
     selected_brand: str | list[str] | None = None,
     selected_platform: str | list[str] | None = None,
     dimension: str = "brand",
+    start_date_str: str | None = None,
+    end_date_str: str | None = None,
+    preset: str | None = None,
 ) -> dict[str, Any]:
-    """Core calculation engine for Brand Performance v2 Summary matrix."""
+    """Core calculation engine for Brand Performance v2 Summary matrix (MTD + Custom Period adaptive)."""
     if dimension not in ("brand", "brand_group"):
         dimension = "brand"
     is_bg = (dimension == "brand_group")
 
     base_qs = apply_brand_access_filter(OrderMartSummary.objects.all(), user)
 
-    # 1. Determine "Today" (anchor date: completed date defaults to H-1)
-    if as_of_date_str:
-        try:
-            today = datetime.fromisoformat(as_of_date_str).date()
-        except ValueError:
-            today = None
-    else:
-        today = None
+    # 1. Determine latest completed date (defaults to H-1)
+    completed_yesterday = timezone.localdate() - timedelta(days=1)
+    latest_d = base_qs.aggregate(max_d=Max("create_order_date_time_date"))["max_d"]
+    latest_available = min(latest_d, completed_yesterday) if latest_d else completed_yesterday
 
-    if not today:
-        completed_yesterday = date.today() - timedelta(days=1)
-        latest_d = base_qs.aggregate(max_d=Max("create_order_date_time_date"))["max_d"]
-        if latest_d:
-            today = min(latest_d, completed_yesterday)
-        else:
-            today = completed_yesterday
-
-    # 2. Date windows
-    prev_day = today - timedelta(days=1)
-    prev_7d_start = today - timedelta(days=7)
-    prev_7d_end = today - timedelta(days=1)
-    prev_month_day = today - relativedelta(months=1)
-    mtd_start = today.replace(day=1)
-    prev_mtd_start = (today - relativedelta(months=1)).replace(day=1)
-    prev_mtd_end = today - relativedelta(months=1)
-
-    min_fetch_date = min(prev_mtd_start, prev_7d_start)
-    max_fetch_date = today
-
-    # 3. Filter query
-    filtered_qs = base_qs.filter(
-        create_order_date_time_date__range=[min_fetch_date, max_fetch_date]
+    win = resolve_summary_date_window(
+        latest_date=latest_available,
+        start_date_str=start_date_str,
+        end_date_str=end_date_str,
+        as_of_date_str=as_of_date_str,
+        preset=preset,
     )
+    start_d: date = win["start_d"]
+    today: date = win["end_d"]
+    prev_start_d: date = win["prev_start_d"]
+    prev_end_d: date = win["prev_end_d"]
+    prev_day: date = win["prev_day"]
+    prev_7d_start: date = win["prev_7d_start"]
+    prev_7d_end: date = win["prev_7d_end"]
+    prev_month_day: date = win["prev_month_day"]
+    is_mtd: bool = win["is_mtd"]
+    num_days: int = win["num_days"]
+    prev_num_days: int = win["prev_num_days"]
+    date_meta: dict[str, Any] = win["date_meta"]
 
+    # 2. Apply entity/platform filters once
+    dim_qs = base_qs
     if selected_brand_group and selected_brand_group != "All":
         if isinstance(selected_brand_group, (list, tuple, set)):
             bg_list = [str(bg).lower().strip() for bg in selected_brand_group if bg and str(bg).lower().strip() != "all"]
             if bg_list:
-                filtered_qs = filtered_qs.filter(brand_group__in=bg_list)
+                dim_qs = dim_qs.filter(brand_group__in=bg_list)
         elif "," in selected_brand_group:
             bg_list = [str(bg).lower().strip() for bg in selected_brand_group.split(",") if bg.strip() and str(bg).lower().strip() != "all"]
             if bg_list:
-                filtered_qs = filtered_qs.filter(brand_group__in=bg_list)
+                dim_qs = dim_qs.filter(brand_group__in=bg_list)
         else:
-            filtered_qs = filtered_qs.filter(brand_group=str(selected_brand_group).lower().strip())
+            dim_qs = dim_qs.filter(brand_group=str(selected_brand_group).lower().strip())
 
     if not is_bg and selected_brand:
         if isinstance(selected_brand, (list, tuple, set)):
             b_list = [b for b in selected_brand if b and b != "All"]
             if b_list:
-                filtered_qs = filtered_qs.filter(brand__in=b_list)
+                dim_qs = dim_qs.filter(brand__in=b_list)
         elif selected_brand != "All":
             if "," in selected_brand:
                 b_list = [b.strip() for b in selected_brand.split(",") if b.strip() and b.strip() != "All"]
                 if b_list:
-                    filtered_qs = filtered_qs.filter(brand__in=b_list)
+                    dim_qs = dim_qs.filter(brand__in=b_list)
             else:
-                filtered_qs = filtered_qs.filter(brand=selected_brand)
+                dim_qs = dim_qs.filter(brand=selected_brand)
 
     if selected_platform:
         if isinstance(selected_platform, (list, tuple, set)):
             p_list = [p for p in selected_platform if p and p != "All"]
             if p_list:
-                filtered_qs = filtered_qs.filter(platform__in=p_list)
+                dim_qs = dim_qs.filter(platform__in=p_list)
         elif selected_platform != "All":
             if "," in selected_platform:
                 p_list = [p.strip() for p in selected_platform.split(",") if p.strip() and p.strip() != "All"]
                 if p_list:
-                    filtered_qs = filtered_qs.filter(platform__in=p_list)
+                    dim_qs = dim_qs.filter(platform__in=p_list)
             else:
-                filtered_qs = filtered_qs.filter(platform=selected_platform)
-
-    # Fetch required rows into memory (typically < 3,000 rows, executes in < 150ms)
-    fields_to_fetch = [
-        "create_order_date_time_date",
-        "brand",
-        "brand_group",
-        "platform",
-        "store_pic",
-        "target",
-        "total_nmv",
-        "total_gmv",
-        "net_orders",
-        "gross_orders",
-        "net_quantity",
-        "gross_quantity",
-        "platform_discount",
-        "seller_discount",
-        "total_seller_voucher",
-        "total_platform_voucher",
-        "page_view",
-        "visitors",
-    ]
-    records = list(filtered_qs.values(*fields_to_fetch))
+                dim_qs = dim_qs.filter(platform=selected_platform)
 
     metric_cols = [
         "target",
@@ -475,9 +594,10 @@ def get_summary_performance_data(
         "page_view",
         "visitors",
     ]
+    agg_exprs = {m: Sum(m) for m in metric_cols}
+    group_fields = ("brand_group", "platform") if is_bg else ("brand_group", "brand", "platform")
 
     # Data structures for aggregation
-    # Key: (brand_group, brand, platform)
     row_grouped = defaultdict(
         lambda: {
             "today": defaultdict(float),
@@ -488,8 +608,6 @@ def get_summary_performance_data(
             "prev_mtd": defaultdict(float),
         }
     )
-
-    # Key: (brand_group, brand) for "All" platforms aggregated
     all_brand_grouped = defaultdict(
         lambda: {
             "today": defaultdict(float),
@@ -500,17 +618,6 @@ def get_summary_performance_data(
             "prev_mtd": defaultdict(float),
         }
     )
-
-    # Daily trend tracking: {day_num: {'mtd': {...}, 'prev_mtd': {...}}}
-    current_day_num = today.day
-    daily_trend_map = defaultdict(
-        lambda: {
-            "mtd": defaultdict(float),
-            "prev_mtd": defaultdict(float),
-        }
-    )
-
-    # Brand-level tracking for Leaderboard and Top/Bottom performer
     brand_perf_map = defaultdict(
         lambda: {
             "today": defaultdict(float),
@@ -522,8 +629,6 @@ def get_summary_performance_data(
             "brand_group": "Other",
         }
     )
-
-    # Global KPI sums
     global_kpi = {
         "today": defaultdict(float),
         "prev_day": defaultdict(float),
@@ -532,101 +637,62 @@ def get_summary_performance_data(
         "prev_mtd": defaultdict(float),
     }
 
-    for r in records:
-        row_date = r["create_order_date_time_date"]
-        b_group = r["brand_group"] or "Other"
-        brand_name = r["brand"]
-        plat = r["platform"] or "Other"
+    def _ingest_bucket(bucket_name: str, qs_slice, divisor: float = 1.0, track_global: bool = True):
+        for r in qs_slice.values(*group_fields).annotate(**agg_exprs):
+            b_group = r.get("brand_group") or "Other"
+            plat = r.get("platform") or "Other"
+            if is_bg:
+                row_key = (b_group, plat)
+                all_key = b_group
+                entity_name = b_group
+            else:
+                brand_name = r.get("brand")
+                row_key = (b_group, brand_name, plat)
+                all_key = (b_group, brand_name)
+                entity_name = brand_name
 
-        if is_bg:
-            row_key = (b_group, plat)
-            all_key = b_group
-            entity_name = b_group
-            entity_group = b_group
-        else:
-            row_key = (b_group, brand_name, plat)
-            all_key = (b_group, brand_name)
-            entity_name = brand_name
-            entity_group = b_group
+            brand_perf_map[entity_name]["brand_group"] = b_group
+            for m in metric_cols:
+                val = float(r.get(m) or 0.0) / divisor
+                row_grouped[row_key][bucket_name][m] += val
+                all_brand_grouped[all_key][bucket_name][m] += val
+                brand_perf_map[entity_name][bucket_name][m] += val
+                if track_global:
+                    global_kpi[bucket_name][m] += val
 
-        brand_perf_map[entity_name]["brand_group"] = entity_group
+    # 3. DB-side grouped aggregations (fast even for 1-2 year ranges!)
+    _ingest_bucket("mtd", dim_qs.filter(create_order_date_time_date__range=(start_d, today)))
+    _ingest_bucket("prev_mtd", dim_qs.filter(create_order_date_time_date__range=(prev_start_d, prev_end_d)))
 
-        is_today = (row_date == today)
-        is_prev_day = (row_date == prev_day)
-        is_7d = (prev_7d_start <= row_date <= prev_7d_end)
-        is_prev_m_day = (row_date == prev_month_day)
-        is_mtd = (mtd_start <= row_date <= today)
-        is_prev_mtd = (prev_mtd_start <= row_date <= prev_mtd_end)
+    if is_mtd:
+        _ingest_bucket("today", dim_qs.filter(create_order_date_time_date=today))
+        _ingest_bucket("prev_day", dim_qs.filter(create_order_date_time_date=prev_day))
+        _ingest_bucket("prev_7d", dim_qs.filter(create_order_date_time_date__range=(prev_7d_start, prev_7d_end)), divisor=7.0)
+        _ingest_bucket("prev_month_day", dim_qs.filter(create_order_date_time_date=prev_month_day), track_global=False)
 
-        # Populate daily trend for Day 1..current_day_num
-        if is_mtd:
-            d_idx = row_date.day
-            for m in ["total_nmv", "total_gmv", "net_orders", "visitors", "target", "page_view"]:
-                daily_trend_map[d_idx]["mtd"][m] += float(r.get(m) or 0)
+    # Daily trend aggregations (curr range vs prev range)
+    trend_cols = ["total_nmv", "total_gmv", "net_orders", "visitors", "target", "page_view"]
+    trend_exprs = {m: Sum(m) for m in trend_cols}
+    curr_daily_map: dict[date, dict[str, float]] = {}
+    for r in (
+        dim_qs.filter(create_order_date_time_date__range=(start_d, today))
+        .values("create_order_date_time_date")
+        .annotate(**trend_exprs)
+    ):
+        curr_daily_map[r["create_order_date_time_date"]] = {m: float(r.get(m) or 0.0) for m in trend_cols}
 
-        if is_prev_mtd and row_date.day <= current_day_num:
-            d_idx = row_date.day
-            for m in ["total_nmv", "total_gmv", "net_orders", "visitors", "target", "page_view"]:
-                daily_trend_map[d_idx]["prev_mtd"][m] += float(r.get(m) or 0)
+    prev_daily_map: dict[date, dict[str, float]] = {}
+    for r in (
+        dim_qs.filter(create_order_date_time_date__range=(prev_start_d, prev_end_d))
+        .values("create_order_date_time_date")
+        .annotate(**trend_exprs)
+    ):
+        prev_daily_map[r["create_order_date_time_date"]] = {m: float(r.get(m) or 0.0) for m in trend_cols}
 
-        for m in metric_cols:
-            val = float(r.get(m) or 0)
-
-            if is_today:
-                row_grouped[row_key]["today"][m] += val
-                all_brand_grouped[all_key]["today"][m] += val
-                brand_perf_map[entity_name]["today"][m] += val
-                global_kpi["today"][m] += val
-
-            if is_prev_day:
-                row_grouped[row_key]["prev_day"][m] += val
-                all_brand_grouped[all_key]["prev_day"][m] += val
-                brand_perf_map[entity_name]["prev_day"][m] += val
-                global_kpi["prev_day"][m] += val
-
-            if is_7d:
-                row_grouped[row_key]["prev_7d"][m] += val
-                all_brand_grouped[all_key]["prev_7d"][m] += val
-                brand_perf_map[entity_name]["prev_7d"][m] += val
-                global_kpi["prev_7d"][m] += val
-
-            if is_prev_m_day:
-                row_grouped[row_key]["prev_month_day"][m] += val
-                all_brand_grouped[all_key]["prev_month_day"][m] += val
-                brand_perf_map[entity_name]["prev_month_day"][m] += val
-
-            if is_mtd:
-                row_grouped[row_key]["mtd"][m] += val
-                all_brand_grouped[all_key]["mtd"][m] += val
-                brand_perf_map[entity_name]["mtd"][m] += val
-                global_kpi["mtd"][m] += val
-
-            if is_prev_mtd:
-                row_grouped[row_key]["prev_mtd"][m] += val
-                all_brand_grouped[all_key]["prev_mtd"][m] += val
-                brand_perf_map[entity_name]["prev_mtd"][m] += val
-                global_kpi["prev_mtd"][m] += val
-
-    # Normalize 7-day sum to daily average (/ 7)
-    for row_key, periods in row_grouped.items():
-        for m in metric_cols:
-            periods["prev_7d"][m] = periods["prev_7d"][m] / 7.0
-
-    for all_key, periods in all_brand_grouped.items():
-        for m in metric_cols:
-            periods["prev_7d"][m] = periods["prev_7d"][m] / 7.0
-
-    for b_name, periods in brand_perf_map.items():
-        for m in metric_cols:
-            periods["prev_7d"][m] = periods["prev_7d"][m] / 7.0
-
-    for m in metric_cols:
-        global_kpi["prev_7d"][m] = global_kpi["prev_7d"][m] / 7.0
-
-    # 4. Target Calculation directly from OrderMartSummary (aggregated MTD target up to cutoff date)
+    # 4. Target Calculation directly from OrderMartSummary (aggregated selected-period target)
     total_target_nmv = float(global_kpi["mtd"].get("target") or 0.0)
 
-    # If no target data in database, fallback to 1.15x previous MTD (or 0 if no prev MTD data)
+    # If no target data in database, fallback to 1.15x previous period (or 0 if no prev data)
     if total_target_nmv == 0:
         prev_nmv_val = float(global_kpi["prev_mtd"]["total_nmv"] or 0.0)
         total_target_nmv = float(int(prev_nmv_val * 1.15)) if prev_nmv_val > 0 else 0.0
@@ -634,6 +700,7 @@ def get_summary_performance_data(
     # 5. Executive Cards
     actual_nmv = global_kpi["mtd"]["total_nmv"]
     prev_mtd_nmv = global_kpi["prev_mtd"]["total_nmv"]
+    current_day_num = today.day
     days_in_month = calendar.monthrange(today.year, today.month)[1]
 
     achievement_pct = (actual_nmv / total_target_nmv * 100) if total_target_nmv > 0 else 0.0
@@ -641,26 +708,41 @@ def get_summary_performance_data(
     full_month_target = (total_target_nmv / current_day_num * days_in_month) if current_day_num > 0 else total_target_nmv
     mtd_growth_pct = calc_growth(actual_nmv, prev_mtd_nmv)
 
+    avg_daily_nmv = (actual_nmv / num_days) if num_days > 0 else 0.0
+    prev_avg_daily_nmv = (prev_mtd_nmv / prev_num_days) if prev_num_days > 0 else 0.0
+    avg_daily_nmv_growth = calc_growth(avg_daily_nmv, prev_avg_daily_nmv)
+
     cards = {
         "target_nmv": total_target_nmv,
         "full_month_target": round(full_month_target, 0),
         "actual_nmv": actual_nmv,
+        "prev_nmv": prev_mtd_nmv,
         "achievement_pct": round(achievement_pct, 1),
         "runrate_nmv": round(runrate_nmv, 0),
         "mtd_growth_pct": mtd_growth_pct,
+        "avg_daily_nmv": round(avg_daily_nmv, 0),
+        "prev_avg_daily_nmv": round(prev_avg_daily_nmv, 0),
+        "avg_daily_nmv_growth": avg_daily_nmv_growth,
+        "num_days": num_days,
     }
 
-    # 6. Top & Bottom Performers (Today GMV)
+    # 6. Top & Bottom Performers (Today GMV in MTD mode; Selected Period GMV in Period mode)
     brand_ranks = []
     for b_name, p_data in brand_perf_map.items():
-        t_gmv = p_data["today"]["total_gmv"]
-        t_nmv = p_data["today"]["total_nmv"]
-        p_gmv = p_data["prev_day"]["total_gmv"]
-        growth = calc_growth(t_gmv, p_gmv)
+        if is_mtd:
+            c_gmv = p_data["today"]["total_gmv"]
+            c_nmv = p_data["today"]["total_nmv"]
+            p_gmv = p_data["prev_day"]["total_gmv"]
+        else:
+            c_gmv = p_data["mtd"]["total_gmv"]
+            c_nmv = p_data["mtd"]["total_nmv"]
+            p_gmv = p_data["prev_mtd"]["total_gmv"]
+        growth = calc_growth(c_gmv, p_gmv)
         brand_ranks.append({
             "brand": b_name,
-            "today_gmv": t_gmv,
-            "today_nmv": t_nmv,
+            "today_gmv": c_gmv,
+            "today_nmv": c_nmv,
+            "prev_gmv": p_gmv,
             "growth": growth,
         })
 
@@ -668,11 +750,10 @@ def get_summary_performance_data(
 
     if brand_ranks_sorted:
         top_perf = brand_ranks_sorted[0]
-        # Bottom performer: brand with non-zero or lowest GMV / steepest drop
         bottom_perf = brand_ranks_sorted[-1]
     else:
-        top_perf = {"brand": "-", "today_gmv": 0, "today_nmv": 0, "growth": 0}
-        bottom_perf = {"brand": "-", "today_gmv": 0, "today_nmv": 0, "growth": 0}
+        top_perf = {"brand": "-", "today_gmv": 0, "today_nmv": 0, "prev_gmv": 0, "growth": 0}
+        bottom_perf = {"brand": "-", "today_gmv": 0, "today_nmv": 0, "prev_gmv": 0, "growth": 0}
 
     top_performers = {
         "top": top_perf,
@@ -681,7 +762,7 @@ def get_summary_performance_data(
 
     # 7. Anomaly / Issues Detection
     anomalies = []
-    # a. Behind MTD Cutoff Target (< 80% achievement)
+    # a. Behind Target (< 80% achievement)
     low_target_items = []
     for b_name, p_data in brand_perf_map.items():
         b_actual = p_data["mtd"]["total_nmv"]
@@ -716,7 +797,7 @@ def get_summary_performance_data(
 
     anomalies.append({
         "id": "behind_target",
-        "issue": "Behind MTD Target",
+        "issue": "Behind MTD Target" if is_mtd else "Behind Period Target",
         "affected_brands": ", ".join(low_target_brands[:6]) if low_target_brands else "None",
         "total_brands": len(low_target_items),
         "threshold": "< 80.0% ach",
@@ -724,13 +805,15 @@ def get_summary_performance_data(
         "items": low_target_items,
     })
 
-    # b. CVR Drop vs Yesterday
+    # b. CVR Drop (vs Yesterday in MTD mode; vs Previous Period in Period mode)
     cvr_drop_items = []
     for b_name, p_data in brand_perf_map.items():
-        t_net = p_data["today"]["net_orders"]
-        t_vis = p_data["today"]["visitors"]
-        p_net = p_data["prev_day"]["net_orders"]
-        p_vis = p_data["prev_day"]["visitors"]
+        c_bucket = p_data["today"] if is_mtd else p_data["mtd"]
+        p_bucket = p_data["prev_day"] if is_mtd else p_data["prev_mtd"]
+        t_net = c_bucket["net_orders"]
+        t_vis = c_bucket["visitors"]
+        p_net = p_bucket["net_orders"]
+        p_vis = p_bucket["visitors"]
         b_group = p_data.get("brand_group", "Other")
         cvr_t = (t_net / t_vis * 100) if t_vis > 0 else 0.0
         cvr_p = (p_net / p_vis * 100) if p_vis > 0 else 0.0
@@ -751,7 +834,7 @@ def get_summary_performance_data(
 
     anomalies.append({
         "id": "cvr_drop",
-        "issue": "CVR Drop vs Yesterday",
+        "issue": "CVR Drop vs Yesterday" if is_mtd else f"CVR Drop vs {win['comp_type']}",
         "affected_brands": ", ".join(cvr_drop_brands[:6]) if cvr_drop_brands else "None",
         "total_brands": len(cvr_drop_items),
         "threshold": "Δ ≤ -0.50%",
@@ -762,8 +845,9 @@ def get_summary_performance_data(
     # c. High Cancellation / Return Rate (CR >= 20%)
     high_cr_items = []
     for b_name, p_data in brand_perf_map.items():
-        t_net = p_data["today"]["net_orders"]
-        t_gross = p_data["today"]["gross_orders"]
+        c_bucket = p_data["today"] if is_mtd else p_data["mtd"]
+        t_net = c_bucket["net_orders"]
+        t_gross = c_bucket["gross_orders"]
         b_group = p_data.get("brand_group", "Other")
         if t_gross >= 10:
             cr = round(((t_gross - t_net) / t_gross * 100), 1)
@@ -790,7 +874,7 @@ def get_summary_performance_data(
         "items": high_cr_items,
     })
 
-    # 8. Today KPI Overview Table
+    # 8. Today / Period KPI Overview Table
     t_der = calc_derived_metrics(global_kpi["today"])
     p_der = calc_derived_metrics(global_kpi["prev_day"])
     p7_der = calc_derived_metrics(global_kpi["prev_7d"])
@@ -800,7 +884,6 @@ def get_summary_performance_data(
     def diff_pt(curr, base):
         return round(curr - base, 2) if base is not None else None
 
-    # p7_der is already based on global_kpi["prev_7d"] normalized to 7-day daily average (/ 7.0)
     p7_daily_avg = p7_der
 
     today_pulse_hub = {
@@ -840,10 +923,21 @@ def get_summary_performance_data(
             "plat_disc_7d": calc_growth(t_der["discount_from_platform"], p7_daily_avg["discount_from_platform"]),
             "seller_disc_7d": calc_growth(t_der["discount_from_seller"], p7_daily_avg["discount_from_seller"]),
 
-            # vs M-1 (MTD vs prev MTD)
+            # vs Comparison Period (MTD vs M-1 OR Custom Period vs M-1 / Prev ND)
             "nmv_mtd": calc_growth(m_der["nmv"], pm_der["nmv"]),
             "gmv_mtd": calc_growth(m_der["gmv"], pm_der["gmv"]),
             "orders_mtd": calc_growth(m_der["net_order"], pm_der["net_order"]),
+            "qty_mtd": calc_growth(m_der["net_quantity"], pm_der["net_quantity"]),
+            "visitors_mtd": calc_growth(m_der["visitors"], pm_der["visitors"]),
+            "page_views_mtd": calc_growth(m_der["page_views"], pm_der["page_views"]),
+            "cvr_mtd": diff_pt(m_der["cvr"], pm_der["cvr"]),
+            "cr_mtd": diff_pt(m_der["cr"], pm_der["cr"]),
+            "aov_mtd": calc_growth(m_der["aov"], pm_der["aov"]),
+            "asp_mtd": calc_growth(m_der["asp"], pm_der["asp"]),
+            "plat_vouch_mtd": calc_growth(m_der["voucher_paid_by_platform"], pm_der["voucher_paid_by_platform"]),
+            "seller_vouch_mtd": calc_growth(m_der["voucher_paid_by_seller"], pm_der["voucher_paid_by_seller"]),
+            "plat_disc_mtd": calc_growth(m_der["discount_from_platform"], pm_der["discount_from_platform"]),
+            "seller_disc_mtd": calc_growth(m_der["discount_from_seller"], pm_der["discount_from_seller"]),
         }
     }
 
@@ -961,29 +1055,39 @@ def get_summary_performance_data(
             bg_nmv_map[b_group] += periods["mtd"]["total_nmv"]
             plat_nmv_map[plat] += periods["mtd"]["total_nmv"]
 
-    # c. Daily Trend Line Chart (Day 1..current_day_num)
+    # c. Daily Trend Line Chart (aligned by index across selected range vs comparison range)
     daily_trend_list = []
-    for day_i in range(1, current_day_num + 1):
-        day_str = f"Day {day_i}"
-        m_vals = daily_trend_map[day_i]["mtd"]
-        pm_vals = daily_trend_map[day_i]["prev_mtd"]
+    cross_year = (start_d.year != today.year)
+    for idx in range(num_days):
+        cd = start_d + timedelta(days=idx)
+        pd = (prev_start_d + timedelta(days=idx)) if idx < prev_num_days else None
+        if is_mtd:
+            day_str = f"Day {cd.day}"
+        elif cross_year:
+            day_str = cd.strftime("%d %b '%y")
+        else:
+            day_str = cd.strftime("%d %b")
+        m_vals = curr_daily_map.get(cd, {})
+        pm_vals = prev_daily_map.get(pd, {}) if pd else {}
         daily_trend_list.append({
             "day": day_str,
+            "curr_date": cd.isoformat(),
+            "prev_date": pd.isoformat() if pd else None,
             "mtd": {
-                "nmv": m_vals["total_nmv"],
-                "target": m_vals["target"],
-                "gmv": m_vals["total_gmv"],
-                "net_order": m_vals["net_orders"],
-                "visitors": m_vals["visitors"],
-                "pageviews": m_vals["page_view"],
+                "nmv": m_vals.get("total_nmv", 0.0),
+                "target": m_vals.get("target", 0.0),
+                "gmv": m_vals.get("total_gmv", 0.0),
+                "net_order": m_vals.get("net_orders", 0.0),
+                "visitors": m_vals.get("visitors", 0.0),
+                "pageviews": m_vals.get("page_view", 0.0),
             },
             "prev_mtd": {
-                "nmv": pm_vals["total_nmv"],
-                "target": pm_vals["target"],
-                "gmv": pm_vals["total_gmv"],
-                "net_order": pm_vals["net_orders"],
-                "visitors": pm_vals["visitors"],
-                "pageviews": pm_vals["page_view"],
+                "nmv": pm_vals.get("total_nmv", 0.0),
+                "target": pm_vals.get("target", 0.0),
+                "gmv": pm_vals.get("total_gmv", 0.0),
+                "net_order": pm_vals.get("net_orders", 0.0),
+                "visitors": pm_vals.get("visitors", 0.0),
+                "pageviews": pm_vals.get("page_view", 0.0),
             },
         })
 
@@ -1006,10 +1110,14 @@ def get_summary_performance_data(
             "metrics": {
                 metric_name: {
                     "today": t_calc[metric_name],
+                    "prev_day": pd_calc[metric_name],
+                    "prev_7d_avg": p7_calc[metric_name],
+                    "prev_month_day": pm_calc[metric_name],
                     "vs_prev_day": get_delta(metric_name, t_calc[metric_name], pd_calc[metric_name]),
                     "vs_7d_avg": get_delta(metric_name, t_calc[metric_name], p7_calc[metric_name]),
                     "vs_prev_month_day": get_delta(metric_name, t_calc[metric_name], pm_calc[metric_name]),
                     "mtd": m_calc[metric_name],
+                    "prev_mtd": pmd_calc[metric_name],
                     "vs_prev_mtd": get_delta(metric_name, m_calc[metric_name], pmd_calc[metric_name]),
                 }
                 for metric_name in [
@@ -1078,10 +1186,14 @@ def get_summary_performance_data(
             "metrics": {
                 metric_name: {
                     "today": t_calc[metric_name],
+                    "prev_day": pd_calc[metric_name],
+                    "prev_7d_avg": p7_calc[metric_name],
+                    "prev_month_day": pm_calc[metric_name],
                     "vs_prev_day": get_delta(metric_name, t_calc[metric_name], pd_calc[metric_name]),
                     "vs_7d_avg": get_delta(metric_name, t_calc[metric_name], p7_calc[metric_name]),
                     "vs_prev_month_day": get_delta(metric_name, t_calc[metric_name], pm_calc[metric_name]),
                     "mtd": m_calc[metric_name],
+                    "prev_mtd": pmd_calc[metric_name],
                     "vs_prev_mtd": get_delta(metric_name, m_calc[metric_name], pmd_calc[metric_name]),
                 }
                 for metric_name in ["target", "target_achievement", "nmv", "gmv", "net_order", "visitors", "cvr"]
@@ -1097,10 +1209,18 @@ def get_summary_performance_data(
         selected_platform=selected_platform,
         gross_orders_mtd=m_der["gross_order"],
         gross_gmv_mtd=m_der["gmv"],
+        start_date=start_d,
+        end_date=today,
+        prev_start_date=prev_start_d,
+        prev_end_date=prev_end_d,
     )
 
     return {
         "as_of_date": today.isoformat(),
+        "start_date": start_d.isoformat(),
+        "end_date": today.isoformat(),
+        "is_mtd": is_mtd,
+        "date_meta": date_meta,
         "dimension": dimension,
         "cards": cards,
         "top_performers": top_performers,

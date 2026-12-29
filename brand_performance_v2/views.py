@@ -27,6 +27,11 @@ from .payment_delivery_services import (
     get_analytics_payment_delivery_data,
     get_summary_payment_delivery_data,
 )
+from .geo_district_services import (
+    get_analytics_geo_overview_data,
+    get_analytics_geo_sku_detail,
+    get_summary_geo_pulse_data,
+)
 
 
 @never_cache
@@ -38,7 +43,12 @@ def summary_view(request: HttpRequest) -> HttpResponse:
         dimension = "brand"
 
     filter_options = get_filter_options(request.user)
-    as_of_date = request.GET.get("as_of_date") or filter_options["latest_date"]
+    as_of_date = request.GET.get("as_of_date")
+    end_date = request.GET.get("end_date") or as_of_date or filter_options["default_end_date"]
+    start_date = request.GET.get("start_date") or (
+        f"{end_date[:8]}01" if as_of_date and len(as_of_date) >= 10 else filter_options["default_start_date"]
+    )
+    preset = request.GET.get("preset") or ("mtd" if not (request.GET.get("start_date") and request.GET.get("end_date")) else "")
 
     user_brand_groups = filter_options.get("brand_groups", [])
     default_brand_group = user_brand_groups[0] if user_brand_groups else "All"
@@ -63,8 +73,12 @@ def summary_view(request: HttpRequest) -> HttpResponse:
         "brand_groups": user_brand_groups,
         "brands": filter_options["brands"],
         "platforms": filter_options["platforms"],
+        "min_date": filter_options["min_date"],
         "latest_date": filter_options["latest_date"],
-        "as_of_date": as_of_date,
+        "as_of_date": end_date,
+        "start_date": start_date,
+        "end_date": end_date,
+        "preset": preset,
         "selected_brand_groups": selected_brand_groups,
         "selected_brand_group": selected_brand_groups[0] if selected_brand_groups else "All",
         "selected_brands": selected_brands,
@@ -79,13 +93,22 @@ def summary_view(request: HttpRequest) -> HttpResponse:
 @never_cache
 @login_required
 def summary_api(request: HttpRequest) -> JsonResponse:
-    """Returns calculated summary performance data for the executive matrix."""
+    """Returns calculated summary performance data for the executive matrix (MTD + Custom Period)."""
     dimension = request.GET.get("dimension", "brand").lower()
     if dimension not in ("brand", "brand_group"):
         dimension = "brand"
 
     as_of_date = request.GET.get("as_of_date")
-    
+    start_date = request.GET.get("start_date")
+    end_date = request.GET.get("end_date")
+    preset = request.GET.get("preset")
+
+    if start_date and end_date and end_date < start_date:
+        return JsonResponse(
+            {"status": "error", "message": "End Date cannot be earlier than Start Date.", "code": "INVALID_DATE_RANGE"},
+            status=400,
+        )
+
     # Support multiple brand_groups (via getlist or comma-separated)
     raw_brand_groups = request.GET.getlist("brand_group")
     selected_brand_groups = []
@@ -107,6 +130,9 @@ def summary_api(request: HttpRequest) -> JsonResponse:
     data = get_summary_performance_data(
         user=request.user,
         as_of_date_str=as_of_date,
+        start_date_str=start_date,
+        end_date_str=end_date,
+        preset=preset,
         selected_brand_group=selected_brand_groups if selected_brand_groups else None,
         selected_brand=selected_brands if selected_brands else None,
         selected_platform=selected_platforms if selected_platforms else None,
@@ -119,12 +145,18 @@ def summary_api(request: HttpRequest) -> JsonResponse:
 @never_cache
 @login_required
 def summary_payment_delivery_api(request: HttpRequest) -> JsonResponse:
-    """Lightweight MTD vs MoM Payment, Delivery & Regional pulse for Sales Summary."""
+    """Lightweight Payment, Delivery & Regional pulse for Sales Summary (MTD + Custom Period)."""
     dimension = request.GET.get("dimension", "brand").lower()
     if dimension not in ("brand", "brand_group"):
         dimension = "brand"
 
     as_of_date = request.GET.get("as_of_date")
+    start_date = request.GET.get("start_date")
+    end_date = request.GET.get("end_date")
+    preset = request.GET.get("preset")
+    if start_date and end_date and end_date < start_date:
+        return JsonResponse({"status": "error", "message": "End Date cannot be earlier than Start Date."}, status=400)
+
     selected_brand_groups = [x.strip() for bg in request.GET.getlist("brand_group") for x in bg.split(",") if x.strip()]
     selected_brands = [x.strip() for b in request.GET.getlist("brand") for x in b.split(",") if x.strip()]
     selected_platforms = [x.strip() for p in request.GET.getlist("platform") for x in p.split(",") if x.strip()]
@@ -132,6 +164,42 @@ def summary_payment_delivery_api(request: HttpRequest) -> JsonResponse:
     data = get_summary_payment_delivery_data(
         user=request.user,
         as_of_date_str=as_of_date,
+        start_date_str=start_date,
+        end_date_str=end_date,
+        preset=preset,
+        selected_brand_group=selected_brand_groups if selected_brand_groups else None,
+        selected_brand=selected_brands if selected_brands else None,
+        selected_platform=selected_platforms if selected_platforms else None,
+        dimension=dimension,
+    )
+    return JsonResponse(data)
+
+
+@never_cache
+@login_required
+def summary_geo_pulse_api(request: HttpRequest) -> JsonResponse:
+    """Lightweight 514-District Pulse for Sales Summary (MTD + Custom Period)."""
+    dimension = request.GET.get("dimension", "brand").lower()
+    if dimension not in ("brand", "brand_group"):
+        dimension = "brand"
+
+    as_of_date = request.GET.get("as_of_date")
+    start_date = request.GET.get("start_date")
+    end_date = request.GET.get("end_date")
+    preset = request.GET.get("preset")
+    if start_date and end_date and end_date < start_date:
+        return JsonResponse({"status": "error", "message": "End Date cannot be earlier than Start Date."}, status=400)
+
+    selected_brand_groups = [x.strip() for bg in request.GET.getlist("brand_group") for x in bg.split(",") if x.strip()]
+    selected_brands = [x.strip() for b in request.GET.getlist("brand") for x in b.split(",") if x.strip()]
+    selected_platforms = [x.strip() for p in request.GET.getlist("platform") for x in p.split(",") if x.strip()]
+
+    data = get_summary_geo_pulse_data(
+        user=request.user,
+        as_of_date_str=as_of_date,
+        start_date_str=start_date,
+        end_date_str=end_date,
+        preset=preset,
         selected_brand_group=selected_brand_groups if selected_brand_groups else None,
         selected_brand=selected_brands if selected_brands else None,
         selected_platform=selected_platforms if selected_platforms else None,
@@ -339,6 +407,65 @@ def analytics_payment_delivery_api(request: HttpRequest) -> JsonResponse:
     return JsonResponse(data)
 
 
+@never_cache
+@login_required
+def analytics_geo_overview_api(request: HttpRequest) -> JsonResponse:
+    """Lazy-loaded Geo & 514-District Intelligence overview for Sales Analytics."""
+    parsed, err = _parse_analytics_request_filters(request)
+    if err is not None:
+        return err
+
+    bg = parsed["target_brand_group"]
+    bg_list = [bg] if isinstance(bg, str) and bg else (bg if isinstance(bg, list) else None)
+
+    data = get_analytics_geo_overview_data(
+        user=request.user,
+        start_date_str=parsed["start_date"],
+        end_date_str=parsed["end_date"],
+        selected_brand_group=bg_list,
+        selected_brand=parsed["selected_brands"],
+        selected_platform=parsed["selected_platforms"],
+        dimension=parsed["dimension"],
+    )
+    return JsonResponse(data)
+
+
+@never_cache
+@login_required
+def analytics_geo_sku_detail_api(request: HttpRequest) -> JsonResponse:
+    """On-demand District Inspector (Platform + Local Hero SKUs) & SKU White-Space Finder."""
+    parsed, err = _parse_analytics_request_filters(request)
+    if err is not None:
+        return err
+
+    bg = parsed["target_brand_group"]
+    bg_list = [bg] if isinstance(bg, str) and bg else (bg if isinstance(bg, list) else None)
+    mode = (request.GET.get("mode") or "district").strip().lower()
+    if mode not in ("district", "sku_whitespace", "sku_geo_map", "sku_search", "compare"):
+        mode = "district"
+    district_code = (request.GET.get("district_code") or "").strip() or None
+    sku_code = (request.GET.get("sku_code") or "").strip() or None
+    search_q = (request.GET.get("q") or "").strip() or None
+    raw_codes = request.GET.get("district_codes") or ""
+    district_codes = [c.strip() for c in raw_codes.split(",") if c.strip()][:3]
+
+    data = get_analytics_geo_sku_detail(
+        user=request.user,
+        start_date_str=parsed["start_date"],
+        end_date_str=parsed["end_date"],
+        selected_brand_group=bg_list,
+        selected_brand=parsed["selected_brands"],
+        selected_platform=parsed["selected_platforms"],
+        dimension=parsed["dimension"],
+        mode=mode,
+        district_code=district_code,
+        sku_code=sku_code,
+        search_q=search_q,
+        district_codes=district_codes,
+    )
+    return JsonResponse(data)
+
+
 def _normalize_list(val: Any) -> list[str]:
     if not val:
         return []
@@ -368,6 +495,12 @@ def summary_ai_insight_api(request: HttpRequest) -> JsonResponse:
         dimension = "brand"
 
     as_of_date = body.get("as_of_date") or None
+    start_date = body.get("start_date") or None
+    end_date = body.get("end_date") or None
+    preset = body.get("preset") or None
+    if start_date and end_date and end_date < start_date:
+        return JsonResponse({"status": "error", "message": "End Date cannot be earlier than Start Date."}, status=400)
+
     selected_brand_groups = _normalize_list(body.get("brand_group"))
     selected_brands = _normalize_list(body.get("brand"))
     selected_platforms = _normalize_list(body.get("platform"))
@@ -380,14 +513,23 @@ def summary_ai_insight_api(request: HttpRequest) -> JsonResponse:
     data = get_summary_performance_data(
         user=request.user,
         as_of_date_str=as_of_date,
+        start_date_str=start_date,
+        end_date_str=end_date,
+        preset=preset,
         selected_brand_group=selected_brand_groups if selected_brand_groups else None,
         selected_brand=selected_brands if selected_brands else None,
         selected_platform=selected_platforms if selected_platforms else None,
         dimension=dimension,
     )
 
+    dm = data.get("date_meta") or {}
     filters_meta = {
         "as_of_date": data.get("as_of_date"),
+        "start_date": data.get("start_date"),
+        "end_date": data.get("end_date"),
+        "mode": dm.get("mode", "mtd"),
+        "period_label": dm.get("period_label"),
+        "comp_label": dm.get("comp_label"),
         "dimension": dimension,
         "brand_groups": selected_brand_groups or ["All"],
         "brands": selected_brands or ["All"],
@@ -487,7 +629,22 @@ def analytics_ai_insight_api(request: HttpRequest) -> JsonResponse:
         "brands": selected_brands or ["All"],
         "platforms": selected_platforms or ["All"],
     }
-    snapshot = build_sales_analytics_snapshot(data, filters_meta)
+    geo_data = None
+    try:
+        bg_list = [target_brand_group] if isinstance(target_brand_group, str) and target_brand_group else None
+        geo_data = get_analytics_geo_overview_data(
+            user=request.user,
+            start_date_str=start_date,
+            end_date_str=end_date,
+            selected_brand_group=bg_list,
+            selected_brand=selected_brands if selected_brands else None,
+            selected_platform=selected_platforms if selected_platforms else None,
+            dimension=dimension,
+        )
+    except Exception:
+        geo_data = None
+
+    snapshot = build_sales_analytics_snapshot(data, filters_meta, geo_data=geo_data)
 
     try:
         result = generate_cached_insight(

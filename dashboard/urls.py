@@ -20,6 +20,7 @@ from .views import (
     insight_dashboard_api,
     insight_dashboard,
     tiktok_shop_callback,
+    guide_book,
 )
 from django.views.decorators.cache import never_cache
 from django.views.generic import RedirectView
@@ -56,6 +57,7 @@ urlpatterns = [
     path('dashboard_insight_api/',insight_dashboard_api,name="insight_dashboard_api"),
 
     path('product_mapping/', RedirectView.as_view(url='/data_management/product_mapping/', permanent=False)),
+    path('guide/', guide_book, name='guide_book'),
     path('tiktokshop/callback/', tiktok_shop_callback, name='tiktok_shop_callback'),
 
 ]

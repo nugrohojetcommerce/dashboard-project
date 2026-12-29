@@ -8,7 +8,8 @@
 <script src="https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.8/dist/html2canvas-pro.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<link rel="stylesheet" href="{% static 'brand_performance_v2/css/payment_delivery.css' %}?v=1">
+<link rel="stylesheet" href="{% static 'brand_performance_v2/css/payment_delivery.css' %}?v=2">
+<link rel="stylesheet" href="{% static 'brand_performance_v2/css/geo_district.css' %}?v=11">
 
 <style>
   /* =====================================================================
@@ -371,14 +372,24 @@
   .bp2-dropdown-item {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
     gap: 8px;
     padding: 7px 10px;
     border-radius: 6px;
     cursor: pointer;
     font-size: .75rem;
     color: var(--text-primary);
+    text-align: left;
     transition: background .12s, color .12s;
+  }
+
+  .bp2-dropdown-item .bp2-option-text {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .bp2-dropdown-item:hover {
@@ -394,6 +405,8 @@
   .bp2-dropdown-item .bp2-single-check {
     color: var(--orange);
     font-size: .85rem;
+    margin-left: auto;
+    flex-shrink: 0;
   }
 
   .bp2-dropdown-option input[type="checkbox"] {
@@ -4621,6 +4634,9 @@
       <button type="button" class="bp2-ana-tab-btn" role="tab" aria-selected="false" data-ana-trigger="payment_delivery" onclick="switchAnalyticsSubTab('payment_delivery')" data-i18n="bp2.ana.subtab.payment_delivery">
         Payment &amp; Logistics
       </button>
+      <button type="button" class="bp2-ana-tab-btn" role="tab" aria-selected="false" data-ana-trigger="geo_district" onclick="switchAnalyticsSubTab('geo_district')" data-i18n="bp2.ana.subtab.geo_district">
+        Geo &amp; District
+      </button>
       <button type="button" class="bp2-ana-tab-btn" role="tab" aria-selected="false" data-ana-trigger="raw_daily" onclick="switchAnalyticsSubTab('raw_daily')" data-i18n="bp2.ana.subtab.raw_daily">
         Daily Raw Data
       </button>
@@ -5953,37 +5969,61 @@
         </div>
       </div>
 
-      <!-- Act 4: Interactive Indonesia Choropleth Map & Regional Deep-Dive -->
+      <!-- Act 4: Interactive Indonesia Choropleth Map (514 Districts & 34 Provinces) & Regional Deep-Dive -->
       <div class="pd-subhead" id="pdMapSection">
-        <h3>Indonesia Regional Footprint &amp; Province Map</h3>
-        <span>Geographic sales density, COD dependency, and Java vs Ex-Java cancellation gap</span>
+        <h3>Indonesia Regional Footprint &amp; 514-District Payment/Logistics Map</h3>
+        <span>Hyper-local COD dependency, COD cancel risk, and Instant/Same-Day delivery coverage across 514 Kab/Kota &amp; 34 Provinces</span>
       </div>
 
       <div class="pd-grid-58-42">
         <div class="pd-card">
           <div class="pd-card-head">
             <div>
-              <h4 class="pd-card-title">Indonesia Province Choropleth Map</h4>
-              <p class="pd-card-sub">Hover any province for NMV, Orders, AOV, Cancel Rate, COD % &amp; top channels · Scroll to zoom</p>
+              <h4 class="pd-card-title" id="pdMapTitle">Indonesia 514-District Choropleth Map</h4>
+              <p class="pd-card-sub" id="pdMapSub">Click any district or province to zoom · Hover for NMV, COD %, COD CR %, Fast Delivery % &amp; top mix</p>
             </div>
+            <div class="pd-seg" id="pdMapLevelSeg" aria-label="Map granularity">
+              <button type="button" class="active" data-level="district">Districts (514)</button>
+              <button type="button" data-level="province">Provinces (34)</button>
+            </div>
+          </div>
+          <div class="pd-map-toolbar">
             <div class="pd-seg" id="pdMapMetricSeg">
               <button type="button" class="active" data-metric="nmv">NMV</button>
               <button type="button" data-metric="net_orders">Orders</button>
               <button type="button" data-metric="aov">AOV</button>
               <button type="button" data-metric="cancel_rate_pct">Cancel %</button>
               <button type="button" data-metric="cod_share_pct">COD %</button>
+              <button type="button" data-metric="fast_delivery_share_pct">Fast Deliv %</button>
             </div>
           </div>
-          <div class="pd-map-box" id="pdIndonesiaMap"></div>
+          <div class="pd-map-box">
+            <div class="pd-map-focus-pill" id="pdMapFocusPill">
+              <span class="pd-map-focus-dot"></span>
+              <span id="pdMapFocusName">—</span>
+              <button type="button" class="pd-map-drill-btn" id="pdMapDrillBtn" style="display:none;">Drill to Districts &rarr;</button>
+              <button type="button" id="pdMapResetFocusBtn">Reset</button>
+            </div>
+            <div class="pd-map-nav" aria-label="Map zoom controls">
+              <button type="button" class="pd-map-nav-btn" id="pdZoomInBtn" title="Zoom in">+</button>
+              <button type="button" class="pd-map-nav-btn" id="pdZoomOutBtn" title="Zoom out">&minus;</button>
+              <button type="button" class="pd-map-nav-btn" id="pdZoomResetBtn" title="Reset view" style="font-size:.72rem;"><i class="bi bi-arrows-fullscreen"></i></button>
+            </div>
+            <div class="pd-map-canvas" id="pdIndonesiaMap"></div>
+          </div>
         </div>
 
         <div class="pd-card">
           <div class="pd-card-head">
             <div>
-              <h4 class="pd-card-title">Region Rollup &amp; Province Leaderboard</h4>
-              <p class="pd-card-sub">Island cluster share and full 34-province breakdown</p>
+              <h4 class="pd-card-title" id="pdGeoTableTitle">Region Rollup &amp; District Leaderboard</h4>
+              <p class="pd-card-sub" id="pdGeoTableSub">Click any city to fly to it on the map · Showing top matching districts</p>
             </div>
-            <input type="text" id="pdProvSearch" class="bp2-btn" style="height:30px;width:155px;text-align:left;cursor:text;" placeholder="Search province…">
+            <input type="text" id="pdProvSearch" class="bp2-btn" style="height:30px;width:168px;text-align:left;cursor:text;" placeholder="Search district or province…">
+          </div>
+          <div class="pd-prov-filter-chip" id="pdProvFilterChip">
+            <span>Province: <strong id="pdProvFilterChipName">—</strong></span>
+            <button type="button" id="pdProvFilterClearBtn" title="Clear province filter">&times;</button>
           </div>
           <div class="pd-region-pills" id="pdRegionTiles"></div>
           <div class="pd-prov-scroll">
@@ -5991,7 +6031,7 @@
               <thead>
                 <tr>
                   <th>#</th>
-                  <th>Province</th>
+                  <th id="pdGeoColLabel">District</th>
                   <th class="num">NMV</th>
                   <th class="num">Share</th>
                   <th class="num">Orders</th>
@@ -6025,6 +6065,588 @@
           </div>
         </div>
         <div class="pd-hm-wrap" id="pdHeatmapWrap"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       SECTION 4C — GEO & 514-DISTRICT INTELLIGENCE (LAZY-LOADED)
+       ===================================================================== -->
+  <section class="bp2-sec-block bp2-ana-hidden is-first" data-ana-tab="geo_district" aria-label="Geo and District Intelligence">
+    <div class="bp2-sec-head" style="align-items:center;">
+      <div>
+        <h2 data-i18n="bp2.geo.title">Geo &amp; District Intelligence</h2>
+        <p id="geoTabSubtitle" data-i18n="bp2.geo.subtitle">Hyper-local demand, margin efficiency, and SKU white-space across 514 standardized BPS districts</p>
+      </div>
+      <div class="bp2-geo-flow-switch" role="tablist" aria-label="Geo exploration flow">
+        <button type="button" class="bp2-geo-flow-btn active" role="tab" aria-selected="true" data-geo-flow="geo" data-i18n="bp2.geo.flow_geo">
+          Geo-First (Districts &rarr; SKU)
+        </button>
+        <button type="button" class="bp2-geo-flow-btn" role="tab" aria-selected="false" data-geo-flow="sku" data-i18n="bp2.geo.flow_sku">
+          SKU-First (SKU &rarr; Geo Map)
+        </button>
+      </div>
+    </div>
+
+    <div id="geoDistrictLoading" style="display:none;align-items:center;justify-content:center;gap:10px;padding:42px 20px;color:var(--muted-foreground);font-size:.82rem;">
+      <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+      <span>Loading 514-district geographic intelligence…</span>
+    </div>
+
+    <div id="geoDistrictEmpty" class="bp2-empty" style="display:none;padding:32px;text-align:center;">
+      No district-level data available for the selected filters.
+    </div>
+
+    <div id="geoDistrictContent" class="bp2-geo-sec" style="display:none;">
+      <!-- 1. Hairline 5-Col KPI Strip -->
+      <div class="bp2-geo-kpi-strip cols-5">
+        <div class="bp2-geo-kpi-cell">
+          <span class="bp2-geo-kpi-lbl">Active Districts</span>
+          <span class="bp2-geo-kpi-val mono" id="geoKpiActive">—</span>
+          <span class="bp2-geo-kpi-sub" id="geoKpiActiveSub">—</span>
+        </div>
+        <div class="bp2-geo-kpi-cell">
+          <span class="bp2-geo-kpi-lbl">Mapped District NMV</span>
+          <span class="bp2-geo-kpi-val mono" id="geoKpiNmv">—</span>
+          <span class="bp2-geo-kpi-sub" id="geoKpiNmvSub">—</span>
+        </div>
+        <div class="bp2-geo-kpi-cell">
+          <span class="bp2-geo-kpi-lbl">Top-10 City Share</span>
+          <span class="bp2-geo-kpi-val mono" id="geoKpiTop10">—</span>
+          <span class="bp2-geo-kpi-sub" id="geoKpiTop10Sub">—</span>
+        </div>
+        <div class="bp2-geo-kpi-cell">
+          <span class="bp2-geo-kpi-lbl">Avg Cancel Rate</span>
+          <span class="bp2-geo-kpi-val mono" id="geoKpiCancel">—</span>
+          <span class="bp2-geo-kpi-sub" id="geoKpiCancelSub">—</span>
+        </div>
+        <div class="bp2-geo-kpi-cell">
+          <span class="bp2-geo-kpi-lbl">Orders / Buyer</span>
+          <span class="bp2-geo-kpi-val mono" id="geoKpiRepeat">—</span>
+          <span class="bp2-geo-kpi-sub" id="geoKpiRepeatSub">—</span>
+        </div>
+      </div>
+
+      <!-- 2. 3 Executive Verdict & Mitigation Cards (.jc-gcard) -->
+      <div class="jc-gcard-grid-3" id="geoVerdictGrid"></div>
+
+      <!-- 3. Regional Tier Efficiency Strip -->
+      <div class="bp2-geo-card">
+        <div class="bp2-geo-tier-wrap">
+          <div class="bp2-geo-tier-track" aria-label="Jabodetabek vs Java vs Ex-Java NMV split">
+            <div class="bp2-geo-tier-seg t-jabo" id="geoBarJabo" style="width:34%;"></div>
+            <div class="bp2-geo-tier-seg t-java" id="geoBarJava" style="width:33%;"></div>
+            <div class="bp2-geo-tier-seg t-ex" id="geoBarEx" style="width:33%;"></div>
+          </div>
+          <div class="bp2-geo-tier-grid" id="geoTierGrid"></div>
+        </div>
+      </div>
+
+      <!-- 4. Interactive 514-District Choropleth Heatmap + Live District Inspector -->
+      <div class="bp2-geo-map-grid">
+        <div class="bp2-geo-card">
+          <div class="bp2-geo-card-head">
+            <div>
+              <h3 class="bp2-geo-card-title">Indonesia 514-District Choropleth Heatmap</h3>
+              <p class="bp2-geo-card-sub">Scroll/drag to zoom or jump to a region preset · click any district to inspect channels &amp; local SKUs</p>
+            </div>
+            <div class="bp2-geo-controls">
+              <div class="bp2-geo-seg-group" role="group" aria-label="Map granularity">
+                <button type="button" class="bp2-geo-seg-btn active" data-geo-map-level="district">Districts (514)</button>
+                <button type="button" class="bp2-geo-seg-btn" data-geo-map-level="province">Provinces (34)</button>
+              </div>
+              <div class="bp2-geo-seg-group" role="group" aria-label="Map view mode">
+                <button type="button" class="bp2-geo-seg-btn active" data-geo-map-style="choropleth">Choropleth</button>
+                <button type="button" class="bp2-geo-seg-btn" data-geo-map-style="bubble">Bubbles</button>
+              </div>
+            </div>
+          </div>
+          <div class="bp2-geo-map-toolbar">
+            <div class="bp2-geo-seg-group" role="group" aria-label="Map metric">
+              <button type="button" class="bp2-geo-seg-btn active" data-geo-map-metric="nmv">NMV</button>
+              <button type="button" class="bp2-geo-seg-btn" data-geo-map-metric="nmv_growth">Growth</button>
+              <button type="button" class="bp2-geo-seg-btn" data-geo-map-metric="cancel_rate_pct">Cancel %</button>
+              <button type="button" class="bp2-geo-seg-btn" data-geo-map-metric="rebate_pct">Rebate %</button>
+              <button type="button" class="bp2-geo-seg-btn" data-geo-map-metric="orders_per_buyer">Ord/Buyer</button>
+              <button type="button" class="bp2-geo-seg-btn" data-geo-map-metric="top_platform" data-i18n="bp2.geo.metric_channel_winner">Channel Winner</button>
+            </div>
+            <span style="font-size:.7rem;color:var(--muted-foreground);" data-i18n="bp2.geo.map_hint">Scroll to zoom · Drag to pan · Click district to inspect</span>
+          </div>
+          <div class="bp2-geo-map-stage" id="geoMapStage">
+            <div class="bp2-geo-map-focus-pill" id="geoMapFocusPill">
+              <span id="geoMapFocusName">—</span>
+              <button type="button" class="bp2-geo-drill-btn" id="geoMapDrillBtn" style="display:none;" data-i18n="bp2.geo.drill_districts">Drill to Districts &rarr;</button>
+              <button type="button" id="geoMapResetFocusBtn">Reset</button>
+            </div>
+            <div class="bp2-geo-map-nav" aria-label="Map zoom controls">
+              <button type="button" id="geoZoomInBtn" title="Zoom in" aria-label="Zoom in">+</button>
+              <button type="button" id="geoZoomOutBtn" title="Zoom out" aria-label="Zoom out">&minus;</button>
+              <button type="button" id="geoZoomResetBtn" title="Reset view" aria-label="Reset view">
+                <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true"><path d="M3 8a5 5 0 1 1 1.4 3.5M3 11.5V8h3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+            <div class="bp2-geo-map-canvas" id="geoChoroplethMap"></div>
+          </div>
+          <div class="bp2-geo-map-foot">
+            <div class="bp2-geo-seg-group" role="group" aria-label="Region zoom presets">
+              <button type="button" class="bp2-geo-seg-btn active" data-geo-zoom="all">Indonesia</button>
+              <button type="button" class="bp2-geo-seg-btn" data-geo-zoom="jabodetabek">Jabodetabek</button>
+              <button type="button" class="bp2-geo-seg-btn" data-geo-zoom="java">Java</button>
+              <button type="button" class="bp2-geo-seg-btn" data-geo-zoom="sumatra">Sumatra</button>
+              <button type="button" class="bp2-geo-seg-btn" data-geo-zoom="kalimantan">Kalimantan</button>
+              <button type="button" class="bp2-geo-seg-btn" data-geo-zoom="sulawesi">Sulawesi</button>
+              <button type="button" class="bp2-geo-seg-btn" data-geo-zoom="east">East ID</button>
+            </div>
+            <span>BPS 4-digit code joined · 100% mapped</span>
+          </div>
+        </div>
+
+        <div class="bp2-geo-card bp2-geo-inspector" id="geoInspectorCard">
+          <div class="bp2-geo-card-head">
+            <div>
+              <h3 class="bp2-geo-card-title" id="geoInspectorTitle" data-i18n="bp2.geo.inspector_title">District Inspector</h3>
+              <p class="bp2-geo-card-sub" id="geoInspectorSub" data-i18n="bp2.geo.inspector_sub">Click any district on the map or table</p>
+            </div>
+            <button type="button" class="bp2-geo-cmp-btn-sm" id="geoInspCompareBtn" title="Add current district to Head-to-Head comparison">+ Compare</button>
+          </div>
+          <div class="bp2-geo-insp-body" id="geoInspectorBody">
+            <div style="padding:24px;text-align:center;color:var(--muted-foreground);font-size:.78rem;">Select a district to view platform mix and Top 5 Local Hero SKUs.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4B. Regional Expansion Trend Over Time (Jabodetabek vs Java vs Ex-Java) -->
+      <div class="bp2-geo-card">
+        <div class="bp2-geo-card-head">
+          <div>
+            <h3 class="bp2-geo-card-title" data-i18n="bp2.geo.trend_title">Regional Expansion Trend</h3>
+            <p class="bp2-geo-card-sub" id="geoTierTrendSub" data-i18n="bp2.geo.trend_sub">Track whether Ex-Java &amp; Tier-2 growth is structural or campaign-driven over time</p>
+          </div>
+          <div class="bp2-geo-seg-group" role="group" aria-label="Regional trend mode">
+            <button type="button" class="bp2-geo-seg-btn active" data-geo-trend-mode="share">Share %</button>
+            <button type="button" class="bp2-geo-seg-btn" data-geo-trend-mode="nmv">NMV (Rp)</button>
+          </div>
+        </div>
+        <div class="bp2-geo-trend-canvas" id="geoTierTrendChart"></div>
+      </div>
+
+      <!-- 4C. Channel Dominance by Tier & Channel Gap Opportunities -->
+      <div class="bp2-geo-2col">
+        <div class="bp2-geo-card">
+          <div class="bp2-geo-card-head">
+            <div>
+              <h3 class="bp2-geo-card-title" data-i18n="bp2.geo.chan_tier_title">Channel Mix by Regional Tier</h3>
+              <p class="bp2-geo-card-sub" data-i18n="bp2.geo.chan_tier_sub">Marketplace dominance across Jabodetabek, Java (Non-Jabo) &amp; Ex-Java</p>
+            </div>
+          </div>
+          <div class="bp2-geo-matrix-wrap" id="geoTierPlatMatrix"></div>
+        </div>
+
+        <div class="bp2-geo-card">
+          <div class="bp2-geo-card-head">
+            <div>
+              <h3 class="bp2-geo-card-title" data-i18n="bp2.geo.chan_gap_title">Channel Gap Opportunities</h3>
+              <p class="bp2-geo-card-sub" data-i18n="bp2.geo.chan_gap_sub">Major cities where a core marketplace lags its national share by &ge;8pp</p>
+            </div>
+            <span class="bp2-geo-pill accent" data-i18n="bp2.geo.chan_gap_badge">Upside</span>
+          </div>
+          <div class="bp2-geo-tbl-wrap" style="max-height:290px;overflow-y:auto;">
+            <table class="bp2-geo-tbl">
+              <thead>
+                <tr>
+                  <th>District</th>
+                  <th>Lagging Channel</th>
+                  <th class="num">City vs Nat.</th>
+                  <th class="num">Est. Upside</th>
+                </tr>
+              </thead>
+              <tbody id="geoChannelGapBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4D. Head-to-Head City Comparison (Compare 2–3 Districts Side-by-Side) -->
+      <div class="bp2-geo-card" id="geoCompareCard">
+        <div class="bp2-geo-card-head">
+          <div>
+            <h3 class="bp2-geo-card-title" data-i18n="bp2.geo.compare_title">Head-to-Head City Comparison</h3>
+            <p class="bp2-geo-card-sub" data-i18n="bp2.geo.compare_sub">Compare 2–3 districts side-by-side across NMV, Cancel %, Rebate split, Channels &amp; Top SKUs</p>
+          </div>
+          <div class="bp2-geo-controls">
+            <button type="button" class="bp2-geo-btn" id="geoCompareTop3Btn" data-i18n="bp2.geo.compare_top3">Compare Top 3</button>
+            <button type="button" class="bp2-geo-btn" id="geoCompareClearBtn" style="display:none;" data-i18n="common.clear">Clear</button>
+          </div>
+        </div>
+        <div class="bp2-geo-compare-bar" id="geoCompareBar">
+          <div class="bp2-geo-compare-chips" id="geoCompareChips">
+            <span style="font-size:.73rem;color:var(--muted-foreground);">Click "+ Compare" in the Inspector or any row in the Leaderboard below (up to 3 cities).</span>
+          </div>
+        </div>
+        <div id="geoCompareBody"></div>
+      </div>
+
+      <!-- 5. District Efficiency Matrix (4-Quadrant Scatter) -->
+      <div class="bp2-geo-card">
+        <div class="bp2-geo-card-head">
+          <div>
+            <h3 class="bp2-geo-card-title">District Efficiency Matrix</h3>
+            <p class="bp2-geo-card-sub">Separate high-margin Cash Cows &amp; Hidden Gems from high-cancel Bleeding Giants (click a quadrant to filter)</p>
+          </div>
+          <div class="bp2-geo-seg-group" role="group" aria-label="Scatter Y-axis metric">
+            <button type="button" class="bp2-geo-seg-btn active" data-geo-scatter-y="cancel_rate_pct">Cancel Rate %</button>
+            <button type="button" class="bp2-geo-seg-btn" data-geo-scatter-y="rebate_pct">Rebate % NMV</button>
+            <button type="button" class="bp2-geo-seg-btn" data-geo-scatter-y="orders_per_buyer">Orders / Buyer</button>
+          </div>
+        </div>
+        <div class="bp2-geo-quad-strip" id="geoQuadStrip"></div>
+        <div class="bp2-geo-scatter-canvas" id="geoScatterChart"></div>
+      </div>
+
+      <!-- 6. District x SKU Intelligence (Local Hero & SKU White-Space Finder) -->
+      <div class="bp2-geo-card">
+        <div class="bp2-geo-card-head">
+          <div>
+            <h3 class="bp2-geo-card-title">District &times; SKU Intelligence</h3>
+            <p class="bp2-geo-card-sub">Uncover Local Hero SKUs (city share vs national affinity) and under-penetrated White-Space cities for top Hero SKUs</p>
+          </div>
+          <div class="bp2-geo-seg-group" role="tablist">
+            <button type="button" class="bp2-geo-seg-btn active" data-geo-sku-tab="local_hero">Local Hero SKUs</button>
+            <button type="button" class="bp2-geo-seg-btn" data-geo-sku-tab="whitespace">SKU White-Space Finder</button>
+          </div>
+        </div>
+
+        <div id="geoLocalHeroPane">
+          <div class="bp2-geo-sku-toolbar">
+            <span style="font-size:.76rem;color:var(--muted-foreground);">Showing Top 15 SKUs in <strong style="color:var(--foreground);" id="geoLocalHeroCityLabel">—</strong></span>
+            <span style="font-size:.71rem;color:var(--muted-foreground);">Affinity &ge; 1.5&times; = Local Hero over-indexing vs national mix</span>
+          </div>
+          <div class="bp2-geo-tbl-wrap">
+            <table class="bp2-geo-tbl">
+              <thead>
+                <tr>
+                  <th>SKU Code</th>
+                  <th>Product Name</th>
+                  <th class="num">City NMV</th>
+                  <th class="num">City Share</th>
+                  <th class="num">Nat. Share</th>
+                  <th class="num">Local Affinity</th>
+                  <th class="num">Net Orders</th>
+                  <th class="num">RSP Realization</th>
+                </tr>
+              </thead>
+              <tbody id="geoLocalHeroBody">
+                <tr><td colspan="8" style="text-align:center;color:var(--muted-foreground);padding:20px;">Select a district to view Local Hero SKUs.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="geoWhitespacePane" style="display:none;">
+          <div class="bp2-geo-sku-toolbar">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <label for="geoWsSkuSelect" style="font-size:.74rem;font-weight:600;color:var(--foreground);margin:0;">Hero SKU:</label>
+              <select id="geoWsSkuSelect" class="bp2-geo-select" style="max-width:460px;"></select>
+            </div>
+            <span style="font-size:.71rem;color:var(--muted-foreground);">Compares Top 35 brand cities vs national SKU share</span>
+          </div>
+          <div id="geoWhitespaceWrap"></div>
+        </div>
+      </div>
+
+      <!-- 7. Searchable, Filterable 512-District Leaderboard -->
+      <div class="bp2-geo-card" id="geoLeaderboardCard">
+        <div class="bp2-geo-card-head">
+          <div>
+            <h3 class="bp2-geo-card-title">District Performance Leaderboard</h3>
+            <p class="bp2-geo-card-sub">Click any district row to inspect channel split and Local Hero SKUs</p>
+          </div>
+          <div class="bp2-geo-controls">
+            <input type="text" id="geoTblSearch" class="bp2-geo-input" placeholder="Search district, province, code…" style="width:210px;">
+            <select id="geoTblTierFilter" class="bp2-geo-select" aria-label="Filter by region tier">
+              <option value="all">All Tiers</option>
+              <option value="Jabodetabek">Jabodetabek</option>
+              <option value="Java (Non-Jabo)">Java (Non-Jabo)</option>
+              <option value="Ex-Java">Ex-Java</option>
+            </select>
+            <select id="geoTblProvFilter" class="bp2-geo-select" aria-label="Filter by province" style="max-width:190px;">
+              <option value="all">All Provinces</option>
+            </select>
+            <button type="button" class="bp2-geo-btn" id="geoExportExcelBtn">
+              <i class="bi bi-file-earmark-excel"></i> Excel
+            </button>
+          </div>
+        </div>
+        <div class="bp2-geo-tbl-wrap">
+          <table class="bp2-geo-tbl" id="geoDistrictTable">
+            <thead>
+              <tr>
+                <th class="sortable" data-sort="name">District</th>
+                <th>Quadrant</th>
+                <th class="num sortable" data-sort="nmv">NMV</th>
+                <th class="num sortable" data-sort="share_pct">Share</th>
+                <th class="num sortable" data-sort="nmv_growth">Growth</th>
+                <th class="num sortable" data-sort="net_orders">Net Orders</th>
+                <th class="num sortable" data-sort="unique_buyers">Buyers</th>
+                <th class="num sortable" data-sort="orders_per_buyer">Ord/Buyer</th>
+                <th class="num sortable" data-sort="aov">AOV</th>
+                <th class="num sortable" data-sort="cancel_rate_pct">Cancel %</th>
+                <th class="num sortable" data-sort="rebate_pct">Rebate %</th>
+                <th style="text-align:center;">Compare</th>
+              </tr>
+            </thead>
+            <tbody id="geoDistrictTblBody"></tbody>
+          </table>
+        </div>
+        <div class="bp2-geo-pager">
+          <span id="geoTblCount">Showing 0 districts</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button type="button" class="bp2-geo-btn" id="geoTblPrev">&larr; Prev</button>
+            <span class="mono" id="geoTblPageInfo">Page 1 / 1</span>
+            <button type="button" class="bp2-geo-btn" id="geoTblNext">Next &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================
+         FLOW B — SKU-FIRST WORKSPACE (SELECT ANY SKU -> 514-DISTRICT MAP)
+         ================================================================= -->
+    <div id="geoSkuFirstWrap" class="bp2-geo-sec" style="display:none;">
+      <!-- SKU Picker & Live Search Card -->
+      <div class="bp2-geo-sku-picker-card">
+        <div class="bp2-geo-sku-picker-row">
+          <div class="bp2-geo-sku-search-wrap">
+            <div class="bp2-geo-search-field">
+              <i class="bi bi-search bp2-geo-search-ico"></i>
+              <input type="text" id="geoSfSearchInput" class="bp2-geo-input" autocomplete="off" placeholder="Search any SKU code or product name…">
+              <button type="button" class="bp2-geo-search-clear" id="geoSfSearchClear" title="Clear search" aria-label="Clear search" style="display:none;"><i class="bi bi-x"></i></button>
+            </div>
+            <button type="button" class="bp2-geo-btn" id="geoSfSearchBtn">Search</button>
+          </div>
+          <select id="geoSfSkuSelect" class="bp2-geo-select" style="flex:2 1 340px;max-width:560px;" aria-label="Select SKU to map"></select>
+        </div>
+        <div id="geoSfBanner" class="bp2-geo-sku-banner" style="display:none;"></div>
+      </div>
+
+      <div id="geoSfLoading" style="display:none;align-items:center;justify-content:center;gap:10px;padding:36px 20px;color:var(--muted-foreground);font-size:.82rem;">
+        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+        <span>Mapping SKU footprint across 514 districts…</span>
+      </div>
+
+      <div id="geoSfEmpty" class="bp2-empty" style="display:none;padding:28px;text-align:center;">
+        No geographic sales found for this SKU in the selected timeframe.
+      </div>
+
+      <div id="geoSfBody" class="bp2-geo-sec" style="display:none;">
+        <!-- SKU 5-Col KPI Strip -->
+        <div class="bp2-geo-kpi-strip cols-5">
+          <div class="bp2-geo-kpi-cell">
+            <span class="bp2-geo-kpi-lbl">SKU Geographic Reach</span>
+            <span class="bp2-geo-kpi-val mono" id="sfKpiReach">—</span>
+            <span class="bp2-geo-kpi-sub" id="sfKpiReachSub">—</span>
+          </div>
+          <div class="bp2-geo-kpi-cell">
+            <span class="bp2-geo-kpi-lbl">SKU Mapped NMV</span>
+            <span class="bp2-geo-kpi-val mono" id="sfKpiNmv">—</span>
+            <span class="bp2-geo-kpi-sub" id="sfKpiNmvSub">—</span>
+          </div>
+          <div class="bp2-geo-kpi-cell">
+            <span class="bp2-geo-kpi-lbl">Top-10 City Concentration</span>
+            <span class="bp2-geo-kpi-val mono" id="sfKpiTop10">—</span>
+            <span class="bp2-geo-kpi-sub" id="sfKpiTop10Sub">—</span>
+          </div>
+          <div class="bp2-geo-kpi-cell">
+            <span class="bp2-geo-kpi-lbl">Price Realization (vs RSP)</span>
+            <span class="bp2-geo-kpi-val mono" id="sfKpiRsp">—</span>
+            <span class="bp2-geo-kpi-sub" id="sfKpiRspSub">—</span>
+          </div>
+          <div class="bp2-geo-kpi-cell">
+            <span class="bp2-geo-kpi-lbl">Est. White-Space Upside</span>
+            <span class="bp2-geo-kpi-val mono" style="color:var(--primary);" id="sfKpiUpside">—</span>
+            <span class="bp2-geo-kpi-sub" id="sfKpiUpsideSub">Under-penetrated major cities</span>
+          </div>
+        </div>
+
+        <!-- SKU Regional Tier Split -->
+        <div class="bp2-geo-card">
+          <div class="bp2-geo-tier-wrap">
+            <div class="bp2-geo-tier-track" aria-label="SKU regional tier split">
+              <div class="bp2-geo-tier-seg t-jabo" id="sfBarJabo" style="width:34%;"></div>
+              <div class="bp2-geo-tier-seg t-java" id="sfBarJava" style="width:33%;"></div>
+              <div class="bp2-geo-tier-seg t-ex" id="sfBarEx" style="width:33%;"></div>
+            </div>
+            <div class="bp2-geo-tier-grid" id="sfTierGrid"></div>
+          </div>
+        </div>
+
+        <!-- SKU 514-District Choropleth Heatmap + SKU x City Inspector -->
+        <div class="bp2-geo-map-grid">
+          <div class="bp2-geo-card">
+            <div class="bp2-geo-card-head">
+              <div>
+                <h3 class="bp2-geo-card-title" id="sfMapTitle">SKU Geographic Heatmap (514 Districts)</h3>
+                <p class="bp2-geo-card-sub">Visualize where this SKU wins, over-indexes, or discounts deepest · click any district to inspect</p>
+              </div>
+              <div class="bp2-geo-controls">
+                <div class="bp2-geo-seg-group" role="group" aria-label="SKU map granularity">
+                  <button type="button" class="bp2-geo-seg-btn active" data-sf-map-level="district">Districts (514)</button>
+                  <button type="button" class="bp2-geo-seg-btn" data-sf-map-level="province">Provinces (34)</button>
+                </div>
+                <div class="bp2-geo-seg-group" role="group" aria-label="SKU map view mode">
+                  <button type="button" class="bp2-geo-seg-btn active" data-geo-map-style="choropleth">Choropleth</button>
+                  <button type="button" class="bp2-geo-seg-btn" data-geo-map-style="bubble">Bubbles</button>
+                </div>
+              </div>
+            </div>
+            <div class="bp2-geo-map-toolbar">
+              <div class="bp2-geo-seg-group" role="group" aria-label="SKU map metric">
+                <button type="button" class="bp2-geo-seg-btn active" data-sf-map-metric="nmv">SKU NMV</button>
+                <button type="button" class="bp2-geo-seg-btn" data-sf-map-metric="penetration_index">Pen. Index</button>
+                <button type="button" class="bp2-geo-seg-btn" data-sf-map-metric="nmv_growth">Growth</button>
+                <button type="button" class="bp2-geo-seg-btn" data-sf-map-metric="cancel_rate_pct">Cancel %</button>
+                <button type="button" class="bp2-geo-seg-btn" data-sf-map-metric="price_realization_pct">RSP %</button>
+              </div>
+              <span style="font-size:.7rem;color:var(--muted-foreground);">Scroll to zoom · Drag to pan · Click district to inspect</span>
+            </div>
+            <div class="bp2-geo-map-stage" id="sfMapStage">
+              <div class="bp2-geo-map-focus-pill" id="sfMapFocusPill">
+                <span id="sfMapFocusName">—</span>
+                <button type="button" class="bp2-geo-drill-btn" id="sfMapDrillBtn" style="display:none;" data-i18n="bp2.geo.drill_districts">Drill to Districts &rarr;</button>
+                <button type="button" id="sfMapResetFocusBtn">Reset</button>
+              </div>
+              <div class="bp2-geo-map-nav" aria-label="SKU map zoom controls">
+                <button type="button" id="sfZoomInBtn" title="Zoom in" aria-label="Zoom in">+</button>
+                <button type="button" id="sfZoomOutBtn" title="Zoom out" aria-label="Zoom out">&minus;</button>
+                <button type="button" id="sfZoomResetBtn" title="Reset view" aria-label="Reset view">
+                  <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true"><path d="M3 8a5 5 0 1 1 1.4 3.5M3 11.5V8h3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+              <div class="bp2-geo-map-canvas" id="sfChoroplethMap"></div>
+            </div>
+            <div class="bp2-geo-map-foot">
+              <div class="bp2-geo-seg-group" role="group" aria-label="SKU map zoom presets">
+                <button type="button" class="bp2-geo-seg-btn active" data-sf-zoom="all">Indonesia</button>
+                <button type="button" class="bp2-geo-seg-btn" data-sf-zoom="jabodetabek">Jabodetabek</button>
+                <button type="button" class="bp2-geo-seg-btn" data-sf-zoom="java">Java</button>
+                <button type="button" class="bp2-geo-seg-btn" data-sf-zoom="sumatra">Sumatra</button>
+                <button type="button" class="bp2-geo-seg-btn" data-sf-zoom="kalimantan">Kalimantan</button>
+                <button type="button" class="bp2-geo-seg-btn" data-sf-zoom="sulawesi">Sulawesi</button>
+                <button type="button" class="bp2-geo-seg-btn" data-sf-zoom="east">East ID</button>
+              </div>
+              <span>Click any colored district to inspect SKU &times; City economics</span>
+            </div>
+          </div>
+
+          <div class="bp2-geo-card bp2-geo-inspector" id="sfInspectorCard">
+            <div class="bp2-geo-card-head">
+              <div>
+                <h3 class="bp2-geo-card-title" id="sfInspectorTitle">SKU &times; City Inspector</h3>
+                <p class="bp2-geo-card-sub" id="sfInspectorSub">Click any district on the map or table</p>
+              </div>
+            </div>
+            <div class="bp2-geo-insp-body" id="sfInspectorBody"></div>
+          </div>
+        </div>
+
+        <!-- Strongholds vs White-Space Opportunities (Side-by-Side) -->
+        <div class="bp2-geo-ws-grid" style="padding:0;">
+          <div class="bp2-geo-card">
+            <div class="bp2-geo-card-head">
+              <div>
+                <h3 class="bp2-geo-card-title">Under-Penetrated Major Cities (White-Space)</h3>
+                <p class="bp2-geo-card-sub">Top 40 brand cities where this SKU sits below 0.85&times; national share (incl. zero-sales gaps)</p>
+              </div>
+              <span class="bp2-geo-pill warn">Expansion</span>
+            </div>
+            <div class="bp2-geo-tbl-wrap">
+              <table class="bp2-geo-tbl">
+                <thead>
+                  <tr>
+                    <th>District</th>
+                    <th class="num">Brand City NMV</th>
+                    <th class="num">SKU NMV</th>
+                    <th class="num">Pen. Index</th>
+                    <th class="num">Est. Upside</th>
+                  </tr>
+                </thead>
+                <tbody id="sfWhitespaceBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bp2-geo-card">
+            <div class="bp2-geo-card-head">
+              <div>
+                <h3 class="bp2-geo-card-title">Top Stronghold Cities</h3>
+                <p class="bp2-geo-card-sub">Cities where this SKU over-indexes vs national portfolio mix</p>
+              </div>
+              <span class="bp2-geo-pill pos">Strongholds</span>
+            </div>
+            <div class="bp2-geo-tbl-wrap">
+              <table class="bp2-geo-tbl">
+                <thead>
+                  <tr>
+                    <th>District</th>
+                    <th class="num">SKU NMV</th>
+                    <th class="num">Pen. Index</th>
+                    <th class="num">RSP %</th>
+                  </tr>
+                </thead>
+                <tbody id="sfStrongholdBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Full Searchable, Sortable SKU District Table -->
+        <div class="bp2-geo-card">
+          <div class="bp2-geo-card-head">
+            <div>
+              <h3 class="bp2-geo-card-title">All Districts Selling This SKU</h3>
+              <p class="bp2-geo-card-sub">Click any row to inspect SKU channel split &amp; local pricing in that city</p>
+            </div>
+            <div class="bp2-geo-controls">
+              <input type="text" id="sfTblSearch" class="bp2-geo-input" placeholder="Search district or province…" style="width:200px;">
+              <select id="sfTblTierFilter" class="bp2-geo-select" aria-label="Filter SKU table by tier">
+                <option value="all">All Tiers</option>
+                <option value="Jabodetabek">Jabodetabek</option>
+                <option value="Java (Non-Jabo)">Java (Non-Jabo)</option>
+                <option value="Ex-Java">Ex-Java</option>
+              </select>
+              <button type="button" class="bp2-geo-btn" id="sfExportExcelBtn">
+                <i class="bi bi-file-earmark-excel"></i> Excel
+              </button>
+            </div>
+          </div>
+          <div class="bp2-geo-tbl-wrap">
+            <table class="bp2-geo-tbl" id="sfDistrictTable">
+              <thead>
+                <tr>
+                  <th class="sortable" data-sf-sort="name">District</th>
+                  <th class="num sortable" data-sf-sort="nmv">SKU NMV</th>
+                  <th class="num sortable" data-sf-sort="share_pct">SKU Share</th>
+                  <th class="num sortable" data-sf-sort="nmv_growth">Growth</th>
+                  <th class="num sortable" data-sf-sort="brand_city_nmv">Brand City NMV</th>
+                  <th class="num sortable" data-sf-sort="penetration_index">Pen. Index</th>
+                  <th class="num sortable" data-sf-sort="net_orders">Net Orders</th>
+                  <th class="num sortable" data-sf-sort="net_quantity">Qty</th>
+                  <th class="num sortable" data-sf-sort="cancel_rate_pct">Cancel %</th>
+                  <th class="num sortable" data-sf-sort="price_realization_pct">RSP %</th>
+                </tr>
+              </thead>
+              <tbody id="sfDistrictTblBody"></tbody>
+            </table>
+          </div>
+          <div class="bp2-geo-pager">
+            <span id="sfTblCount">Showing 0 districts</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button type="button" class="bp2-geo-btn" id="sfTblPrev">&larr; Prev</button>
+              <span class="mono" id="sfTblPageInfo">Page 1 / 1</span>
+              <button type="button" class="bp2-geo-btn" id="sfTblNext">Next &rarr;</button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -6122,6 +6744,7 @@
 <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
 <script src="{% static 'brand_performance_v2/js/rebate_rules.js' %}?v=3"></script>
+<script src="{% static 'brand_performance_v2/js/growth_tooltip.js' %}?v=1"></script>
 <script>
 
   // Reusable Toast Notification
@@ -6425,9 +7048,45 @@
     return Number(val).toFixed(2) + '%';
   }
 
-  function setChip(elOrId, growth) {
+  function buildAnaGrowthTip(metric, delta, opts = {}) {
+    const d = globalAnalyticsData;
+    if (!d) return null;
+    const isId = window.BII18n && window.BII18n.current === 'id';
+    const compType = d.comp_type || 'M-1';
+    const daysBetween = (s, e) => {
+      if (!s || !e) return null;
+      const ds = new Date(s + 'T00:00:00');
+      const de = new Date(e + 'T00:00:00');
+      return isNaN(ds) || isNaN(de) ? null : Math.round((de - ds) / 86400000) + 1;
+    };
+    return {
+      metric,
+      kind: compType,
+      currLabel: isId ? 'Periode Dipilih' : 'Selected Period',
+      prevLabel: compType === 'M-1'
+        ? (isId ? 'Periode Bulan Lalu (M-1)' : 'Previous Month (M-1)')
+        : (isId ? `Periode Sebelumnya (${compType})` : `Preceding Period (${compType})`),
+      currStart: d.start_date,
+      currEnd: d.end_date,
+      currDays: daysBetween(d.start_date, d.end_date),
+      prevStart: d.prev_start_date,
+      prevEnd: d.prev_end_date,
+      prevDays: daysBetween(d.prev_start_date, d.prev_end_date),
+      currVal: opts.currVal || '',
+      prevVal: opts.prevVal || '',
+      delta,
+      suffix: opts.suffix || '%',
+      inverse: !!opts.inverse,
+    };
+  }
+
+  function setChip(elOrId, growth, tipOpts = null) {
     const el = typeof elOrId === 'string' ? document.getElementById(elOrId) : elOrId;
     if (!el) return;
+    const val = (growth && typeof growth === 'object') ? growth.value : Number(growth);
+    if (tipOpts && window.BP2GrowthTip) {
+      window.BP2GrowthTip.bind(el, buildAnaGrowthTip(tipOpts.metric || 'Growth', val, tipOpts));
+    }
     if (isConfidentialActive()) {
       el.className = 'chip flat';
       el.innerHTML = '•••%';
@@ -6435,7 +7094,6 @@
     }
     let chipClass = 'chip flat';
     let arrow = '';
-    const val = (growth && typeof growth === 'object') ? growth.value : Number(growth);
     const fmt = (growth && typeof growth === 'object' && growth.formatted)
       ? growth.formatted
       : (growth !== null && growth !== undefined ? `${val > 0 ? '+' : ''}${val.toFixed(2)}%` : '0.00%');
@@ -7320,6 +7978,9 @@
     if (window.BPPaymentDelivery) {
       window.BPPaymentDelivery.onFilterChanged(rawDailyActiveTab === 'payment_delivery');
     }
+    if (window.BPGeoDistrict) {
+      window.BPGeoDistrict.onFilterChanged(rawDailyActiveTab === 'geo_district');
+    }
   }
 
   /* =====================================================================
@@ -7373,11 +8034,11 @@
     if (document.getElementById('kpiValNmv')) {
       document.getElementById('kpiValNmv').textContent = nmvF.curr;
       document.getElementById('kpiPrevNmv').textContent = nmvF.prev;
-      setChip('badgeNmvGrowth', nmvF.growth);
+      setChip('badgeNmvGrowth', nmvF.growth, { metric: 'NMV', currVal: nmvF.curr, prevVal: nmvF.prev });
 
       document.getElementById('kpiValGmv').textContent = gmvF.curr;
       document.getElementById('kpiPrevGmv').textContent = gmvF.prev;
-      setChip('badgeGmvGrowth', gmvF.growth);
+      setChip('badgeGmvGrowth', gmvF.growth, { metric: 'GMV', currVal: gmvF.curr, prevVal: gmvF.prev });
 
       const targetVal = Number(globalAnalyticsData?.target || metricsMap['nmv']?.target || 0);
       const targetAch = Number(globalAnalyticsData?.target_achievement || metricsMap['nmv']?.achievement_pct || 0);
@@ -7404,13 +8065,13 @@
       if (document.getElementById('kpiPrevOrders')) document.getElementById('kpiPrevOrders').textContent = noF.prev;
       document.getElementById('kpiGrossOrders').textContent = goF.curr;
       document.getElementById('kpiValCr').textContent = crF.curr;
-      setChip('badgeOrdersGrowth', noF.growth);
+      setChip('badgeOrdersGrowth', noF.growth, { metric: 'Net Orders', currVal: noF.curr, prevVal: noF.prev });
 
       document.getElementById('kpiValQty').textContent = nqF.curr;
       if (document.getElementById('kpiPrevQty')) document.getElementById('kpiPrevQty').textContent = nqF.prev;
       document.getElementById('kpiGrossQty').textContent = gqF.curr;
       document.getElementById('kpiValAbs').textContent = absF.curr;
-      setChip('badgeQtyGrowth', nqF.growth);
+      setChip('badgeQtyGrowth', nqF.growth, { metric: 'Net Quantity', currVal: nqF.curr, prevVal: nqF.prev });
     }
 
     // 2. Unit Economics & Traffic
@@ -7423,20 +8084,20 @@
     if (document.getElementById('kpiValAov')) {
       document.getElementById('kpiValAov').textContent = aovF.curr;
       document.getElementById('kpiPrevAov').textContent = aovF.prev;
-      setChip('badgeAovGrowth', aovF.growth);
+      setChip('badgeAovGrowth', aovF.growth, { metric: 'AOV', currVal: aovF.curr, prevVal: aovF.prev });
 
       document.getElementById('kpiValAsp').textContent = aspF.curr;
       document.getElementById('kpiPrevAsp').textContent = aspF.prev;
-      setChip('badgeAspGrowth', aspF.growth);
+      setChip('badgeAspGrowth', aspF.growth, { metric: 'ASP', currVal: aspF.curr, prevVal: aspF.prev });
 
       document.getElementById('kpiValCvr').textContent = cvrF.curr;
       if (document.getElementById('kpiPrevCvr')) document.getElementById('kpiPrevCvr').textContent = cvrF.prev;
-      setChip('badgeCvrGrowth', cvrF.growth);
+      setChip('badgeCvrGrowth', cvrF.growth, { metric: 'Conversion Rate (CVR)', currVal: cvrF.curr, prevVal: cvrF.prev });
 
       document.getElementById('kpiValVis').textContent = visF.curr;
       if (document.getElementById('kpiPrevVis')) document.getElementById('kpiPrevVis').textContent = visF.prev;
       document.getElementById('kpiValPv').textContent = pvF.curr;
-      setChip('badgeVisGrowth', visF.growth);
+      setChip('badgeVisGrowth', visF.growth, { metric: 'Visitors', currVal: visF.curr, prevVal: visF.prev });
     }
 
     // 3. Vouchers & Discounts
@@ -7448,19 +8109,19 @@
     if (document.getElementById('kpiValPlatVouch')) {
       document.getElementById('kpiValPlatVouch').textContent = pvouchF.curr;
       document.getElementById('kpiPrevPlatVouch').textContent = pvouchF.prev;
-      setChip('badgePlatVouchGrowth', pvouchF.growth);
+      setChip('badgePlatVouchGrowth', pvouchF.growth, { metric: 'Platform Voucher', currVal: pvouchF.curr, prevVal: pvouchF.prev });
 
       document.getElementById('kpiValSellerVouch').textContent = svouchF.curr;
       document.getElementById('kpiPrevSellerVouch').textContent = svouchF.prev;
-      setChip('badgeSellerVouchGrowth', svouchF.growth);
+      setChip('badgeSellerVouchGrowth', svouchF.growth, { metric: 'Seller Voucher', currVal: svouchF.curr, prevVal: svouchF.prev, inverse: true });
 
       document.getElementById('kpiValPlatDisc').textContent = pdiscF.curr;
       document.getElementById('kpiPrevPlatDisc').textContent = pdiscF.prev;
-      setChip('badgePlatDiscGrowth', pdiscF.growth);
+      setChip('badgePlatDiscGrowth', pdiscF.growth, { metric: 'Platform Discount', currVal: pdiscF.curr, prevVal: pdiscF.prev });
 
       document.getElementById('kpiValSellerDisc').textContent = sdiscF.curr;
       document.getElementById('kpiPrevSellerDisc').textContent = sdiscF.prev;
-      setChip('badgeSellerDiscGrowth', sdiscF.growth);
+      setChip('badgeSellerDiscGrowth', sdiscF.growth, { metric: 'Seller Discount', currVal: sdiscF.curr, prevVal: sdiscF.prev, inverse: true });
 
       const platTotal = pvouchF.numCurr + pdiscF.numCurr;
       const sellerTotal = svouchF.numCurr + sdiscF.numCurr;
@@ -7540,12 +8201,20 @@
           const cPct = pctNmv(c.curr, nmvCurr);
           const pPct = pctNmv(c.prev, nmvPrev);
           const barW = Math.min(100, Math.max(0, cPct));
-          const tip = `${c.label}: ${fmtNmvPct(cPct)} of NMV (${formatCurrency(c.curr)}) · vs ${compLbl} ${fmtNmvPct(pPct)}`;
+          const ppDelta = nmvPrev > 0 ? (cPct - pPct) : null;
+          const ppTipAttr = (window.BP2GrowthTip && ppDelta !== null)
+            ? window.BP2GrowthTip.attr(buildAnaGrowthTip(`${c.label} (% of NMV)`, ppDelta, {
+                suffix: 'pp',
+                inverse: c.key === 'seller',
+                currVal: `${fmtNmvPct(cPct)} (${formatCurrency(c.curr)})`,
+                prevVal: `${fmtNmvPct(pPct)} (${formatCurrency(c.prev)})`,
+              }))
+            : '';
           return `
-            <button type="button" class="jc-rebate-combo-cell" data-combo-keys="${c.keys.join(',')}" title="${escapeHtml(tip)}">
+            <button type="button" class="jc-rebate-combo-cell" data-combo-keys="${c.keys.join(',')}">
               <div class="jc-rebate-combo-top">
                 <span class="jc-rebate-combo-lbl">${escapeHtml(c.label)}</span>
-                <span class="jc-rebate-combo-pp">${fmtPp(cPct, pPct, nmvPrev > 0)}</span>
+                <span class="jc-rebate-combo-pp"${ppTipAttr}>${fmtPp(cPct, pPct, nmvPrev > 0)}</span>
               </div>
               <div class="jc-rebate-combo-val">${fmtNmvPct(cPct)}<span>of NMV</span></div>
               <div class="jc-rebate-combo-sub">${formatCurrency(c.curr)}</div>
@@ -7594,6 +8263,13 @@
         }
 
         const tr = document.createElement('tr');
+        const pillTipAttr = window.BP2GrowthTip
+          ? window.BP2GrowthTip.attr(buildAnaGrowthTip(m.name, growth.value, {
+              currVal: curr,
+              prevVal: prev,
+              inverse: m.key === 'cr' || m.key === 'seller_voucher' || m.key === 'seller_discount',
+            }))
+          : '';
         tr.innerHTML = `
           <td><b>${m.name}</b></td>
           <td class="num mono">${curr}</td>
@@ -7601,7 +8277,7 @@
           <td class="num text-center">${achStr}</td>
           <td class="num mono text-muted">${prev}</td>
           <td class="num text-center">
-            <span class="pill ${pillClass}">${icon} ${isConfidentialActive() ? '•••%' : growth.formatted}</span>
+            <span class="pill ${pillClass}"${pillTipAttr}>${icon} ${isConfidentialActive() ? '•••%' : growth.formatted}</span>
           </td>
         `;
         tbody.appendChild(tr);
@@ -7731,7 +8407,8 @@
     if (!anaRebateItemsBound) {
       anaRebateItemsBound = true;
       root.querySelectorAll('.jc-rebate-item').forEach((el) => {
-        el.addEventListener('click', () => {
+        el.addEventListener('click', (ev) => {
+          if (ev.target.closest('[data-gtip]')) return;
           const k = el.dataset.rebateKey;
           if (anaRebateSelected.has(k)) anaRebateSelected.delete(k);
           else anaRebateSelected.add(k);
@@ -7740,7 +8417,8 @@
       });
     }
     root.querySelectorAll('.jc-rebate-combo-cell').forEach((btn) => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', (ev) => {
+        if (ev.target.closest('[data-gtip]')) return;
         const keys = (btn.dataset.comboKeys || '').split(',').filter(Boolean);
         const targetKey = [...keys].sort().join(',');
         const currentKey = [...anaRebateSelected].sort().join(',');
@@ -11482,7 +12160,12 @@
     const elLostGmv = document.getElementById('aCancelLostGmv');
     if (elLostGmv) elLostGmv.textContent = formatCurrency(k.lost_gmv);
 
-    setChip('aCancelLostGmvDelta', k.lost_gmv_mom);
+    setChip('aCancelLostGmvDelta', k.lost_gmv_mom, {
+      metric: 'Total Lost GMV',
+      currVal: formatCurrency(k.lost_gmv),
+      prevVal: k.prev_lost_gmv != null ? formatCurrency(k.prev_lost_gmv) : '',
+      inverse: true,
+    });
 
     const elLostOrders = document.getElementById('aCancelLostOrders');
     if (elLostOrders) elLostOrders.textContent = `${formatNumber(k.lost_orders)} orders`;
@@ -12717,7 +13400,7 @@
   /* ── Analytics Functional Sub-Tab Controller (Overview | Products | Cancellation | Daily Raw Data) ── */
   const ANA_SUBTAB_KEY = 'bp2_analytics_subtab';
   function switchAnalyticsSubTab(tabKey) {
-    const valid = ['overview', 'products', 'cancellation', 'payment_delivery', 'raw_daily'];
+    const valid = ['overview', 'products', 'cancellation', 'payment_delivery', 'geo_district', 'raw_daily'];
     const active = valid.includes(tabKey) ? tabKey : 'overview';
     rawDailyActiveTab = active;
     try { sessionStorage.setItem(ANA_SUBTAB_KEY, active); } catch (e) {}
@@ -12737,6 +13420,8 @@
       ensureRawDailyLoaded();
     } else if (active === 'payment_delivery' && window.BPPaymentDelivery) {
       window.BPPaymentDelivery.ensureLoaded();
+    } else if (active === 'geo_district' && window.BPGeoDistrict) {
+      window.BPGeoDistrict.ensureLoaded();
     }
 
     requestAnimationFrame(() => {
@@ -12761,7 +13446,36 @@
     if (window.BPPaymentDelivery) {
       window.BPPaymentDelivery.init({
         apiUrl: "{% url 'brand_performance_v2_analytics_payment_delivery_api' %}",
-        geoJsonUrl: "{% static 'maps/indonesia-province.geojson' %}",
+        districtGeoJsonUrl: "{% static 'maps/indonesia-districts.geojson' %}?v=4",
+        provinceGeoJsonUrl: "{% static 'maps/indonesia-provinces-wgs84.geojson' %}?v=2",
+        getFilterParams: () => {
+          const params = new URLSearchParams();
+          const startDate = document.getElementById('startDateFilter')?.value || '';
+          const endDate = document.getElementById('endDateFilter')?.value || '';
+          if (startDate) params.append('start_date', startDate);
+          if (endDate) params.append('end_date', endDate);
+          const activePresetBtn = document.querySelector('.bp2-preset-pill.active');
+          const activePreset = activePresetBtn ? activePresetBtn.getAttribute('data-preset') : '';
+          if (activePreset) params.append('preset', activePreset);
+          params.append('dimension', currentDimension);
+          if (currentDimension === 'brand_group') {
+            if (selectedBrandGroup) params.append('brand_group', selectedBrandGroup);
+          } else {
+            if (selectedBrand) params.append('brand', selectedBrand);
+          }
+          if (selectedPlatforms && selectedPlatforms.length > 0) {
+            selectedPlatforms.forEach(p => params.append('platform', p));
+          }
+          return params;
+        },
+      });
+    }
+    if (window.BPGeoDistrict) {
+      window.BPGeoDistrict.init({
+        overviewUrl: "{% url 'brand_performance_v2_analytics_geo_overview_api' %}",
+        skuDetailUrl: "{% url 'brand_performance_v2_analytics_geo_sku_detail_api' %}",
+        districtGeoJsonUrl: "{% static 'maps/indonesia-districts.geojson' %}?v=4",
+        provinceGeoJsonUrl: "{% static 'maps/indonesia-provinces-wgs84.geojson' %}?v=2",
         getFilterParams: () => {
           const params = new URLSearchParams();
           const startDate = document.getElementById('startDateFilter')?.value || '';
@@ -12819,6 +13533,7 @@
           { key: 'sku_pareto_promo', icon: 'bi-box-seam', label_en: 'SKU Pareto & Promo Burn', label_id: 'Pareto SKU & Audit Bakar Promo' },
           { key: 'cancellation_recovery', icon: 'bi-shield-exclamation', label_en: 'Cancellation & Recovery Plan', label_id: 'Forensik Pembatalan & Pemulihan' },
           { key: 'channel_pacing_shift', icon: 'bi-columns-gap', label_en: 'Channel Target Pacing', label_id: 'Pacing Target per Channel' },
+          { key: 'geo_expansion', icon: 'bi-geo-alt', label_en: 'Geo Expansion & District Playbook', label_id: 'Ekspansi Wilayah & Playbook District' },
         ],
         getParams: () => {
           const activePresetBtn = document.querySelector('.bp2-preset-pill.active');
@@ -12843,6 +13558,7 @@
   });
 </script>
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
-<script src="{% static 'brand_performance_v2/js/payment_delivery.js' %}?v=1"></script>
+<script src="{% static 'brand_performance_v2/js/payment_delivery.js' %}?v=2"></script>
+<script src="{% static 'brand_performance_v2/js/geo_district.js' %}?v=14"></script>
 <script src="{% static 'js/ai_insights.js' %}?v=11"></script>
 {% endblock %}

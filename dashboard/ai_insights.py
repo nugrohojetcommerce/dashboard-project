@@ -279,6 +279,18 @@ SALES_ANALYTICS_TEMPLATES: list[dict[str, str]] = [
             "and channel reallocation recommendations. Include a bar chart of Actual NMV or Achievement % per Platform."
         ),
     },
+    {
+        "key": "geo_expansion",
+        "icon": "bi-geo-alt",
+        "label_en": "Geo Expansion & District Playbook",
+        "label_id": "Ekspansi Wilayah & Playbook District",
+        "focus": (
+            "Deep-dive on 514-district geographic footprint: Jabodetabek vs Java Non-Jabo vs Ex-Java efficiency, "
+            "Top 10 city concentration, Bleeding Giant high-cancel/rebate districts, Ex-Jabodetabek Hidden Gems, "
+            "and city-level Channel Gaps (where a major marketplace lags national share). "
+            "Include a horizontalBar chart of Top Districts NMV or Channel Gap Upside."
+        ),
+    },
 ]
 
 
@@ -662,12 +674,20 @@ def build_sales_summary_snapshot(
         for r in (cs.get("top_reasons") or [])[:5]
     ]
 
-    total_plat_promo = float(today_m.get("discount_from_platform") or 0) + float(today_m.get("voucher_paid_by_platform") or 0)
-    total_seller_promo = float(today_m.get("discount_from_seller") or 0) + float(today_m.get("voucher_paid_by_seller") or 0)
+    dm = data.get("date_meta") or {}
+    is_mtd_mode = bool(dm.get("is_mtd", True))
+    active_pulse = today_m if is_mtd_mode else (pulse.get("mtd") or today_m)
+    total_plat_promo = float(active_pulse.get("discount_from_platform") or 0) + float(active_pulse.get("voucher_paid_by_platform") or 0)
+    total_seller_promo = float(active_pulse.get("discount_from_seller") or 0) + float(active_pulse.get("voucher_paid_by_seller") or 0)
 
     return {
         "page": "Sales Dashboard — Executive Summary",
         "as_of_date": data.get("as_of_date"),
+        "start_date": data.get("start_date"),
+        "end_date": data.get("end_date"),
+        "date_mode": dm.get("mode", "mtd"),
+        "period_label": dm.get("period_label"),
+        "comparison_label": dm.get("comp_label"),
         "dimension": data.get("dimension"),
         "active_filters": filters,
         "mtd_pacing": {
@@ -675,25 +695,28 @@ def build_sales_summary_snapshot(
             "actual_nmv": _fmt_rp(cards.get("actual_nmv")),
             "cutoff_target_nmv_rp": round(float(cards.get("target_nmv") or 0)),
             "cutoff_target_nmv": _fmt_rp(cards.get("target_nmv")),
-            "full_month_target_nmv_rp": round(float(cards.get("full_month_target") or 0)),
-            "full_month_target_nmv": _fmt_rp(cards.get("full_month_target")),
+            "full_month_target_nmv_rp": round(float(cards.get("full_month_target") or 0)) if is_mtd_mode else None,
+            "full_month_target_nmv": _fmt_rp(cards.get("full_month_target")) if is_mtd_mode else None,
             "achievement_vs_cutoff_pct": _r(cards.get("achievement_pct"), 1),
-            "projected_runrate_nmv": _fmt_rp(cards.get("runrate_nmv")),
-            "mtd_growth_vs_last_month_pct": _r(cards.get("mtd_growth_pct"), 2),
+            "projected_runrate_nmv": _fmt_rp(cards.get("runrate_nmv")) if is_mtd_mode else None,
+            "avg_daily_nmv": _fmt_rp(cards.get("avg_daily_nmv")),
+            "period_growth_pct": _r(cards.get("mtd_growth_pct"), 2),
         },
         "today_pulse": {
-            "today_nmv": _fmt_rp(today_m.get("nmv")),
-            "today_gmv": _fmt_rp(today_m.get("gmv")),
-            "nmv_vs_yesterday_pct": _r(growth_m.get("nmv_d1"), 2),
-            "nmv_vs_7d_avg_pct": _r(growth_m.get("nmv_7d"), 2),
-            "today_net_orders": int(round(float(today_m.get("net_order") or 0))),
-            "today_visitors": int(round(float(today_m.get("visitors") or 0))),
-            "today_cvr_pct": _r(today_m.get("cvr"), 2),
-            "today_aov": _fmt_rp(today_m.get("aov")),
-            "today_platform_promo_rp": round(total_plat_promo),
-            "today_platform_promo": _fmt_rp(total_plat_promo),
-            "today_seller_promo_rp": round(total_seller_promo),
-            "today_seller_promo": _fmt_rp(total_seller_promo),
+            "scope": "today_as_of" if is_mtd_mode else "selected_period",
+            "nmv": _fmt_rp(active_pulse.get("nmv")),
+            "gmv": _fmt_rp(active_pulse.get("gmv")),
+            "nmv_vs_yesterday_pct": _r(growth_m.get("nmv_d1"), 2) if is_mtd_mode else None,
+            "nmv_vs_7d_avg_pct": _r(growth_m.get("nmv_7d"), 2) if is_mtd_mode else None,
+            "nmv_vs_prev_period_pct": _r(growth_m.get("nmv_mtd"), 2),
+            "net_orders": int(round(float(active_pulse.get("net_order") or 0))),
+            "visitors": int(round(float(active_pulse.get("visitors") or 0))),
+            "cvr_pct": _r(active_pulse.get("cvr"), 2),
+            "aov": _fmt_rp(active_pulse.get("aov")),
+            "platform_promo_rp": round(total_plat_promo),
+            "platform_promo": _fmt_rp(total_plat_promo),
+            "seller_promo_rp": round(total_seller_promo),
+            "seller_promo": _fmt_rp(total_seller_promo),
         },
         "top_and_bottom_today": {
             "top": {
@@ -735,6 +758,7 @@ def build_sales_summary_snapshot(
 def build_sales_analytics_snapshot(
     data: dict[str, Any],
     filters: dict[str, Any],
+    geo_data: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     comp_metrics = {}
     for m in (data.get("comprehensive_metrics") or []):
@@ -871,6 +895,85 @@ def build_sales_analytics_snapshot(
             "platform_vulnerability": vuln,
             "top_reasons_pareto": c_pareto,
         },
+        **(_pack_geo_snapshot(geo_data) if geo_data and geo_data.get("has_data") else {}),
+    }
+
+
+def _pack_geo_snapshot(geo: dict[str, Any]) -> dict[str, Any]:
+    ks = geo.get("kpi_strip") or {}
+    dists = geo.get("districts") or []
+    bleeding = sorted(
+        [d for d in dists if d.get("quadrant") == "bleeding_giant"],
+        key=lambda x: x.get("nmv", 0) * x.get("cancel_rate_pct", 0),
+        reverse=True,
+    )[:5]
+    gems = sorted(
+        [d for d in dists if d.get("quadrant") in ("hidden_gem", "cash_cow") and d.get("tier") != "Jabodetabek" and (d.get("nmv_growth") or 0) > 0],
+        key=lambda x: (x.get("nmv_growth") or 0, x.get("nmv") or 0),
+        reverse=True,
+    )[:5]
+    gaps = (geo.get("channel_gaps") or [])[:5]
+    return {
+        "geo_district_intelligence": {
+            "active_districts": f"{ks.get('active_districts', 0)}/{ks.get('total_districts', 514)}",
+            "top10_city_share_pct": ks.get("top10_share_pct"),
+            "avg_cancel_rate_pct": ks.get("avg_cancel_rate_pct"),
+            "avg_rebate_pct": ks.get("avg_rebate_pct"),
+            "tier_split": [
+                {
+                    "tier": t.get("tier"),
+                    "share_pct": t.get("share_pct"),
+                    "nmv": _fmt_rp(t.get("nmv")),
+                    "growth_pct": t.get("nmv_growth"),
+                    "cancel_rate_pct": t.get("cancel_rate_pct"),
+                    "rebate_pct": t.get("rebate_pct"),
+                }
+                for t in (geo.get("tier_split") or [])
+            ],
+            "top_districts": [
+                {
+                    "district": d.get("name"),
+                    "province": d.get("province_short"),
+                    "nmv": _fmt_rp(d.get("nmv")),
+                    "nmv_rp": round(float(d.get("nmv") or 0)),
+                    "growth_pct": d.get("nmv_growth"),
+                    "cancel_pct": d.get("cancel_rate_pct"),
+                    "rebate_pct": d.get("rebate_pct"),
+                    "top_channel": d.get("top_platform"),
+                }
+                for d in dists[:8]
+            ],
+            "bleeding_giants": [
+                {
+                    "district": d.get("name"),
+                    "nmv": _fmt_rp(d.get("nmv")),
+                    "cancel_pct": d.get("cancel_rate_pct"),
+                    "rebate_pct": d.get("rebate_pct"),
+                }
+                for d in bleeding
+            ],
+            "ex_jabo_hidden_gems": [
+                {
+                    "district": d.get("name"),
+                    "province": d.get("province_short"),
+                    "nmv": _fmt_rp(d.get("nmv")),
+                    "growth_pct": d.get("nmv_growth"),
+                    "cancel_pct": d.get("cancel_rate_pct"),
+                }
+                for d in gems
+            ],
+            "top_channel_gaps": [
+                {
+                    "district": g.get("name"),
+                    "under_indexed_platform": g.get("platform"),
+                    "city_share_pct": g.get("city_plat_share_pct"),
+                    "national_share_pct": g.get("nat_plat_share_pct"),
+                    "est_upside": _fmt_rp(g.get("est_upside_nmv")),
+                    "est_upside_rp": round(float(g.get("est_upside_nmv") or 0)),
+                }
+                for g in gaps
+            ],
+        }
     }
 
 

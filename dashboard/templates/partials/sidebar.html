@@ -85,6 +85,20 @@
         <span class="jc-nav-label" data-i18n="nav.target_management">Target Management</span>
       </a>
     </div>
+
+    <div class="jc-nav-group-sep"></div>
+
+    <!-- Group 4: Resources -->
+    <div class="jc-nav-group">
+      <div class="jc-nav-group-label" data-i18n="nav.group.resources">Resources</div>
+      <a href="/guide/"
+         class="jc-nav-link {% if '/guide/' in request.path %}active{% endif %}"
+         {% if '/guide/' in request.path %}aria-current="page"{% endif %}
+         title="Dashboard Guide Book">
+        <i class="jc-nav-icon bi bi-book"></i>
+        <span class="jc-nav-label" data-i18n="nav.guide_book">Guide Book</span>
+      </a>
+    </div>
   </nav>
 
   <!-- Account Footer -->

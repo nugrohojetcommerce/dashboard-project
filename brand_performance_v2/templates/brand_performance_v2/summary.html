@@ -8,6 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.8/dist/html2canvas-pro.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link rel="stylesheet" href="{% static 'brand_performance_v2/css/geo_district.css' %}?v=1">
 
 <style>
   /* =====================================================================
@@ -209,6 +210,44 @@
   .bp2-filter-reset:hover {
     background: var(--bp2-surface);
     color: var(--orange);
+  }
+
+  /* Quick Date Preset Pills (matches Sales Analytics) */
+  .bp2-preset-pills {
+    display: inline-flex;
+    gap: 3px;
+    align-items: center;
+    padding: 2px 4px;
+    background: var(--bp2-surface);
+    border-radius: 9px;
+    border: 1px solid var(--bp2-border);
+    height: 30px;
+  }
+
+  .bp2-preset-pill {
+    background: transparent;
+    border: 1px solid transparent;
+    font-size: .7rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    padding: 3px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    line-height: 1.2;
+    transition: all .15s ease;
+    white-space: nowrap;
+  }
+
+  .bp2-preset-pill:hover {
+    color: var(--text-primary);
+    background: var(--bp2-surface-2);
+  }
+
+  .bp2-preset-pill.active {
+    background: color-mix(in srgb, var(--orange) 12%, var(--bp2-surface));
+    color: var(--orange);
+    font-weight: 700;
+    border-color: color-mix(in srgb, var(--orange) 32%, transparent);
   }
 
   /* ── Custom Multi-select Dropdown Pills ── */
@@ -3395,10 +3434,23 @@
 
       <!-- Compact Filters -->
       <div class="bp2-topbar-filters" data-html2canvas-ignore="true">
-        <div class="bp2-filter-pill" title="As of date">
-          <i class="bi bi-calendar3"></i>
-          <input type="date" id="asOfDateFilter" value="{{ as_of_date }}" max="{{ latest_date }}"
+        <div class="bp2-filter-pill" title="Start Date">
+          <i class="bi bi-calendar-event"></i>
+          <input type="date" id="startDateFilter" value="{{ start_date }}" min="{{ min_date }}" max="{{ latest_date }}"
             onchange="onDateFilterChange()">
+        </div>
+        <span style="font-size:.75rem;color:var(--text-muted);font-weight:700;">–</span>
+        <div class="bp2-filter-pill" title="End Date">
+          <i class="bi bi-calendar-check"></i>
+          <input type="date" id="endDateFilter" value="{{ end_date }}" min="{{ min_date }}" max="{{ latest_date }}"
+            onchange="onDateFilterChange()">
+        </div>
+        <div class="bp2-preset-pills" id="timeframePresetPills" role="group" aria-label="Quick date presets">
+          <button type="button" class="bp2-preset-pill {% if preset == '7d' %}active{% endif %}" data-preset="7d" onclick="setPresetRange(7, this)">7D</button>
+          <button type="button" class="bp2-preset-pill {% if preset == '14d' %}active{% endif %}" data-preset="14d" onclick="setPresetRange(14, this)">14D</button>
+          <button type="button" class="bp2-preset-pill {% if preset == '30d' %}active{% endif %}" data-preset="30d" onclick="setPresetRange(30, this)">30D</button>
+          <button type="button" class="bp2-preset-pill {% if preset == 'mtd' or not preset %}active{% endif %}" data-preset="mtd" onclick="setPresetThisMonth(this)">MTD</button>
+          <button type="button" class="bp2-preset-pill {% if preset == 'last_month' %}active{% endif %}" data-preset="last_month" onclick="setPresetLastMonth(this)" data-i18n="common.last_month">Last M</button>
         </div>
 
         <!-- Custom Multi-select: Brand Group -->
@@ -3557,28 +3609,28 @@
   <div class="bp2-sec-block is-first">
     <div class="bp2-sec-head">
       <h2 data-i18n="bp2.sec.sales_summary">Sales Summary &amp; Pacing</h2>
-      <p data-i18n="bp2.sec.sales_summary_desc">Month-to-date target velocity and today's revenue pulse</p>
+      <p id="sumSec1Desc" data-i18n="bp2.sec.sales_summary_desc">Month-to-date target velocity and today's revenue pulse</p>
     </div>
 
     <section class="bp2-kpi-grid">
       <article class="bp2-card bp2-kpi bp2-kpi-hero">
         <div class="bp2-kpi-head">
-          <span class="bp2-kpi-label" data-i18n="bp2.kpi.mtd_nmv">MTD Actual NMV</span>
+          <span class="bp2-kpi-label" id="cardActualLbl" data-i18n="bp2.kpi.mtd_nmv">MTD Actual NMV</span>
           <span id="cardMtdGrowth" class="chip flat">—</span>
         </div>
         <div class="bp2-kpi-value mono skel" id="cardActualNmv">Rp 0</div>
-        <div class="bp2-kpi-foot"><span data-i18n="bp2.kpi.vs_prev_mtd">vs previous MTD</span></div>
+        <div class="bp2-kpi-foot"><span id="cardActualFoot" data-i18n="bp2.kpi.vs_prev_mtd">vs previous MTD</span></div>
         <div class="bp2-spark"><canvas id="sparkNmv"></canvas></div>
       </article>
 
       <article class="bp2-card bp2-kpi">
         <div class="bp2-kpi-head">
-          <span class="bp2-kpi-label" data-i18n="bp2.kpi.mtd_target">MTD Target NMV</span>
+          <span class="bp2-kpi-label" id="cardTargetLbl" data-i18n="bp2.kpi.mtd_target">MTD Target NMV</span>
         </div>
         <div class="bp2-kpi-value mono skel" id="cardTargetNmv">Rp 0</div>
         <div class="bp2-kpi-foot"><span id="cardTargetSub" data-i18n="bp2.kpi.mtd_cutoff">MTD Cutoff Target</span></div>
-        <div class="bp2-progress" title="Run-rate vs target"><span id="runrateVsTargetBar" style="width:0"></span></div>
-        <div class="bp2-kpi-foot"><span data-i18n="bp2.kpi.runrate_covers">Run-rate covers</span><b id="runrateVsTargetPct" class="mono">0%</b></div>
+        <div class="bp2-progress" title="Target coverage"><span id="runrateVsTargetBar" style="width:0"></span></div>
+        <div class="bp2-kpi-foot"><span id="cardTargetBarLbl" data-i18n="bp2.kpi.runrate_covers">Run-rate covers</span><b id="runrateVsTargetPct" class="mono">0%</b></div>
       </article>
 
       <article class="bp2-card bp2-kpi" id="achCard">
@@ -3591,17 +3643,18 @@
           <span id="achBar" style="width:0"></span><i id="paceMarker" style="left:100%"></i>
         </div>
         <div class="bp2-kpi-foot">
-          <span><span data-i18n="bp2.kpi.cutoff_benchmark">Cutoff benchmark</span> <b id="paceLabel" class="mono">100%</b></span>
+          <span><span id="cardAchBenchLbl" data-i18n="bp2.kpi.cutoff_benchmark">Cutoff benchmark</span> <b id="paceLabel" class="mono">100%</b></span>
         </div>
       </article>
 
       <article class="bp2-card bp2-kpi">
         <div class="bp2-kpi-head">
-          <span class="bp2-kpi-label" data-i18n="bp2.kpi.runrate">Projected Run-rate NMV</span>
+          <span class="bp2-kpi-label" id="cardRunrateLbl" data-i18n="bp2.kpi.runrate">Projected Run-rate NMV</span>
+          <span id="cardRunrateGrowth" class="chip flat" style="display:none;">—</span>
         </div>
         <div class="bp2-kpi-value mono skel" id="cardRunrateNmv">Rp 0</div>
-        <div class="bp2-kpi-foot"><span data-i18n="bp2.kpi.projected_full">Projected full month</span></div>
-        <div class="bp2-kpi-foot"><span data-i18n="bp2.kpi.gap_to_target">Gap to target</span><b id="runrateGap" class="mono">—</b></div>
+        <div class="bp2-kpi-foot"><span id="cardRunrateSub1" data-i18n="bp2.kpi.projected_full">Projected full month</span></div>
+        <div class="bp2-kpi-foot"><span id="cardRunrateSub2" data-i18n="bp2.kpi.gap_to_target">Gap to target</span><b id="runrateGap" class="mono">—</b></div>
       </article>
     </section>
 
@@ -3626,8 +3679,8 @@
       <article class="bp2-card bp2-chart">
         <div class="bp2-chart-head">
           <div>
-            <h3 data-i18n="bp2.chart.daily_trend">Daily Trend — MTD vs M-1</h3>
-            <p data-i18n="bp2.chart.daily_trend_desc">Same day-of-month comparison against last month</p>
+            <h3 id="sumDailyTrendTitle" data-i18n="bp2.chart.daily_trend">Daily Trend — MTD vs M-1</h3>
+            <p id="sumDailyTrendDesc" data-i18n="bp2.chart.daily_trend_desc">Same day-of-month comparison against last month</p>
           </div>
           <div class="bp2-multiseg" id="trendMetricSeg">
             <button type="button" data-metric="nmv" class="active">NMV</button>
@@ -3706,10 +3759,10 @@
         </div>
         <div class="jc-gcard-body">
           <div class="jc-gcard-meta-row">
-            <span data-i18n="bp2.spot.today_dod">Today GMV Growth (DoD)</span>
+            <span id="sumTopDodLbl" data-i18n="bp2.spot.today_dod">Today GMV Growth (DoD)</span>
             <span id="topPerformerChip" class="chip flat">—</span>
           </div>
-          <p class="jc-gcard-desc" data-i18n="bp2.spot.top_desc">Leading brand momentum based on selected As-of Date performance.</p>
+          <p class="jc-gcard-desc" id="sumTopDesc" data-i18n="bp2.spot.top_desc">Leading brand momentum based on selected As-of Date performance.</p>
           <div class="jc-gcard-foot align-end">
             <button type="button" class="jc-gcard-cta" id="btnFilterTopPerformer" style="display:none;">
               <span data-i18n="bp2.spot.filter_brand">Filter Brand</span> <i class="bi bi-arrow-right"></i>
@@ -3740,10 +3793,10 @@
         </div>
         <div class="jc-gcard-body">
           <div class="jc-gcard-meta-row">
-            <span data-i18n="bp2.spot.today_dod">Today GMV Growth (DoD)</span>
+            <span id="sumBottomDodLbl" data-i18n="bp2.spot.today_dod">Today GMV Growth (DoD)</span>
             <span id="bottomPerformerChip" class="chip flat">—</span>
           </div>
-          <p class="jc-gcard-desc" data-i18n="bp2.spot.bottom_desc">Softest mover today — isolate to audit traffic, stock, or promo cadence.</p>
+          <p class="jc-gcard-desc" id="sumBottomDesc" data-i18n="bp2.spot.bottom_desc">Softest mover today — isolate to audit traffic, stock, or promo cadence.</p>
           <div class="jc-gcard-foot align-end">
             <button type="button" class="jc-gcard-cta" id="btnFilterBottomPerformer" style="display:none;">
               <span data-i18n="bp2.spot.inspect_brand">Inspect Brand</span> <i class="bi bi-arrow-right"></i>
@@ -3831,7 +3884,7 @@
           </div>
           <div class="bp2-cancel-kpi-val mono text-rose" id="cancelKpiLostGmv">—</div>
           <div class="bp2-cancel-kpi-sub">
-            <span data-i18n="bp2.cancel.vs_last_mtd">vs Last MTD</span>
+            <span id="cancelKpiDeltaLbl" data-i18n="bp2.cancel.vs_last_mtd">vs Last MTD</span>
           </div>
         </article>
 
@@ -4003,6 +4056,86 @@
   </div>
 
   <!-- ═══════════════════════════════════════════════════════════════════════
+       SECTION 3C: DISTRICT FOOTPRINT & HOTSPOT PULSE (MTD · 514 KAB/KOTA)
+  ═══════════════════════════════════════════════════════════════════════════ -->
+  <div class="bp2-sec-block bp2-geo-sec" id="bp2GeoPulseSec">
+    <div class="bp2-sec-head">
+      <div>
+        <h2 data-i18n="bp2.geo.sum_title">District Footprint &amp; Hotspot Pulse</h2>
+        <p id="bp2GeoSubtitle" data-i18n="bp2.geo.sum_subtitle">MTD 514-district coverage, Jabodetabek vs Ex-Java efficiency, and rising / at-risk cities</p>
+      </div>
+      <a href="{% url 'brand_performance_v2_analytics' %}?subtab=geo_district" class="bp2-pd-link" id="bp2GeoDeepDiveLink">
+        <span data-i18n="bp2.geo.sum_cta">Open District Intelligence</span> <i class="bi bi-arrow-right"></i>
+      </a>
+    </div>
+
+    <!-- 4-Column Hairline KPI Strip -->
+    <div class="bp2-geo-kpi-strip" id="sumGeoKpiStrip">
+      <div class="bp2-geo-kpi-cell">
+        <span class="bp2-geo-kpi-lbl" data-i18n="bp2.geo.sum_kpi_active">Active Districts</span>
+        <span class="bp2-geo-kpi-val mono" id="sumGeoActiveVal">—</span>
+        <span class="bp2-geo-kpi-sub" id="sumGeoActiveSub">Loading 514-district coverage…</span>
+      </div>
+      <div class="bp2-geo-kpi-cell">
+        <span class="bp2-geo-kpi-lbl" data-i18n="bp2.geo.sum_kpi_top10">Top-10 City Concentration</span>
+        <span class="bp2-geo-kpi-val mono" id="sumGeoTop10Val">—</span>
+        <span class="bp2-geo-kpi-sub" id="sumGeoTop10Sub">Share of total MTD NMV</span>
+      </div>
+      <div class="bp2-geo-kpi-cell">
+        <span class="bp2-geo-kpi-lbl" data-i18n="bp2.geo.sum_kpi_rising">Fastest-Growing City (MoM)</span>
+        <span class="bp2-geo-kpi-val" id="sumGeoRisingVal">—</span>
+        <span class="bp2-geo-kpi-sub" id="sumGeoRisingSub">Meaningful scale cities</span>
+      </div>
+      <div class="bp2-geo-kpi-cell">
+        <span class="bp2-geo-kpi-lbl" data-i18n="bp2.geo.sum_kpi_risk">Highest Cancel-Risk City</span>
+        <span class="bp2-geo-kpi-val" id="sumGeoRiskVal">—</span>
+        <span class="bp2-geo-kpi-sub" id="sumGeoRiskSub">Major NMV districts</span>
+      </div>
+    </div>
+
+    <!-- Tier Split Card (Jabodetabek / Java Non-Jabo / Ex-Java) -->
+    <div class="bp2-geo-card">
+      <div class="bp2-geo-tier-wrap">
+        <div class="bp2-geo-tier-track" id="sumGeoTierTrack" aria-label="Regional tier NMV split">
+          <div class="bp2-geo-tier-seg t-jabo" id="sumGeoBarJabo" style="width:34%;"></div>
+          <div class="bp2-geo-tier-seg t-java" id="sumGeoBarJava" style="width:33%;"></div>
+          <div class="bp2-geo-tier-seg t-ex" id="sumGeoBarEx" style="width:33%;"></div>
+        </div>
+        <div class="bp2-geo-tier-grid" id="sumGeoTierGrid"></div>
+      </div>
+    </div>
+
+    <!-- Side-by-Side: Top 5 Rising vs Top 5 High-Cancel Major Districts -->
+    <div class="bp2-geo-pulse-lists">
+      <div class="bp2-geo-card">
+        <div class="bp2-geo-card-head">
+          <div>
+            <h3 class="bp2-geo-card-title" data-i18n="bp2.geo.sum_rising_title">Top 5 Rising Districts (MoM)</h3>
+            <p class="bp2-geo-card-sub" data-i18n="bp2.geo.sum_rising_sub">Fastest-expanding major cities — prime geo-ads targets</p>
+          </div>
+          <span class="bp2-geo-pill pos">Growth</span>
+        </div>
+        <div class="bp2-geo-mini-list" id="sumGeoRisingList">
+          <div class="bp2-geo-mini-row" style="color:var(--muted-foreground);">Loading rising districts…</div>
+        </div>
+      </div>
+
+      <div class="bp2-geo-card">
+        <div class="bp2-geo-card-head">
+          <div>
+            <h3 class="bp2-geo-card-title" data-i18n="bp2.geo.sum_risk_title">Top 5 Cancel-Risk Major Districts</h3>
+            <p class="bp2-geo-card-sub" data-i18n="bp2.geo.sum_risk_sub">High-volume cities with elevated cancellation or rebate bleed</p>
+          </div>
+          <span class="bp2-geo-pill neg">Risk</span>
+        </div>
+        <div class="bp2-geo-mini-list" id="sumGeoRiskList">
+          <div class="bp2-geo-mini-row" style="color:var(--muted-foreground);">Loading risk districts…</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════
        SECTION 4: BRAND LEADERBOARD & METRICS MATRIX
   ═══════════════════════════════════════════════════════════════════════════ -->
   <div class="bp2-sec-block">
@@ -4015,7 +4148,7 @@
     <section class="bp2-card bp2-table-card">
       <div class="bp2-table-toolbar is-split-3">
         <div class="bp2-toolbar-left">
-          <h3 style="font-size: 0.9375rem; font-weight: 600; margin: 0;" data-i18n="bp2.table.leaderboard">MTD Brand Leaderboard</h3>
+          <h3 id="sumLbTitle" style="font-size: 0.9375rem; font-weight: 600; margin: 0;" data-i18n="bp2.table.leaderboard">MTD Brand Leaderboard</h3>
           <p style="margin: 2px 0 0; font-size: 0.75rem; color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
             id="lbSubTitle" data-i18n="bp2.table.leaderboard_desc">Ranked by Month-to-Date Net Merchandise Value (NMV)</p>
         </div>
@@ -4101,6 +4234,7 @@
 </div>
 
 <script src="{% static 'brand_performance_v2/js/rebate_rules.js' %}?v=3"></script>
+<script src="{% static 'brand_performance_v2/js/growth_tooltip.js' %}?v=1"></script>
 <script>
   (function () {
 
@@ -4125,7 +4259,9 @@
        ================================================================ */
     const API_URL = "{% url 'brand_performance_v2_summary_api' %}";
     const SUMMARY_PD_API_URL = "{% url 'brand_performance_v2_summary_payment_delivery_api' %}";
+    const SUMMARY_GEO_API_URL = "{% url 'brand_performance_v2_summary_geo_pulse_api' %}";
     let pdSummaryAbort = null;
+    let geoSummaryAbort = null;
 
     const GROUPS = {
       sales: { label: 'Sales', color: '#FF6B00' },
@@ -4159,14 +4295,30 @@
     ];
     const LB_METRICS = ['target', 'target_achievement', 'nmv', 'gmv', 'net_order', 'visitors', 'cvr'];
 
-    const SUBCOLS = [
+    const SUBCOLS_MTD = [
       { key: 'today', label: 'Today', title: 'Value on the as-of date' },
-      { key: 'vs_prev_day', label: 'Δ D-1', title: 'vs yesterday', growth: true },
-      { key: 'vs_7d_avg', label: 'Δ 7D', title: 'vs average of previous 7 days', growth: true },
-      { key: 'vs_prev_month_day', label: 'Δ M-1', title: 'vs same day last month', growth: true },
+      { key: 'vs_prev_day', label: 'Δ D-1', title: 'vs yesterday', growth: true, kindKey: 'd1', baseKey: 'prev_day', currKey: 'today' },
+      { key: 'vs_7d_avg', label: 'Δ 7D', title: 'vs average of previous 7 days', growth: true, kindKey: '7d', baseKey: 'prev_7d_avg', currKey: 'today' },
+      { key: 'vs_prev_month_day', label: 'Δ M-1', title: 'vs same day last month', growth: true, kindKey: 'm1_day', baseKey: 'prev_month_day', currKey: 'today' },
       { key: 'mtd', label: 'MTD', title: 'Month-to-date total', mtd: true },
-      { key: 'vs_prev_mtd', label: 'Δ MTD', title: 'vs same period last month', growth: true },
+      { key: 'vs_prev_mtd', label: 'Δ MTD', title: 'vs same period last month', growth: true, kindKey: 'period', baseKey: 'prev_mtd', currKey: 'mtd' },
     ];
+
+    function isMtdMode() {
+      if (state.data && state.data.date_meta) return !!state.data.date_meta.is_mtd;
+      const p = state.activePreset || '';
+      return p === 'mtd' || p === '';
+    }
+
+    function getActiveSubcols() {
+      if (isMtdMode()) return SUBCOLS_MTD;
+      const compType = state.data?.date_meta?.comp_type || 'M-1';
+      return [
+        { key: 'mtd', label: 'Period', title: 'Selected period total', mtd: true },
+        { key: 'prev_mtd', label: compType, title: `Baseline (${compType})` },
+        { key: 'vs_prev_mtd', label: `Δ ${compType}`, title: `Growth vs ${compType}`, growth: true, kindKey: 'period', baseKey: 'prev_mtd', currKey: 'mtd' },
+      ];
+    }
 
     // Monochrome Signal Orange Tonal Ramp + Zinc Base (zero rainbow hues)
     const PALETTE = ['#FF6B00', '#C2410C', '#FB923C', '#9A3412', '#FDBA74', '#EA580C', '#FED7AA', '#7C2D12'];
@@ -4192,6 +4344,7 @@
     let state = {
       data: null,
       dimension: '{{ dimension|default:"brand" }}',
+      activePreset: '{{ preset|default:"mtd" }}',
       trendMetrics: new Set(['nmv']),
       activeGroups: new Set(Object.keys(GROUPS)),
       activePlatformTable: 'All',
@@ -4422,17 +4575,62 @@
     }
 
     function chip(val, opts = {}) {
-      const { inverse = false, suffix = '%', sm = false } = opts;
+      const { inverse = false, suffix = '%', sm = false, gtip = null } = opts;
       const size = sm ? ' sm' : '';
-      if (isConfidentialActive()) return `<span class="chip flat${size}">•••${suffix}</span>`;
-      if (val === null || val === undefined || isNaN(val)) return `<span class="chip flat${size}">—</span>`;
+      const gAttr = (gtip && window.BP2GrowthTip) ? window.BP2GrowthTip.attr(gtip) : '';
+      if (isConfidentialActive()) return `<span class="chip flat${size}"${gAttr}>•••${suffix}</span>`;
+      if (val === null || val === undefined || isNaN(val)) return `<span class="chip flat${size}"${gAttr}>—</span>`;
       const n = Number(val);
-      if (Math.abs(n) < 0.05) return `<span class="chip flat${size}">0.0${suffix}</span>`;
+      if (Math.abs(n) < 0.05) return `<span class="chip flat${size}"${gAttr}>0.0${suffix}</span>`;
       const good = inverse ? n < 0 : n > 0;
       const arrow = n > 0 ? '▲' : '▼';
-      return `<span class="chip ${good ? 'up' : 'down'}${size}">${arrow} ${Math.abs(n).toFixed(1)}${suffix}</span>`;
+      return `<span class="chip ${good ? 'up' : 'down'}${size}"${gAttr}>${arrow} ${Math.abs(n).toFixed(1)}${suffix}</span>`;
     }
-    function setChip(el, val, opts) { el.outerHTML = chip(val, opts).replace('<span ', `<span id="${el.id}" `); }
+    function setChip(el, val, opts) { if (!el) return; el.outerHTML = chip(val, opts).replace('<span ', `<span id="${el.id}" `); }
+
+    function buildGrowthTip(metric, kindKey, delta, opts = {}) {
+      const dm = opts.dateMeta || state.data?.date_meta;
+      if (!dm) return null;
+      const isId = window.BII18n && window.BII18n.current === 'id';
+      const spec = {
+        metric,
+        delta,
+        suffix: opts.suffix || '%',
+        inverse: !!opts.inverse,
+        currVal: opts.currVal || '',
+        prevVal: opts.prevVal || '',
+        note: opts.note || '',
+      };
+      if (kindKey === 'd1') {
+        spec.kind = 'DoD';
+        spec.currLabel = isId ? 'Hari Ini (As-of)' : 'Today (As-of)';
+        spec.prevLabel = isId ? 'Kemarin (D-1)' : 'Yesterday (D-1)';
+        spec.currStart = dm.today_date; spec.currEnd = dm.today_date;
+        spec.prevStart = dm.prev_day_date; spec.prevEnd = dm.prev_day_date;
+      } else if (kindKey === '7d') {
+        spec.kind = '7D AVG';
+        spec.currLabel = isId ? 'Hari Ini (As-of)' : 'Today (As-of)';
+        spec.prevLabel = isId ? 'Rata-rata Harian 7D' : '7D Daily Average';
+        spec.currStart = dm.today_date; spec.currEnd = dm.today_date;
+        spec.prevStart = dm.prev_7d_start; spec.prevEnd = dm.prev_7d_end; spec.prevDays = 7;
+      } else if (kindKey === 'm1_day') {
+        spec.kind = 'M-1 Day';
+        spec.currLabel = isId ? 'Hari Ini (As-of)' : 'Today (As-of)';
+        spec.prevLabel = isId ? 'Tanggal Sama Bulan Lalu' : 'Same Day Last Month';
+        spec.currStart = dm.today_date; spec.currEnd = dm.today_date;
+        spec.prevStart = dm.prev_month_day; spec.prevEnd = dm.prev_month_day;
+      } else {
+        const compType = dm.comp_type || 'M-1';
+        spec.kind = compType;
+        spec.currLabel = dm.is_mtd ? (isId ? 'MTD Berjalan' : 'Current MTD') : (isId ? 'Periode Dipilih' : 'Selected Period');
+        spec.prevLabel = compType === 'M-1'
+          ? (dm.is_mtd ? (isId ? 'MTD Bulan Lalu (M-1)' : 'Previous MTD (M-1)') : (isId ? 'Periode Bulan Lalu (M-1)' : 'Previous Month (M-1)'))
+          : (isId ? `Periode Sebelumnya (${compType})` : `Preceding Period (${compType})`);
+        spec.currStart = dm.start_date; spec.currEnd = dm.end_date; spec.currDays = dm.num_days;
+        spec.prevStart = dm.prev_start_date; spec.prevEnd = dm.prev_end_date; spec.prevDays = dm.prev_num_days;
+      }
+      return spec;
+    }
 
     function initials(name) {
       if (!name || name === '-') return '—';
@@ -4536,10 +4734,23 @@
       root.classList.add('is-loading');
       const url = new URL(API_URL, window.location.origin);
 
-      const asOfDate = $('asOfDateFilter').value;
-      if (asOfDate) url.searchParams.set('as_of_date', asOfDate);
+      const startDate = $('startDateFilter')?.value;
+      const endDate = $('endDateFilter')?.value;
+      if (startDate) url.searchParams.set('start_date', startDate);
+      if (endDate) url.searchParams.set('end_date', endDate);
+      if (state.activePreset) url.searchParams.set('preset', state.activePreset);
 
       if (state.dimension) url.searchParams.set('dimension', state.dimension);
+
+      // Sync Analytics top-tab link with active date range & dimension
+      const analyticsTabLink = document.querySelector('.bp2-segment a[href*="analytics"]');
+      if (analyticsTabLink) {
+        const aUrl = new URL(analyticsTabLink.href, window.location.origin);
+        aUrl.searchParams.set('dimension', state.dimension);
+        if (startDate) aUrl.searchParams.set('start_date', startDate);
+        if (endDate) aUrl.searchParams.set('end_date', endDate);
+        analyticsTabLink.href = aUrl.pathname + aUrl.search;
+      }
 
       if (state.dimension === 'brand_group') {
         if (state.selectedBrandGroups.size > 0) {
@@ -4554,8 +4765,9 @@
         state.selectedPlatforms.forEach(p => url.searchParams.append('platform', p));
       }
 
-      // Fire lightweight MTD Payment, Delivery & Regional pulse in parallel (non-blocking)
+      // Fire lightweight Payment/Delivery & District Footprint pulses in parallel (non-blocking)
       loadSummaryPaymentDelivery(url.searchParams);
+      loadSummaryGeoPulse(url.searchParams);
 
       try {
         const res = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
@@ -4599,6 +4811,10 @@
       const ddParams = new URLSearchParams();
       ddParams.set('subtab', 'payment_delivery');
       if (state.dimension) ddParams.set('dimension', state.dimension);
+      const sd = $('startDateFilter')?.value;
+      const ed = $('endDateFilter')?.value;
+      if (sd) ddParams.set('start_date', sd);
+      if (ed) ddParams.set('end_date', ed);
       if (state.dimension === 'brand_group' && state.selectedBrandGroups.size === 1) {
         ddParams.set('brand_group', [...state.selectedBrandGroups][0]);
       } else if (state.dimension === 'brand' && state.selectedBrands.size === 1) {
@@ -4618,6 +4834,156 @@
       }
     }
 
+    async function loadSummaryGeoPulse(searchParams) {
+      if (geoSummaryAbort) geoSummaryAbort.abort();
+      geoSummaryAbort = new AbortController();
+      const geoUrl = new URL(SUMMARY_GEO_API_URL, window.location.origin);
+      searchParams.forEach((v, k) => geoUrl.searchParams.append(k, v));
+
+      const ddBase = "{% url 'brand_performance_v2_analytics' %}";
+      const ddParams = new URLSearchParams();
+      ddParams.set('subtab', 'geo_district');
+      if (state.dimension) ddParams.set('dimension', state.dimension);
+      const sd = $('startDateFilter')?.value;
+      const ed = $('endDateFilter')?.value;
+      if (sd) ddParams.set('start_date', sd);
+      if (ed) ddParams.set('end_date', ed);
+      if (state.dimension === 'brand_group' && state.selectedBrandGroups.size === 1) {
+        ddParams.set('brand_group', [...state.selectedBrandGroups][0]);
+      } else if (state.dimension === 'brand' && state.selectedBrands.size === 1) {
+        ddParams.set('brand', [...state.selectedBrands][0]);
+      }
+      const geoHref = `${ddBase}?${ddParams.toString()}`;
+      if ($('bp2GeoDeepDiveLink')) $('bp2GeoDeepDiveLink').href = geoHref;
+
+      try {
+        const res = await fetch(geoUrl, { signal: geoSummaryAbort.signal });
+        if (!res.ok) return;
+        const d = await res.json();
+        renderSummaryGeoPulse(d);
+      } catch (err) {
+        if (err.name !== 'AbortError') console.error('Summary Geo pulse error:', err);
+      }
+    }
+
+    function renderSummaryGeoPulse(d) {
+      const sec = $('bp2GeoPulseSec');
+      if (!sec) return;
+      if (!d || !d.has_data || !d.kpis) {
+        sec.style.display = 'none';
+        return;
+      }
+      sec.style.display = '';
+      const conf = isConfidentialActive();
+      const k = d.kpis;
+      const pctStr = (v) => (conf ? '•••%' : `${Number(v || 0).toFixed(1)}%`);
+      const growStr = (v) => {
+        if (conf) return '•••%';
+        if (v == null) return '—';
+        return `${v > 0 ? '+' : ''}${Number(v).toFixed(1)}%`;
+      };
+
+      if ($('bp2GeoSubtitle')) {
+        $('bp2GeoSubtitle').textContent = `${d.period_label} (${d.comp_label}) · 514-district coverage, regional tier efficiency & hotspot cities`;
+      }
+      if ($('sumGeoActiveVal')) $('sumGeoActiveVal').textContent = `${k.active_districts} / ${k.total_districts}`;
+      if ($('sumGeoActiveSub')) $('sumGeoActiveSub').innerHTML = `<b>${pctStr(k.coverage_pct)}</b> nationwide district reach`;
+      if ($('sumGeoTop10Val')) $('sumGeoTop10Val').textContent = pctStr(k.top10_share_pct);
+      if ($('sumGeoTop10Sub')) $('sumGeoTop10Sub').innerHTML = `Jabodetabek <b>${pctStr(k.jabodetabek_share_pct)}</b> · Ex-Java <b>${pctStr(k.ex_java_share_pct)}</b>`;
+
+      const geoDm = {
+        is_mtd: d.is_mtd !== false,
+        comp_type: d.comp_type || 'M-1',
+        start_date: d.start_date,
+        end_date: d.end_date,
+        num_days: d.num_days,
+        prev_start_date: d.prev_start_date,
+        prev_end_date: d.prev_end_date,
+        prev_num_days: d.prev_num_days,
+      };
+      const geoTipAttr = (label, growthVal, currNmv, prevNmv) => {
+        if (!window.BP2GrowthTip || growthVal === null || growthVal === undefined) return '';
+        return window.BP2GrowthTip.attr(buildGrowthTip(label, 'period', growthVal, {
+          dateMeta: geoDm,
+          currVal: fmtCurr(currNmv),
+          prevVal: prevNmv != null ? fmtCurr(prevNmv) : '',
+        }));
+      };
+
+      if (k.fastest_rising) {
+        const fr = k.fastest_rising;
+        if ($('sumGeoRisingVal')) $('sumGeoRisingVal').textContent = fr.name;
+        if ($('sumGeoRisingSub')) $('sumGeoRisingSub').innerHTML = `<span class="bp2-geo-pill pos"${geoTipAttr(`${fr.name} NMV`, fr.nmv_growth, fr.nmv, null)}>${growStr(fr.nmv_growth)}</span> ${esc(fr.province)} · <span class="mono">${fmtCurr(fr.nmv)}</span>`;
+      }
+      if (k.highest_risk) {
+        const hr = k.highest_risk;
+        if ($('sumGeoRiskVal')) $('sumGeoRiskVal').textContent = hr.name;
+        if ($('sumGeoRiskSub')) $('sumGeoRiskSub').innerHTML = `<span class="bp2-geo-pill neg">CR ${pctStr(hr.cancel_rate_pct)}</span> Rebate <span class="mono">${pctStr(hr.rebate_pct)}</span> · <span class="mono">${fmtCurr(hr.nmv)}</span>`;
+      }
+
+      // Tier split bar & 3 cards
+      const tiers = d.tier_split || [];
+      const jabo = tiers.find(t => t.tier === 'Jabodetabek') || {};
+      const java = tiers.find(t => t.tier === 'Java (Non-Jabo)') || {};
+      const exj = tiers.find(t => t.tier === 'Ex-Java') || {};
+      if ($('sumGeoBarJabo')) $('sumGeoBarJabo').style.width = `${Math.max(2, jabo.share_pct || 0)}%`;
+      if ($('sumGeoBarJava')) $('sumGeoBarJava').style.width = `${Math.max(2, java.share_pct || 0)}%`;
+      if ($('sumGeoBarEx')) $('sumGeoBarEx').style.width = `${Math.max(2, exj.share_pct || 0)}%`;
+
+      const dotColors = { 'Jabodetabek': '#FF6B00', 'Java (Non-Jabo)': '#FDBA74', 'Ex-Java': '#71717A' };
+      if ($('sumGeoTierGrid')) {
+        $('sumGeoTierGrid').innerHTML = tiers.map(t => {
+          const gCls = t.nmv_growth == null ? 'muted' : (t.nmv_growth >= 0 ? 'pos' : 'neg');
+          return `
+            <div class="bp2-geo-tier-item">
+              <div class="bp2-geo-tier-head">
+                <span class="bp2-geo-tier-name"><span class="bp2-geo-dot" style="background:${dotColors[t.tier] || '#71717A'};"></span>${esc(t.tier)}</span>
+                <span class="bp2-geo-pill ${gCls}"${geoTipAttr(`${t.tier} NMV`, t.nmv_growth, t.nmv, t.prev_nmv)}>${growStr(t.nmv_growth)}</span>
+              </div>
+              <div style="font-size:.95rem;font-weight:700;" class="mono">${pctStr(t.share_pct)} <span style="font-size:.73rem;font-weight:500;color:var(--muted-foreground);">· ${fmtCurr(t.nmv)}</span></div>
+              <div class="bp2-geo-tier-meta mono">
+                <span>${t.districts} cities</span>
+                <span>CR ${pctStr(t.cancel_rate_pct)}</span>
+                <span>Rebate ${pctStr(t.rebate_pct)}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      if ($('sumGeoRisingList')) {
+        const list = d.top_rising || [];
+        $('sumGeoRisingList').innerHTML = list.length ? list.map((r, i) => `
+          <div class="bp2-geo-mini-row">
+            <div class="bp2-geo-mini-left">
+              <span class="bp2-geo-mini-name">${i + 1}. ${esc(r.name)}</span>
+              <span class="bp2-geo-mini-prov">${esc(r.province_short)} · ${esc(r.tier)} · CR ${pctStr(r.cancel_rate_pct)}</span>
+            </div>
+            <div class="bp2-geo-mini-right">
+              <span class="mono" style="font-weight:600;">${fmtCurr(r.nmv)}</span>
+              <span class="bp2-geo-pill pos"${geoTipAttr(`${r.name} NMV`, r.nmv_growth, r.nmv, r.prev_nmv)}>${growStr(r.nmv_growth)}</span>
+            </div>
+          </div>
+        `).join('') : `<div class="bp2-geo-mini-row" style="color:var(--muted-foreground);">No rising major districts in this filter.</div>`;
+      }
+
+      if ($('sumGeoRiskList')) {
+        const list = d.top_risk || [];
+        $('sumGeoRiskList').innerHTML = list.length ? list.map((r, i) => `
+          <div class="bp2-geo-mini-row">
+            <div class="bp2-geo-mini-left">
+              <span class="bp2-geo-mini-name">${i + 1}. ${esc(r.name)}</span>
+              <span class="bp2-geo-mini-prov">${esc(r.province_short)} · Rebate ${pctStr(r.rebate_pct)} · AOV ${fmtCurr(r.aov)}</span>
+            </div>
+            <div class="bp2-geo-mini-right">
+              <span class="mono" style="font-weight:600;">${fmtCurr(r.nmv)}</span>
+              <span class="bp2-geo-pill neg">CR ${pctStr(r.cancel_rate_pct)}</span>
+            </div>
+          </div>
+        `).join('') : `<div class="bp2-geo-mini-row" style="color:var(--muted-foreground);">No high-risk major districts found.</div>`;
+      }
+    }
+
     function renderSummaryPaymentDelivery(d) {
       if (!d || !d.payment) return;
       const pay = d.payment;
@@ -4625,8 +4991,19 @@
       const reg = d.regional;
       const meta = d.meta || {};
       if ($('bp2PdSubtitle') && meta.mtd_start && meta.mtd_end) {
-        $('bp2PdSubtitle').textContent = `MTD (${meta.mtd_start} → ${meta.mtd_end}) checkout mix, fulfillment speed & Java vs Ex-Java footprint`;
+        const pPrefix = meta.is_mtd !== false ? 'MTD' : 'Period';
+        $('bp2PdSubtitle').textContent = `${meta.period_label || `${pPrefix} (${meta.mtd_start} → ${meta.mtd_end})`} · checkout mix, fulfillment speed & Java vs Ex-Java footprint`;
       }
+      const pdDm = {
+        is_mtd: meta.is_mtd !== false,
+        comp_type: meta.comp_type || 'M-1',
+        start_date: meta.mtd_start,
+        end_date: meta.mtd_end,
+        num_days: meta.num_days,
+        prev_start_date: meta.mom_start,
+        prev_end_date: meta.mom_end,
+        prev_num_days: meta.prev_num_days,
+      };
 
       // Payment card
       $('sumPdCodShare').textContent = `${(pay.cod_nmv_share_pct || 0).toFixed(1)}%`;
@@ -4640,14 +5017,21 @@
         alertEl.textContent = `${pay.highest_cancel.payment_type} CR ${cr.toFixed(1)}%`;
       } else {
         alertEl.className = 'chip flat';
-        alertEl.textContent = 'MTD';
+        alertEl.textContent = meta.is_mtd !== false ? 'MTD' : (meta.comp_type || 'Period');
       }
       const payRows = (pay.mix || []).slice(0, 5);
       $('sumPdPaymentList').innerHTML = payRows.length
         ? payRows.map(r => {
             const g = r.mom_nmv_growth;
+            const gAttr = (g !== null && g !== undefined && window.BP2GrowthTip)
+              ? window.BP2GrowthTip.attr(buildGrowthTip(`${r.payment_type} NMV`, 'period', g, {
+                  dateMeta: pdDm,
+                  currVal: fmtCurr(r.nmv),
+                  prevVal: r.prev_nmv != null ? fmtCurr(r.prev_nmv) : '',
+                }))
+              : '';
             const gHtml = (g !== null && g !== undefined)
-              ? `<span class="chip ${g >= 0 ? 'up' : 'down'} mono" style="padding:1px 6px;font-size:.66rem;">${g >= 0 ? '+' : ''}${Number(g).toFixed(1)}%</span>`
+              ? `<span class="chip ${g >= 0 ? 'up' : 'down'} mono" style="padding:1px 6px;font-size:.66rem;"${gAttr}>${g >= 0 ? '+' : ''}${Number(g).toFixed(1)}%</span>`
               : '';
             return `
               <div>
@@ -4708,25 +5092,51 @@
     }
 
     /* ================================================================
-       KPI cards
+       KPI cards (Adaptive: MTD Pacing vs Custom Period Summary)
        ================================================================ */
     function renderCards(c, asOf, trend) {
       if (!c) return;
+      const dm = state.data?.date_meta || {};
+      const mtdMode = dm.is_mtd !== false;
       const dim = daysInMonth(asOf);
       const day = new Date(asOf + 'T00:00:00').getDate();
-      const pace = day / dim * 100;
-      const monthName = new Date(asOf + 'T00:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+      const numDays = c.num_days || dm.num_days || day;
+      const compType = dm.comp_type || 'M-1';
 
       const _isId = () => (window.BII18n && window.BII18n.current === 'id');
       const _bi = (en, id) => (_isId() ? id : en);
-      $('cardTargetNmv').textContent = fmtCurr(c.target_nmv);
-      $('cardTargetSub').textContent = _bi(
-        `MTD Cutoff Target (Day ${day} of ${dim})`,
-        `Target Cutoff MTD (Hari ke-${day} dari ${dim})`
-      );
+
+      if ($('sumSec1Desc')) {
+        $('sumSec1Desc').textContent = mtdMode
+          ? _bi("Month-to-date target velocity and today's revenue pulse", 'Kecepatan target berjalan bulan ini dan denyut revenue harian')
+          : _bi(`${dm.period_label || 'Selected period'} performance vs ${dm.comp_label || compType}`, `Performa ${dm.period_label || 'periode dipilih'} vs ${dm.comp_label || compType}`);
+      }
+      if ($('cardActualLbl')) {
+        $('cardActualLbl').textContent = mtdMode ? _bi('MTD Actual NMV', 'NMV Aktual MTD') : _bi('Period Actual NMV', 'NMV Aktual Periode');
+      }
+      if ($('cardActualFoot')) {
+        $('cardActualFoot').textContent = mtdMode
+          ? _bi('vs previous MTD', 'vs MTD bulan lalu')
+          : _bi(`vs ${compType} (${numDays}d)`, `vs ${compType} (${numDays} hari)`);
+      }
 
       $('cardActualNmv').textContent = fmtCurr(c.actual_nmv);
-      setChip($('cardMtdGrowth'), c.mtd_growth_pct);
+      setChip($('cardMtdGrowth'), c.mtd_growth_pct, {
+        gtip: buildGrowthTip(
+          mtdMode ? 'MTD Actual NMV' : 'Period Actual NMV',
+          'period',
+          c.mtd_growth_pct,
+          { currVal: fmtCurr(c.actual_nmv), prevVal: fmtCurr(c.prev_nmv) }
+        )
+      });
+
+      $('cardTargetNmv').textContent = fmtCurr(c.target_nmv);
+      if ($('cardTargetLbl')) {
+        $('cardTargetLbl').textContent = mtdMode ? _bi('MTD Target NMV', 'Target NMV MTD') : _bi('Period Target NMV', 'Target NMV Periode');
+      }
+      $('cardTargetSub').textContent = mtdMode
+        ? _bi(`MTD Cutoff Target (Day ${day} of ${dim})`, `Target Cutoff MTD (Hari ke-${day} dari ${dim})`)
+        : _bi(`Accumulated Target (${numDays} days)`, `Akumulasi Target (${numDays} hari)`);
 
       const ach = Number(c.achievement_pct) || 0;
       $('cardAchievement').textContent = isConfidentialActive() ? '•••%' : (ach.toFixed(1) + '%');
@@ -4735,16 +5145,61 @@
       $('paceLabel').textContent = isConfidentialActive() ? '•••%' : '100%';
       const vsBenchmark = ach - 100;
       $('achCard').style.setProperty('--k', vsBenchmark >= 0 ? 'var(--c-emerald)' : (vsBenchmark > -15 ? 'var(--c-amber)' : 'var(--c-rose)'));
-      setChip($('paceChip'), vsBenchmark, { suffix: '%' });
+      setChip($('paceChip'), vsBenchmark, {
+        suffix: '%',
+        gtip: {
+          metric: _bi('Target Achievement vs 100%', 'Pencapaian Target vs 100%'),
+          kind: 'TARGET',
+          currLabel: _bi('Actual NMV', 'NMV Aktual'),
+          prevLabel: _bi('Period Target', 'Target Periode'),
+          currStart: dm.start_date, currEnd: dm.end_date, currDays: dm.num_days,
+          prevStart: dm.start_date, prevEnd: dm.end_date, prevDays: dm.num_days,
+          currVal: `${fmtCurr(c.actual_nmv)} (${ach.toFixed(1)}%)`,
+          prevVal: `${fmtCurr(c.target_nmv)} (100%)`,
+          delta: vsBenchmark,
+          suffix: 'pp',
+        }
+      });
 
-      $('cardRunrateNmv').textContent = fmtCurr(c.runrate_nmv);
-      const fullTarget = c.full_month_target || (day ? (c.target_nmv / day * dim) : c.target_nmv);
-      const cover = fullTarget ? c.runrate_nmv / fullTarget * 100 : 0;
-      $('runrateVsTargetBar').style.width = Math.min(cover, 100) + '%';
-      $('runrateVsTargetPct').textContent = isConfidentialActive() ? '•••%' : (cover.toFixed(1) + '%');
-      const gap = (c.runrate_nmv || 0) - (fullTarget || 0);
-      $('runrateGap').textContent = isConfidentialActive() ? 'Rp ••••••••' : ((gap >= 0 ? '+' : '−') + fmtCurr(Math.abs(gap)));
-      $('runrateGap').style.color = gap >= 0 ? 'var(--c-emerald)' : 'var(--c-rose)';
+      const rrChipEl = $('cardRunrateGrowth');
+      if (mtdMode) {
+        if ($('cardRunrateLbl')) $('cardRunrateLbl').textContent = _bi('Projected Run-rate NMV', 'Proyeksi Run-rate NMV');
+        if (rrChipEl) rrChipEl.style.display = 'none';
+        $('cardRunrateNmv').textContent = fmtCurr(c.runrate_nmv);
+        if ($('cardRunrateSub1')) $('cardRunrateSub1').textContent = _bi('Projected full month', 'Proyeksi 1 bulan penuh');
+        if ($('cardRunrateSub2')) $('cardRunrateSub2').textContent = _bi('Gap to target', 'Selisih ke target');
+        if ($('cardTargetBarLbl')) $('cardTargetBarLbl').textContent = _bi('Run-rate covers', 'Run-rate menutup');
+        const fullTarget = c.full_month_target || (day ? (c.target_nmv / day * dim) : c.target_nmv);
+        const cover = fullTarget ? c.runrate_nmv / fullTarget * 100 : 0;
+        $('runrateVsTargetBar').style.width = Math.min(cover, 100) + '%';
+        $('runrateVsTargetPct').textContent = isConfidentialActive() ? '•••%' : (cover.toFixed(1) + '%');
+        const gap = (c.runrate_nmv || 0) - (fullTarget || 0);
+        $('runrateGap').textContent = isConfidentialActive() ? 'Rp ••••••••' : ((gap >= 0 ? '+' : '−') + fmtCurr(Math.abs(gap)));
+        $('runrateGap').style.color = gap >= 0 ? 'var(--c-emerald)' : 'var(--c-rose)';
+      } else {
+        if ($('cardRunrateLbl')) $('cardRunrateLbl').textContent = _bi('Avg Daily NMV', 'Rata-rata NMV / Hari');
+        $('cardRunrateNmv').textContent = fmtCurr(c.avg_daily_nmv);
+        if (rrChipEl) {
+          rrChipEl.style.display = '';
+          setChip(rrChipEl, c.avg_daily_nmv_growth, {
+            gtip: buildGrowthTip(
+              _bi('Avg Daily NMV', 'Rata-rata NMV Harian'),
+              'period',
+              c.avg_daily_nmv_growth,
+              { currVal: `${fmtCurr(c.avg_daily_nmv)}/d`, prevVal: `${fmtCurr(c.prev_avg_daily_nmv)}/d` }
+            )
+          });
+        }
+        if ($('cardRunrateSub1')) $('cardRunrateSub1').textContent = _bi(`Across ${numDays} selected days`, `Rata-rata selama ${numDays} hari`);
+        if ($('cardRunrateSub2')) $('cardRunrateSub2').textContent = _bi(`Prev (${compType}) / day`, `Sebelumnya (${compType}) / hari`);
+        if ($('cardTargetBarLbl')) $('cardTargetBarLbl').textContent = _bi('Actual covers', 'Aktual menutup');
+        $('runrateVsTargetBar').style.width = Math.min(ach, 100) + '%';
+        $('runrateVsTargetPct').textContent = isConfidentialActive() ? '•••%' : (ach.toFixed(1) + '%');
+        const gapToTarget = (c.actual_nmv || 0) - (c.target_nmv || 0);
+        $('runrateGap').textContent = fmtCurr(c.prev_avg_daily_nmv || 0);
+        $('runrateGap').style.color = 'var(--text-primary)';
+        $('runrateGap').title = `Gap to Period Target: ${(gapToTarget >= 0 ? '+' : '-')}${fmtCurr(Math.abs(gapToTarget))}`;
+      }
 
       // sparkline
       destroyChart('spark');
@@ -4772,6 +5227,28 @@
        ================================================================ */
     function renderPerformers(tp) {
       if (!tp) return;
+      const mtdMode = isMtdMode();
+      const compType = state.data?.date_meta?.comp_type || 'M-1';
+      if ($('sumTopDodLbl')) {
+        $('sumTopDodLbl').textContent = mtdMode
+          ? _bp2Bi('Today GMV Growth (DoD)', 'Pertumbuhan GMV Hari Ini (DoD)')
+          : _bp2Bi(`Period GMV Growth (${compType})`, `Pertumbuhan GMV Periode (${compType})`);
+      }
+      if ($('sumBottomDodLbl')) {
+        $('sumBottomDodLbl').textContent = mtdMode
+          ? _bp2Bi('Today GMV Growth (DoD)', 'Pertumbuhan GMV Hari Ini (DoD)')
+          : _bp2Bi(`Period GMV Growth (${compType})`, `Pertumbuhan GMV Periode (${compType})`);
+      }
+      if ($('sumTopDesc')) {
+        $('sumTopDesc').textContent = mtdMode
+          ? _bp2Bi('Leading brand momentum based on selected As-of Date performance.', 'Brand dengan momentum tertinggi berdasarkan tanggal As-of.')
+          : _bp2Bi('Leading brand momentum across the selected date range.', 'Brand dengan momentum tertinggi pada rentang tanggal yang dipilih.');
+      }
+      if ($('sumBottomDesc')) {
+        $('sumBottomDesc').textContent = mtdMode
+          ? _bp2Bi('Softest mover today — isolate to audit traffic, stock, or promo cadence.', 'Brand terlemah hari ini — isolasi untuk audit traffic, stok, atau promo.')
+          : _bp2Bi('Softest mover in the selected range — isolate to audit traffic, stock, or promo cadence.', 'Brand terlemah pada periode ini — isolasi untuk audit traffic, stok, atau promo.');
+      }
       [['top', tp.top, 'btnFilterTopPerformer'], ['bottom', tp.bottom, 'btnFilterBottomPerformer']].forEach(([k, p, btnId]) => {
         p = p || {};
         const logoUrl = getBrandLogoUrl(p.brand);
@@ -4785,7 +5262,14 @@
         }
         $(`${k}PerformerBrand`).textContent = p.brand || '—';
         $(`${k}PerformerValue`).textContent = fmtCurr(p.today_gmv);
-        setChip($(`${k}PerformerChip`), p.growth);
+        setChip($(`${k}PerformerChip`), p.growth, {
+          gtip: buildGrowthTip(
+            `${p.brand || 'Brand'} GMV`,
+            mtdMode ? 'd1' : 'period',
+            p.growth,
+            { currVal: fmtCurr(p.today_gmv), prevVal: p.prev_gmv != null ? fmtCurr(p.prev_gmv) : '' }
+          )
+        });
         const btn = $(btnId);
         if (btn) {
           if (p.brand && p.brand !== '—') {
@@ -5023,7 +5507,7 @@
     });
 
     /* ================================================================
-       Today pulse Bento Hub
+       Today / Period Commercial Pulse Bento Hub (Adaptive + Growth Tooltips)
        ================================================================ */
     function renderPulse(rows, pulseHub) {
       const box = $('topKpiSummaryBody');
@@ -5034,8 +5518,11 @@
       }
 
       if (pulseHub && pulseHub.today) {
-        const t = pulseHub.today;
-        const pd = pulseHub.prev_day || {};
+        const mtdMode = isMtdMode();
+        const dm = state.data?.date_meta || {};
+        const compType = dm.comp_type || 'M-1';
+        const t = mtdMode ? pulseHub.today : (pulseHub.mtd || {});
+        const pd = mtdMode ? (pulseHub.prev_day || {}) : (pulseHub.prev_mtd || {});
         const p7 = pulseHub.prev_7d_avg || {};
         const m = pulseHub.mtd || {};
         const g = pulseHub.growth || {};
@@ -5058,7 +5545,7 @@
         const platPct = totalInvest > 0 ? (totalPlat / totalInvest * 100) : 50;
         const sellerPct = totalInvest > 0 ? (totalSeller / totalInvest * 100) : 50;
 
-        // Rebate-to-NMV intensity (% of NMV) for Today, Yesterday (D-1), and 7D Avg
+        // Rebate-to-NMV intensity (% of NMV)
         const prevNmvVal = pd.nmv || 0;
         const p7NmvVal = p7.nmv || 0;
         const pctOfNmv = (amt, baseNmv) => (baseNmv > 0 ? (amt / baseNmv * 100) : 0);
@@ -5094,21 +5581,58 @@
         const _t = (k, fb) => (window.BII18n ? window.BII18n.t(k, fb) : fb);
         const vsYestLbl = _t('bp2.pulse.vs_yesterday', 'vs yesterday');
         const vs7dLbl = _t('bp2.pulse.vs_7d_avg', 'vs 7D avg');
-        const renderCmpRows = (d1Growth, d1BaseStr, avgGrowth, avgBaseStr, opts = {}) => {
+        const vsPrevPeriodLbl = `vs ${compType}`;
+
+        const renderCmpRows = (metricName, currValStr, d1Growth, d1BaseStr, avgGrowth, avgBaseStr, periodGrowth, opts = {}) => {
           const cOpts = { sm: true, ...opts };
+          if (!mtdMode) {
+            const pTip = buildGrowthTip(metricName, 'period', periodGrowth, {
+              suffix: opts.suffix || '%',
+              inverse: !!opts.inverse,
+              currVal: currValStr,
+              prevVal: d1BaseStr,
+            });
+            return `
+              <div class="jc-pulse-cmp-list">
+                <div class="jc-pulse-cmp-row">
+                  <span class="jc-pulse-cmp-lbl">${esc(vsPrevPeriodLbl)}${d1BaseStr ? ` <b class="mono">${d1BaseStr}</b>` : ''}</span>
+                  <span class="jc-pulse-cmp-badge">${chip(periodGrowth, { ...cOpts, gtip: pTip })}</span>
+                </div>
+              </div>
+            `;
+          }
+          const d1Tip = buildGrowthTip(metricName, 'd1', d1Growth, {
+            suffix: opts.suffix || '%',
+            inverse: !!opts.inverse,
+            currVal: currValStr,
+            prevVal: d1BaseStr,
+          });
+          const avgTip = buildGrowthTip(metricName, '7d', avgGrowth, {
+            suffix: opts.suffix || '%',
+            inverse: !!opts.inverse,
+            currVal: currValStr,
+            prevVal: avgBaseStr ? `${avgBaseStr}/d` : '',
+          });
           return `
             <div class="jc-pulse-cmp-list">
               <div class="jc-pulse-cmp-row">
                 <span class="jc-pulse-cmp-lbl">${vsYestLbl}${d1BaseStr ? ` <b class="mono">${d1BaseStr}</b>` : ''}</span>
-                <span class="jc-pulse-cmp-badge">${chip(d1Growth, cOpts)}</span>
+                <span class="jc-pulse-cmp-badge">${chip(d1Growth, { ...cOpts, gtip: d1Tip })}</span>
               </div>
               <div class="jc-pulse-cmp-row">
                 <span class="jc-pulse-cmp-lbl">${vs7dLbl}${avgBaseStr ? ` <b class="mono">${avgBaseStr}</b>` : ''}</span>
-                <span class="jc-pulse-cmp-badge">${chip(avgGrowth, cOpts)}</span>
+                <span class="jc-pulse-cmp-badge">${chip(avgGrowth, { ...cOpts, gtip: avgTip })}</span>
               </div>
             </div>
           `;
         };
+
+        const pulseTitle = mtdMode
+          ? _t('bp2.pulse.today_title', "Today's Commercial Pulse")
+          : `${_bp2Bi('Period Commercial Pulse', 'Pulse Komersial Periode')} · ${dm.period_label || ''}`;
+        const nmvLbl = mtdMode ? _t('bp2.pulse.today_nmv', 'Today NMV') : _bp2Bi('Period NMV', 'NMV Periode');
+        const gmvLbl = mtdMode ? _t('bp2.pulse.today_gmv', 'Today GMV') : _bp2Bi('Period GMV', 'GMV Periode');
+        const compTagLbl = mtdMode ? 'D-1' : compType;
 
         box.innerHTML = `
           <div class="jc-pulse-top">
@@ -5116,7 +5640,7 @@
               <path d="M-20,18 Q600,136 1220,18" fill="none" stroke="#FFFFFF" stroke-width="1.6"/>
               <path d="M-20,38 Q600,148 1220,38" fill="none" stroke="#FFFFFF" stroke-width="1.1"/>
             </svg>
-            <span class="jc-pulse-title">${_t('bp2.pulse.today_title', "Today's Commercial Pulse")}</span>
+            <span class="jc-pulse-title">${esc(pulseTitle)}</span>
             <div class="jc-pulse-meta">
               <span>${_t('bp2.pulse.target', 'Target')} <strong class="mono">${fmtCurr(targetVal)}</strong></span>
               <span>${_t('bp2.pulse.achievement', 'Achievement')} <strong class="mono">${fmtPct(achRate)}</strong></span>
@@ -5141,19 +5665,19 @@
               <div class="jc-pulse-hero-row">
                 <div>
                   <div class="jc-pulse-inline-head">
-                    <span class="jc-pulse-lbl">${_t('bp2.pulse.today_nmv', 'Today NMV')}</span>
+                    <span class="jc-pulse-lbl">${esc(nmvLbl)}</span>
                   </div>
                   <div class="jc-pulse-hero-num mono">${fmtCurr(t.nmv)}</div>
-                  ${renderCmpRows(g.nmv_d1, fmtCurr(pd.nmv), g.nmv_7d, fmtCurr(p7.nmv))}
+                  ${renderCmpRows('NMV', fmtCurr(t.nmv), g.nmv_d1, fmtCurr(pd.nmv), g.nmv_7d, fmtCurr(p7.nmv), g.nmv_mtd)}
                 </div>
 
                 <div>
                   <div class="jc-pulse-inline-head">
-                    <span class="jc-pulse-lbl">${_t('bp2.pulse.today_gmv', 'Today GMV')}</span>
+                    <span class="jc-pulse-lbl">${esc(gmvLbl)}</span>
                   </div>
                   <div class="jc-pulse-sec-num mono">${fmtCurr(t.gmv)}</div>
-                  ${renderCmpRows(g.gmv_d1, fmtCurr(pd.gmv), g.gmv_7d, fmtCurr(p7.gmv))}
-                  <div class="jc-pulse-sub">MTD <b class="mono">${fmtCurr(m.gmv)}</b></div>
+                  ${renderCmpRows('GMV', fmtCurr(t.gmv), g.gmv_d1, fmtCurr(pd.gmv), g.gmv_7d, fmtCurr(p7.gmv), g.gmv_mtd)}
+                  ${mtdMode ? `<div class="jc-pulse-sub">MTD <b class="mono">${fmtCurr(m.gmv)}</b></div>` : `<div class="jc-pulse-sub">${_bp2Bi('Realization', 'Realisasi')} <b class="mono">${isConfidentialActive() ? '•••%' : realization.toFixed(1) + '%'}</b></div>`}
                 </div>
               </div>
 
@@ -5165,7 +5689,7 @@
                     <span class="jc-pulse-lbl">${_t('bp2.pulse.net_orders', 'Net Orders')}</span>
                   </div>
                   <div class="jc-pulse-stat-num mono">${fmtNum(t.net_order)}</div>
-                  ${renderCmpRows(g.orders_d1, fmtNum(pd.net_order), g.orders_7d, fmtNum(p7.net_order))}
+                  ${renderCmpRows('Net Orders', fmtNum(t.net_order), g.orders_d1, fmtNum(pd.net_order), g.orders_7d, fmtNum(p7.net_order), g.orders_mtd)}
                   <div class="jc-pulse-sub">${_t('bp2.pulse.gross', 'Gross')} <b class="mono">${fmtNum(t.gross_order)}</b> · CR <b class="mono" style="${t.cr > 15 ? 'color:var(--destructive);' : ''}">${fmtPct(t.cr)}</b></div>
                 </div>
 
@@ -5174,7 +5698,7 @@
                     <span class="jc-pulse-lbl">${_t('bp2.pulse.net_qty', 'Net Quantity')}</span>
                   </div>
                   <div class="jc-pulse-stat-num mono">${fmtNum(t.net_quantity)}</div>
-                  ${renderCmpRows(g.qty_d1, fmtNum(pd.net_quantity), g.qty_7d, fmtNum(p7.net_quantity))}
+                  ${renderCmpRows('Net Quantity', fmtNum(t.net_quantity), g.qty_d1, fmtNum(pd.net_quantity), g.qty_7d, fmtNum(p7.net_quantity), g.qty_mtd)}
                   <div class="jc-pulse-sub">${_t('bp2.pulse.gross', 'Gross')} <b class="mono">${fmtNum(t.gross_quantity)}</b> · ABS <b class="mono">${isConfidentialActive() ? '•••' : Number(t.abs || 0).toFixed(2)}</b></div>
                 </div>
               </div>
@@ -5192,7 +5716,7 @@
                     <span class="jc-pulse-lbl">${_t('bp2.pulse.visitors', 'Visitors')}</span>
                   </div>
                   <div class="jc-pulse-sec-num mono">${fmtNum(t.visitors)}</div>
-                  ${renderCmpRows(g.visitors_d1, fmtNum(pd.visitors), g.visitors_7d, fmtNum(p7.visitors))}
+                  ${renderCmpRows('Visitors', fmtNum(t.visitors), g.visitors_d1, fmtNum(pd.visitors), g.visitors_7d, fmtNum(p7.visitors), g.visitors_mtd)}
                   <div class="jc-pulse-sub">${_t('bp2.pulse.pageviews', 'Pageviews')} <b class="mono">${fmtNum(t.page_views)}</b></div>
                 </div>
 
@@ -5201,7 +5725,7 @@
                     <span class="jc-pulse-lbl">${_t('bp2.pulse.cvr', 'Conversion (CVR)')}</span>
                   </div>
                   <div class="jc-pulse-sec-num mono">${fmtPct(t.cvr)}</div>
-                  ${renderCmpRows(g.cvr_d1, fmtPct(pd.cvr), g.cvr_7d, fmtPct(p7.cvr), { suffix: 'pp' })}
+                  ${renderCmpRows('CVR', fmtPct(t.cvr), g.cvr_d1, fmtPct(pd.cvr), g.cvr_7d, fmtPct(p7.cvr), g.cvr_mtd, { suffix: 'pp' })}
                   <div class="jc-pulse-sub">${_t('bp2.pulse.orders_per_vis', 'Orders / Visitors')}</div>
                 </div>
               </div>
@@ -5214,7 +5738,7 @@
                     <span class="jc-pulse-lbl">AOV</span>
                   </div>
                   <div class="jc-pulse-stat-num mono">${fmtCurr(t.aov)}</div>
-                  ${renderCmpRows(g.aov_d1, fmtCurr(pd.aov), g.aov_7d, fmtCurr(p7.aov))}
+                  ${renderCmpRows('AOV', fmtCurr(t.aov), g.aov_d1, fmtCurr(pd.aov), g.aov_7d, fmtCurr(p7.aov), g.aov_mtd)}
                 </div>
 
                 <div>
@@ -5222,7 +5746,7 @@
                     <span class="jc-pulse-lbl">ASP</span>
                   </div>
                   <div class="jc-pulse-stat-num mono">${fmtCurr(t.asp)}</div>
-                  ${renderCmpRows(g.asp_d1, fmtCurr(pd.asp), g.asp_7d, fmtCurr(p7.asp))}
+                  ${renderCmpRows('ASP', fmtCurr(t.asp), g.asp_d1, fmtCurr(pd.asp), g.asp_7d, fmtCurr(p7.asp), g.asp_mtd)}
                 </div>
               </div>
             </div>
@@ -5248,7 +5772,7 @@
                   <span class="jc-rebate-nmv-pill">${fmtNmvPct(pctOfNmv(platVouch, nmvVal))} NMV</span>
                 </div>
                 <div class="jc-pulse-stat-num mono">${fmtCurr(t.voucher_paid_by_platform)}</div>
-                ${renderCmpRows(g.plat_vouch_d1, fmtCurr(pd.voucher_paid_by_platform), g.plat_vouch_7d, fmtCurr(p7.voucher_paid_by_platform))}
+                ${renderCmpRows('Platform Voucher', fmtCurr(t.voucher_paid_by_platform), g.plat_vouch_d1, fmtCurr(pd.voucher_paid_by_platform), g.plat_vouch_7d, fmtCurr(p7.voucher_paid_by_platform), g.plat_vouch_mtd)}
               </div>
 
               <div class="jc-rebate-item" data-rebate-key="seller_vouch" title="Click to include/exclude in custom % of NMV">
@@ -5257,7 +5781,7 @@
                   <span class="jc-rebate-nmv-pill">${fmtNmvPct(pctOfNmv(sellerVouch, nmvVal))} NMV</span>
                 </div>
                 <div class="jc-pulse-stat-num mono">${fmtCurr(t.voucher_paid_by_seller)}</div>
-                ${renderCmpRows(g.seller_vouch_d1, fmtCurr(pd.voucher_paid_by_seller), g.seller_vouch_7d, fmtCurr(p7.voucher_paid_by_seller))}
+                ${renderCmpRows('Seller Voucher', fmtCurr(t.voucher_paid_by_seller), g.seller_vouch_d1, fmtCurr(pd.voucher_paid_by_seller), g.seller_vouch_7d, fmtCurr(p7.voucher_paid_by_seller), g.seller_vouch_mtd, { inverse: true })}
               </div>
 
               <div class="jc-rebate-item" data-rebate-key="plat_disc" title="Click to include/exclude in custom % of NMV">
@@ -5266,7 +5790,7 @@
                   <span class="jc-rebate-nmv-pill">${fmtNmvPct(pctOfNmv(platDisc, nmvVal))} NMV</span>
                 </div>
                 <div class="jc-pulse-stat-num mono">${fmtCurr(t.discount_from_platform)}</div>
-                ${renderCmpRows(g.plat_disc_d1, fmtCurr(pd.discount_from_platform), g.plat_disc_7d, fmtCurr(p7.discount_from_platform))}
+                ${renderCmpRows('Platform Discount', fmtCurr(t.discount_from_platform), g.plat_disc_d1, fmtCurr(pd.discount_from_platform), g.plat_disc_7d, fmtCurr(p7.discount_from_platform), g.plat_disc_mtd)}
               </div>
 
               <div class="jc-rebate-item" data-rebate-key="seller_disc" title="Click to include/exclude in custom % of NMV">
@@ -5275,7 +5799,7 @@
                   <span class="jc-rebate-nmv-pill">${fmtNmvPct(pctOfNmv(sellerDisc, nmvVal))} NMV</span>
                 </div>
                 <div class="jc-pulse-stat-num mono">${fmtCurr(t.discount_from_seller)}</div>
-                ${renderCmpRows(g.seller_disc_d1, fmtCurr(pd.discount_from_seller), g.seller_disc_7d, fmtCurr(p7.discount_from_seller))}
+                ${renderCmpRows('Seller Discount', fmtCurr(t.discount_from_seller), g.seller_disc_d1, fmtCurr(pd.discount_from_seller), g.seller_disc_7d, fmtCurr(p7.discount_from_seller), g.seller_disc_mtd, { inverse: true })}
               </div>
             </div>
 
@@ -5284,14 +5808,21 @@
               ${combos.map(c => {
                 const cPct = pctOfNmv(c.curr, nmvVal);
                 const pPct = pctOfNmv(c.prev, prevNmvVal);
-                const p7Pct = pctOfNmv(c.p7, p7NmvVal);
                 const barW = Math.min(100, Math.max(0, cPct));
-                const tip = `${c.label}: ${fmtNmvPct(cPct)} of NMV (${fmtCurr(c.curr)}) · vs Yesterday ${fmtNmvPct(pPct)} · vs 7D avg ${fmtNmvPct(p7Pct)}`;
+                const ppDelta = prevNmvVal > 0 ? (cPct - pPct) : null;
+                const ppTipAttr = (window.BP2GrowthTip && ppDelta !== null)
+                  ? window.BP2GrowthTip.attr(buildGrowthTip(`${c.label} (% of NMV)`, mtdMode ? 'd1' : 'period', ppDelta, {
+                      suffix: 'pp',
+                      inverse: c.key === 'seller',
+                      currVal: `${fmtNmvPct(cPct)} (${fmtCurr(c.curr)})`,
+                      prevVal: `${fmtNmvPct(pPct)} (${fmtCurr(c.prev)})`,
+                    }))
+                  : '';
                 return `
-                  <button type="button" class="jc-rebate-combo-cell" data-combo-keys="${c.keys.join(',')}" title="${esc(tip)}">
+                  <button type="button" class="jc-rebate-combo-cell" data-combo-keys="${c.keys.join(',')}">
                     <div class="jc-rebate-combo-top">
                       <span class="jc-rebate-combo-lbl">${esc(c.label)}</span>
-                      <span class="jc-rebate-combo-pp">${fmtPpDelta(cPct, pPct, prevNmvVal > 0)}</span>
+                      <span class="jc-rebate-combo-pp"${ppTipAttr}>${fmtPpDelta(cPct, pPct, prevNmvVal > 0)}</span>
                     </div>
                     <div class="jc-rebate-combo-val">${fmtNmvPct(cPct)}<span>of NMV</span></div>
                     <div class="jc-rebate-combo-sub">${fmtCurr(c.curr)}</div>
@@ -5375,7 +5906,7 @@
                   hasPrev: prevNmvVal > 0,
                   nmvCurr: nmvVal,
                   nmvPrev: prevNmvVal,
-                  compLbl: 'D-1',
+                  compLbl: compTagLbl,
                   totalRebateCurr: totalInvest,
                   sellerShareOfRebate: sellerPct,
                   sellerVouchPct,
@@ -5412,7 +5943,7 @@
                 hasPrev: rebateData.prevNmv > 0,
                 nmvCurr: nmvVal,
                 nmvPrev: prevNmvVal,
-                compLbl: 'D-1',
+                compLbl: compTagLbl,
                 totalRebateCurr: totalInvest,
                 sellerShareOfRebate: sellerPct,
                 sellerVouchPct,
@@ -5436,7 +5967,8 @@
           };
 
           root.querySelectorAll('.jc-rebate-item').forEach((el) => {
-            el.addEventListener('click', () => {
+            el.addEventListener('click', (ev) => {
+              if (ev.target.closest('[data-gtip]')) return;
               const k = el.dataset.rebateKey;
               if (selected.has(k)) selected.delete(k);
               else selected.add(k);
@@ -5445,7 +5977,8 @@
           });
 
           root.querySelectorAll('.jc-rebate-combo-cell').forEach((btn) => {
-            btn.addEventListener('click', () => {
+            btn.addEventListener('click', (ev) => {
+              if (ev.target.closest('[data-gtip]')) return;
               const keys = (btn.dataset.comboKeys || '').split(',').filter(Boolean);
               const targetKey = [...keys].sort().join(',');
               const currentKey = [...selected].sort().join(',');
@@ -5509,6 +6042,22 @@
     function renderTrend() {
       const d = state.data; if (!d) return;
       const rows = d.charts.daily_trend || [];
+      const dm = d.date_meta || {};
+      const mtdMode = dm.is_mtd !== false;
+      const compType = dm.comp_type || 'M-1';
+      const currTag = mtdMode ? 'MTD' : 'Period';
+
+      if ($('sumDailyTrendTitle')) {
+        $('sumDailyTrendTitle').textContent = mtdMode
+          ? _bp2Bi('Daily Trend — MTD vs M-1', 'Tren Harian — MTD vs M-1')
+          : _bp2Bi(`Daily Trend — Period vs ${compType}`, `Tren Harian — Periode vs ${compType}`);
+      }
+      if ($('sumDailyTrendDesc')) {
+        $('sumDailyTrendDesc').textContent = mtdMode
+          ? _bp2Bi('Same day-of-month comparison against last month', 'Perbandingan tanggal yang sama dengan bulan sebelumnya')
+          : _bp2Bi(`${dm.period_label || ''} vs ${dm.comp_label || compType}`, `${dm.period_label || ''} vs ${dm.comp_label || compType}`);
+      }
+
       const selected = Array.from(state.trendMetrics);
       if (!selected.length) selected.push('nmv');
 
@@ -5525,9 +6074,9 @@
         const cfg = TREND_METRIC_CONFIG[m];
         const yAxisID = (dualAxis && !cfg.isMoney) ? 'y1' : 'y';
 
-        // MTD dataset (solid line)
+        // Current period dataset (solid line)
         datasets.push({
-          label: `${cfg.label} (MTD)`,
+          label: `${cfg.label} (${currTag})`,
           data: rows.map(r => r.mtd[m] || 0),
           borderColor: cfg.color,
           borderWidth: 2.5,
@@ -5540,9 +6089,9 @@
           yAxisID: yAxisID,
         });
 
-        // Last month dataset (dashed line)
+        // Baseline comparison dataset (dashed line)
         datasets.push({
-          label: `${cfg.label} (M-1)`,
+          label: `${cfg.label} (${compType})`,
           data: rows.map(r => r.prev_mtd[m] || 0),
           borderColor: hexA(cfg.color, isDark ? .65 : .5),
           borderWidth: 2,
@@ -5576,6 +6125,15 @@
           tooltip: {
             ...getChartTooltipConfig(),
             callbacks: {
+              title: (items) => {
+                if (!items || !items.length) return '';
+                const row = rows[items[0].dataIndex];
+                if (!row) return items[0].label;
+                if (row.curr_date && row.prev_date && window.BP2GrowthTip) {
+                  return `${window.BP2GrowthTip.fmtDateShort(row.curr_date)} vs ${window.BP2GrowthTip.fmtDateShort(row.prev_date)}`;
+                }
+                return row.day;
+              },
               label: (c) => {
                 const isM = c.dataset.label.includes('NMV') || c.dataset.label.includes('Target') || c.dataset.label.includes('GMV');
                 if (isConfidentialActive()) {
@@ -5590,7 +6148,15 @@
           x: {
             grid: { display: false },
             border: { display: false },
-            ticks: { color: tick, font: { size: 11 }, callback: function (v) { return this.getLabelForValue(v).replace('Day ', ''); } },
+            ticks: {
+              color: tick,
+              font: { size: 11 },
+              maxTicksLimit: 16,
+              callback: function (v) {
+                const lbl = this.getLabelForValue(v) || '';
+                return mtdMode ? lbl.replace('Day ', '') : lbl;
+              },
+            },
           },
           y: {
             position: 'left',
@@ -5885,25 +6451,44 @@
     }
 
     function buildHead(stickyCols, metrics) {
+      const subcols = getActiveSubcols();
       let left = 0;
       const stickyTh = stickyCols.map((c, i) => {
         const th = `<th rowspan="2" class="stick ${i === stickyCols.length - 1 ? 'last' : ''}" style="left:${left}px;min-width:${c.w}px;width:${c.w}px">${c.label}</th>`;
         left += c.w; return th;
       }).join('');
-      const g = metrics.map(m => `<th colspan="${SUBCOLS.length}" class="grp" style="--g:${GROUPS[m.group].color}">${m.label}</th>`).join('');
-      const s = metrics.map(m => SUBCOLS.map((sc, i) =>
+      const g = metrics.map(m => `<th colspan="${subcols.length}" class="grp" style="--g:${GROUPS[m.group].color}">${m.label}</th>`).join('');
+      const s = metrics.map(m => subcols.map((sc, i) =>
         `<th class="grp-sub ${i === 0 ? 'first' : ''}" style="--g:${GROUPS[m.group].color}" title="${sc.title}">${sc.label}</th>`).join('')).join('');
       return `<tr class="g">${stickyTh}${g}</tr><tr class="s">${s}</tr>`;
     }
 
-    function metricCells(metricsObj, metrics) {
+    function metricCells(metricsObj, metrics, entityLabel = '') {
+      const subcols = getActiveSubcols();
       return metrics.map(m => {
         const v = metricsObj[m.key] || {};
         const f = FMT[m.fmt];
         const color = GROUPS[m.group].color;
-        return SUBCOLS.map((sc, i) => {
+        const isPt = (m.key === 'cvr' || m.key === 'cr' || m.key === 'target_achievement');
+        return subcols.map((sc, i) => {
           const cls = ['num', sc.mtd ? 'mtd' : '', i === 0 ? 'first' : ''].join(' ');
-          const content = sc.growth ? chip(v[sc.key], { inverse: m.inverse, sm: true }) : f(v[sc.key]);
+          let content;
+          if (sc.growth) {
+            const gtip = buildGrowthTip(
+              entityLabel ? `${entityLabel} · ${m.label}` : m.label,
+              sc.kindKey || 'period',
+              v[sc.key],
+              {
+                inverse: m.inverse,
+                suffix: isPt ? 'pp' : '%',
+                currVal: sc.currKey ? f(v[sc.currKey]) : '',
+                prevVal: sc.baseKey ? f(v[sc.baseKey]) : '',
+              }
+            );
+            content = chip(v[sc.key], { inverse: m.inverse, suffix: isPt ? 'pp' : '%', sm: true, gtip });
+          } else {
+            content = f(v[sc.key]);
+          }
           return `<td class="${cls}" style="--g:${color}">${content}</td>`;
         }).join('');
       }).join('');
@@ -5917,22 +6502,24 @@
       const pivotByPlat = state.data?.pivot_by_platform || {};
       const rows = pivotByPlat[state.activePlatformTable] || state.data?.pivot_table || [];
       const metrics = visibleMetrics();
+      const subcols = getActiveSubcols();
       const isBg = state.dimension === 'brand_group';
       const cols = isBg ? [{ label: 'Brand group', w: 200 }] : [{ label: 'Brand group', w: 120 }, { label: 'Brand', w: 150 }];
       renderGroupChips();
       $('pivotTableHead').innerHTML = buildHead(cols, metrics);
-      const span = cols.length + metrics.length * SUBCOLS.length;
+      const span = cols.length + metrics.length * subcols.length;
       if (!rows.length) { $('pivotTableBody').innerHTML = `<tr><td class="bp2-empty" colspan="${span}">No matching data for this platform.</td></tr>`; return; }
 
       $('pivotTableBody').innerHTML = rows.map(r => {
         const search = isBg ? (r.brand_group || '').toLowerCase() : `${r.brand_group} ${r.brand}`.toLowerCase();
+        const entLbl = isBg ? r.brand_group : r.brand;
         const stickyColsHtml = isBg
           ? stickyTd(`<span class="bp2-brandcell"><span>${esc(r.brand_group)}</span></span>`, 0, 200, true)
           : stickyTd(`<span class="bp2-tag" style="--t:${hashColor(r.brand_group)}"><span>${esc(r.brand_group)}</span></span>`, 0, 120) +
           stickyTd(`<span class="bp2-brandcell" style="display:inline-flex; align-items:center; gap:6px;">${renderBrandIcon(r.brand, 24)} <span>${esc(r.brand)}</span></span>`, 120, 150, true);
         return `<tr data-search="${esc(search)}">
         ${stickyColsHtml}
-        ${metricCells(r.metrics, metrics)}
+        ${metricCells(r.metrics, metrics, entLbl)}
       </tr>`;
       }).join('');
     }
@@ -5951,6 +6538,13 @@
       const rows = [...rawRows];
       const _tLb = (k, fb) => (window.BII18n ? window.BII18n.t(k, fb) : fb);
       const isId = window.BII18n && window.BII18n.current === 'id';
+      const mtdMode = isMtdMode();
+      const compType = state.data?.date_meta?.comp_type || 'M-1';
+      if ($('sumLbTitle')) {
+        $('sumLbTitle').textContent = mtdMode
+          ? _tLb('bp2.table.leaderboard', 'MTD Brand Leaderboard')
+          : (isId ? 'Peringkat Brand Periode' : 'Period Brand Leaderboard');
+      }
       if (mode === 'target_ach') {
         rows.sort((a, b) => {
           const valA = Number(a.metrics?.target_achievement?.mtd) || 0;
@@ -5958,8 +6552,8 @@
           return valB - valA;
         });
         if ($('lbSubTitle')) $('lbSubTitle').textContent = isId
-          ? 'Peringkat berdasarkan Pencapaian Target MTD (%)'
-          : 'Ranked by Month-to-Date Target Achievement (%)';
+          ? `Peringkat berdasarkan Pencapaian Target ${mtdMode ? 'MTD' : 'Periode'} (%)`
+          : `Ranked by ${mtdMode ? 'Month-to-Date' : 'Selected Period'} Target Achievement (%)`;
       } else if (mode === 'growth') {
         rows.sort((a, b) => {
           const valA = a.metrics?.nmv?.vs_prev_mtd;
@@ -5969,8 +6563,8 @@
           return numB - numA;
         });
         if ($('lbSubTitle')) $('lbSubTitle').textContent = isId
-          ? 'Peringkat berdasarkan Pertumbuhan MTD vs Bulan Lalu (MoM %)'
-          : 'Ranked by Month-to-Date Growth vs Previous Month (MoM %)';
+          ? `Peringkat berdasarkan Pertumbuhan vs ${compType} (%)`
+          : `Ranked by Growth vs ${compType} (%)`;
       } else {
         // Default: NMV
         rows.sort((a, b) => {
@@ -5978,7 +6572,9 @@
           const valB = Number(b.metrics?.nmv?.mtd) || 0;
           return valB - valA;
         });
-        if ($('lbSubTitle')) $('lbSubTitle').textContent = _tLb('bp2.table.leaderboard_desc', 'Ranked by Month-to-Date Net Merchandise Value (NMV)');
+        if ($('lbSubTitle')) $('lbSubTitle').textContent = mtdMode
+          ? _tLb('bp2.table.leaderboard_desc', 'Ranked by Month-to-Date Net Merchandise Value (NMV)')
+          : (isId ? 'Peringkat berdasarkan NMV pada rentang tanggal dipilih' : 'Ranked by Selected Period Net Merchandise Value (NMV)');
       }
 
       // 2. Re-assign dynamic ranking 1, 2, 3...
@@ -5988,9 +6584,9 @@
 
       // 3. Configure 4th column header according to mode
       const isBg = state.dimension === 'brand_group';
-      let col4Label = 'MTD share';
+      let col4Label = mtdMode ? 'MTD share' : 'Period share';
       if (mode === 'target_ach') col4Label = 'Target Ach.';
-      else if (mode === 'growth') col4Label = 'MoM Growth';
+      else if (mode === 'growth') col4Label = `${compType} Growth`;
 
       const metrics = METRICS.filter(m => LB_METRICS.includes(m.key));
       const cols = isBg ? [
@@ -6019,6 +6615,10 @@
             : '<i class="bi bi-star-fill"></i>');
 
         let metaHtml = '';
+        const podTip = buildGrowthTip(`${displayName} NMV`, 'period', r.metrics?.nmv?.vs_prev_mtd, {
+          currVal: fmtCurr(r.metrics?.nmv?.mtd),
+          prevVal: fmtCurr(r.metrics?.nmv?.prev_mtd),
+        });
         if (mode === 'target_ach') {
           const ach = Number(r.metrics?.target_achievement?.mtd) || 0;
           const achColor = ach >= 100 ? 'var(--c-emerald)' : 'var(--orange)';
@@ -6028,13 +6628,13 @@
         `;
         } else if (mode === 'growth') {
           metaHtml = `
-          ${chip(r.metrics?.nmv?.vs_prev_mtd, { sm: true })}
+          ${chip(r.metrics?.nmv?.vs_prev_mtd, { sm: true, gtip: podTip })}
           <span class="mono" style="font-size:.72rem; color:var(--text-muted); margin-left:4px;">${fmtCurr(r.metrics?.nmv?.mtd)}</span>
         `;
         } else {
           metaHtml = `
           <span class="mono" style="font-weight:700;">${fmtCurr(r.metrics?.nmv?.mtd)}</span>
-          ${chip(r.metrics?.nmv?.vs_prev_mtd, { sm: true })}
+          ${chip(r.metrics?.nmv?.vs_prev_mtd, { sm: true, gtip: podTip })}
         `;
         }
 
@@ -6066,9 +6666,14 @@
           </div>
         `;
         } else if (mode === 'growth') {
+          const rowEnt = isBg ? r.brand_group : r.brand;
+          const rowTip = buildGrowthTip(`${rowEnt} NMV`, 'period', r.metrics?.nmv?.vs_prev_mtd, {
+            currVal: fmtCurr(r.metrics?.nmv?.mtd),
+            prevVal: fmtCurr(r.metrics?.nmv?.prev_mtd),
+          });
           col4Html = `
           <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
-            ${chip(r.metrics?.nmv?.vs_prev_mtd, { sm: true })}
+            ${chip(r.metrics?.nmv?.vs_prev_mtd, { sm: true, gtip: rowTip })}
             <span class="mono" style="font-size:.68rem; color:var(--text-muted);">${fmtCurr(r.metrics?.nmv?.mtd)}</span>
           </div>
         `;
@@ -6083,6 +6688,7 @@
         `;
         }
 
+        const rowEnt = isBg ? r.brand_group : r.brand;
         const stickyColsHtml = isBg
           ? stickyTd(`<span class="bp2-rank ${rankBadgeCls}">${rk}</span>`, 0, 48) +
           stickyTd(`<span class="bp2-brandcell"><span>${esc(r.brand_group)}</span></span>`, 48, 180) +
@@ -6094,7 +6700,7 @@
 
         return `<tr data-search="${esc(search)}">
         ${stickyColsHtml}
-        ${metricCells(r.metrics, metrics)}
+        ${metricCells(r.metrics, metrics, rowEnt)}
       </tr>`;
       }).join('');
     }
@@ -6105,9 +6711,22 @@
     function renderCancellationSummary(cs) {
       if (!cs || !cs.kpis) return;
       const k = cs.kpis;
+      const compType = state.data?.date_meta?.comp_type || 'M-1';
 
       $('cancelKpiLostGmv').textContent = fmtCurr(k.lost_gmv);
-      setChip($('cancelKpiLostGmvDelta'), k.lost_gmv_mom);
+      setChip($('cancelKpiLostGmvDelta'), k.lost_gmv_mom, {
+        inverse: true,
+        gtip: buildGrowthTip('Total Lost GMV', 'period', k.lost_gmv_mom, {
+          inverse: true,
+          currVal: fmtCurr(k.lost_gmv),
+          prevVal: k.prev_lost_gmv != null ? fmtCurr(k.prev_lost_gmv) : '',
+        })
+      });
+      if ($('cancelKpiDeltaLbl')) {
+        $('cancelKpiDeltaLbl').textContent = isMtdMode()
+          ? _bp2Bi('vs Last MTD', 'vs MTD Bulan Lalu')
+          : _bp2Bi(`vs ${compType}`, `vs ${compType}`);
+      }
 
       $('cancelKpiLostOrders').textContent = `${fmtNum(k.lost_orders)} ${_bp2Bi('orders', 'order')}`;
       $('cancelKpiLostQty').textContent = `${fmtNum(k.lost_qty)} ${_bp2Bi('units', 'unit')}`;
@@ -6413,18 +7032,87 @@
     }
 
     /* ================================================================
-       Interactions
+       Date Range Presets & Interactions
        ================================================================ */
+    const MIN_DATE_STR = '{{ min_date|default:"2025-01-01" }}';
+    const LATEST_DATE_STR = '{{ latest_date }}';
+
+    function formatIsoLocal(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function setActivePresetUI(btnOrPreset) {
+      document.querySelectorAll('#timeframePresetPills .bp2-preset-pill').forEach(b => b.classList.remove('active'));
+      if (typeof btnOrPreset === 'string') {
+        state.activePreset = btnOrPreset;
+        const el = document.querySelector(`#timeframePresetPills .bp2-preset-pill[data-preset="${btnOrPreset}"]`);
+        if (el) el.classList.add('active');
+      } else if (btnOrPreset) {
+        btnOrPreset.classList.add('active');
+        state.activePreset = btnOrPreset.getAttribute('data-preset') || '';
+      } else {
+        state.activePreset = 'custom';
+      }
+    }
+
+    function setPresetRange(days, btn) {
+      const endD = new Date(LATEST_DATE_STR + 'T00:00:00');
+      const startD = new Date(endD);
+      startD.setDate(startD.getDate() - (days - 1));
+      const minD = new Date(MIN_DATE_STR + 'T00:00:00');
+      const clampedStart = startD < minD ? minD : startD;
+      $('startDateFilter').value = formatIsoLocal(clampedStart);
+      $('endDateFilter').value = formatIsoLocal(endD);
+      setActivePresetUI(btn);
+      applyFilters();
+    }
+
+    function setPresetThisMonth(btn) {
+      const endD = new Date(LATEST_DATE_STR + 'T00:00:00');
+      const startD = new Date(endD.getFullYear(), endD.getMonth(), 1);
+      $('startDateFilter').value = formatIsoLocal(startD);
+      $('endDateFilter').value = formatIsoLocal(endD);
+      setActivePresetUI(btn);
+      applyFilters();
+    }
+
+    function setPresetLastMonth(btn) {
+      const ref = new Date(LATEST_DATE_STR + 'T00:00:00');
+      const startD = new Date(ref.getFullYear(), ref.getMonth() - 1, 1);
+      const endD = new Date(ref.getFullYear(), ref.getMonth(), 0);
+      $('startDateFilter').value = formatIsoLocal(startD);
+      $('endDateFilter').value = formatIsoLocal(endD);
+      setActivePresetUI(btn);
+      applyFilters();
+    }
+
     function onDateFilterChange() {
-      // loadDashboardData();
+      const s = $('startDateFilter')?.value;
+      const e = $('endDateFilter')?.value;
+      if (s && e && e < s) {
+        bp2Toast.fire({ icon: 'warning', title: _bp2Bi('End Date cannot be earlier than Start Date', 'Tanggal Akhir tidak boleh lebih awal dari Tanggal Mulai') });
+        return;
+      }
+      setActivePresetUI(null);
     }
 
     function applyFilters() {
-      const asOfDate = $('asOfDateFilter')?.value;
-      if (!asOfDate) {
+      const startDate = $('startDateFilter')?.value;
+      const endDate = $('endDateFilter')?.value;
+      if (!startDate || !endDate) {
         bp2Toast.fire({
           icon: 'warning',
-          title: 'Pilih As of Date terlebih dahulu'
+          title: _bp2Bi('Please select both Start Date and End Date', 'Pilih Tanggal Mulai dan Tanggal Akhir terlebih dahulu')
+        });
+        return;
+      }
+      if (endDate < startDate) {
+        bp2Toast.fire({
+          icon: 'error',
+          title: _bp2Bi('End Date cannot be earlier than Start Date', 'Tanggal Akhir tidak boleh lebih awal dari Tanggal Mulai')
         });
         return;
       }
@@ -6448,7 +7136,11 @@
     }
 
     function resetFilters() {
-      $('asOfDateFilter').value = '{{ latest_date }}';
+      const endD = new Date(LATEST_DATE_STR + 'T00:00:00');
+      const startD = new Date(endD.getFullYear(), endD.getMonth(), 1);
+      $('startDateFilter').value = formatIsoLocal(startD);
+      $('endDateFilter').value = formatIsoLocal(endD);
+      setActivePresetUI('mtd');
       state.selectedBrandGroups.clear();
       state.selectedBrands.clear();
       state.selectedPlatforms.clear();
@@ -6558,17 +7250,21 @@
       const pivotByPlat = state.data?.pivot_by_platform || {};
       const rows = pivotByPlat[state.activePlatformTable] || state.data?.pivot_table;
       if (!rows || !rows.length) { window.BIToast('Data is not ready to export.', 'warning'); return; }
+      const subcols = getActiveSubcols();
       const out = rows.map(r => {
         const o = { 'Brand Group': r.brand_group, 'Brand': r.brand, 'Platform View': state.activePlatformTable };
         METRICS.forEach(m => {
           const v = r.metrics[m.key] || {};
-          SUBCOLS.forEach(sc => { o[`${m.label} | ${sc.label}`] = v[sc.key]; });
+          subcols.forEach(sc => { o[`${m.label} | ${sc.label}`] = v[sc.key]; });
         });
         return o;
       });
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(out), 'Performance Summary');
-      XLSX.writeFile(wb, `Brand_Performance_Summary_${state.data.as_of_date}_${state.activePlatformTable}.xlsx`);
+      const rangeTag = state.data.start_date && state.data.end_date
+        ? `${state.data.start_date}_to_${state.data.end_date}`
+        : state.data.as_of_date;
+      XLSX.writeFile(wb, `Brand_Performance_Summary_${rangeTag}_${state.activePlatformTable}.xlsx`);
     }
 
     async function exportToPDF() {
@@ -6597,8 +7293,10 @@
         });
 
         const isDark = isDarkMode();
-        const asOf = state.data?.as_of_date || 'latest';
-        const filename = `Brand_Performance_Summary_${asOf}.pdf`;
+        const rangeTag = (state.data?.start_date && state.data?.end_date)
+          ? `${state.data.start_date}_to_${state.data.end_date}`
+          : (state.data?.as_of_date || 'latest');
+        const filename = `Brand_Performance_Summary_${rangeTag}.pdf`;
         const liveWidth = targetEl.offsetWidth;
 
         // Render dashboard element into a single crisp continuous canvas using html2canvas-pro
@@ -6772,7 +7470,7 @@
     });
 
     // expose for inline handlers
-    Object.assign(window, { applyFilters, onDateFilterChange, loadDashboardData, resetFilters, exportToExcel, exportToPDF, toggleExportMenu, closeExportMenu, openAnomalyModal, closeAnomalyModal, handleModalBackdropClick, filterToBrand, toggleConfidentialMode, switchDimension });
+    Object.assign(window, { applyFilters, onDateFilterChange, setPresetRange, setPresetThisMonth, setPresetLastMonth, loadDashboardData, resetFilters, exportToExcel, exportToPDF, toggleExportMenu, closeExportMenu, openAnomalyModal, closeAnomalyModal, handleModalBackdropClick, filterToBrand, toggleConfidentialMode, switchDimension });
 
     document.addEventListener('bilangchange', () => {
       if (state.data) {
@@ -6819,7 +7517,10 @@
             { key: 'brand_playbook', icon: 'bi-trophy', label_en: 'Top vs Bottom Brand Playbook', label_id: 'Playbook Top vs Bottom Brand' },
           ],
           getParams: () => ({
-            as_of_date: $('asOfDateFilter')?.value || '',
+            start_date: $('startDateFilter')?.value || '',
+            end_date: $('endDateFilter')?.value || '',
+            preset: state.activePreset || '',
+            as_of_date: $('endDateFilter')?.value || '',
             dimension: state.dimension,
             brand_group: state.dimension === 'brand_group' ? Array.from(state.selectedBrandGroups) : [],
             brand: state.dimension === 'brand' ? Array.from(state.selectedBrands) : [],

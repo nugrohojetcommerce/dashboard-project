@@ -1,0 +1,1148 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Jetcommerce BI — Guide Book{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/guide_book.css' %}?v=4">
+{% endblock %}
+
+{% block content %}
+<div class="gb-page">
+
+  <!-- ===================================================================
+       PRINT-ONLY EXECUTIVE COVER PAGE (A4 Page 1)
+       =================================================================== -->
+  <section class="gb-print-cover" aria-hidden="true">
+    <div class="gb-pc-brand">
+      <div class="gb-pc-brand-left">
+        <img src="{% static 'jetcommerce.svg' %}?v=2" alt="Jetcommerce">
+        <div>
+          <div class="gb-pc-brand-name">Jetcommerce</div>
+          <div class="gb-pc-brand-sub">Business Intelligence Platform</div>
+        </div>
+      </div>
+      <div class="gb-mono" style="color:var(--muted-foreground);">
+        {{ meta.version }} ·
+        <span class="gb-en">Updated {{ meta.last_updated }}</span>
+        <span class="gb-id">Diperbarui {{ meta.last_updated }}</span>
+      </div>
+    </div>
+
+    <div class="gb-pc-center">
+      <div class="gb-pc-ver">
+        <span class="gb-en">User &amp; Reference Guide</span>
+        <span class="gb-id">Panduan Penggunaan &amp; Referensi</span>
+      </div>
+      <div class="gb-pc-title">
+        <span class="gb-en">{{ meta.title_en }}</span>
+        <span class="gb-id">{{ meta.title_id }}</span>
+      </div>
+      <p class="gb-pc-subtitle">
+        <span class="gb-en">{{ meta.subtitle_en }}</span>
+        <span class="gb-id">{{ meta.subtitle_id }}</span>
+      </p>
+      <div class="gb-pc-pills">
+        {% for p in meta.platforms %}
+          <span class="gb-pc-pill">{{ p }}</span>
+        {% endfor %}
+        <span class="gb-pc-pill">
+          <span class="gb-en">514 BPS Districts</span>
+          <span class="gb-id">514 Kab/Kota BPS</span>
+        </span>
+        <span class="gb-pc-pill">AI Insights</span>
+      </div>
+    </div>
+
+    <div class="gb-pc-foot">
+      <div>
+        <strong class="gb-en">Audience:</strong><strong class="gb-id">Pembaca:</strong>
+        <span class="gb-en">{{ meta.audience_en }}</span>
+        <span class="gb-id">{{ meta.audience_id }}</span>
+      </div>
+      <div class="gb-mono">
+        <span class="gb-en">Exported {{ exported_date }} · Internal</span>
+        <span class="gb-id">Diekspor {{ exported_date }} · Internal</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       PRINT-ONLY TABLE OF CONTENTS (A4 Page 2)
+       =================================================================== -->
+  <section class="gb-print-toc" aria-hidden="true">
+    <h2>
+      <span class="gb-en">Contents</span>
+      <span class="gb-id">Daftar Isi</span>
+    </h2>
+    {% for ch in toc_items %}
+      <div class="gb-ptoc-row" data-ptoc-id="{{ ch.id }}">
+        <span class="gb-ptoc-num">{{ ch.num }}</span>
+        <div class="gb-ptoc-main">
+          <span class="gb-ptoc-title">
+            <span class="gb-en">{{ ch.title_en }}</span>
+            <span class="gb-id">{{ ch.title_id }}</span>
+          </span>
+          <span class="gb-ptoc-scope">
+            <span class="gb-en">{{ ch.scope_en }}</span>
+            <span class="gb-id">{{ ch.scope_id }}</span>
+          </span>
+        </div>
+      </div>
+    {% endfor %}
+  </section>
+
+  <!-- ===================================================================
+       TWO-COLUMN READING SHELL: CALM GROUPED TOC + SINGLE EDITORIAL SHEET
+       =================================================================== -->
+  <div class="gb-layout">
+
+    <!-- Left Sticky Navigation Rail (Zero Checkboxes — Grouped <= 4 Items) -->
+    <aside class="gb-toc" aria-label="Guide Book contents">
+      <div class="gb-toc-heading">
+        <span class="gb-en">On this guide</span>
+        <span class="gb-id">Daftar isi panduan</span>
+      </div>
+
+      {% for grp in toc_groups %}
+        <div class="gb-toc-group">
+          <div class="gb-toc-group-lbl">
+            <span class="gb-en">{{ grp.label_en }}</span>
+            <span class="gb-id">{{ grp.label_id }}</span>
+          </div>
+          <ul class="gb-toc-list">
+            {% for ch in grp.items %}
+              <li class="gb-toc-item" data-toc-item="{{ ch.id }}">
+                <a class="gb-toc-link" href="#{{ ch.id }}" data-toc-link="{{ ch.id }}">
+                  <span class="gb-toc-link-main">
+                    <span class="gb-toc-num">{{ ch.num }}</span>
+                    <span>
+                      <span class="gb-en">{{ ch.title_en }}</span>
+                      <span class="gb-id">{{ ch.title_id }}</span>
+                    </span>
+                  </span>
+                  <span class="gb-toc-match-badge" data-toc-badge="{{ ch.id }}"></span>
+                </a>
+                {% if ch.children %}
+                  <ul class="gb-toc-sublist">
+                    {% for sub in ch.children %}
+                      <li>
+                        <a class="gb-toc-sublink" href="#{{ sub.id }}" data-toc-sublink="{{ sub.id }}">
+                          {{ sub.code }} ·
+                          <span class="gb-en">{{ sub.title_en }}</span>
+                          <span class="gb-id">{{ sub.title_id }}</span>
+                        </a>
+                      </li>
+                    {% endfor %}
+                  </ul>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endfor %}
+    </aside>
+
+    <!-- Right Editorial Reading Column -->
+    <div class="gb-column">
+
+      <!-- Flush Utility Bar (Zero Bleed Gap · No Duplicate EN|ID) -->
+      <div class="gb-utility-bar">
+        <div class="gb-search-wrap">
+          <div class="gb-search-box">
+            <i class="bi bi-search gb-search-ico" aria-hidden="true"></i>
+            <input type="text" id="gbSearchInput" autocomplete="off"
+                   aria-label="Search Guide Book chapters, metrics, and workflows"
+                   placeholder="Search guide (e.g. COD, Rebate, Penetration Index)…">
+            <button type="button" class="gb-search-clear" id="gbSearchClear" aria-label="Clear search">
+              <i class="bi bi-x" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="gb-search-nav" id="gbSearchNav">
+            <span class="gb-search-meta" id="gbSearchMeta" aria-live="polite"></span>
+            <button type="button" class="gb-icon-btn" id="gbMatchPrev" aria-label="Previous match" title="Previous match (Shift+Enter)">
+              <i class="bi bi-chevron-up" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="gb-icon-btn" id="gbMatchNext" aria-label="Next match" title="Next match (Enter)">
+              <i class="bi bi-chevron-down" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="button" class="gb-export-btn" id="gbOpenExportModalBtn">
+          <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>
+          <span class="gb-en">Export PDF</span>
+          <span class="gb-id">Ekspor PDF</span>
+        </button>
+      </div>
+
+      <!-- Collapsible Jump Menu for Tablet / Mobile (<= 1180px) -->
+      <details class="gb-mobile-toc" id="gbMobileToc">
+        <summary>
+          <span>
+            <span class="gb-en">Jump to chapter</span>
+            <span class="gb-id">Lompat ke bab</span>
+          </span>
+          <i class="bi bi-chevron-down" aria-hidden="true"></i>
+        </summary>
+        <div class="gb-mobile-toc-body">
+          {% for grp in toc_groups %}
+            <div class="gb-toc-group" style="margin-top:10px;margin-bottom:10px;">
+              <div class="gb-toc-group-lbl">
+                <span class="gb-en">{{ grp.label_en }}</span>
+                <span class="gb-id">{{ grp.label_id }}</span>
+              </div>
+              <ul class="gb-toc-list">
+                {% for ch in grp.items %}
+                  <li>
+                    <a class="gb-toc-link gb-mobile-toc-link" href="#{{ ch.id }}">
+                      <span class="gb-toc-link-main">
+                        <span class="gb-toc-num">{{ ch.num }}</span>
+                        <span>
+                          <span class="gb-en">{{ ch.title_en }}</span>
+                          <span class="gb-id">{{ ch.title_id }}</span>
+                        </span>
+                      </span>
+                    </a>
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endfor %}
+        </div>
+      </details>
+
+      <!-- Single Calm Editorial Document Sheet -->
+      <div class="gb-sheet">
+
+        <!-- Light Editorial Masthead (single top-level page heading) -->
+        <header class="gb-masthead">
+          <div class="gb-masthead-meta">
+            <span class="gb-masthead-ver">{{ meta.version }}</span>
+            <span>
+              <span class="gb-en">Last updated {{ meta.last_updated }}</span>
+              <span class="gb-id">Diperbarui {{ meta.last_updated }}</span>
+            </span>
+          </div>
+
+          <h1>
+            <span class="gb-en">{{ meta.title_en }}</span>
+            <span class="gb-id">{{ meta.title_id }}</span>
+          </h1>
+          <p class="gb-masthead-lead">
+            <span class="gb-en">{{ meta.subtitle_en }}</span>
+            <span class="gb-id">{{ meta.subtitle_id }}</span>
+          </p>
+
+          <div class="gb-masthead-facts">
+            <div class="gb-fact-group">
+              <span class="gb-fact-lbl">
+                <span class="gb-en">Coverage:</span>
+                <span class="gb-id">Cakupan:</span>
+              </span>
+              {% for p in meta.platforms %}
+                <span class="gb-chip">{{ p }}</span>
+              {% endfor %}
+              <span class="gb-chip">
+                <span class="gb-en">514 BPS Districts</span>
+                <span class="gb-id">514 Kab/Kota BPS</span>
+              </span>
+            </div>
+            <div>
+              <span class="gb-en">{{ meta.audience_en }}</span>
+              <span class="gb-id">{{ meta.audience_id }}</span>
+            </div>
+          </div>
+        </header>
+
+        <!-- Search Empty State (with aria-live & 1-click Reset) -->
+        <div class="gb-empty-search" id="gbEmptySearch" role="status" aria-live="polite">
+          <div>
+            <span class="gb-en">No sections matched your search. Try <strong>NMV</strong>, <strong>Rebate</strong>, <strong>COD</strong>, <strong>Penetration Index</strong>, or <strong>Affiliate</strong>.</span>
+            <span class="gb-id">Tidak ada bagian yang cocok. Coba kata kunci <strong>NMV</strong>, <strong>Rebate</strong>, <strong>COD</strong>, <strong>Penetration Index</strong>, atau <strong>Affiliate</strong>.</span>
+          </div>
+          <button type="button" class="gb-module-link" id="gbResetSearchBtn">
+            <span class="gb-en">Reset search</span>
+            <span class="gb-id">Hapus pencarian</span>
+          </button>
+        </div>
+
+        <!-- ── Chapters 01–07 ── -->
+        {% for ch in chapters %}
+        <article class="gb-chapter" id="{{ ch.id }}" data-print-selected="1">
+          <div class="gb-ch-head">
+            <div class="gb-ch-title-row">
+              <span class="gb-ch-num">{{ ch.num }}</span>
+              <h2 class="gb-ch-title">
+                <span class="gb-en">{{ ch.title_en }}</span>
+                <span class="gb-id">{{ ch.title_id }}</span>
+              </h2>
+            </div>
+            <div class="gb-ch-actions gb-web-only">
+              <button type="button" class="gb-anchor-btn" data-copy-anchor="#{{ ch.id }}"
+                      aria-label="Copy link to chapter {{ ch.num }}" title="Copy section link">
+                <i class="bi bi-link-45deg" aria-hidden="true"></i>
+              </button>
+              {% if ch.route %}
+                <a href="{{ ch.route }}" class="gb-module-link">
+                  <span class="gb-en">{{ ch.route_label_en }}</span>
+                  <span class="gb-id">{{ ch.route_label_id }}</span>
+                  <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                </a>
+              {% endif %}
+            </div>
+          </div>
+
+          <p class="gb-ch-summary">
+            <span class="gb-en">{{ ch.summary_en }}</span>
+            <span class="gb-id">{{ ch.summary_id }}</span>
+          </p>
+
+          {# ── Semantic Responsive HTML/CSS Schematic Diagrams (Theme-Aware & Bilingual) ── #}
+          {% if ch.diagram == "ecosystem" %}
+          <figure class="gb-diagram">
+            <figcaption class="gb-diagram-cap">
+              <span class="gb-en">Dashboard structure — data sources, menu groups &amp; outputs</span>
+              <span class="gb-id">Struktur dashboard — sumber data, kelompok menu &amp; output</span>
+            </figcaption>
+            <div class="gb-eco-grid">
+              <div class="gb-eco-node">
+                <span class="gb-eco-tag">
+                  <span class="gb-en">Marketplaces</span>
+                  <span class="gb-id">Marketplace</span>
+                </span>
+                <span class="gb-eco-title">Shopee · TikTok · Tokopedia · Lazada</span>
+                <span class="gb-eco-sub">
+                  <span class="gb-en">Sales, SKU promos, cancellations, logistics, 514 districts, Live, Video &amp; Affiliate</span>
+                  <span class="gb-id">Penjualan, promo SKU, pembatalan, logistik, 514 Kab/Kota, Live, Video &amp; Affiliate</span>
+                </span>
+              </div>
+
+              <div class="gb-eco-arrow" aria-hidden="true"><i class="bi bi-arrow-right"></i></div>
+
+              <div class="gb-eco-pillars">
+                <div class="gb-eco-row is-primary">
+                  <strong>
+                    <span class="gb-en">01 · Brand Performance</span>
+                    <span class="gb-id">01 · Performa Brand</span>
+                  </strong>
+                  <span>
+                    <span class="gb-en">Sales Summary · 6 Analytics Sub-Tabs · Double Date Leaderboard · Periodic Reports</span>
+                    <span class="gb-id">Sales Summary · 6 Sub-Tab Analytics · Leaderboard Double Date · Laporan Periodik</span>
+                  </span>
+                </div>
+                <div class="gb-eco-row">
+                  <strong>02 · Social Commerce</strong>
+                  <span>
+                    <span class="gb-en">Livestream · Short Video · Affiliate (Summary &amp; Creator level)</span>
+                    <span class="gb-id">Livestream · Short Video · Affiliate (Ringkasan &amp; level kreator)</span>
+                  </span>
+                </div>
+                <div class="gb-eco-row">
+                  <strong>
+                    <span class="gb-en">03 · Data Management</span>
+                    <span class="gb-id">03 · Manajemen Data</span>
+                  </strong>
+                  <span>
+                    <span class="gb-en">Product Category Mapping · Daily &amp; Monthly Sales Targets</span>
+                    <span class="gb-id">Pemetaan Kategori Produk · Target Penjualan Harian &amp; Bulanan</span>
+                  </span>
+                </div>
+              </div>
+
+              <div class="gb-eco-arrow" aria-hidden="true"><i class="bi bi-arrow-right"></i></div>
+
+              <div class="gb-eco-node is-accent">
+                <span class="gb-eco-tag">
+                  <span class="gb-en">Outputs</span>
+                  <span class="gb-id">Output</span>
+                </span>
+                <span class="gb-eco-title">
+                  <span class="gb-en">Reports, AI Insights &amp; Exports</span>
+                  <span class="gb-id">Laporan, AI Insights &amp; Ekspor</span>
+                </span>
+                <span class="gb-eco-sub">
+                  <span class="gb-en">Diagnostics, Excel downloads, Copy-to-Sheets &amp; A4 PDF guide</span>
+                  <span class="gb-id">Diagnosis metrik, ekspor Excel, Copy-to-Sheets &amp; panduan PDF A4</span>
+                </span>
+              </div>
+            </div>
+          </figure>
+          {% elif ch.diagram == "quadrant_and_geo" %}
+          <figure class="gb-diagram">
+            <figcaption class="gb-diagram-cap">
+              <span class="gb-en">Core analytical frameworks — 4-Quadrant prioritization &amp; Geo Dual-Flow</span>
+              <span class="gb-id">Kerangka analitik utama — prioritas 4 Kuadran &amp; eksplorasi Geo dua arah</span>
+            </figcaption>
+            <div class="gb-dual-diagram">
+              <div class="gb-diag-panel">
+                <h3 class="gb-diag-panel-title">
+                  <span class="gb-en">4-Quadrant matrix (SKUs &amp; 514 cities)</span>
+                  <span class="gb-id">Matriks 4 kuadran (SKU &amp; 514 Kab/Kota)</span>
+                </h3>
+                <div class="gb-quad-grid">
+                  <div class="gb-quad-cell is-q1">
+                    <strong>
+                      <span class="gb-en">Q1 · Organic Hero / Cash Cow</span>
+                      <span class="gb-id">Q1 · Hero Organik / Cash Cow</span>
+                    </strong>
+                    <span>
+                      <span class="gb-en">High NMV, low discount/cancel — protect stock &amp; margin</span>
+                      <span class="gb-id">NMV tinggi, diskon/cancel rendah — jaga stok &amp; margin</span>
+                    </span>
+                  </div>
+                  <div class="gb-quad-cell is-q2">
+                    <strong>
+                      <span class="gb-en">Q2 · Volume Driver / Bleeding Giant</span>
+                      <span class="gb-id">Q2 · Volume Driver / Bleeding Giant</span>
+                    </strong>
+                    <span>
+                      <span class="gb-en">High NMV, high burn/cancel — audit promos, COD &amp; SLA</span>
+                      <span class="gb-id">NMV tinggi, promo/cancel tinggi — audit promo, COD &amp; SLA</span>
+                    </span>
+                  </div>
+                  <div class="gb-quad-cell">
+                    <strong>
+                      <span class="gb-en">Q3 · Promo Upside / Hidden Gem</span>
+                      <span class="gb-id">Q3 · Potensi Promo / Hidden Gem</span>
+                    </strong>
+                    <span>
+                      <span class="gb-en">Low NMV, healthy ratio — scale with targeted ads or bundles</span>
+                      <span class="gb-id">NMV rendah, margin sehat — dorong dengan geo-ads atau bundle</span>
+                    </span>
+                  </div>
+                  <div class="gb-quad-cell is-q4">
+                    <strong>
+                      <span class="gb-en">Q4 · Promo Burn / Watchlist</span>
+                      <span class="gb-id">Q4 · Bakar Promo / Watchlist</span>
+                    </strong>
+                    <span>
+                      <span class="gb-en">Low NMV, high burn/cancel — trim discounts &amp; fix ops first</span>
+                      <span class="gb-id">NMV rendah, bocor tinggi — pangkas diskon &amp; benahi ops dulu</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="gb-diag-panel">
+                <h3 class="gb-diag-panel-title">
+                  <span class="gb-en">Geo &amp; District dual-flow (514 Kab/Kota)</span>
+                  <span class="gb-id">Alur dua arah Geo &amp; Kab/Kota (514 wilayah)</span>
+                </h3>
+                <div class="gb-flow-stack">
+                  <div class="gb-flow-card is-geo">
+                    <strong>
+                      <span class="gb-en">Flow A · Geo-First (District → Channels → SKUs)</span>
+                      <span class="gb-id">Alur A · Geo-First (Kab/Kota → Channel → SKU)</span>
+                    </strong>
+                    <span>
+                      <span class="gb-en">Click any city to inspect Mini Trend, Channel Winner, Local Hero SKUs, Channel Gaps &amp; Head-to-Head City Comparison.</span>
+                      <span class="gb-id">Klik kota mana pun untuk lihat Tren Mini, Juara Channel, Local Hero SKU, Celah Channel &amp; Perbandingan 2–3 Kota.</span>
+                    </span>
+                  </div>
+                  <div class="gb-flow-card">
+                    <strong>
+                      <span class="gb-en">Flow B · SKU-First (Search Any SKU → 514-City Map)</span>
+                      <span class="gb-id">Alur B · SKU-First (Cari SKU → Peta 514 Kab/Kota)</span>
+                    </strong>
+                    <span>
+                      <span class="gb-en">Pick any SKU to map its national footprint, Penetration Index (&lt; 0.70× White-Space) &amp; local RSP Realization.</span>
+                      <span class="gb-id">Pilih SKU mana pun untuk memetakan sebaran nasional, Penetration Index (&lt; 0,70× White-Space) &amp; Realisasi Harga RSP.</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </figure>
+          {% elif ch.diagram == "social_funnel" %}
+          <figure class="gb-diagram">
+            <figcaption class="gb-diagram-cap">
+              <span class="gb-en">Social Commerce diagnostic funnel — where to intervene at each drop-off</span>
+              <span class="gb-id">Funnel diagnostik Social Commerce — titik intervensi di setiap penurunan</span>
+            </figcaption>
+            <div class="gb-funnel-grid">
+              <div class="gb-funnel-step">
+                <span class="gb-funnel-num">01 · Reach</span>
+                <strong>
+                  <span class="gb-en">Views &amp; impressions</span>
+                  <span class="gb-id">Tayangan &amp; views</span>
+                </strong>
+                <span>
+                  <span class="gb-en">Weak reach? Improve opening hook, broadcast schedule, or paid traffic boost.</span>
+                  <span class="gb-id">Reach rendah? Benahi hook pembuka, jadwal tayang, atau boost iklan.</span>
+                </span>
+              </div>
+              <div class="gb-funnel-step">
+                <span class="gb-funnel-num">02 · CTR %</span>
+                <strong>
+                  <span class="gb-en">Product clicks</span>
+                  <span class="gb-id">Klik produk</span>
+                </strong>
+                <span>
+                  <span class="gb-en">Low CTR? Sharpen product pinning, on-screen offer, and host call-to-action.</span>
+                  <span class="gb-id">CTR rendah? Perkuat pinning produk, visual promo, dan CTA host.</span>
+                </span>
+              </div>
+              <div class="gb-funnel-step">
+                <span class="gb-funnel-num">03 · CTOR %</span>
+                <strong>
+                  <span class="gb-en">Orders &amp; GMV</span>
+                  <span class="gb-id">Pesanan &amp; GMV</span>
+                </strong>
+                <span>
+                  <span class="gb-en">Low CTOR? Check price competitiveness, voucher stock, and SKU availability.</span>
+                  <span class="gb-id">CTOR rendah? Cek daya saing harga, kuota voucher, dan stok SKU.</span>
+                </span>
+              </div>
+              <div class="gb-funnel-step is-final">
+                <span class="gb-funnel-num">04 · Return</span>
+                <strong>GPM · CPS · ROI</strong>
+                <span>
+                  <span class="gb-en">Scale high-GPM hosts &amp; videos; trim negative-ROI flat fees.</span>
+                  <span class="gb-id">Tambah jam host/video ber-GPM tinggi; pangkas flat fee ber-ROI negatif.</span>
+                </span>
+              </div>
+            </div>
+          </figure>
+          {% endif %}
+
+          {# ── Chapter 01: 3 Hairline-Divided Pillars + Cadence Table ── #}
+          {% if ch.pillars %}
+            <div class="gb-pillar-strip">
+              {% for pil in ch.pillars %}
+                <div class="gb-pillar-cell">
+                  <span class="gb-pillar-num">
+                    <span class="gb-en">{{ pil.badge_en }}</span>
+                    <span class="gb-id">{{ pil.badge_id }}</span>
+                  </span>
+                  <h3>
+                    <span class="gb-en">{{ pil.name_en }}</span>
+                    <span class="gb-id">{{ pil.name_id }}</span>
+                  </h3>
+                  <p>
+                    <span class="gb-en">{{ pil.desc_en }}</span>
+                    <span class="gb-id">{{ pil.desc_id }}</span>
+                  </p>
+                  <div class="gb-pillar-modules">
+                    <span class="gb-en">{{ pil.modules_en }}</span>
+                    <span class="gb-id">{{ pil.modules_id }}</span>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          {% if ch.cadence %}
+            <h3 class="gb-subhead">
+              <span class="gb-en">When to use each page</span>
+              <span class="gb-id">Kapan menggunakan tiap halaman</span>
+            </h3>
+            <div class="gb-tbl-wrap">
+              <table class="gb-tbl">
+                <colgroup>
+                  <col style="width:20%;">
+                  <col style="width:30%;">
+                  <col style="width:50%;">
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th><span class="gb-en">Usage</span><span class="gb-id">Kebutuhan</span></th>
+                    <th><span class="gb-en">Pages to open</span><span class="gb-id">Halaman yang dibuka</span></th>
+                    <th><span class="gb-en">What to review</span><span class="gb-id">Yang diperiksa</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for row in ch.cadence %}
+                    <tr data-searchable="1">
+                      <td><strong><span class="gb-en">{{ row.freq_en }}</span><span class="gb-id">{{ row.freq_id }}</span></strong></td>
+                      <td><span class="gb-en">{{ row.where_en }}</span><span class="gb-id">{{ row.where_id }}</span></td>
+                      <td><span class="gb-en">{{ row.goal_en }}</span><span class="gb-id">{{ row.goal_id }}</span></td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% endif %}
+
+          {# ── Chapter 02: Clean 2-Column Editorial Feature Grid ── #}
+          {% if ch.cards %}
+            <div class="gb-feature-grid">
+              {% for card in ch.cards %}
+                <div class="gb-feature-item" data-searchable="1">
+                  <h3>
+                    <span class="gb-en">{{ card.title_en }}</span>
+                    <span class="gb-id">{{ card.title_id }}</span>
+                  </h3>
+                  <p>
+                    <span class="gb-en">{{ card.body_en }}</span>
+                    <span class="gb-id">{{ card.body_id }}</span>
+                  </p>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          {# ── Chapter 03: Sales Summary Sections + Rebate Diagnostic Rules ── #}
+          {% if ch.sections %}
+            <div class="gb-entry-list">
+              {% for sec in ch.sections %}
+                <section class="gb-entry" data-searchable="1">
+                  <div class="gb-entry-head">
+                    <h3 class="gb-entry-title">
+                      <span class="gb-en">{{ sec.name_en }}</span>
+                      <span class="gb-id">{{ sec.name_id }}</span>
+                    </h3>
+                  </div>
+                  <div class="gb-entry-grid">
+                    <div>
+                      <div class="gb-entry-lbl">
+                        <span class="gb-en">What it shows</span>
+                        <span class="gb-id">Informasi yang ditampilkan</span>
+                      </div>
+                      <p class="gb-prose-text">
+                        <span class="gb-en">{{ sec.what_en }}</span>
+                        <span class="gb-id">{{ sec.what_id }}</span>
+                      </p>
+                    </div>
+                    <div class="gb-interpret-note">
+                      <div class="gb-entry-lbl is-action">
+                        <span class="gb-en">How to interpret &amp; act</span>
+                        <span class="gb-id">Cara membaca &amp; aksi</span>
+                      </div>
+                      <p class="gb-prose-text">
+                        <span class="gb-en">{{ sec.how_en }}</span>
+                        <span class="gb-id">{{ sec.how_id }}</span>
+                      </p>
+                    </div>
+                  </div>
+                  {% if sec.shot %}
+                    <figure class="gb-shot">
+                      <button type="button" class="gb-shot-trigger"
+                              data-shot-src="{% static sec.shot.src %}"
+                              data-shot-cap-en="{{ sec.shot.cap_en }}"
+                              data-shot-cap-id="{{ sec.shot.cap_id }}"
+                              aria-label="Enlarge screenshot: {{ sec.shot.cap_en }}">
+                        <img src="{% static sec.shot.src %}" alt="{{ sec.shot.cap_en }}" loading="lazy" decoding="async">
+                      </button>
+                      <figcaption class="gb-shot-cap">
+                        <span>
+                          <span class="gb-en">{{ sec.shot.cap_en }}</span>
+                          <span class="gb-id">{{ sec.shot.cap_id }}</span>
+                        </span>
+                        <span class="gb-shot-hint gb-web-only">
+                          <span class="gb-en">Click to enlarge</span>
+                          <span class="gb-id">Klik untuk perbesar</span>
+                        </span>
+                      </figcaption>
+                    </figure>
+                  {% endif %}
+                </section>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          {% if ch.rebate_rules %}
+            <h3 class="gb-subhead">
+              <span class="gb-en">Rebate &amp; promo diagnostic thresholds</span>
+              <span class="gb-id">Aturan ambang batas diagnosis rebate &amp; promo</span>
+            </h3>
+            <div class="gb-tbl-wrap">
+              <table class="gb-tbl">
+                <colgroup>
+                  <col style="width:15%;">
+                  <col style="width:24%;">
+                  <col style="width:23%;">
+                  <col style="width:38%;">
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th>Preset</th>
+                    <th><span class="gb-en">Trigger condition</span><span class="gb-id">Kondisi pemicu</span></th>
+                    <th>Status</th>
+                    <th><span class="gb-en">Recommended action</span><span class="gb-id">Mitigasi yang disarankan</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for r in ch.rebate_rules %}
+                    <tr data-searchable="1">
+                      <td><strong><span class="gb-en">{{ r.preset_en }}</span><span class="gb-id">{{ r.preset_id }}</span></strong></td>
+                      <td class="gb-mono"><span class="gb-en">{{ r.signal_en }}</span><span class="gb-id">{{ r.signal_id }}</span></td>
+                      <td>
+                        <span class="gb-pill {{ r.tone }}">
+                          <span class="gb-en">{{ r.status_en }}</span>
+                          <span class="gb-id">{{ r.status_id }}</span>
+                        </span>
+                      </td>
+                      <td><span class="gb-en">{{ r.action_en }}</span><span class="gb-id">{{ r.action_id }}</span></td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% endif %}
+
+          {# ── Chapter 04: 6 Sales Analytics Sub-Tabs with Anchor IDs ── #}
+          {% if ch.subtabs %}
+            <div class="gb-entry-list">
+              {% for st in ch.subtabs %}
+                <section class="gb-entry" id="{{ st.id }}" data-searchable="1">
+                  <div class="gb-entry-head">
+                    <h3 class="gb-entry-title">
+                      <span class="gb-entry-code">{{ st.code }}</span>
+                      <span>
+                        <span class="gb-en">{{ st.name_en }}</span>
+                        <span class="gb-id">{{ st.name_id }}</span>
+                      </span>
+                    </h3>
+                    <button type="button" class="gb-anchor-btn gb-web-only" data-copy-anchor="#{{ st.id }}"
+                            aria-label="Copy link to {{ st.code }}" title="Copy section link">
+                      <i class="bi bi-link-45deg" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                  <div class="gb-entry-grid">
+                    <div>
+                      <div class="gb-entry-lbl">
+                        <span class="gb-en">Data &amp; capabilities</span>
+                        <span class="gb-id">Data &amp; fitur di tab ini</span>
+                      </div>
+                      <p class="gb-prose-text">
+                        <span class="gb-en">{{ st.what_en }}</span>
+                        <span class="gb-id">{{ st.what_id }}</span>
+                      </p>
+                    </div>
+                    <div class="gb-interpret-note">
+                      <div class="gb-entry-lbl is-action">
+                        <span class="gb-en">How to interpret insights</span>
+                        <span class="gb-id">Cara menyimpulkan insight</span>
+                      </div>
+                      <p class="gb-prose-text">
+                        <span class="gb-en">{{ st.interpret_en }}</span>
+                        <span class="gb-id">{{ st.interpret_id }}</span>
+                      </p>
+                    </div>
+                  </div>
+                  {% if st.shot %}
+                    <figure class="gb-shot">
+                      <button type="button" class="gb-shot-trigger"
+                              data-shot-src="{% static st.shot.src %}"
+                              data-shot-cap-en="{{ st.shot.cap_en }}"
+                              data-shot-cap-id="{{ st.shot.cap_id }}"
+                              aria-label="Enlarge screenshot: {{ st.shot.cap_en }}">
+                        <img src="{% static st.shot.src %}" alt="{{ st.shot.cap_en }}" loading="lazy" decoding="async">
+                      </button>
+                      <figcaption class="gb-shot-cap">
+                        <span>
+                          <span class="gb-en">{{ st.shot.cap_en }}</span>
+                          <span class="gb-id">{{ st.shot.cap_id }}</span>
+                        </span>
+                        <span class="gb-shot-hint gb-web-only">
+                          <span class="gb-en">Click to enlarge</span>
+                          <span class="gb-id">Klik untuk perbesar</span>
+                        </span>
+                      </figcaption>
+                    </figure>
+                  {% endif %}
+                </section>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          {# ── Chapters 05, 06, 07: Standalone Modules ── #}
+          {% if ch.modules %}
+            <div class="gb-entry-list">
+              {% for mod in ch.modules %}
+                <section class="gb-entry" data-searchable="1">
+                  <div class="gb-entry-head">
+                    <h3 class="gb-entry-title">
+                      <span class="gb-en">{{ mod.name_en }}</span>
+                      <span class="gb-id">{{ mod.name_id }}</span>
+                    </h3>
+                    {% if mod.route %}
+                      <a href="{{ mod.route }}" class="gb-module-link gb-web-only">
+                        <span class="gb-en">Open module</span>
+                        <span class="gb-id">Buka modul</span>
+                        <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                      </a>
+                    {% endif %}
+                  </div>
+                  <div class="gb-entry-grid">
+                    <div>
+                      <div class="gb-entry-lbl">
+                        <span class="gb-en">Data &amp; capabilities</span>
+                        <span class="gb-id">Data &amp; kemampuan modul</span>
+                      </div>
+                      <p class="gb-prose-text">
+                        <span class="gb-en">{{ mod.what_en }}</span>
+                        <span class="gb-id">{{ mod.what_id }}</span>
+                      </p>
+                    </div>
+                    <div class="gb-interpret-note">
+                      <div class="gb-entry-lbl is-action">
+                        <span class="gb-en">How to use &amp; extract insights</span>
+                        <span class="gb-id">Cara pakai &amp; ambil keputusan</span>
+                      </div>
+                      <p class="gb-prose-text">
+                        <span class="gb-en">{{ mod.how_en }}</span>
+                        <span class="gb-id">{{ mod.how_id }}</span>
+                      </p>
+                    </div>
+                  </div>
+                  {% if mod.shot %}
+                    <figure class="gb-shot">
+                      <button type="button" class="gb-shot-trigger"
+                              data-shot-src="{% static mod.shot.src %}"
+                              data-shot-cap-en="{{ mod.shot.cap_en }}"
+                              data-shot-cap-id="{{ mod.shot.cap_id }}"
+                              aria-label="Enlarge screenshot: {{ mod.shot.cap_en }}">
+                        <img src="{% static mod.shot.src %}" alt="{{ mod.shot.cap_en }}" loading="lazy" decoding="async">
+                      </button>
+                      <figcaption class="gb-shot-cap">
+                        <span>
+                          <span class="gb-en">{{ mod.shot.cap_en }}</span>
+                          <span class="gb-id">{{ mod.shot.cap_id }}</span>
+                        </span>
+                        <span class="gb-shot-hint gb-web-only">
+                          <span class="gb-en">Click to enlarge</span>
+                          <span class="gb-id">Klik untuk perbesar</span>
+                        </span>
+                      </figcaption>
+                    </figure>
+                  {% endif %}
+                </section>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          <!-- Prev / Next Chapter Footer -->
+          <nav class="gb-ch-pager" aria-label="Chapter pagination">
+            {% if ch.nav.prev %}
+              <a class="gb-pager-link" href="#{{ ch.nav.prev.id }}">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                <span>{{ ch.nav.prev.num }} · <span class="gb-en">{{ ch.nav.prev.title_en }}</span><span class="gb-id">{{ ch.nav.prev.title_id }}</span></span>
+              </a>
+            {% endif %}
+            {% if ch.nav.next %}
+              <a class="gb-pager-link is-next" href="#{{ ch.nav.next.id }}">
+                <span>{{ ch.nav.next.num }} · <span class="gb-en">{{ ch.nav.next.title_en }}</span><span class="gb-id">{{ ch.nav.next.title_id }}</span></span>
+                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+              </a>
+            {% endif %}
+          </nav>
+        </article>
+        {% endfor %}
+
+        <!-- ── Chapter 08: Insight Playbook & Master Formula Reference ── -->
+        <article class="gb-chapter" id="ch-playbook" data-print-selected="1">
+          <div class="gb-ch-head">
+            <div class="gb-ch-title-row">
+              <span class="gb-ch-num">08</span>
+              <h2 class="gb-ch-title">
+                <span class="gb-en">Decision playbook &amp; formula cheat sheet</span>
+                <span class="gb-id">Playbook keputusan &amp; kamus rumus utama</span>
+              </h2>
+            </div>
+            <div class="gb-ch-actions gb-web-only">
+              <button type="button" class="gb-anchor-btn" data-copy-anchor="#ch-playbook"
+                      aria-label="Copy link to chapter 08" title="Copy section link">
+                <i class="bi bi-link-45deg" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+          <p class="gb-ch-summary">
+            <span class="gb-en">Common anomalies, where to inspect them in the dashboard, and exact definitions of the metrics used across pages.</span>
+            <span class="gb-id">Daftar pola anomali yang umum ditemui, halaman tempat memeriksanya, serta definisi dan rumus metrik yang digunakan di dashboard.</span>
+          </p>
+
+          <h3 class="gb-subhead" id="sub-8-a">
+            <span class="gb-en">8A · Signal → Where to investigate → Action playbook</span>
+            <span class="gb-id">8A · Gejala → Tempat cek → Aksi bisnis</span>
+          </h3>
+
+          <div class="gb-recipe-grid">
+            {% for rec in playbook_recipes %}
+              <div class="gb-recipe" data-searchable="1">
+                <div class="gb-recipe-signal">
+                  <span class="gb-en">{{ rec.signal_en }}</span>
+                  <span class="gb-id">{{ rec.signal_id }}</span>
+                </div>
+                <div class="gb-recipe-where">
+                  <span class="gb-en">{{ rec.where_en }}</span>
+                  <span class="gb-id">{{ rec.where_id }}</span>
+                </div>
+                <p class="gb-recipe-row">
+                  <strong><span class="gb-en">Meaning:</span><span class="gb-id">Artinya:</span></strong>
+                  <span class="gb-en">{{ rec.diagnosis_en }}</span>
+                  <span class="gb-id">{{ rec.diagnosis_id }}</span>
+                </p>
+                <p class="gb-recipe-row">
+                  <strong><span class="gb-en">Action:</span><span class="gb-id">Aksi:</span></strong>
+                  <span class="gb-en">{{ rec.action_en }}</span>
+                  <span class="gb-id">{{ rec.action_id }}</span>
+                </p>
+              </div>
+            {% endfor %}
+          </div>
+
+          <h3 class="gb-subhead" id="sub-8-b">
+            <span class="gb-en">8B · Master metric &amp; formula reference</span>
+            <span class="gb-id">8B · Referensi rumus &amp; metrik utama</span>
+          </h3>
+
+          <div class="gb-tbl-wrap">
+            <table class="gb-tbl">
+              <colgroup>
+                <col style="width:22%;">
+                <col style="width:38%;">
+                <col style="width:40%;">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th><span class="gb-en">Metric</span><span class="gb-id">Metrik</span></th>
+                  <th><span class="gb-en">Formula</span><span class="gb-id">Rumus</span></th>
+                  <th><span class="gb-en">Business interpretation</span><span class="gb-id">Interpretasi bisnis</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for f in formula_ref %}
+                  <tr data-searchable="1">
+                    <td>
+                      <strong>{{ f.metric }}</strong>
+                      <div class="gb-metric-sub">
+                        <span class="gb-en">{{ f.name_en }}</span>
+                        <span class="gb-id">{{ f.name_id }}</span>
+                      </div>
+                    </td>
+                    <td class="gb-mono">
+                      <div class="gb-formula-stack">
+                        {% for line in f.formula_lines %}
+                          <div>{{ line }}</div>
+                        {% endfor %}
+                      </div>
+                    </td>
+                    <td>
+                      <span class="gb-en">{{ f.meaning_en }}</span>
+                      <span class="gb-id">{{ f.meaning_id }}</span>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          <nav class="gb-ch-pager" aria-label="Chapter pagination">
+            {% if playbook_nav.prev %}
+              <a class="gb-pager-link" href="#{{ playbook_nav.prev.id }}">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                <span>{{ playbook_nav.prev.num }} · <span class="gb-en">{{ playbook_nav.prev.title_en }}</span><span class="gb-id">{{ playbook_nav.prev.title_id }}</span></span>
+              </a>
+            {% endif %}
+            {% if playbook_nav.next %}
+              <a class="gb-pager-link is-next" href="#{{ playbook_nav.next.id }}">
+                <span>{{ playbook_nav.next.num }} · <span class="gb-en">{{ playbook_nav.next.title_en }}</span><span class="gb-id">{{ playbook_nav.next.title_id }}</span></span>
+                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+              </a>
+            {% endif %}
+          </nav>
+        </article>
+
+        <!-- ── Chapter 09: Data Coverage & Governance (Zero SQL Names) ── -->
+        <article class="gb-chapter" id="ch-data-coverage" data-print-selected="1">
+          <div class="gb-ch-head">
+            <div class="gb-ch-title-row">
+              <span class="gb-ch-num">09</span>
+              <h2 class="gb-ch-title">
+                <span class="gb-en">Data coverage &amp; governance overview</span>
+                <span class="gb-id">Ringkasan cakupan data &amp; tata kelola</span>
+              </h2>
+            </div>
+            <div class="gb-ch-actions gb-web-only">
+              <button type="button" class="gb-anchor-btn" data-copy-anchor="#ch-data-coverage"
+                      aria-label="Copy link to chapter 09" title="Copy section link">
+                <i class="bi bi-link-45deg" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+          <p class="gb-ch-summary">
+            <span class="gb-en">Summary of the datasets used by each page, their level of detail, and the access rules applied across the dashboard.</span>
+            <span class="gb-id">Ringkasan kelompok data yang digunakan di tiap halaman, tingkat detailnya, serta aturan akses yang berlaku di dashboard.</span>
+          </p>
+
+          <div class="gb-tbl-wrap">
+            <table class="gb-tbl">
+              <colgroup>
+                <col style="width:23%;">
+                <col style="width:21%;">
+                <col style="width:34%;">
+                <col style="width:22%;">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th><span class="gb-en">Dataset</span><span class="gb-id">Kelompok data</span></th>
+                  <th><span class="gb-en">Granularity</span><span class="gb-id">Tingkat detail</span></th>
+                  <th><span class="gb-en">What it contains</span><span class="gb-id">Isi utama</span></th>
+                  <th><span class="gb-en">Used in</span><span class="gb-id">Dipakai di halaman</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for ds in data_coverage %}
+                  <tr data-searchable="1">
+                    <td><strong><span class="gb-en">{{ ds.dataset_en }}</span><span class="gb-id">{{ ds.dataset_id }}</span></strong></td>
+                    <td><span class="gb-en">{{ ds.granularity_en }}</span><span class="gb-id">{{ ds.granularity_id }}</span></td>
+                    <td><span class="gb-en">{{ ds.contains_en }}</span><span class="gb-id">{{ ds.contains_id }}</span></td>
+                    <td><strong><span class="gb-en">{{ ds.used_in_en }}</span><span class="gb-id">{{ ds.used_in_id }}</span></strong></td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="gb-subhead">
+            <span class="gb-en">Data governance &amp; reading caveats</span>
+            <span class="gb-id">Tata kelola data &amp; hal penting saat membaca angka</span>
+          </h3>
+
+          <div class="gb-pillar-strip">
+            {% for gn in governance_notes %}
+              <div class="gb-pillar-cell" data-searchable="1">
+                <h3>
+                  <span class="gb-en">{{ gn.title_en }}</span>
+                  <span class="gb-id">{{ gn.title_id }}</span>
+                </h3>
+                <p>
+                  <span class="gb-en">{{ gn.body_en }}</span>
+                  <span class="gb-id">{{ gn.body_id }}</span>
+                </p>
+              </div>
+            {% endfor %}
+          </div>
+
+          <nav class="gb-ch-pager" aria-label="Chapter pagination">
+            {% if coverage_nav.prev %}
+              <a class="gb-pager-link" href="#{{ coverage_nav.prev.id }}">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                <span>{{ coverage_nav.prev.num }} · <span class="gb-en">{{ coverage_nav.prev.title_en }}</span><span class="gb-id">{{ coverage_nav.prev.title_id }}</span></span>
+              </a>
+            {% endif %}
+          </nav>
+        </article>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Back-to-Top Control -->
+  <button type="button" class="gb-back-top" id="gbBackTopBtn" aria-label="Back to top">
+    <i class="bi bi-arrow-up" aria-hidden="true"></i>
+    <span class="gb-en">Top</span>
+    <span class="gb-id">Atas</span>
+  </button>
+
+  <!-- ===================================================================
+       EXPORT PDF DIALOG (Optional Chapter Picker + Print Tips)
+       =================================================================== -->
+  <div class="gb-modal-backdrop" id="gbExportModal" role="dialog" aria-modal="true" aria-labelledby="gbExportModalTitle">
+    <div class="gb-modal">
+      <div class="gb-modal-head">
+        <h2 id="gbExportModalTitle">
+          <span class="gb-en">Export Guide Book as PDF</span>
+          <span class="gb-id">Ekspor Buku Panduan ke PDF</span>
+        </h2>
+        <button type="button" class="gb-icon-btn" id="gbCloseExportModalBtn" aria-label="Close dialog">
+          <i class="bi bi-x" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="gb-modal-body">
+        <div class="gb-scope-radios" role="radiogroup" aria-label="PDF export scope">
+          <button type="button" class="gb-scope-opt is-selected" data-pdf-scope="all" role="radio" aria-checked="true">
+            <strong>
+              <span class="gb-en">Complete handbook</span>
+              <span class="gb-id">Buku panduan lengkap</span>
+            </strong>
+            <span>
+              <span class="gb-en">All 9 chapters + Cover &amp; Contents</span>
+              <span class="gb-id">Semua 9 bab + Sampul &amp; Daftar Isi</span>
+            </span>
+          </button>
+          <button type="button" class="gb-scope-opt" data-pdf-scope="custom" role="radio" aria-checked="false">
+            <strong>
+              <span class="gb-en">Selected chapters</span>
+              <span class="gb-id">Pilih bab tertentu</span>
+            </strong>
+            <span>
+              <span class="gb-en">Pick specific modules for a focused PDF</span>
+              <span class="gb-id">Pilih modul tertentu untuk PDF ringkas</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="gb-pdf-chapters" id="gbPdfChapterList">
+          <div class="gb-pdf-ch-head">
+            <span id="gbPdfSelCount">9 / 9</span>
+            <button type="button" class="gb-pdf-ch-toggle" id="gbPdfToggleAll">
+              <span class="gb-en">Clear all</span>
+              <span class="gb-id">Kosongkan</span>
+            </button>
+          </div>
+          {% for ch in toc_items %}
+            <label class="gb-pdf-ch-row">
+              <input type="checkbox" class="gb-pdf-cb" data-ch-id="{{ ch.id }}" checked>
+              <span class="gb-mono" style="color:var(--gb-accent-ink);">{{ ch.num }}</span>
+              <span>
+                <span class="gb-en">{{ ch.title_en }}</span>
+                <span class="gb-id">{{ ch.title_id }}</span>
+              </span>
+            </label>
+          {% endfor %}
+        </div>
+
+        <div class="gb-pdf-error" id="gbPdfError" role="alert">
+          <span class="gb-en">Select at least one chapter to export.</span>
+          <span class="gb-id">Pilih minimal satu bab untuk diekspor.</span>
+        </div>
+
+        <div class="gb-pdf-tip">
+          <strong>
+            <span class="gb-en">Print tip (A4 vector PDF):</span>
+            <span class="gb-id">Tips cetak (PDF vektor A4):</span>
+          </strong>
+          <span class="gb-en">Choose <strong>Save as PDF</strong> (A4 Portrait) and keep <strong>Background graphics</strong> enabled. Language follows your top navbar selection (currently <strong>English</strong>).</span>
+          <span class="gb-id">Pilih <strong>Save as PDF</strong> (A4 Portrait) dan aktifkan <strong>Background graphics</strong>. Bahasa otomatis mengikuti pilihan navbar atas (saat ini <strong>Bahasa Indonesia</strong>).</span>
+        </div>
+      </div>
+
+      <div class="gb-modal-foot">
+        <button type="button" class="gb-module-link" id="gbCancelExportBtn">
+          <span class="gb-en">Cancel</span>
+          <span class="gb-id">Batal</span>
+        </button>
+        <button type="button" class="gb-export-btn" id="gbConfirmExportBtn">
+          <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>
+          <span class="gb-en">Print / Save PDF</span>
+          <span class="gb-id">Cetak / Simpan PDF</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screenshot Lightbox (Click-to-Enlarge on Web) -->
+  <div class="gb-lightbox-backdrop" id="gbLightbox" role="dialog" aria-modal="true" aria-labelledby="gbLightboxCap">
+    <div class="gb-lightbox-box">
+      <div class="gb-lightbox-head">
+        <span id="gbLightboxCap" class="gb-lightbox-cap"></span>
+        <button type="button" class="gb-icon-btn" id="gbLightboxClose" aria-label="Close preview">
+          <i class="bi bi-x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="gb-lightbox-body" id="gbLightboxBody"></div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/guide_book.js' %}?v=4"></script>
+{% endblock %}

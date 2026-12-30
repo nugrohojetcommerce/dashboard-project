@@ -401,14 +401,14 @@ if (app) {
     const items = data.items || [];
 
     if (els.creatorSummaryMeta) {
-      els.creatorSummaryMeta.textContent = `${fmtNumber(sum.unique_creators)} Creators · ${fmtNumber(sum.unique_videos)} Videos · ${fmtCompactCurrency(sum.total_gmv)} GMV`;
+      els.creatorSummaryMeta.textContent = `${fmtNumber(sum.unique_creators)} Accounts · ${fmtNumber(sum.unique_videos)} Videos · ${fmtCompactCurrency(sum.total_gmv)} GMV`;
     }
 
     if (state.creatorTab === 'creators') {
       els.creatorHead.innerHTML = `
         <tr>
           <th style="width:45px">#</th>
-          <th style="text-align:left">Creator (TikTok)</th>
+          <th style="text-align:left">Account (TikTok)</th>
           <th>Brand</th>
           <th>Videos</th>
           <th>Video GMV</th>
@@ -423,7 +423,7 @@ if (app) {
       `;
 
       if (!items.length) {
-        els.creatorBody.innerHTML = '<tr><td colspan="12" class="svp-empty">No TikTok creators found for this filter.</td></tr>';
+        els.creatorBody.innerHTML = '<tr><td colspan="12" class="svp-empty">No TikTok accounts found for this filter.</td></tr>';
       } else {
         els.creatorBody.innerHTML = items.map((c) => `
           <tr>
@@ -447,7 +447,7 @@ if (app) {
         <tr>
           <th style="width:45px">#</th>
           <th style="text-align:left">Video &amp; Caption</th>
-          <th style="text-align:left">Creator (TikTok)</th>
+          <th style="text-align:left">Account (TikTok)</th>
           <th>Brand</th>
           <th>Video GMV</th>
           <th>Orders</th>
@@ -533,7 +533,7 @@ if (app) {
       : _t('No breakdown data for this range.', 'Tidak ada data rincian untuk rentang ini.');
 
     const c2Val = topCreator ? fmtCompactCurrency(topCreator.video_gmv) : '—';
-    const c2Sub = topCreator ? (topCreator.creator_name || _t('Top Creator', 'Creator Teratas')) : _t('Loading top TikTok creator…', 'Memuat creator TikTok teratas…');
+    const c2Sub = topCreator ? (topCreator.creator_name || _t('Top Account', 'Akun Teratas')) : _t('Loading top TikTok account…', 'Memuat akun TikTok teratas…');
     const c2Desc = topCreator
       ? _t(
           `${fmtNumber(topCreator.video_sku_orders)} orders across ${fmtCompactNumber(topCreator.views)} views (GPM ${fmtCompactCurrency(topCreator.gpm)} · Finish ${fmtPercent(topCreator.finish_rate)}).`,
@@ -574,7 +574,7 @@ if (app) {
       <article class="jc-gcard tone-warm">
         <div class="jc-gcard-hero">
           ${waveSvg(14)}
-          <div class="jc-gcard-top-row"><span class="jc-gcard-badge">${_t('#1 TikTok Creator', '#1 Creator TikTok')}</span></div>
+          <div class="jc-gcard-top-row"><span class="jc-gcard-badge">${_t('#1 TikTok Account', '#1 Akun TikTok')}</span></div>
           <div class="jc-gcard-val mono">${escapeHtml(c2Val)}</div>
           <div class="jc-gcard-sub">${escapeHtml(c2Sub)}</div>
           ${slashSvg}
@@ -587,7 +587,7 @@ if (app) {
           <p class="jc-gcard-desc">${escapeHtml(c2Desc)}</p>
           <div class="jc-gcard-foot align-end">
             <button type="button" class="jc-gcard-cta" data-svp-scroll="#svpCreatorTable">
-              <span>${_t('Creator Drilldown', 'Detail Creator')}</span> <i class="bi bi-arrow-right"></i>
+              <span>${_t('Account Drilldown', 'Detail Akun')}</span> <i class="bi bi-arrow-right"></i>
             </button>
           </div>
         </div>
@@ -645,7 +645,7 @@ if (app) {
 
   async function loadCreators() {
     els.creatorBody.innerHTML = '<tr><td colspan="12"><div class="svp-skeleton"></div></td></tr>';
-    if (window.JCShowLoading) window.JCShowLoading('Loading creator performance…');
+    if (window.JCShowLoading) window.JCShowLoading('Loading account performance…');
     try {
       const base = getBaseParams();
       const data = await api.getJson('creators', state.apiCreators, {
@@ -715,7 +715,7 @@ if (app) {
     if (state.creatorData?.items?.length) {
       const drill = state.creatorData.items.map((item) => ({
         Rank: item.rank,
-        Creator: item.creator_name,
+        Account: item.creator_name,
         'TikTok Profile URL': item.creator_url || '',
         ...(item.video_id ? { 'Video ID': item.video_id, Caption: item.video_info, 'TikTok Video URL': item.video_url || '' } : { Videos: item.video_count }),
         'Video GMV': item.video_gmv,
@@ -727,7 +727,7 @@ if (app) {
       }));
       const sheetName = state.creatorTab === 'videos'
         ? `Top Videos (Page ${state.creatorPage})`
-        : `Top Creators (Page ${state.creatorPage})`;
+        : `Top Accounts (Page ${state.creatorPage})`;
       window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.json_to_sheet(drill), sheetName);
     }
 
@@ -737,7 +737,7 @@ if (app) {
     const exportedCount = state.creatorData?.items?.length || 0;
     if (window.BIToast) {
       const note = totalCreators > exportedCount
-        ? ` (Creators sheet includes page ${state.creatorPage}: ${exportedCount} of ${totalCreators} rows)`
+        ? ` (Accounts sheet includes page ${state.creatorPage}: ${exportedCount} of ${totalCreators} rows)`
         : '';
       window.BIToast(`Short Video Analytics exported to Excel${note}.`, 'success');
     }

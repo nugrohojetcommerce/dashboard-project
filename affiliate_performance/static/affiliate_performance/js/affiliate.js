@@ -1062,7 +1062,7 @@
     const fp = filterFingerprint();
     const needOverview = forceOverview || state.creatorLoadedKey !== fp;
 
-    if (window.JCShowLoading) window.JCShowLoading('Loading affiliate creator analytics…');
+    if (window.JCShowLoading) window.JCShowLoading('Loading affiliate account analytics…');
     try {
       const jobs = [];
       if (needOverview) {
@@ -1080,7 +1080,7 @@
       await Promise.all(jobs);
     } catch (err) {
       console.error('Creator tab load error:', err);
-      if (window.BIToast) window.BIToast('Failed to load creator analytics', 'error');
+      if (window.BIToast) window.BIToast('Failed to load account analytics', 'error');
     } finally {
       if (window.JCHideLoading) window.JCHideLoading();
     }
@@ -1088,8 +1088,8 @@
 
   async function loadCreatorList(showSpinner) {
     const tbody = document.getElementById('afCreatorBody');
-    if (tbody) tbody.innerHTML = '<tr><td colspan="15" class="af-empty-state">Loading creators…</td></tr>';
-    if (showSpinner && window.JCShowLoading) window.JCShowLoading('Loading creators…');
+    if (tbody) tbody.innerHTML = '<tr><td colspan="15" class="af-empty-state">Loading accounts…</td></tr>';
+    if (showSpinner && window.JCShowLoading) window.JCShowLoading('Loading accounts…');
     try {
       const qs = buildFilterParams({
         segment: state.segment,
@@ -1108,7 +1108,7 @@
       renderCreatorTable();
     } catch (err) {
       console.error('Creator list error:', err);
-      if (tbody) tbody.innerHTML = '<tr><td colspan="15" class="af-empty-state">Failed to load creator roster.</td></tr>';
+      if (tbody) tbody.innerHTML = '<tr><td colspan="15" class="af-empty-state">Failed to load account roster.</td></tr>';
     } finally {
       if (showSpinner && window.JCHideLoading) window.JCHideLoading();
     }
@@ -1124,7 +1124,7 @@
     document.getElementById('afPortRoiBadge').textContent = `Blended ROI ${(p.blended_roi || 0).toFixed(1)}x`;
     document.getElementById('afPortfolioTiles').innerHTML = `
       <div class="af-stat-tile">
-        <div class="af-stat-label">Selling Creators</div>
+        <div class="af-stat-label">Selling Accounts</div>
         <div class="af-stat-val mono">${fmtInt(p.selling_creators)}</div>
         <div class="af-stat-sub">of ${fmtCompact(p.total_universe)} universe</div>
       </div>
@@ -1146,7 +1146,7 @@
       <div class="af-stat-tile">
         <div class="af-stat-label">Median ROI</div>
         <div class="af-stat-val mono">${(p.median_roi || 0).toFixed(1)}x</div>
-        <div class="af-stat-sub">Creator benchmark</div>
+        <div class="af-stat-sub">Account benchmark</div>
       </div>
       <div class="af-stat-tile">
         <div class="af-stat-label">Universe Active %</div>
@@ -1156,8 +1156,8 @@
     `;
     document.getElementById('afPortfolioNote').textContent =
       getLang() === 'id'
-        ? `Dari ${fmtInt(p.total_universe)} creator terdeteksi, ${fmtInt(p.selling_creators)} mencetak penjualan dan ${fmtInt(p.cross_brand_creators)} sudah menjual lebih dari satu brand Jetcommerce.`
-        : `Out of ${fmtInt(p.total_universe)} tracked creators, ${fmtInt(p.selling_creators)} generated sales and ${fmtInt(p.cross_brand_creators)} sold across multiple Jetcommerce brands.`;
+        ? `Dari ${fmtInt(p.total_universe)} akun terdeteksi, ${fmtInt(p.selling_creators)} mencetak penjualan dan ${fmtInt(p.cross_brand_creators)} sudah menjual lebih dari satu brand Jetcommerce.`
+        : `Out of ${fmtInt(p.total_universe)} tracked accounts, ${fmtInt(p.selling_creators)} generated sales and ${fmtInt(p.cross_brand_creators)} sold across multiple Jetcommerce brands.`;
 
     // Pareto concentration risk
     const pb = document.getElementById('afParetoBadge');
@@ -1214,7 +1214,7 @@
     const c1Val = top1 ? fmtRp(top1.gmv) : 'Rp 0';
     const c1Sub = top1
       ? `@${top1.creator_key} · ${top1.platform} (${top1.roi.toFixed(1)}x ROI)`
-      : (isId ? 'Belum ada creator aktif' : 'No active creator');
+      : (isId ? 'Belum ada akun aktif' : 'No active account');
     const c1Desc = top1
       ? (isId
           ? `Kontributor #1 menyumbang ${top1.gmv_share_pct.toFixed(1)}% GMV dengan ${fmtInt(top1.orders)} order dalam ${top1.active_days} hari aktif (${top1.brand_count} brand).`
@@ -1231,16 +1231,16 @@
     const c3Badge = bestTier
       ? (isId ? 'Tier ROI Tertinggi (TT)' : 'Top ROI Tier (TT)')
       : (isId ? 'Jangkauan Lintas Brand' : 'Cross-Brand Engine');
-    const c3Val = bestTier ? `${bestTier.roi.toFixed(1)}x ROI` : `${fmtInt(p.cross_brand_creators)} Creators`;
+    const c3Val = bestTier ? `${bestTier.roi.toFixed(1)}x ROI` : `${fmtInt(p.cross_brand_creators)} Accounts`;
     const c3Sub = bestTier
       ? `${bestTier.label_en} · ${bestTier.gmv_share_pct.toFixed(1)}% GMV Share`
       : (isId ? 'Aktif di ≥2 brand Jetcommerce' : 'Selling across ≥2 Jetcommerce brands');
     const c3Desc = bestTier
       ? (isId
-          ? `${fmtInt(bestTier.creators)} creator tier ${bestTier.label_en} mencetak ${fmtRp(bestTier.gmv)} (CPS ${bestTier.cps_pct.toFixed(2)}%) — format dominan: ${bestTier.dominant_format}.`
-          : `${fmtInt(bestTier.creators)} ${bestTier.label_en} sellers drove ${fmtRp(bestTier.gmv)} (${bestTier.cps_pct.toFixed(2)}% CPS) — dominant format: ${bestTier.dominant_format}.`)
+          ? `${fmtInt(bestTier.creators)} akun tier ${bestTier.label_en} mencetak ${fmtRp(bestTier.gmv)} (CPS ${bestTier.cps_pct.toFixed(2)}%) — format dominan: ${bestTier.dominant_format}.`
+          : `${fmtInt(bestTier.creators)} ${bestTier.label_en} accounts drove ${fmtRp(bestTier.gmv)} (${bestTier.cps_pct.toFixed(2)}% CPS) — dominant format: ${bestTier.dominant_format}.`)
       : (isId
-          ? `${fmtInt(p.cross_brand_creators)} creator sudah mempromosikan lebih dari satu brand — kandidat kuat untuk seeding lintas portofolio.`
+          ? `${fmtInt(p.cross_brand_creators)} akun sudah mempromosikan lebih dari satu brand — kandidat kuat untuk seeding lintas portofolio.`
           : `${fmtInt(p.cross_brand_creators)} affiliates already sell multiple Jetcommerce brands — prime candidates for portfolio cross-seeding.`);
 
     wrap.innerHTML = `
@@ -1258,7 +1258,7 @@
           <p class="jc-gcard-desc">${esc(c1Desc)}</p>
           <div class="jc-gcard-foot align-end">
             <button type="button" class="jc-gcard-cta" id="afSpotTop1Btn" ${top1 ? '' : 'disabled'}>
-              <span>${isId ? 'Bedah Creator' : 'Inspect Creator'}</span>
+              <span>${isId ? 'Bedah Akun' : 'Inspect Account'}</span>
               <i class="bi bi-arrow-right"></i>
             </button>
           </div>
@@ -1483,13 +1483,13 @@
     const startIdx = pg.total_items > 0 ? (pg.page - 1) * pg.page_size + 1 : 0;
     const endIdx = Math.min(pg.total_items, pg.page * pg.page_size);
     if (pageInfo) {
-      pageInfo.textContent = `Showing ${fmtInt(startIdx)}–${fmtInt(endIdx)} of ${fmtInt(pg.total_items)} creators (Page ${pg.page} / ${Math.max(1, pg.total_pages)})`;
+      pageInfo.textContent = `Showing ${fmtInt(startIdx)}–${fmtInt(endIdx)} of ${fmtInt(pg.total_items)} accounts (Page ${pg.page} / ${Math.max(1, pg.total_pages)})`;
     }
     if (prevBtn) prevBtn.disabled = pg.page <= 1;
     if (nextBtn) nextBtn.disabled = pg.page >= pg.total_pages;
 
     if (!state.creatorItems.length) {
-      tbody.innerHTML = '<tr><td colspan="15" class="af-empty-state">No creators matched the active filters or segment.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="15" class="af-empty-state">No accounts matched the active filters or segment.</td></tr>';
       return;
     }
 
@@ -1575,7 +1575,7 @@
     dr.classList.add('open');
     document.getElementById('afDrawerName').textContent = creatorKey;
     document.getElementById('afDrawerPlat').textContent = platform;
-    document.getElementById('afDrawerKpi').innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--muted-foreground);">Loading creator profile…</div>';
+    document.getElementById('afDrawerKpi').innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--muted-foreground);">Loading account profile…</div>';
 
     try {
       const qs = buildFilterParams({ creator_key: creatorKey, platform });
@@ -1835,11 +1835,11 @@
   function exportCreatorsExcel() {
     if (!window.JCExcelExport || !state.creatorItems.length) return;
     window.JCExcelExport.download({
-      filename: `affiliate_creators_${state.segment}_${state.startDate}_${state.endDate}.xlsx`,
-      sheetName: 'Affiliate Creators',
+      filename: `affiliate_accounts_${state.segment}_${state.startDate}_${state.endDate}.xlsx`,
+      sheetName: 'Affiliate Accounts',
       columns: [
         { header: 'Rank', key: 'rank', type: 'integer' },
-        { header: 'Creator Handle', key: 'creator_key', type: 'text' },
+        { header: 'Account Handle', key: 'creator_key', type: 'text' },
         { header: 'Display Name', key: 'display_name', type: 'text' },
         { header: 'Platform', key: 'platform', type: 'text' },
         { header: 'Brands', key: 'brands_csv', type: 'text' },

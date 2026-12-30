@@ -1271,8 +1271,8 @@ def get_creators_payload(
             f"{fmt_rp(only_t['gmv_per_hour'])}/hr). This panel automatically compares Official vs Affiliate once affiliate data arrives."
         )
     else:
-        type_verdict = "Belum ada data creator pada filter ini."
-        type_verdict_en = "No creator data available for these filters."
+        type_verdict = "Belum ada data akun pada filter ini."
+        type_verdict_en = "No account data available for these filters."
 
     return {
         "meta": {

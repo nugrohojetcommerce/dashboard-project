@@ -61,8 +61,8 @@ def classify_brand_quadrants(brands: list[dict[str, Any]]) -> dict[str, Any]:
             q = "needs_activation"
             label_en, label_id = "Inactive", "Belum Aktif"
             tone = "muted"
-            mit_id = "Belum ada penjualan affiliate pada periode ini — buka Open Collab dan kirim sample ke micro-creator."
-            mit_en = "No affiliate sales recorded in this period — activate Open Collab and seed samples to micro-creators."
+            mit_id = "Belum ada penjualan affiliate pada periode ini — buka Open Collab dan kirim sample ke akun mikro."
+            mit_en = "No affiliate sales recorded in this period — activate Open Collab and seed samples to micro-accounts."
         elif gmv >= med_gmv and roi >= med_roi:
             q = "star"
             label_en, label_id = "Scale Star", "Scale Star"
@@ -81,11 +81,11 @@ def classify_brand_quadrants(brands: list[dict[str, Any]]) -> dict[str, Any]:
             tone = "info"
             mit_id = (
                 f"ROI sangat efisien ({roi:.1f}x • CPS {cps_pct:.1f}%) tapi volume baru {fmt_rp(gmv)} — "
-                f"perbanyak rekrutmen creator baru & dorong Open Collab + sample seeding."
+                f"perbanyak rekrutmen akun baru & dorong Open Collab + sample seeding."
             )
             mit_en = (
                 f"Highly efficient ROI ({roi:.1f}x • {cps_pct:.1f}% CPS) with modest volume ({fmt_rp(gmv)}) — "
-                f"expand creator recruitment and accelerate Open Collab + sample seeding."
+                f"expand account recruitment and accelerate Open Collab + sample seeding."
             )
         elif gmv >= med_gmv and roi < med_roi:
             q = "high_cost"
@@ -105,11 +105,11 @@ def classify_brand_quadrants(brands: list[dict[str, Any]]) -> dict[str, Any]:
             tone = "bad"
             mit_id = (
                 f"Skala ({fmt_rp(gmv)}) dan ROI ({roi:.1f}x) masih di bawah median — "
-                f"evaluasi daya saing harga, persentase komisi entry-SKU, dan kirim sample ke creator kategori relevan."
+                f"evaluasi daya saing harga, persentase komisi entry-SKU, dan kirim sample ke akun kategori relevan."
             )
             mit_en = (
                 f"Both scale ({fmt_rp(gmv)}) and ROI ({roi:.1f}x) trail median — "
-                f"review price competitiveness, entry-SKU commission rates, and seed samples to category-fit creators."
+                f"review price competitiveness, entry-SKU commission rates, and seed samples to category-fit accounts."
             )
 
         if refund_pct >= REFUND_ALERT_PCT and gmv > 0:
@@ -144,8 +144,8 @@ def classify_brand_quadrants(brands: list[dict[str, Any]]) -> dict[str, Any]:
                 "title_id": "Efficient Gems",
                 "desc_en": "Lower GMV, High ROI",
                 "desc_id": "GMV kecil, tapi ROI tinggi",
-                "mitigation_en": "Top priority for creator recruitment, seeding & Open Collab expansion.",
-                "mitigation_id": "Prioritas utama rekrutmen creator, seeding sample & ekspansi Open Collab.",
+                "mitigation_en": "Top priority for account recruitment, seeding & Open Collab expansion.",
+                "mitigation_id": "Prioritas utama rekrutmen akun, seeding sample & ekspansi Open Collab.",
             },
             "high_cost": {
                 "title_en": "High-Cost Volume",
@@ -160,8 +160,8 @@ def classify_brand_quadrants(brands: list[dict[str, Any]]) -> dict[str, Any]:
                 "title_id": "Perlu Aktivasi",
                 "desc_en": "Lower GMV & Lower ROI",
                 "desc_id": "GMV rendah & ROI rendah",
-                "mitigation_en": "Refresh hero product offer, commission hook & creator brief.",
-                "mitigation_id": "Segarkan penawaran hero SKU, daya tarik komisi & brief creator.",
+                "mitigation_en": "Refresh hero product offer, commission hook & account brief.",
+                "mitigation_id": "Segarkan penawaran hero SKU, daya tarik komisi & brief akun.",
             },
         },
     }
@@ -228,11 +228,11 @@ def build_executive_verdicts(
                 ),
                 "mitigation_en": (
                     f"Benchmark {other['platform']}'s high-commission SKUs and reallocate extra budget toward "
-                    f"{leader['platform']} or high-ROI Open Collab creators."
+                    f"{leader['platform']} or high-ROI Open Collab accounts."
                 ),
                 "mitigation_id": (
                     f"Audit SKU berkomisi tinggi di {other['platform']} dan arahkan porsi rekrutmen lebih besar ke "
-                    f"{leader['platform']} atau creator Open Collab ber-ROI tinggi."
+                    f"{leader['platform']} atau akun Open Collab ber-ROI tinggi."
                 ),
                 "cta_action": "scroll",
                 "cta_target": "#afPlatformCards",
@@ -288,8 +288,8 @@ def build_executive_verdicts(
                     f"{gem['brand']} mencatat ROI {gem['roi']:.1f}x (CPS {gem['cps_pct']:.2f}%) dari "
                     f"{gem['selling_affiliates']:,} selling affiliates dengan total {fmt_rp(gem['gmv'])}."
                 ),
-                "mitigation_en": f"Expand creator recruitment & sample seeding for {gem['brand']} — high margin leaves room to scale volume.",
-                "mitigation_id": f"Perluas rekrutmen creator & seeding sample untuk {gem['brand']} — margin komisi masih sangat lega untuk scale volume.",
+                "mitigation_en": f"Expand account recruitment & sample seeding for {gem['brand']} — high margin leaves room to scale volume.",
+                "mitigation_id": f"Perluas rekrutmen akun & seeding sample untuk {gem['brand']} — margin komisi masih sangat lega untuk scale volume.",
                 "target_brand": gem["brand"],
                 "cta_action": "drill_brand",
                 "cta_target": gem["brand"],
@@ -312,8 +312,8 @@ def build_executive_verdicts(
                 "title_id": f"Top Scale Star: {top['brand']}",
                 "verdict_en": f"{top['brand']} contributes {top['gmv_share_pct']:.1f}% of affiliate GMV ({fmt_rp(top['gmv'])}) at {top['roi']:.1f}x ROI.",
                 "verdict_id": f"{top['brand']} menyumbang {top['gmv_share_pct']:.1f}% total GMV affiliate ({fmt_rp(top['gmv'])}) pada ROI {top['roi']:.1f}x.",
-                "mitigation_en": f"Replicate {top['brand']}'s commission structure and creator seeding brief to tier-2 brands.",
-                "mitigation_id": f"Replikasi struktur komisi dan brief seeding creator milik {top['brand']} ke brand tier-2.",
+                "mitigation_en": f"Replicate {top['brand']}'s commission structure and account seeding brief to tier-2 brands.",
+                "mitigation_id": f"Replikasi struktur komisi dan brief seeding akun milik {top['brand']} ke brand tier-2.",
                 "target_brand": top["brand"],
                 "cta_action": "drill_brand",
                 "cta_target": top["brand"],
@@ -354,11 +354,11 @@ def build_executive_verdicts(
                     f"Open Collab memegang {open_sh:.1f}% share (ROI {open_roi:.1f}x) vs Target {target_sh:.1f}% (ROI {target_roi:.1f}x)."
                 ),
                 "mitigation_en": (
-                    "Convert consistent high-ROI Open Collab creators into Target Collabs with exclusive bundles, "
+                    "Convert consistent high-ROI Open Collab accounts into Target Collabs with exclusive bundles, "
                     "and double down on top-performing content formats."
                 ),
                 "mitigation_id": (
-                    "Konversi creator Open Collab ber-ROI tinggi menjadi Target Collab dengan paket eksklusif, "
+                    "Konversi akun Open Collab ber-ROI tinggi menjadi Target Collab dengan paket eksklusif, "
                     "dan perkuat format konten dengan konversi tertinggi."
                 ),
                 "cta_action": "scroll",
@@ -415,8 +415,8 @@ def build_executive_verdicts(
                     f"{tiktok_mech['items_refunded']:,} item direfund ({fmt_rp(tiktok_mech['refunded_gmv'])}), "
                     f"menekan Net Affiliate GMV aktual menjadi {fmt_rp(tiktok_mech['net_gmv'])}."
                 ),
-                "mitigation_en": "Audit 'High Refund Risk' creators to review product claims, COD returns, and variant clarity.",
-                "mitigation_id": "Audit creator di segmen 'High Refund Risk' untuk mengecek klaim konten, retur COD, dan akurasi varian.",
+                "mitigation_en": "Audit 'High Refund Risk' accounts to review product claims, COD returns, and variant clarity.",
+                "mitigation_id": "Audit akun di segmen 'High Refund Risk' untuk mengecek klaim konten, retur COD, dan akurasi varian.",
                 "cta_action": "jump_segment",
                 "cta_target": "high_refund",
                 "cta_label_en": "Inspect Refund Risk",
@@ -465,18 +465,18 @@ def build_executive_verdicts(
                 "title_id": f"Refund Terkendali ({tt_refund:.1f}%) · CTR {tiktok_mech['ctr_pct']:.2f}%",
                 "verdict_en": (
                     f"TikTok refund rate is healthy at {tt_refund:.1f}% across {tiktok_mech['product_impressions']:,} product impressions; "
-                    f"only {tiktok_mech['active_rate_pct']:.1f}% of creator universe converted to sales."
+                    f"only {tiktok_mech['active_rate_pct']:.1f}% of account universe converted to sales."
                 ),
                 "verdict_id": (
                     f"Refund rate TikTok sehat di {tt_refund:.1f}% dari {tiktok_mech['product_impressions']:,} impresi produk; "
-                    f"baru {tiktok_mech['active_rate_pct']:.1f}% dari total universe creator yang pecah telur."
+                    f"baru {tiktok_mech['active_rate_pct']:.1f}% dari total universe akun yang pecah telur."
                 ),
-                "mitigation_en": "Activate 'High Reach, Zero Sales' creators already generating product impressions with hero sample drops.",
-                "mitigation_id": "Aktifkan creator 'High Reach, Zero Sales' yang sudah mencetak impresi produk lewat seeding sample hero.",
+                "mitigation_en": "Activate 'High Reach, Zero Sales' accounts already generating product impressions with hero sample drops.",
+                "mitigation_id": "Aktifkan akun 'High Reach, Zero Sales' yang sudah mencetak impresi produk lewat seeding sample hero.",
                 "cta_action": "jump_segment",
                 "cta_target": "zero_sales_reach",
-                "cta_label_en": "Hunt Idle Creators",
-                "cta_label_id": "Cari Creator Potensial",
+                "cta_label_en": "Hunt Idle Accounts",
+                "cta_label_id": "Cari Akun Potensial",
             }
         )
 
@@ -505,8 +505,8 @@ def build_pareto_verdict(
             "risk_label_en": "High Concentration",
             "risk_label_id": "Konsentrasi Tinggi",
             "risk_tone": "bad",
-            "verdict_en": f"Top 10 creators control {top10_share:.1f}% of total affiliate GMV (Top 3: {top3_share:.1f}%) out of {selling_count:,} sellers.",
-            "verdict_id": f"Top 10 creator menguasai {top10_share:.1f}% total GMV affiliate (Top 3: {top3_share:.1f}%) dari {selling_count:,} creator aktif.",
+            "verdict_en": f"Top 10 accounts control {top10_share:.1f}% of total affiliate GMV (Top 3: {top3_share:.1f}%) out of {selling_count:,} sellers.",
+            "verdict_id": f"Top 10 akun menguasai {top10_share:.1f}% total GMV affiliate (Top 3: {top3_share:.1f}%) dari {selling_count:,} akun aktif.",
             "mitigation_en": "High churn exposure — lock top 10 with retention incentives while seeding 50+ micro-affiliates to diversify revenue.",
             "mitigation_id": "Risiko ketergantungan tinggi — kunci Top 10 lewat insentif retensi sambil seeding 50+ micro-affiliate untuk diversifikasi omzet.",
         }
@@ -515,8 +515,8 @@ def build_pareto_verdict(
             "risk_label_en": "Moderate Concentration",
             "risk_label_id": "Konsentrasi Moderat",
             "risk_tone": "warn",
-            "verdict_en": f"Top 10 creators contribute {top10_share:.1f}% of GMV (Top 20: {top20_share:.1f}%) across {selling_count:,} active sellers.",
-            "verdict_id": f"Top 10 creator menyumbang {top10_share:.1f}% GMV (Top 20: {top20_share:.1f}%) dari {selling_count:,} creator aktif.",
+            "verdict_en": f"Top 10 accounts contribute {top10_share:.1f}% of GMV (Top 20: {top20_share:.1f}%) across {selling_count:,} active sellers.",
+            "verdict_id": f"Top 10 akun menyumbang {top10_share:.1f}% GMV (Top 20: {top20_share:.1f}%) dari {selling_count:,} akun aktif.",
             "mitigation_en": "Balanced core — focus on upgrading 'Rising Gems' (rank 11–50) to strengthen mid-tier revenue stability.",
             "mitigation_id": "Struktur cukup seimbang — fokus upgrade segmen 'Rising Gems' (peringkat 11–50) untuk memperkuat lapisan menengah.",
         }
@@ -524,10 +524,10 @@ def build_pareto_verdict(
         "risk_label_en": "Well Diversified",
         "risk_label_id": "Tersebar Sehat",
         "risk_tone": "good",
-        "verdict_en": f"Healthy long-tail distribution: Top 10 creators account for only {top10_share:.1f}% of GMV across {selling_count:,} sellers.",
-        "verdict_id": f"Distribusi long-tail sehat: Top 10 creator hanya menyumbang {top10_share:.1f}% GMV dari {selling_count:,} creator aktif.",
-        "mitigation_en": "Keep Open Collab engine running while cherry-picking highest-ROI creators into exclusive Target Collabs.",
-        "mitigation_id": "Pertahankan mesin Open Collab sembari memilih creator ber-ROI tertinggi untuk naik kelas ke Target Collab.",
+        "verdict_en": f"Healthy long-tail distribution: Top 10 accounts account for only {top10_share:.1f}% of GMV across {selling_count:,} sellers.",
+        "verdict_id": f"Distribusi long-tail sehat: Top 10 akun hanya menyumbang {top10_share:.1f}% GMV dari {selling_count:,} akun aktif.",
+        "mitigation_en": "Keep Open Collab engine running while cherry-picking highest-ROI accounts into exclusive Target Collabs.",
+        "mitigation_id": "Pertahankan mesin Open Collab sembari memilih akun ber-ROI tertinggi untuk naik kelas ke Target Collab.",
     }
 
 
@@ -557,13 +557,13 @@ def diagnose_single_creator(
         v_en = f"Generated {impressions:,} product impressions without converting a sale yet."
         v_id = f"Mencetak {impressions:,} impresi produk namun belum menghasilkan penjualan."
         mits_en = [
-            "Send a hero SKU sample with a concise hook/angle brief tailored to this creator's audience.",
+            "Send a hero SKU sample with a concise hook/angle brief tailored to this account's audience.",
             "Check if pinned showcase items are out-of-stock or priced uncompetitively vs category peers.",
-            "Offer a short-term commission booster or creator-exclusive voucher to trigger first conversion.",
+            "Offer a short-term commission booster or account-exclusive voucher to trigger first conversion.",
         ]
         mits_id = [
-            "Kirim sample hero SKU lengkap dengan brief hook/angle singkat sesuai audiens creator.",
-            "Periksa apakah produk di etalase creator kehabisan stok atau kurang kompetitif secara harga.",
+            "Kirim sample hero SKU lengkap dengan brief hook/angle singkat sesuai audiens akun.",
+            "Periksa apakah produk di etalase akun kehabisan stok atau kurang kompetitif secara harga.",
             "Berikan booster komisi sementara atau voucher eksklusif untuk memicu konversi pertama.",
         ]
     elif platform == "TikTok" and orders >= 5 and refund_pct >= REFUND_ALERT_PCT:
@@ -572,12 +572,12 @@ def diagnose_single_creator(
         v_en = f"Refund rate hit {refund_pct:.1f}% ({fmt_rp(c.get('refunded_gmv', 0))}) across {orders:,} orders — erodes net affiliate ROI."
         v_id = f"Refund rate mencapai {refund_pct:.1f}% ({fmt_rp(c.get('refunded_gmv', 0))}) dari {orders:,} order — menggerus net ROI."
         mits_en = [
-            "Review this creator's recent video/live scripts for exaggerated claims or mismatched variant demos.",
+            "Review this account's recent video/live scripts for exaggerated claims or mismatched variant demos.",
             "Verify SKU packaging, sizing clarity, and COD order cancellation spikes on promoted items.",
             "Pause Target Collab rate escalation until refund rate normalizes below 10%.",
         ]
         mits_id = [
-            "Review konten video/live terakhir creator ini untuk mengecek potensi over-claim atau salah demo varian.",
+            "Review konten video/live terakhir akun ini untuk mengecek potensi over-claim atau salah demo varian.",
             "Verifikasi kejelasan ukuran/varian di halaman produk serta lonjakan retur COD pada SKU yang dipromosikan.",
             "Tahan kenaikan komisi Target Collab hingga refund rate kembali normal di bawah 10%.",
         ]
@@ -607,7 +607,7 @@ def diagnose_single_creator(
             "Set a bi-weekly posting cadence goal to turn sporadic wins into steady monthly GMV.",
         ]
         mits_id = [
-            "Hubungi creator untuk upgrade dari Open Collab ke Target Collab dengan pengiriman sample rutin.",
+            "Hubungi akun untuk upgrade dari Open Collab ke Target Collab dengan pengiriman sample rutin.",
             "Bagikan daftar hero SKU dengan konversi tertinggi dan referensi angle konten pemenang.",
             "Susun jadwal konten rutin agar transaksi sporadis berubah jadi GMV bulanan yang stabil.",
         ]
@@ -633,12 +633,12 @@ def diagnose_single_creator(
         v_id = f"Volume penjualan tinggi ({fmt_rp(gmv)}) namun ROI ketat di {roi:.1f}x (CPS {cps_pct:.2f}%)."
         mits_en = [
             "Audit whether Target Collab commission rate is over-indexed relative to net margin.",
-            "Steer creator toward higher-margin bundles or higher-AOV hero SKUs.",
+            "Steer account toward higher-margin bundles or higher-AOV hero SKUs.",
             "Replace high flat commission rates with GMV-milestone bonus tiers.",
         ]
         mits_id = [
             "Audit apakah rate komisi Target Collab terlalu tinggi dibanding margin bersih SKU.",
-            "Arahkan creator mempromosikan paket bundling atau hero SKU dengan AOV & margin lebih tebal.",
+            "Arahkan akun mempromosikan paket bundling atau hero SKU dengan AOV & margin lebih tebal.",
             "Ganti rate komisi tinggi yang flat dengan skema bonus berbasis target milestone GMV.",
         ]
     else:

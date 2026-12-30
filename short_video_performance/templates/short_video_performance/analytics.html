@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Short Video Performance — Periodic Analytics & Creators{% endblock %}
+{% block title %}Short Video Performance — Periodic Analytics & Accounts{% endblock %}
 
 {% block extra_css %}
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
@@ -205,20 +205,20 @@
     </div>
   </div>
 
-  <!-- TikTok Creator & Top Video Drilldown (Lazy-Loaded) -->
+  <!-- TikTok Account & Top Video Drilldown (Lazy-Loaded) -->
   <div class="svp-section-title">
-    <span data-i18n="svp.sec.creators">TikTok Creator &amp; Video Performance Drilldown</span>
-    <span class="svp-section-meta" id="svpCreatorSummaryMeta">Loading TikTok creator data...</span>
+    <span data-i18n="svp.sec.creators">TikTok Account &amp; Video Performance Drilldown</span>
+    <span class="svp-section-meta" id="svpCreatorSummaryMeta">Loading TikTok account data...</span>
   </div>
 
   <div class="svp-card">
     <div class="svp-card-header">
       <div class="svp-segment" id="svpCreatorTabToggle" role="tablist">
-        <button type="button" data-tab="creators" class="active" data-i18n="svp.tab.top_creators">Top Creators</button>
+        <button type="button" data-tab="creators" class="active" data-i18n="svp.tab.top_creators">Top Accounts</button>
         <button type="button" data-tab="videos" data-i18n="svp.tab.top_videos">Top Videos</button>
       </div>
       <div class="d-flex align-items-center gap-2 flex-wrap">
-        <input type="text" id="svpCreatorSearch" class="svp-input" data-i18n-placeholder="svp.search_creator" placeholder="Search creator, caption, product..." style="height:32px;width:240px;">
+        <input type="text" id="svpCreatorSearch" class="svp-input" data-i18n-placeholder="svp.search_creator" placeholder="Search account, caption, product..." style="height:32px;width:240px;">
         <select id="svpCreatorSort" class="svp-select" style="height:32px;font-size:.75rem;">
           <option value="video_gmv">Sort: Video GMV</option>
           <option value="views">Sort: Views</option>
@@ -292,7 +292,7 @@
 {% endblock %}
 
 {% block extra_js %}
-<script type="module" src="{% static 'short_video_performance/js/analytics.js' %}?v=9"></script>
+<script type="module" src="{% static 'short_video_performance/js/analytics.js' %}?v=10"></script>
 <script src="{% static 'js/ai_insights.js' %}?v=11"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
@@ -302,7 +302,7 @@ document.addEventListener('DOMContentLoaded', () => {
     scopeLabel: 'Short Video Analytics',
     templates: [
       { key: 'sv_period_audit', icon: 'bi-graph-up-arrow', label_en: 'Period Growth & Funnel', label_id: 'Pertumbuhan & Funnel Video' },
-      { key: 'sv_creator_leaderboard', icon: 'bi-person-video3', label_en: 'Top Creators & Videos', label_id: 'Top Creator & Video' },
+      { key: 'sv_creator_leaderboard', icon: 'bi-person-video3', label_en: 'Top Accounts & Videos', label_id: 'Top Akun & Video' },
       { key: 'sv_platform_specifics', icon: 'bi-layers', label_en: 'TikTok vs Shopee Deep-Dive', label_id: 'Bedah TikTok vs Shopee' },
       { key: 'sv_gpm_lift', icon: 'bi-lightning', label_en: 'How to Lift GPM & CTOR', label_id: 'Cara Naikkan GPM & CTOR' },
     ],

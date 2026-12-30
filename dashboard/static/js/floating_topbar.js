@@ -1,28 +1,44 @@
 /* ==========================================================================
    Jetcommerce BI — Single-Element Morphing Floating Filter Controller
    One physical container (.jc-ftb-shell) morphs seamlessly via width/height
-   spring physics between Docked <-> Floating Collapsed Pill <-> Floating Expanded.
+   physics + live per-frame rAF re-docking so there is ZERO position jump
+   or post-dock snap when returning to normal position.
    ========================================================================== */
 (function () {
   if (window.JCFloatingTopbar) return;
 
   const NAVBAR_H = 52;
   const AUTO_COLLAPSE_SCROLL_DELTA = 180;
-  const MORPH_MS = 350;
-  const REDOCK_MS = 230;
+  const MORPH_MS = 490;
+  const REDOCK_FROM_COLLAPSED_MS = 385;
+  const REDOCK_FROM_EXPANDED_MS = 260;
 
   function isId() {
     return !!(window.BII18n && window.BII18n.current === 'id');
   }
 
+  function getViewportWidth() {
+    // CRITICAL: position:fixed `right` is relative to layout viewport width
+    // (excludes vertical scrollbar!), NOT window.innerWidth!
+    return document.documentElement.clientWidth || window.innerWidth;
+  }
+
+  function getFloatTop() {
+    return document.body.classList.contains('tv-mode-active') ? 12 : (NAVBAR_H + 8);
+  }
+
   function hasOpenControlInside(bar) {
-    if (bar.querySelector('.bp2-dropdown-wrap.open, .af-dd-wrap.open, .open')) return true;
+    if (bar.querySelector('.bp2-dropdown-wrap.open, .pr-dropdown-wrap.open, .af-dd-wrap.open, .svp-ms.open, .open')) return true;
     const active = document.activeElement;
     if (active && bar.contains(active) && (active.tagName === 'INPUT' || active.tagName === 'SELECT')) {
       return true;
     }
     if (document.querySelector('.bp2-cselect-portal.open')) return true;
     return false;
+  }
+
+  function hasOpenDropdownMenu(bar) {
+    return !!bar.querySelector('.bp2-dropdown-wrap.open, .pr-dropdown-wrap.open, .af-dd-wrap.open, .svp-ms.open, .dropdown-menu.show');
   }
 
   function enhanceTopbar(bar) {
@@ -33,6 +49,10 @@
     const parent = bar.parentNode;
     if (!parent) return;
 
+    // Detect if the original topbar has a transparent background (e.g. Livestream, Short Video, Periodic)
+    const initBarBg = window.getComputedStyle(bar).backgroundColor || '';
+    const isBareBar = initBarBg === 'rgba(0, 0, 0, 0)' || initBarBg === 'transparent';
+
     // 1. Sentinel + Height-preserving slot + Single Morphing Shell
     const sentinel = document.createElement('div');
     sentinel.className = 'jc-ftb-sentinel';
@@ -42,7 +62,7 @@
     slot.className = 'jc-ftb-slot';
 
     const shell = document.createElement('div');
-    shell.className = 'jc-ftb-shell';
+    shell.className = 'jc-ftb-shell' + (isBareBar ? ' is-bare-bar' : '');
 
     const content = document.createElement('div');
     content.className = 'jc-ftb-content';
@@ -59,7 +79,7 @@
       <span class="jc-ftb-badge-title">${isId() ? 'Filter Data' : 'Filters'}</span>
     `;
 
-    // Compact collapse button inside the bar (only visible when floating-expanded)
+    // Inline collapse button inside the bar's right end (only shown when floating-expanded)
     const collapseBtn = document.createElement('button');
     collapseBtn.type = 'button';
     collapseBtn.className = 'jc-ftb-collapse-btn';
@@ -81,11 +101,13 @@
     let mode = 'docked'; // 'docked' | 'collapsed' | 'expanded'
     let expandedAtScrollY = 0;
     let morphTimer = null;
-    let redockTimer = null;
+    let redockRafId = null;
+    let cachedMt = 0;
+    let cachedMb = 0;
 
-    function clearTimers() {
+    function clearTimersAndRaf() {
       if (morphTimer) { clearTimeout(morphTimer); morphTimer = null; }
-      if (redockTimer) { clearTimeout(redockTimer); redockTimer = null; }
+      if (redockRafId !== null) { cancelAnimationFrame(redockRafId); redockRafId = null; }
     }
 
     function refreshLang() {
@@ -96,25 +118,75 @@
       shell.style.setProperty('--ftb-pill-w', `${pillW}px`);
     }
 
-    function measureGeometry() {
+    function getHomeRect() {
       const slotRect = slot.getBoundingClientRect();
+      const vw = getViewportWidth();
+      return {
+        top: slotRect.top + cachedMt,
+        right: Math.max(0, vw - slotRect.right),
+        width: slotRect.width,
+        slotRect,
+      };
+    }
+
+    const FIT_LEVELS = ['', 'compact', 'tight', 'micro'];
+
+    function fitBarHorizontally() {
+      if (window.innerWidth < 768) {
+        if (bar.hasAttribute('data-ftb-fit')) bar.removeAttribute('data-ftb-fit');
+        return;
+      }
+      // CRITICAL: Never re-measure scrollWidth while a dropdown popover is open!
+      // An open position:absolute menu extends past bar bounds and would falsely trigger compression.
+      if (hasOpenDropdownMenu(bar)) return;
+
+      // Step through density levels until all controls fit cleanly on 1 single horizontal row
+      let chosen = 'micro';
+      const innerGroup = bar.querySelector('.bp2-topbar-filters, .af-topbar-filters');
+      for (let i = 0; i < FIT_LEVELS.length; i++) {
+        const lvl = FIT_LEVELS[i];
+        if (lvl) {
+          bar.setAttribute('data-ftb-fit', lvl);
+        } else {
+          bar.removeAttribute('data-ftb-fit');
+        }
+        const barFits = bar.scrollWidth <= bar.clientWidth + 1;
+        const innerFits = !innerGroup || innerGroup.scrollWidth <= innerGroup.clientWidth + 1;
+        if (barFits && innerFits) {
+          chosen = lvl;
+          break;
+        }
+      }
+      if (chosen) {
+        bar.setAttribute('data-ftb-fit', chosen);
+      } else {
+        bar.removeAttribute('data-ftb-fit');
+      }
+    }
+
+    function measureDockedGeometry() {
+      fitBarHorizontally();
       const barStyle = window.getComputedStyle(bar);
-      const mb = parseFloat(barStyle.marginBottom) || 0;
-      const mt = parseFloat(barStyle.marginTop) || 0;
-      const h = Math.ceil(bar.offsetHeight);
-      const w = Math.ceil(slotRect.width);
-      const rightOffset = Math.max(12, Math.round(window.innerWidth - slotRect.right));
-      const floatTop = document.body.classList.contains('tv-mode-active') ? 12 : (NAVBAR_H + 8);
+      cachedMt = parseFloat(barStyle.marginTop) || 0;
+      cachedMb = parseFloat(barStyle.marginBottom) || 0;
+
+      const slotRect = slot.getBoundingClientRect();
+      const barRect = bar.getBoundingClientRect();
+      const h = barRect.height;
+      const w = slotRect.width;
+      const vw = getViewportWidth();
+      const rightOffset = Math.max(0, vw - slotRect.right);
+      const floatTop = getFloatTop();
 
       if (h > 0 && w > 0) {
-        slot.style.minHeight = `${Math.ceil(h + mt + mb)}px`;
-        shell.style.setProperty('--ftb-full-w', `${w}px`);
-        shell.style.setProperty('--ftb-full-h', `${h + 2}px`);
-        shell.style.setProperty('--ftb-pill-h', `${Math.min(44, Math.max(38, h))}px`);
-        shell.style.setProperty('--ftb-float-right', `${rightOffset}px`);
+        slot.style.minHeight = `${(h + cachedMt + cachedMb).toFixed(2)}px`;
+        shell.style.setProperty('--ftb-full-w', `${w.toFixed(2)}px`);
+        shell.style.setProperty('--ftb-full-h', `${h.toFixed(2)}px`);
+        shell.style.setProperty('--ftb-pill-h', `${Math.min(44, Math.max(38, Math.round(h)))}px`);
+        shell.style.setProperty('--ftb-float-right', `${rightOffset.toFixed(2)}px`);
         shell.style.setProperty('--ftb-float-top', `${floatTop}px`);
       }
-      return { slotRect, h, w, floatTop };
+      return { barTop: barRect.top, rightOffset, h, w, floatTop };
     }
 
     function finishMorphLater(ms) {
@@ -124,18 +196,31 @@
       }, ms);
     }
 
+    function releaseToStaticDock() {
+      shell.classList.remove('is-floating', 'is-expanded', 'is-collapsed', 'is-morphing', 'is-redocking');
+      slot.style.minHeight = '';
+      fitBarHorizontally();
+    }
+
     function setMode(next) {
       if (mode === next) return;
       const prevMode = mode;
-      clearTimers();
+      const wasRedocking = shell.classList.contains('is-redocking');
+      clearTimersAndRaf();
 
-      // A. Docked -> Floating Collapsed: ONE element shrinks seamlessly from fullWidth -> pillWidth!
+      // A. Docked -> Floating Collapsed (or interrupted mid-redock!)
       if (prevMode === 'docked' && next === 'collapsed') {
-        const { slotRect, floatTop } = measureGeometry();
+        const floatTop = getFloatTop();
+        let startTop;
+        if (wasRedocking) {
+          // Interrupted mid-redock: continue smoothly from current visual rect
+          startTop = shell.getBoundingClientRect().top;
+        } else {
+          const geom = measureDockedGeometry();
+          startTop = geom.barTop;
+        }
         mode = 'collapsed';
-        // Pin starting frame at exact docked screen rect (full width, exact top, expanded look)
-        const startTop = Math.max(floatTop, Math.round(slotRect.top));
-        shell.style.setProperty('--ftb-float-top', `${startTop}px`);
+        shell.style.setProperty('--ftb-float-top', `${startTop.toFixed(2)}px`);
         shell.classList.remove('is-redocking');
         shell.classList.add('is-floating', 'is-expanded', 'is-morphing');
         // Commit frame 0 so browser interpolates width/height/top smoothly in one physical motion
@@ -159,55 +244,98 @@
         return;
       }
 
-      // C. Floating Collapsed -> Floating Expanded: same element springs open to exact full size
+      // C. Floating Collapsed -> Floating Expanded: same element springs open to exact 1:1 full size
       if (next === 'expanded') {
-        if (prevMode === 'docked') measureGeometry();
+        if (prevMode === 'docked') {
+          measureDockedGeometry();
+        } else {
+          // Ensure full-w & float-right are freshly synced to layout viewport before expanding
+          const home = getHomeRect();
+          if (home.width > 0) {
+            shell.style.setProperty('--ftb-full-w', `${home.width.toFixed(2)}px`);
+            shell.style.setProperty('--ftb-float-right', `${home.right.toFixed(2)}px`);
+          }
+          shell.style.setProperty('--ftb-float-top', `${getFloatTop()}px`);
+        }
         mode = 'expanded';
         expandedAtScrollY = window.scrollY;
         shell.classList.remove('is-redocking', 'is-collapsed');
         shell.classList.add('is-floating', 'is-expanded', 'is-morphing');
-        // Once settled, remove is-morphing so overflow becomes visible for dropdowns!
+        // Ensure inline collapse button fits cleanly on 1 single horizontal row without overflow
+        fitBarHorizontally();
         finishMorphLater(MORPH_MS);
         return;
       }
 
-      // D. Floating (Collapsed or Expanded) -> Docked at top of page: FAST snappy morph back to home slot!
+      // D. Floating (Collapsed or Expanded) -> Docked at top of page:
+      // Live per-frame rAF glide tracks slot's EXACT moving rect during scroll so handoff is 0.00px!
       if (next === 'docked') {
         mode = 'docked';
-        const homeRect = slot.getBoundingClientRect();
-        const homeTop = Math.max(NAVBAR_H, Math.round(homeRect.top));
-        const homeW = Math.ceil(homeRect.width);
-        const homeRight = Math.max(12, Math.round(window.innerWidth - homeRect.right));
-        if (homeW > 0) {
-          shell.style.setProperty('--ftb-full-w', `${homeW}px`);
-          shell.style.setProperty('--ftb-float-right', `${homeRight}px`);
+        const startTop = shell.getBoundingClientRect().top;
+        const home0 = getHomeRect();
+
+        if (home0.width > 0) {
+          shell.style.setProperty('--ftb-full-w', `${home0.width.toFixed(2)}px`);
+          shell.style.setProperty('--ftb-float-right', `${home0.right.toFixed(2)}px`);
         }
 
-        if (prevMode === 'collapsed') {
-          // Rapidly expand the SAME shell back to home width + home top, then release into normal static flow
-          shell.style.setProperty('--ftb-float-top', `${homeTop}px`);
-          shell.classList.add('is-morphing', 'is-redocking');
-          shell.classList.remove('is-collapsed');
-          shell.classList.add('is-expanded');
-          redockTimer = setTimeout(() => {
-            if (mode !== 'docked') return;
-            shell.classList.remove('is-floating', 'is-expanded', 'is-collapsed', 'is-morphing', 'is-redocking');
-            slot.style.minHeight = '';
-          }, REDOCK_MS);
-        } else {
-          // Already expanded -> instantly dock cleanly with zero lag
-          shell.classList.remove('is-floating', 'is-expanded', 'is-collapsed', 'is-morphing', 'is-redocking');
-          slot.style.minHeight = '';
+        // If already expanded AND practically flush with its home slot (<= 1.5px), release instantly
+        if (prevMode === 'expanded' && Math.abs(startTop - home0.top) <= 1.5) {
+          releaseToStaticDock();
+          return;
         }
+
+        const duration = prevMode === 'collapsed' ? REDOCK_FROM_COLLAPSED_MS : REDOCK_FROM_EXPANDED_MS;
+
+        // Lock current top before switching to is-redocking (which hides collapseBtn & turns off CSS top transition)
+        shell.style.setProperty('--ftb-float-top', `${startTop.toFixed(2)}px`);
+        shell.classList.add('is-morphing', 'is-redocking');
+        fitBarHorizontally();
+        void shell.offsetWidth;
+        shell.classList.remove('is-collapsed');
+        shell.classList.add('is-expanded');
+
+        const t0 = performance.now();
+        const stepRedock = (now) => {
+          if (mode !== 'docked') {
+            redockRafId = null;
+            return;
+          }
+          const u = Math.min(1, (now - t0) / duration);
+          // Smooth velvety deceleration matching --ftb-redock-ease (zero overshoot)
+          const eased = 1 - Math.pow(1 - u, 3.5);
+          const liveHome = getHomeRect();
+          const curTop = startTop + (liveHome.top - startTop) * eased;
+
+          shell.style.setProperty('--ftb-float-top', `${curTop.toFixed(2)}px`);
+          shell.style.setProperty('--ftb-float-right', `${liveHome.right.toFixed(2)}px`);
+          if (liveHome.width > 0) {
+            shell.style.setProperty('--ftb-full-w', `${liveHome.width.toFixed(2)}px`);
+          }
+
+          if (u < 1) {
+            redockRafId = requestAnimationFrame(stepRedock);
+          } else {
+            redockRafId = null;
+            // Final frame sits at exact 0.00px parity with static slot -> seamless release!
+            releaseToStaticDock();
+          }
+        };
+        redockRafId = requestAnimationFrame(stepRedock);
       }
     }
 
     function evaluateDock() {
-      const rect = sentinel.getBoundingClientRect();
-      const navH = document.body.classList.contains('tv-mode-active') ? 0 : NAVBAR_H;
-      const scrolledPast = window.scrollY > 16 && rect.top < (navH - 6);
+      const floatTop = getFloatTop();
+      const homeTop = slot.getBoundingClientRect().top + cachedMt;
 
-      if (!scrolledPast) {
+      // Hysteresis anchored around floatTop so the floating bar & home slot meet seamlessly
+      const shouldFloat =
+        mode === 'docked'
+          ? (window.scrollY > 12 && homeTop < floatTop - 10)
+          : (window.scrollY > 6 && homeTop < floatTop - 2);
+
+      if (!shouldFloat) {
         setMode('docked');
       } else {
         if (mode === 'docked') {
@@ -235,7 +363,7 @@
       }
     });
 
-    // Collapse button -> shrinks same shell back into pill
+    // Collapse pill -> shrinks same shell back into orange pill
     collapseBtn.addEventListener('click', (ev) => {
       ev.stopPropagation();
       setMode('collapsed');
@@ -268,17 +396,22 @@
       }
     });
 
-    // Sync floating width/right when sidebar toggles or window resizes
+    // Sync floating width/right & single-row compression when sidebar toggles or window resizes
     function syncResponsiveWidth() {
-      if (mode === 'docked') {
+      if (mode === 'docked' && redockRafId === null) {
+        fitBarHorizontally();
         slot.style.minHeight = '';
       } else {
-        const slotRect = slot.getBoundingClientRect();
-        const w = Math.ceil(slotRect.width);
-        const rightOffset = Math.max(12, Math.round(window.innerWidth - slotRect.right));
-        if (w > 0) {
-          shell.style.setProperty('--ftb-full-w', `${w}px`);
-          shell.style.setProperty('--ftb-float-right', `${rightOffset}px`);
+        const home = getHomeRect();
+        if (home.width > 0) {
+          shell.style.setProperty('--ftb-full-w', `${home.width.toFixed(2)}px`);
+          shell.style.setProperty('--ftb-float-right', `${home.right.toFixed(2)}px`);
+          fitBarHorizontally();
+          const h = bar.getBoundingClientRect().height;
+          if (h > 0) {
+            shell.style.setProperty('--ftb-full-h', `${h.toFixed(2)}px`);
+            slot.style.minHeight = `${(h + cachedMt + cachedMb).toFixed(2)}px`;
+          }
         }
       }
       evaluateDock();
@@ -296,15 +429,58 @@
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', syncResponsiveWidth, { passive: true });
 
+    // Live ResizeObserver on slot: instantly compresses/expands bar horizontally as sidebar animates!
+    if (typeof ResizeObserver !== 'undefined') {
+      let roRaf = null;
+      const ro = new ResizeObserver(() => {
+        if (roRaf !== null) return;
+        roRaf = requestAnimationFrame(() => {
+          roRaf = null;
+          syncResponsiveWidth();
+        });
+      });
+      ro.observe(slot);
+    }
+
+    // Re-fit ONLY when structural visibility toggles (e.g. Livestream Tab 2 Account Type `d-none`),
+    // NEVER when dropdown `.open` / `.active` classes change!
+    const barVisMo = new MutationObserver((mutations) => {
+      if (hasOpenDropdownMenu(bar)) return;
+      const hasVisibilityToggle = mutations.some((m) => {
+        if (m.type !== 'attributes' || !m.target) return false;
+        const oldCls = m.oldValue || '';
+        const newCls = m.target.className || '';
+        const hadDNone = /\bd-none\b/.test(oldCls);
+        const hasDNone = /\bd-none\b/.test(newCls);
+        return hadDNone !== hasDNone;
+      });
+      if (!hasVisibilityToggle) return;
+      requestAnimationFrame(() => {
+        fitBarHorizontally();
+        if (mode !== 'docked') {
+          const h = bar.getBoundingClientRect().height;
+          if (h > 0) {
+            shell.style.setProperty('--ftb-full-h', `${h.toFixed(2)}px`);
+            slot.style.minHeight = `${(h + cachedMt + cachedMb).toFixed(2)}px`;
+          }
+        }
+      });
+    });
+    barVisMo.observe(bar, { attributes: true, attributeFilter: ['class'], attributeOldValue: true, subtree: true });
+
     // Re-sync width when sidebar collapses/expands
     const bodyMo = new MutationObserver(() => {
-      if (mode !== 'docked') setTimeout(syncResponsiveWidth, 240);
+      setTimeout(syncResponsiveWidth, 260);
     });
     bodyMo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
-    document.addEventListener('bilangchange', refreshLang);
+    document.addEventListener('bilangchange', () => {
+      refreshLang();
+      requestAnimationFrame(fitBarHorizontally);
+    });
 
     refreshLang();
+    fitBarHorizontally();
     evaluateDock();
   }
 

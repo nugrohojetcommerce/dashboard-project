@@ -10,8 +10,8 @@ from typing import Any
 
 
 GUIDE_META: dict[str, Any] = {
-    "version": "v2.5",
-    "last_updated": "29 Dec 2026",
+    "version": "v2.6",
+    "last_updated": "30 Dec 2026",
     "title_en": "Jetcommerce BI Dashboard Guide Book",
     "title_id": "Panduan Dashboard BI Jetcommerce",
     "subtitle_en": (
@@ -79,11 +79,11 @@ GUIDE_CHAPTERS: list[dict[str, Any]] = [
                 "name_id": "Social Commerce",
                 "desc_en": (
                     "Sales and traffic performance from Livestream broadcasts, Short Videos, "
-                    "and Affiliate creators on Shopee and TikTok."
+                    "and Affiliate accounts on Shopee and TikTok."
                 ),
                 "desc_id": (
                     "Data penjualan dan traffic dari siaran Livestream, Short Video, "
-                    "serta kreator Affiliate di Shopee dan TikTok."
+                    "serta akun Affiliate di Shopee dan TikTok."
                 ),
                 "modules_en": "Livestream · Short Video · Affiliate Performance",
                 "modules_id": "Livestream · Short Video · Performa Affiliate",
@@ -150,20 +150,49 @@ GUIDE_CHAPTERS: list[dict[str, Any]] = [
         ),
         "cards": [
             {
-                "title_en": "Filter bar & comparison period",
-                "title_id": "Filter bar & periode pembanding",
+                "title_en": "Filter bar, date range & floating auto-collapse",
+                "title_id": "Filter bar, rentang tanggal & floating auto-collapse",
                 "body_en": (
-                    "Choose Brand (individual brand) or Brand Group (grouped portfolio), then filter by platform and date range "
-                    "(custom dates or presets such as MTD, Last 7D, Last 30D, Last Month). "
-                    "Growth percentages compare the selected period against the equivalent prior period (M-1, PoP, or YoY). "
-                    "In Sales Analytics, active filters apply across all 6 sub-tabs."
+                    "Choose Brand or Brand Group, filter by platform, and pick either a preset (7D, 14D, 30D, MTD, Last M) or any custom Start–End date range. "
+                    "When you scroll down a page, the filter topbar automatically collapses into a compact floating pill below the navbar so charts stay unobstructed; "
+                    "click the pill to expand filters anywhere on the page, or scroll back to the top to auto-dock it in place."
                 ),
                 "body_id": (
-                    "Pilih dimensi Brand (per brand) atau Brand Group (gabungan grup brand), lalu filter berdasarkan platform dan rentang tanggal "
-                    "(tanggal bebas atau preset seperti MTD, 7 Hari, 30 Hari, Bulan Lalu). "
-                    "Angka pertumbuhan membandingkan periode terpilih dengan periode sebelumnya yang setara (M-1, PoP, atau YoY). "
-                    "Di Sales Analytics, filter yang aktif berlaku untuk seluruh 6 sub-tab."
+                    "Pilih dimensi Brand atau Brand Group, filter platform, lalu pilih preset (7D, 14D, 30D, MTD, Last M) atau rentang tanggal Start–End kustom. "
+                    "Saat halaman di-scroll ke bawah, filter topbar otomatis mengecil menjadi floating pill ringkas di bawah navbar agar grafik tidak tertutup; "
+                    "klik pill untuk membuka filter di mana saja, atau scroll kembali ke paling atas agar otomatis kembali ke posisi asalnya."
                 ),
+                "shots": [
+                    {
+                        "src": "img/guide/feat_filter_topbar.png",
+                        "cap_en": "Docked Filter Topbar — Date Range, Quick Presets & Multi-Selects",
+                        "cap_id": "Filter Topbar di Posisi Atas — Rentang Tanggal, Preset & Multi-Select",
+                    },
+                    {
+                        "src": "img/guide/feat_floating_filter.png",
+                        "cap_en": "Floating Collapsed Filter Pill while scrolled down — click to expand",
+                        "cap_id": "Floating Pill Ringkas saat scroll ke bawah — klik untuk expand",
+                    },
+                ],
+            },
+            {
+                "title_en": "Interactive growth comparison tooltips",
+                "title_id": "Tooltip interaktif detail perbandingan growth",
+                "body_en": (
+                    "Hover over any growth badge (DoD, 7D Avg, M-1, or Preceding Period) in Sales Summary or Sales Analytics to inspect the exact "
+                    "current date range vs baseline date range and values behind the percentage. "
+                    "Click the badge to pin the popover open while reviewing numbers, and press Esc or click outside to close."
+                ),
+                "body_id": (
+                    "Arahkan kursor ke badge growth mana pun (DoD, 7D Avg, M-1, atau Periode Sebelumnya) di Sales Summary maupun Sales Analytics "
+                    "untuk melihat rentang tanggal aktif vs tanggal pembanding beserta angkanya. "
+                    "Klik badge untuk menyematkan (pin) popover saat membaca angka, lalu tekan Esc atau klik di luar untuk menutup."
+                ),
+                "shot": {
+                    "src": "img/guide/feat_growth_tooltip.png",
+                    "cap_en": "Pinned Growth Comparison Popover — exact Current vs Baseline dates",
+                    "cap_id": "Popover Detail Growth (Tersemat) — rentang tanggal Aktif vs Pembanding",
+                },
             },
             {
                 "title_en": "Brand access & Confidential Mode",
@@ -180,31 +209,17 @@ GUIDE_CHAPTERS: list[dict[str, Any]] = [
                 ),
             },
             {
-                "title_en": "AI Insights panel",
-                "title_id": "Panel AI Insights",
+                "title_en": "AI Insights, theme, language & exports",
+                "title_id": "AI Insights, tema, bahasa & ekspor data",
                 "body_en": (
-                    "Generates a written summary and supporting mini-charts based on the currently filtered page data. "
-                    "Select a preset template (such as Executive Brief, SKU Pareto & Promo Burn, Cancellation Recovery, Channel Pacing, "
-                    "or Geo Expansion Playbook) to focus the output on a specific topic."
+                    "Open AI Insights from the floating button for a structured summary based on active filters. "
+                    "Switch Light/Dark theme or EN/ID language from the top navbar, press '/' to focus table search, "
+                    "and use Excel (.xlsx) or Copy-to-Sheets on supported tables."
                 ),
                 "body_id": (
-                    "Menghasilkan ringkasan tertulis dan grafik pendukung berdasarkan data sesuai filter halaman yang sedang aktif. "
-                    "Pilih template yang tersedia (seperti Ringkasan Eksekutif, Pareto SKU & Audit Promo, Forensik Pembatalan, Pacing Channel, "
-                    "atau Playbook Ekspansi Wilayah) untuk memfokuskan hasil analisis."
-                ),
-            },
-            {
-                "title_en": "Theme, language, shortcuts & export",
-                "title_id": "Tema, bahasa, shortcut & ekspor data",
-                "body_en": (
-                    "Switch Light/Dark theme or EN/ID language from the top navbar at any time. "
-                    "Press '/' to focus the page search input and 'Esc' to close dialogs or exit TV Mode. "
-                    "Use Excel to download .xlsx files, or Copy on supported tables to paste tab-separated data into Google Sheets."
-                ),
-                "body_id": (
-                    "Ganti tema Terang/Gelap atau bahasa EN/ID dari navbar atas kapan saja. "
-                    "Tekan '/' untuk langsung mengetik di kolom pencarian halaman dan 'Esc' untuk menutup dialog atau keluar dari TV Mode. "
-                    "Gunakan tombol Excel untuk mengunduh file .xlsx, atau Copy pada tabel yang mendukung untuk ditempel ke Google Sheets."
+                    "Buka AI Insights dari tombol mengambang untuk ringkasan tertulis sesuai filter aktif. "
+                    "Ganti tema Terang/Gelap atau bahasa EN/ID dari navbar atas, tekan '/' untuk pencarian tabel, "
+                    "dan gunakan ekspor Excel (.xlsx) atau Copy-to-Sheets pada tabel yang mendukung."
                 ),
             },
         ],
@@ -213,30 +228,31 @@ GUIDE_CHAPTERS: list[dict[str, Any]] = [
         "id": "ch-sales-summary",
         "group": "modules",
         "num": "03",
-        "title_en": "Sales Dashboard — Summary (MTD)",
-        "title_id": "Dashboard Penjualan — Summary (MTD)",
-        "scope_en": "MTD KPIs, Rebate diagnostic rules, Payment/District pulse & leaderboard",
-        "scope_id": "KPI MTD, aturan diagnosis Rebate, ringkasan Bayar/Kab/Kota & leaderboard",
+        "title_en": "Sales Dashboard — Summary (MTD & Custom Period)",
+        "title_id": "Dashboard Penjualan — Summary (MTD & Periode Kustom)",
+        "scope_en": "Adaptive MTD/Period KPIs, Rebate diagnostic rules, Payment/District pulse & leaderboard",
+        "scope_id": "KPI MTD/Periode adaptif, aturan diagnosis Rebate, ringkasan Bayar/Kab/Kota & leaderboard",
         "summary_en": (
-            "Displays Month-to-Date (MTD) sales performance compared against monthly targets and the previous month. "
-            "It summarizes headline revenue, rebate efficiency, payment/logistics mix, 514-district highlights, and brand rankings."
+            "Displays portfolio sales performance in two adaptive modes: Month-to-Date (default, with Today pulse, D-1/7D benchmarks, and monthly run-rate) "
+            "or Custom Date Range (switching automatically to Period totals, Avg Daily NMV, and M-1 / Preceding-Period comparison)."
         ),
         "summary_id": (
-            "Menampilkan performa penjualan Month-to-Date (MTD) dibandingkan target bulanan dan bulan sebelumnya. "
-            "Halaman ini memuat KPI utama, diagnosis rebate/promo, ringkasan pembayaran & logistik, ringkasan 514 Kab/Kota, dan peringkat brand."
+            "Menampilkan performa penjualan portofolio dalam dua mode adaptif: Month-to-Date (default, lengkap dengan pulse harian, D-1/7D, dan proyeksi run-rate) "
+            "atau Rentang Tanggal Kustom (otomatis beralih ke agregat Periode, Rata-rata NMV Harian, dan pembanding M-1 / Periode Sebelumnya)."
         ),
         "sections": [
             {
                 "name_en": "1. Main KPIs & target achievement",
                 "name_id": "1. KPI utama & pencapaian target",
-                "what_en": "Shows MTD NMV, GMV, Net/Gross Orders, AOV, ASP, ABS, Cancel Rate, and % Target Achievement alongside month-elapsed progress.",
-                "what_id": "Menampilkan NMV, GMV, Net/Gross Orders, AOV, ASP, ABS, Cancel Rate, dan % Pencapaian Target dibanding persentase hari berjalan.",
-                "how_en": "Compare Target Achievement % with Month Elapsed %. If Day 15 (50% elapsed) is at 38% achievement, check whether major Payday or Double Date days are still ahead or whether daily BAU sales are below run-rate.",
-                "how_id": "Bandingkan % Pencapaian Target dengan % Hari Berjalan. Jika tanggal 15 (50% bulan) baru di 38%, periksa apakah puncak Payday/Double Date masih di depan atau penjualan harian BAU memang di bawah run-rate.",
+                "what_en": "Shows Actual NMV, Target NMV, % Target Achievement against the 100% benchmark, and Projected Run-rate NMV (in MTD mode) or Avg Daily NMV (in custom date ranges).",
+                "what_id": "Menampilkan NMV Aktual, Target NMV, % Pencapaian Target dibanding benchmark 100%, serta Proyeksi Run-rate NMV (mode MTD) atau Rata-rata NMV Harian (mode rentang kustom).",
+                "how_en": "Compare Target Achievement % with Month Elapsed % in MTD mode. Hover or click any growth badge to inspect the exact date windows being compared.",
+                "how_id": "Bandingkan % Pencapaian Target dengan % Hari Berjalan di mode MTD. Arahkan kursor atau klik badge growth untuk mengecek rentang tanggal yang dibandingkan.",
                 "shot": {
-                    "src": "img/guide/sales_summary_kpi_rebate.png",
-                    "cap_en": "Sales Summary — MTD KPIs, Target Pacing & Today's Commercial Pulse",
-                    "cap_id": "Sales Summary — KPI MTD, Pacing Target & Ringkasan Penjualan Hari Ini",
+                    "src": "img/guide/sum_kpi_pacing.png",
+                    "layout": "wide",
+                    "cap_en": "Sales Summary — 4 Executive KPI Cards & Target Pacing Strip (values blurred)",
+                    "cap_id": "Sales Summary — 4 Kartu KPI Utama & Bar Pacing Target (angka diburamkan)",
                 },
             },
             {
@@ -244,29 +260,42 @@ GUIDE_CHAPTERS: list[dict[str, Any]] = [
                 "name_id": "2. Diagnosis rebate & promo",
                 "what_en": "Measures 4 rebate components (Platform Voucher, Platform Discount, Seller Voucher, Seller Discount) as a % of NMV. Includes preset buttons (Total, Platform Only, Seller Only, Voucher Only, Discount Only) and custom multi-component combinations.",
                 "what_id": "Mengukur 4 komponen rebate (Voucher Platform, Diskon Platform, Voucher Seller, Diskon Seller) sebagai % terhadap NMV. Tersedia tombol preset (Total, Platform, Seller, Voucher, Diskon) maupun pilihan kombinasi kustom.",
-                "how_en": "Check the Verdict Card above the horizontal bar to see the current status (Over-Invest, Aggressive Push, Margin Efficient, or Under-Invest). Click the '? Logic' icon next to the verdict to inspect the threshold rules.",
-                "how_id": "Lihat Kartu Vonis di atas bar horizontal untuk status belanja promo saat ini (Over-Invest, Aggressive Push, Margin Efficient, atau Under-Invest). Klik ikon '? Logic' di sampingnya untuk melihat rincian aturan ambang batas.",
+                "how_en": "Check the Signal Orange Verdict Card above the horizontal bar to see the current status (Over-Invest, Aggressive Push, Margin Efficient, or Under-Invest). Click the '? Logic' button to inspect the threshold rules.",
+                "how_id": "Lihat Kartu Vonis di atas bar horizontal untuk status belanja promo saat ini (Over-Invest, Aggressive Push, Margin Efficient, atau Under-Invest). Klik tombol '? Logic' untuk melihat rincian aturan ambang batas.",
+                "shot": {
+                    "src": "img/guide/sum_rebate_diagnostics.png",
+                    "layout": "wide",
+                    "cap_en": "Rebate & Promo Diagnostics — 4 Components, 5-Combo Strip, Verdict Card & NMV Ratio Bar",
+                    "cap_id": "Diagnosis Rebate & Promo — 4 Komponen, Strip 5 Kombinasi, Kartu Vonis & Rasio NMV",
+                },
             },
             {
                 "name_en": "3. Payment/logistics pulse & 514-district pulse",
                 "name_id": "3. Ringkasan pembayaran/logistik & 514 Kab/Kota",
-                "what_en": "MTD summary strips showing COD share and cancel rate, Fast Delivery share, Active Districts (out of 514), Top-10 City Concentration, Regional Tier Split (Jabodetabek / Java Non-Jabo / Ex-Java), and Top 5 Rising vs Cancel-Risk districts.",
-                "what_id": "Ringkasan MTD untuk porsi & cancel rate COD, porsi Fast Delivery, jumlah Kab/Kota Aktif (dari 514), Konsentrasi Top-10 Kota, porsi Tier Wilayah (Jabodetabek / Jawa Non-Jabo / Luar Jawa), serta Top 5 Kota Tumbuh Tercepat vs Risiko Cancel.",
-                "how_en": "If COD cancel rate increases or a major city appears in the Cancel-Risk list, click 'Open Map' or 'Open District Intelligence' to inspect the full breakdown in Sales Analytics.",
-                "how_id": "Jika cancel rate COD meningkat atau kota besar masuk daftar Risiko Cancel, klik 'Open Map' atau 'Buka Intelijen Wilayah' untuk melihat rinciannya di Sales Analytics.",
+                "what_en": "Summary strips showing COD share and cancel rate, Fast Delivery share, Active Districts (out of 514), Top-10 City Concentration, Regional Tier Split (Jabodetabek / Java Non-Jabo / Ex-Java), and Top 5 Rising vs Cancel-Risk districts.",
+                "what_id": "Ringkasan porsi & cancel rate COD, porsi Fast Delivery, jumlah Kab/Kota Aktif (dari 514), Konsentrasi Top-10 Kota, porsi Tier Wilayah (Jabodetabek / Jawa Non-Jabo / Luar Jawa), serta Top 5 Kota Tumbuh Tercepat vs Risiko Cancel.",
+                "how_en": "If COD cancel rate increases or a major city appears in the Cancel-Risk list, click 'Open Map' or 'Open District Intelligence' to inspect the full breakdown in Sales Analytics with your date range preserved.",
+                "how_id": "Jika cancel rate COD meningkat atau kota besar masuk daftar Risiko Cancel, klik 'Open Map' atau 'Buka Intelijen Wilayah' untuk melihat rinciannya di Sales Analytics dengan rentang tanggal yang langsung terbawa.",
                 "shot": {
-                    "src": "img/guide/sales_summary_pulse.png",
-                    "cap_en": "Sales Summary — 514-District Footprint Pulse & MTD Brand Leaderboard",
-                    "cap_id": "Sales Summary — Ringkasan 514 Kab/Kota & Peringkat Brand MTD",
+                    "src": "img/guide/sum_payment_geo_pulse.png",
+                    "layout": "wide",
+                    "cap_en": "514-District Footprint Pulse — Active Reach, Regional Tiers & Top 5 Rising vs Risk",
+                    "cap_id": "Ringkasan 514 Kab/Kota — Jangkauan Aktif, Tier Wilayah & Top 5 Tumbuh vs Risiko",
                 },
             },
             {
-                "name_en": "4. MTD brand leaderboard & platform matrix",
-                "name_id": "4. Peringkat brand MTD & matriks platform",
-                "what_en": "Lists authorized brands sorted by NMV, Target Achievement %, or MoM Growth, followed by a cross-platform breakdown table.",
-                "what_id": "Menampilkan daftar brand yang dapat diakses berdasarkan NMV, Pencapaian Target %, atau Pertumbuhan MoM, diikuti tabel rincian per platform.",
-                "how_en": "Switch the sort mode to 'Growth (MoM)' to spot smaller brands growing fast or large brands declining relative to last month.",
-                "how_id": "Ganti mode urutan ke 'Growth (MoM)' untuk melihat brand skala menengah yang tumbuh cepat atau brand besar yang mengalami penurunan dibanding bulan lalu.",
+                "name_en": "4. Brand leaderboard & platform matrix",
+                "name_id": "4. Peringkat brand & matriks platform",
+                "what_en": "Lists authorized brands sorted by NMV, Target Achievement %, or Period Growth, followed by a cross-platform breakdown table (6 daily+MTD columns in MTD mode; 3 clean Period columns in custom range mode).",
+                "what_id": "Menampilkan daftar brand yang dapat diakses berdasarkan NMV, Pencapaian Target %, atau Pertumbuhan Periode, diikuti tabel rincian per platform (6 kolom harian+MTD di mode MTD; 3 kolom Periode ringkas di rentang kustom).",
+                "how_en": "Switch the sort mode to 'Growth' to spot smaller brands growing fast or large brands declining relative to the comparison period.",
+                "how_id": "Ganti mode urutan ke 'Growth' untuk melihat brand skala menengah yang tumbuh cepat atau brand besar yang mengalami penurunan dibanding periode pembanding.",
+                "shot": {
+                    "src": "img/guide/sum_leaderboard.png",
+                    "layout": "split",
+                    "cap_en": "Brand Leaderboard — Top 3 Podium, Ranking Mode Toggle & Table",
+                    "cap_id": "Peringkat Brand — Podium Top 3, Pilihan Mode Urutan & Tabel",
+                },
             },
         ],
         "rebate_rules": [
@@ -369,9 +398,10 @@ GUIDE_CHAPTERS: list[dict[str, Any]] = [
                 "interpret_en": "Compare BAU days separately from Double Date/Payday spikes. If total NMV is flat only because campaign days rose while BAU days declined, baseline demand is weakening.",
                 "interpret_id": "Pisahkan pembacaan hari BAU dari lonjakan Double Date/Payday. Jika total NMV terlihat stabil hanya karena hari campaign naik sementara hari BAU turun, berarti permintaan reguler sedang melemah.",
                 "shot": {
-                    "src": "img/guide/analytics_overview.png",
-                    "cap_en": "Sales Analytics (4.1) — Overview, Commercial Pulse & Rebate Investment",
-                    "cap_id": "Sales Analytics (4.1) — Ringkasan, Performa Utama & Investasi Rebate",
+                    "src": "img/guide/ana_overview_pulse.png",
+                    "layout": "split",
+                    "cap_en": "Overview (4.1) — Commercial Pulse Bento Hub & Rebate Investment",
+                    "cap_id": "Ringkasan (4.1) — Bento Hub Performa Utama & Investasi Rebate",
                 },
             },
             {
@@ -394,9 +424,10 @@ GUIDE_CHAPTERS: list[dict[str, Any]] = [
                     "• Q4 (NMV Rendah, Diskon Tinggi): Bakar promo — kurangi diskon besar dan evaluasi harga, listing, atau bundling."
                 ),
                 "shot": {
-                    "src": "img/guide/analytics_products.png",
-                    "cap_en": "Sales Analytics (4.2) — Product Analytics, SKU Pareto & Promo Efficiency",
-                    "cap_id": "Sales Analytics (4.2) — Analitik Produk, Pareto SKU & Efisiensi Promo",
+                    "src": "img/guide/ana_products_matrix.png",
+                    "layout": "split",
+                    "cap_en": "Product Analytics (4.2) — SKU Pareto & Discount Efficiency Matrix",
+                    "cap_id": "Analitik Produk (4.2) — Pareto SKU & Matriks Efisiensi Diskon",
                 },
             },
             {
@@ -409,9 +440,10 @@ GUIDE_CHAPTERS: list[dict[str, Any]] = [
                 "interpret_en": "Prioritize Seller-Fault cancellations (out-of-stock, late dispatch, SLA breach) because they are directly controllable. Escalate recurring Logistics-Fault patterns to courier or marketplace contacts.",
                 "interpret_id": "Prioritaskan pembatalan Kesalahan Seller (stok kosong, telat kirim, lewat SLA) karena langsung bisa diperbaiki internal. Eskalasi pola Kesalahan Logistik yang berulang ke pihak kurir atau marketplace.",
                 "shot": {
-                    "src": "img/guide/analytics_cancellation.png",
-                    "cap_en": "Sales Analytics (4.3) — Cancellation Scorecard, Daily Trajectory & Pareto Reasons",
-                    "cap_id": "Sales Analytics (4.3) — Forensik Pembatalan, Tren Harian & Pareto Alasan",
+                    "src": "img/guide/ana_cancellation_forensics.png",
+                    "layout": "split",
+                    "cap_en": "Cancellation Forensics (4.3) — Scorecard, Daily Trajectory & Pareto",
+                    "cap_id": "Forensik Pembatalan (4.3) — Scorecard, Tren Harian & Pareto Alasan",
                 },
             },
             {
@@ -432,9 +464,10 @@ GUIDE_CHAPTERS: list[dict[str, Any]] = [
                 "interpret_en": "Use the map metrics 'COD %' and 'Cancel %' to locate cities with high COD cancellations, check 'Fast Deliv %' for Instant/Same Day coverage in major cities, and use the Heatmap to spot high-cancel pairs such as COD × Regular Hemat.",
                 "interpret_id": "Gunakan metrik peta 'COD %' dan 'Cancel %' untuk menemukan kota dengan pembatalan COD tinggi, cek 'Fast Deliv %' untuk cakupan Instant/Same Day di kota besar, dan gunakan Heatmap untuk menemukan kombinasi berisiko seperti COD × Regular Hemat.",
                 "shot": {
-                    "src": "img/guide/analytics_payment_logistics.png",
-                    "cap_en": "Sales Analytics (4.4) — Payment & Logistics 514-District Choropleth Map & Leaderboard",
-                    "cap_id": "Sales Analytics (4.4) — Peta 514 Kab/Kota & Leaderboard Pembayaran dan Logistik",
+                    "src": "img/guide/ana_payment_logistics_map.png",
+                    "layout": "wide",
+                    "cap_en": "Payment & Logistics (4.4) — 514-District Choropleth Map & Region Rollup",
+                    "cap_id": "Pembayaran & Logistik (4.4) — Peta 514 Kab/Kota & Ringkasan Wilayah",
                 },
             },
             {
@@ -465,9 +498,10 @@ GUIDE_CHAPTERS: list[dict[str, Any]] = [
                     "• Channel Gap (tertinggal ≥8pp dari pangsa nasional) menunjukkan potensi peningkatan di marketplace terkait pada kota tersebut."
                 ),
                 "shot": {
-                    "src": "img/guide/analytics_geo_district.png",
-                    "cap_en": "Sales Analytics (4.5) — 514-District Geo Map, City Inspector & Regional Trend",
-                    "cap_id": "Sales Analytics (4.5) — Peta 514 Kab/Kota, Inspektor Wilayah & Tren Regional",
+                    "src": "img/guide/ana_geo_district_map.png",
+                    "layout": "wide",
+                    "cap_en": "Geo & District Intelligence (4.5) — Interactive 514-District Choropleth Map",
+                    "cap_id": "Intelijen Geo & Kab/Kota (4.5) — Peta Interaktif 514 Kab/Kota",
                 },
             },
             {
@@ -480,9 +514,10 @@ GUIDE_CHAPTERS: list[dict[str, Any]] = [
                 "interpret_en": "Use this tab when you need daily tabular figures for reconciliation, offline trackers, or custom pivot tables.",
                 "interpret_id": "Gunakan tab ini saat membutuhkan angka harian dalam bentuk tabel untuk rekonsiliasi data, laporan offline, atau pivot kustom di Excel/Sheets.",
                 "shot": {
-                    "src": "img/guide/analytics_raw_daily.png",
-                    "cap_en": "Sales Analytics (4.6) — Daily Aggregated Raw Data Table",
-                    "cap_id": "Sales Analytics (4.6) — Tabel Data Mentah Harian Teragregasi",
+                    "src": "img/guide/ana_raw_daily_table.png",
+                    "layout": "split",
+                    "cap_en": "Daily Raw Data (4.6) — Paginated Table, Search & Excel/Sheets Export",
+                    "cap_id": "Data Mentah Harian (4.6) — Tabel Paginasi, Pencarian & Ekspor Excel/Sheets",
                 },
             },
         ],
@@ -527,9 +562,10 @@ GUIDE_CHAPTERS: list[dict[str, Any]] = [
                     "Jika Pengunjung tinggi tetapi CVR turun, periksa apakah kuota voucher habis, stok flash sale kosong, atau harga kurang kompetitif."
                 ),
                 "shot": {
-                    "src": "img/guide/double_date.png",
-                    "cap_en": "Double Date Leaderboard — Campaign KPIs, Podium & Hourly Race Tabs",
-                    "cap_id": "Leaderboard Double Date — KPI Campaign, Podium Brand & Tab Tren",
+                    "src": "img/guide/mod_double_date.png",
+                    "layout": "split",
+                    "cap_en": "Double Date Leaderboard — Campaign KPIs & Champions Podium",
+                    "cap_id": "Leaderboard Double Date — KPI Campaign & Podium Brand",
                 },
             },
             {
@@ -551,7 +587,8 @@ GUIDE_CHAPTERS: list[dict[str, Any]] = [
                     "Digunakan untuk materi review mingguan dan laporan closing bulanan yang memerlukan perbandingan angka dalam bentuk tabel."
                 ),
                 "shot": {
-                    "src": "img/guide/periodic_reports.png",
+                    "src": "img/guide/mod_periodic_reports.png",
+                    "layout": "split",
                     "cap_en": "Periodic Reports — Multi-Period Sales Summary & Channel Trajectory",
                     "cap_id": "Laporan Periodik — Ringkasan Penjualan Multi-Periode & Tren Channel",
                 },
@@ -567,12 +604,12 @@ GUIDE_CHAPTERS: list[dict[str, Any]] = [
         "scope_en": "Funnel metrics (Views → CTR → CTOR → GPM) & affiliate ROI",
         "scope_id": "Metrik funnel (Views → CTR → CTOR → GPM) & ROI affiliate",
         "summary_en": (
-            "Three pages tracking sales generated via Livestream, Short Video, and Affiliate creators on Shopee and TikTok. "
-            "Each page includes summary metrics, creator-level breakdown, and Verdict & Mitigation cards."
+            "Three pages tracking sales generated via Livestream, Short Video, and Affiliate accounts on Shopee and TikTok. "
+            "Each page includes summary metrics, account-level breakdown, and Verdict & Mitigation cards."
         ),
         "summary_id": (
-            "Tiga halaman untuk memantau penjualan dari Livestream, Short Video, dan kreator Affiliate di Shopee dan TikTok. "
-            "Masing-masing halaman menyediakan ringkasan performa, rincian level kreator, serta kartu Vonis & Mitigasi."
+            "Tiga halaman untuk memantau penjualan dari Livestream, Short Video, dan akun Affiliate di Shopee dan TikTok. "
+            "Masing-masing halaman menyediakan ringkasan performa, rincian level akun, serta kartu Vonis & Mitigasi."
         ),
         "diagram": "social_funnel",
         "modules": [
@@ -581,11 +618,11 @@ GUIDE_CHAPTERS: list[dict[str, Any]] = [
                 "name_id": "Performa Livestream",
                 "route": "/livestream/",
                 "what_en": (
-                    "Summary and Creator tabs covering Daily Live GMV (Shopee & TikTok), broadcast efficiency (GPM, CTR, CTOR, CVR), "
+                    "Summary and Account tabs covering Daily Live GMV (Shopee & TikTok), broadcast efficiency (GPM, CTR, CTOR, CVR), "
                     "Official Brand vs Affiliate host mix, Day-of-Week patterns, and per-host performance details."
                 ),
                 "what_id": (
-                    "Tab Summary dan Creator yang mencakup GMV Live harian (Shopee & TikTok), efisiensi siaran (GPM, CTR, CTOR, CVR), "
+                    "Tab Summary dan Account yang mencakup GMV Live harian (Shopee & TikTok), efisiensi siaran (GPM, CTR, CTOR, CVR), "
                     "komposisi Host Official vs Affiliate, pola hari tayang, serta detail performa per host."
                 ),
                 "how_en": (
@@ -597,7 +634,8 @@ GUIDE_CHAPTERS: list[dict[str, Any]] = [
                     "CTR tinggi dengan CTOR rendah mengarah pada harga, voucher, atau stok. GPM tinggi menunjukkan host/skrip yang efektif untuk ditambah jam tayangnya."
                 ),
                 "shot": {
-                    "src": "img/guide/livestream.png",
+                    "src": "img/guide/mod_livestream.png",
+                    "layout": "split",
                     "cap_en": "Livestream Performance — Live GMV Pulse, Funnel Metrics & Verdict Cards",
                     "cap_id": "Performa Livestream — Ringkasan GMV Live, Metrik Funnel & Kartu Vonis",
                 },
@@ -607,12 +645,12 @@ GUIDE_CHAPTERS: list[dict[str, Any]] = [
                 "name_id": "Performa Short Video",
                 "route": "/short_video_performance/",
                 "what_en": (
-                    "Summary and Analytics/Creator tabs tracking Video GMV, Views, Clicks, Orders, GPM, CTR, CTOR, "
-                    "and creator rankings."
+                    "Summary and Analytics/Account tabs tracking Video GMV, Views, Clicks, Orders, GPM, CTR, CTOR, "
+                    "and account rankings."
                 ),
                 "what_id": (
-                    "Tab Summary dan Analitik/Kreator untuk memantau GMV Video, Views, Klik, Order, GPM, CTR, CTOR, "
-                    "serta peringkat kontribusi kreator."
+                    "Tab Summary dan Analitik/Akun untuk memantau GMV Video, Views, Klik, Order, GPM, CTR, CTOR, "
+                    "serta peringkat kontribusi akun."
                 ),
                 "how_en": (
                     "Evaluate videos by GPM (GMV per 1,000 views) and CTOR rather than views alone, "
@@ -623,9 +661,10 @@ GUIDE_CHAPTERS: list[dict[str, Any]] = [
                     "lalu jadikan format berkonversi tinggi sebagai acuan konten berikutnya atau kandidat iklan berbayar."
                 ),
                 "shot": {
-                    "src": "img/guide/short_video.png",
-                    "cap_en": "Short Video Performance — MTD Snapshot, GPM/CTR/CTOR & Top Contributors",
-                    "cap_id": "Performa Short Video — Ringkasan MTD, GPM/CTR/CTOR & Kontributor Utama",
+                    "src": "img/guide/mod_short_video.png",
+                    "layout": "split",
+                    "cap_en": "Short Video Performance — MTD Snapshot, GPM/CTR/CTOR & Contributors",
+                    "cap_id": "Performa Short Video — Ringkasan MTD, GPM/CTR/CTOR & Kontributor",
                 },
             },
             {
@@ -633,16 +672,16 @@ GUIDE_CHAPTERS: list[dict[str, Any]] = [
                 "name_id": "Performa Affiliate",
                 "route": "/affiliate/",
                 "what_en": (
-                    "Summary and Creator-level tabs tracking Affiliate Universe vs Affiliates with Sale (Active Rate %), "
+                    "Summary and Account-level tabs tracking Affiliate Universe vs Affiliates with Sale (Active Rate %), "
                     "GMV source split (Live vs Video vs Showcase/Other), Target Collab vs Open Collab efficiency, "
                     "Commissions, CPS %, ROI, Est. Flat Fee, Refunded GMV, and New Buyers. "
-                    "(Note: On TikTok, Creator ID is displayed when creator names are unavailable.)"
+                    "(Note: On TikTok, Account ID is displayed when account names are unavailable.)"
                 ),
                 "what_id": (
-                    "Tab Summary dan Creator Level untuk memantau Affiliate Universe vs Affiliate dengan Penjualan (Active Rate %), "
+                    "Tab Summary dan Account Level untuk memantau Affiliate Universe vs Affiliate dengan Penjualan (Active Rate %), "
                     "sumber GMV (Live vs Video vs Showcase/Lainnya), efisiensi Target Collab vs Open Collab, "
                     "Komisi, CPS %, ROI, Estimasi Flat Fee, GMV Refund, dan Pembeli Baru. "
-                    "(Catatan: Untuk TikTok, Creator ID digunakan saat nama kreator tidak tersedia.)"
+                    "(Catatan: Untuk TikTok, Account ID digunakan saat nama akun tidak tersedia.)"
                 ),
                 "how_en": (
                     "Check Active Rate first—a large Affiliate Universe with low Active Rate indicates products in showcases are not generating active content. "
@@ -653,7 +692,8 @@ GUIDE_CHAPTERS: list[dict[str, Any]] = [
                     "Bandingkan CPS dan ROI Target Collab vs Open Collab untuk menilai apakah kerja sama flat fee lebih efektif dibanding komisi terbuka."
                 ),
                 "shot": {
-                    "src": "img/guide/affiliate.png",
+                    "src": "img/guide/mod_affiliate.png",
+                    "layout": "split",
                     "cap_en": "Affiliate Performance — Affiliate GMV, Commissions, ROI & Verdict Cards",
                     "cap_id": "Performa Affiliate — GMV Affiliate, Komisi, ROI & Kartu Vonis",
                 },
@@ -696,9 +736,10 @@ GUIDE_CHAPTERS: list[dict[str, Any]] = [
                     "agar penjualan tidak menumpuk di kategori 'Uncategorized' pada Analitik Produk."
                 ),
                 "shot": {
-                    "src": "img/guide/product_mapping.png",
+                    "src": "img/guide/mod_product_mapping.png",
+                    "layout": "split",
                     "cap_en": "Product Mapping — Category Completeness, Unmapped Filter & Bulk Table",
-                    "cap_id": "Pemetaan Produk — Kelengkapan Kategori, Filter Belum Terpetakan & Tabel Massal",
+                    "cap_id": "Pemetaan Produk — Kelengkapan Kategori, Filter Belum Terpetakan & Tabel",
                 },
             },
             {
@@ -722,9 +763,10 @@ GUIDE_CHAPTERS: list[dict[str, Any]] = [
                     "agar angka Pencapaian Target dan Pacing di Sales Summary serta Double Date terhitung tepat."
                 ),
                 "shot": {
-                    "src": "img/guide/target_management.png",
+                    "src": "img/guide/mod_target_management.png",
+                    "layout": "split",
                     "cap_en": "Target Management — Aggregate Monthly Target, Schedule Coverage & Ledger",
-                    "cap_id": "Manajemen Target — Total Target Bulanan, Cakupan Jadwal & Tabel Ledger",
+                    "cap_id": "Manajemen Target — Total Target Bulanan, Cakupan Jadwal & Ledger",
                 },
             },
         ],
@@ -790,8 +832,8 @@ PLAYBOOK_RECIPES: list[dict[str, str]] = [
         "where_id": "Sales Analytics → Geo & Kab/Kota → Mode SKU-First (atau tab White-Space)",
         "diagnosis_en": "The brand sells well in those cities overall, but that specific SKU is under-represented compared to its national share.",
         "diagnosis_id": "Penjualan brand di kota tersebut sudah besar, tetapi SKU spesifik itu masih jauh di bawah porsi nasionalnya.",
-        "action_en": "Include the SKU in city-targeted ads, regional bundles, or local creator showcases.",
-        "action_id": "Masukkan SKU tersebut dalam iklan bertarget kota, paket bundling regional, atau showcase kreator lokal.",
+        "action_en": "Include the SKU in city-targeted ads, regional bundles, or local account showcases.",
+        "action_id": "Masukkan SKU tersebut dalam iklan bertarget kota, paket bundling regional, atau showcase akun lokal.",
     },
     {
         "signal_en": "Livestream or Short Video has high Views, but low GMV",
@@ -806,12 +848,12 @@ PLAYBOOK_RECIPES: list[dict[str, str]] = [
     {
         "signal_en": "Affiliate Universe is large, but Active Rate or ROI is low",
         "signal_id": "Affiliate Universe besar, tetapi Active Rate atau ROI rendah",
-        "where_en": "Social Commerce → Affiliate Performance (Summary + Creator Level)",
-        "where_id": "Social Commerce → Performa Affiliate (Summary + Creator Level)",
-        "diagnosis_en": "Creators added products to showcases without actively selling, or flat-fee retainers exceed sales return.",
-        "diagnosis_id": "Banyak kreator hanya menaruh produk tanpa menghasilkan penjualan, atau biaya flat fee melebihi hasil GMV.",
-        "action_en": "Compare Target Collab vs Open Collab CPS and ROI; re-engage dormant creators and review negative-ROI flat fees.",
-        "action_id": "Bandingkan CPS dan ROI Target Collab vs Open Collab; aktifkan ulang kreator pasif dan evaluasi ulang flat fee ber-ROI rendah.",
+        "where_en": "Social Commerce → Affiliate Performance (Summary + Account Level)",
+        "where_id": "Social Commerce → Performa Affiliate (Summary + Account Level)",
+        "diagnosis_en": "Accounts added products to showcases without actively selling, or flat-fee retainers exceed sales return.",
+        "diagnosis_id": "Banyak akun hanya menaruh produk tanpa menghasilkan penjualan, atau biaya flat fee melebihi hasil GMV.",
+        "action_en": "Compare Target Collab vs Open Collab CPS and ROI; re-engage dormant accounts and review negative-ROI flat fees.",
+        "action_id": "Bandingkan CPS dan ROI Target Collab vs Open Collab; aktifkan ulang akun pasif dan evaluasi ulang flat fee ber-ROI rendah.",
     },
 ]
 
@@ -925,12 +967,12 @@ FORMULA_REFERENCE: list[dict[str, Any]] = [
         "name_en": "Affiliate Program Metrics",
         "name_id": "Metrik Program Affiliate",
         "formula_lines": [
-            "Active Rate = Active Creators ÷ Affiliate Universe",
+            "Active Rate = Active Accounts ÷ Affiliate Universe",
             "CPS = Commissions ÷ GMV",
             "ROI = GMV ÷ Total Affiliate Cost",
         ],
-        "meaning_en": "Measures creator activation rate, commission share of GMV, and return on total affiliate cost.",
-        "meaning_id": "Mengukur tingkat aktivasi kreator, porsi komisi terhadap GMV, dan rasio GMV terhadap total biaya affiliate.",
+        "meaning_en": "Measures account activation rate, commission share of GMV, and return on total affiliate cost.",
+        "meaning_id": "Mengukur tingkat aktivasi akun, porsi komisi terhadap GMV, dan rasio GMV terhadap total biaya affiliate.",
     },
 ]
 
@@ -999,9 +1041,9 @@ DATA_COVERAGE: list[dict[str, str]] = [
     {
         "dataset_en": "Social Commerce (Livestream, Short Video, Affiliate)",
         "dataset_id": "Social Commerce (Livestream, Short Video, Affiliate)",
-        "granularity_en": "Daily × Brand × Platform (Summary & Creator Level)",
-        "granularity_id": "Harian × Brand × Platform (Ringkasan & Level Kreator)",
-        "contains_en": "Views, clicks, orders, GPM/CTR/CTOR, affiliate universe & active creators, Live/Video/Showcase split, commissions, CPS, ROI, flat fees, refunds & new buyers.",
+        "granularity_en": "Daily × Brand × Platform (Summary & Account Level)",
+        "granularity_id": "Harian × Brand × Platform (Ringkasan & Level Akun)",
+        "contains_en": "Views, clicks, orders, GPM/CTR/CTOR, affiliate universe & active accounts, Live/Video/Showcase split, commissions, CPS, ROI, flat fees, refunds & new buyers.",
         "contains_id": "Views, klik, order, GPM/CTR/CTOR, affiliate universe & aktif, porsi Live/Video/Showcase, komisi, CPS, ROI, flat fee, refund & pembeli baru.",
         "used_in_en": "Livestream Performance, Short Video Performance, Affiliate Performance",
         "used_in_id": "Performa Livestream, Performa Short Video, Performa Affiliate",
@@ -1024,11 +1066,11 @@ GOVERNANCE_NOTES: list[dict[str, str]] = [
         "title_en": "Aggregated data vs individual orders",
         "title_id": "Data teragregasi vs pesanan individual",
         "body_en": (
-            "All pages display pre-aggregated data (daily, SKU, district, or creator level) rather than individual order IDs or customer records. "
+            "All pages display pre-aggregated data (daily, SKU, district, or account level) rather than individual order IDs or customer records. "
             "No customer personal data (phone numbers, street addresses) is stored or displayed in the dashboard."
         ),
         "body_id": (
-            "Seluruh halaman menampilkan data yang sudah diagregasi (level harian, SKU, Kab/Kota, atau kreator), bukan nomor pesanan atau data pelanggan individual. "
+            "Seluruh halaman menampilkan data yang sudah diagregasi (level harian, SKU, Kab/Kota, atau akun), bukan nomor pesanan atau data pelanggan individual. "
             "Data pribadi pembeli (nomor HP, alamat lengkap) tidak ditampilkan di dashboard."
         ),
     },

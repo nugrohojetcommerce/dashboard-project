@@ -4,7 +4,7 @@
 {% block title %}Jetcommerce BI — Guide Book{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/guide_book.css' %}?v=4">
+<link rel="stylesheet" href="{% static 'css/guide_book.css' %}?v=5">
 {% endblock %}
 
 {% block content %}
@@ -223,6 +223,11 @@
               <span class="gb-en">Last updated {{ meta.last_updated }}</span>
               <span class="gb-id">Diperbarui {{ meta.last_updated }}</span>
             </span>
+            <span class="gb-redacted-pill">
+              <i class="bi bi-shield-check" aria-hidden="true"></i>
+              <span class="gb-en">External-safe · Sensitive figures blurred</span>
+              <span class="gb-id">Aman untuk eksternal · Angka sensitif diburamkan</span>
+            </span>
           </div>
 
           <h1>
@@ -334,8 +339,8 @@
                 <div class="gb-eco-row">
                   <strong>02 · Social Commerce</strong>
                   <span>
-                    <span class="gb-en">Livestream · Short Video · Affiliate (Summary &amp; Creator level)</span>
-                    <span class="gb-id">Livestream · Short Video · Affiliate (Ringkasan &amp; level kreator)</span>
+                    <span class="gb-en">Livestream · Short Video · Affiliate (Summary &amp; Account level)</span>
+                    <span class="gb-id">Livestream · Short Video · Affiliate (Ringkasan &amp; level akun)</span>
                   </span>
                 </div>
                 <div class="gb-eco-row">
@@ -564,25 +569,118 @@
             </div>
           {% endif %}
 
-          {# ── Chapter 02: Clean 2-Column Editorial Feature Grid ── #}
+          {# ── Chapter 02: Feature Controls Showcase (Split + 2-Up Visuals + Clean Grid) ── #}
           {% if ch.cards %}
+            <div class="gb-feature-showcase">
+              {% for card in ch.cards %}
+                {% if card.shots %}
+                  <div class="gb-feature-band" data-searchable="1">
+                    <div class="gb-feature-band-copy">
+                      <h3>
+                        <span class="gb-en">{{ card.title_en }}</span>
+                        <span class="gb-id">{{ card.title_id }}</span>
+                      </h3>
+                      <p>
+                        <span class="gb-en">{{ card.body_en }}</span>
+                        <span class="gb-id">{{ card.body_id }}</span>
+                      </p>
+                    </div>
+                    <div class="gb-shot-strip-2">
+                      {% for sh in card.shots %}
+                        <figure class="gb-shot gb-shot-frame">
+                          <div class="gb-shot-chrome gb-web-only">
+                            <span class="gb-shot-tag">
+                              <span class="gb-en">UI Control</span>
+                              <span class="gb-id">Kontrol UI</span>
+                            </span>
+                            <span class="gb-shot-redact">
+                              <span class="gb-en">Redacted</span>
+                              <span class="gb-id">Tersamarkan</span>
+                            </span>
+                          </div>
+                          <button type="button" class="gb-shot-trigger"
+                                  data-shot-src="{% static sh.src %}"
+                                  data-shot-cap-en="{{ sh.cap_en }}"
+                                  data-shot-cap-id="{{ sh.cap_id }}"
+                                  aria-label="Enlarge screenshot: {{ sh.cap_en }}">
+                            <img src="{% static sh.src %}" alt="{{ sh.cap_en }}" loading="lazy" decoding="async">
+                          </button>
+                          <figcaption class="gb-shot-cap">
+                            <span>
+                              <span class="gb-en">{{ sh.cap_en }}</span>
+                              <span class="gb-id">{{ sh.cap_id }}</span>
+                            </span>
+                            <span class="gb-shot-hint gb-web-only">
+                              <i class="bi bi-arrows-angle-expand" aria-hidden="true"></i>
+                            </span>
+                          </figcaption>
+                        </figure>
+                      {% endfor %}
+                    </div>
+                  </div>
+                {% elif card.shot %}
+                  <div class="gb-feature-band is-split" data-searchable="1">
+                    <div class="gb-feature-band-copy">
+                      <h3>
+                        <span class="gb-en">{{ card.title_en }}</span>
+                        <span class="gb-id">{{ card.title_id }}</span>
+                      </h3>
+                      <p>
+                        <span class="gb-en">{{ card.body_en }}</span>
+                        <span class="gb-id">{{ card.body_id }}</span>
+                      </p>
+                    </div>
+                    <figure class="gb-shot gb-shot-frame">
+                      <div class="gb-shot-chrome gb-web-only">
+                        <span class="gb-shot-tag">
+                          <span class="gb-en">Feature preview</span>
+                          <span class="gb-id">Pratinjau fitur</span>
+                        </span>
+                        <span class="gb-shot-redact">
+                          <span class="gb-en">Redacted</span>
+                          <span class="gb-id">Tersamarkan</span>
+                        </span>
+                      </div>
+                      <button type="button" class="gb-shot-trigger"
+                              data-shot-src="{% static card.shot.src %}"
+                              data-shot-cap-en="{{ card.shot.cap_en }}"
+                              data-shot-cap-id="{{ card.shot.cap_id }}"
+                              aria-label="Enlarge screenshot: {{ card.shot.cap_en }}">
+                        <img src="{% static card.shot.src %}" alt="{{ card.shot.cap_en }}" loading="lazy" decoding="async">
+                      </button>
+                      <figcaption class="gb-shot-cap">
+                        <span>
+                          <span class="gb-en">{{ card.shot.cap_en }}</span>
+                          <span class="gb-id">{{ card.shot.cap_id }}</span>
+                        </span>
+                        <span class="gb-shot-hint gb-web-only">
+                          <i class="bi bi-arrows-angle-expand" aria-hidden="true"></i>
+                        </span>
+                      </figcaption>
+                    </figure>
+                  </div>
+                {% endif %}
+              {% endfor %}
+            </div>
             <div class="gb-feature-grid">
               {% for card in ch.cards %}
-                <div class="gb-feature-item" data-searchable="1">
-                  <h3>
-                    <span class="gb-en">{{ card.title_en }}</span>
-                    <span class="gb-id">{{ card.title_id }}</span>
-                  </h3>
-                  <p>
-                    <span class="gb-en">{{ card.body_en }}</span>
-                    <span class="gb-id">{{ card.body_id }}</span>
-                  </p>
-                </div>
+                {% if not card.shots and not card.shot %}
+                  <div class="gb-feature-item" data-searchable="1">
+                    <h3>
+                      <span class="gb-en">{{ card.title_en }}</span>
+                      <span class="gb-id">{{ card.title_id }}</span>
+                    </h3>
+                    <p>
+                      <span class="gb-en">{{ card.body_en }}</span>
+                      <span class="gb-id">{{ card.body_id }}</span>
+                    </p>
+                  </div>
+                {% endif %}
               {% endfor %}
             </div>
           {% endif %}
 
-          {# ── Chapter 03: Sales Summary Sections + Rebate Diagnostic Rules ── #}
+          {# ── Chapter 03: Sales Summary Sections (Split + Wide Framed Showcases) ── #}
           {% if ch.sections %}
             <div class="gb-entry-list">
               {% for sec in ch.sections %}
@@ -593,48 +691,113 @@
                       <span class="gb-id">{{ sec.name_id }}</span>
                     </h3>
                   </div>
-                  <div class="gb-entry-grid">
-                    <div>
-                      <div class="gb-entry-lbl">
-                        <span class="gb-en">What it shows</span>
-                        <span class="gb-id">Informasi yang ditampilkan</span>
+                  {% if sec.shot and sec.shot.layout == "split" %}
+                    <div class="gb-entry-split">
+                      <div class="gb-entry-copy">
+                        <div>
+                          <div class="gb-entry-lbl">
+                            <span class="gb-en">What it shows</span>
+                            <span class="gb-id">Informasi yang ditampilkan</span>
+                          </div>
+                          <p class="gb-prose-text">
+                            <span class="gb-en">{{ sec.what_en }}</span>
+                            <span class="gb-id">{{ sec.what_id }}</span>
+                          </p>
+                        </div>
+                        <div class="gb-interpret-note">
+                          <div class="gb-entry-lbl is-action">
+                            <span class="gb-en">How to interpret &amp; act</span>
+                            <span class="gb-id">Cara membaca &amp; aksi</span>
+                          </div>
+                          <p class="gb-prose-text">
+                            <span class="gb-en">{{ sec.how_en }}</span>
+                            <span class="gb-id">{{ sec.how_id }}</span>
+                          </p>
+                        </div>
                       </div>
-                      <p class="gb-prose-text">
-                        <span class="gb-en">{{ sec.what_en }}</span>
-                        <span class="gb-id">{{ sec.what_id }}</span>
-                      </p>
+                      <figure class="gb-shot gb-shot-frame">
+                        <div class="gb-shot-chrome gb-web-only">
+                          <span class="gb-shot-tag">
+                            <span class="gb-en">Feature preview</span>
+                            <span class="gb-id">Pratinjau fitur</span>
+                          </span>
+                          <span class="gb-shot-redact">
+                            <span class="gb-en">Redacted</span>
+                            <span class="gb-id">Tersamarkan</span>
+                          </span>
+                        </div>
+                        <button type="button" class="gb-shot-trigger"
+                                data-shot-src="{% static sec.shot.src %}"
+                                data-shot-cap-en="{{ sec.shot.cap_en }}"
+                                data-shot-cap-id="{{ sec.shot.cap_id }}"
+                                aria-label="Enlarge screenshot: {{ sec.shot.cap_en }}">
+                          <img src="{% static sec.shot.src %}" alt="{{ sec.shot.cap_en }}" loading="lazy" decoding="async">
+                        </button>
+                        <figcaption class="gb-shot-cap">
+                          <span>
+                            <span class="gb-en">{{ sec.shot.cap_en }}</span>
+                            <span class="gb-id">{{ sec.shot.cap_id }}</span>
+                          </span>
+                          <span class="gb-shot-hint gb-web-only">
+                            <i class="bi bi-arrows-angle-expand" aria-hidden="true"></i>
+                          </span>
+                        </figcaption>
+                      </figure>
                     </div>
-                    <div class="gb-interpret-note">
-                      <div class="gb-entry-lbl is-action">
-                        <span class="gb-en">How to interpret &amp; act</span>
-                        <span class="gb-id">Cara membaca &amp; aksi</span>
+                  {% else %}
+                    <div class="gb-entry-grid">
+                      <div>
+                        <div class="gb-entry-lbl">
+                          <span class="gb-en">What it shows</span>
+                          <span class="gb-id">Informasi yang ditampilkan</span>
+                        </div>
+                        <p class="gb-prose-text">
+                          <span class="gb-en">{{ sec.what_en }}</span>
+                          <span class="gb-id">{{ sec.what_id }}</span>
+                        </p>
                       </div>
-                      <p class="gb-prose-text">
-                        <span class="gb-en">{{ sec.how_en }}</span>
-                        <span class="gb-id">{{ sec.how_id }}</span>
-                      </p>
+                      <div class="gb-interpret-note">
+                        <div class="gb-entry-lbl is-action">
+                          <span class="gb-en">How to interpret &amp; act</span>
+                          <span class="gb-id">Cara membaca &amp; aksi</span>
+                        </div>
+                        <p class="gb-prose-text">
+                          <span class="gb-en">{{ sec.how_en }}</span>
+                          <span class="gb-id">{{ sec.how_id }}</span>
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                  {% if sec.shot %}
-                    <figure class="gb-shot">
-                      <button type="button" class="gb-shot-trigger"
-                              data-shot-src="{% static sec.shot.src %}"
-                              data-shot-cap-en="{{ sec.shot.cap_en }}"
-                              data-shot-cap-id="{{ sec.shot.cap_id }}"
-                              aria-label="Enlarge screenshot: {{ sec.shot.cap_en }}">
-                        <img src="{% static sec.shot.src %}" alt="{{ sec.shot.cap_en }}" loading="lazy" decoding="async">
-                      </button>
-                      <figcaption class="gb-shot-cap">
-                        <span>
-                          <span class="gb-en">{{ sec.shot.cap_en }}</span>
-                          <span class="gb-id">{{ sec.shot.cap_id }}</span>
-                        </span>
-                        <span class="gb-shot-hint gb-web-only">
-                          <span class="gb-en">Click to enlarge</span>
-                          <span class="gb-id">Klik untuk perbesar</span>
-                        </span>
-                      </figcaption>
-                    </figure>
+                    {% if sec.shot %}
+                      <figure class="gb-shot gb-shot-frame is-wide">
+                        <div class="gb-shot-chrome gb-web-only">
+                          <span class="gb-shot-tag">
+                            <span class="gb-en">Feature preview</span>
+                            <span class="gb-id">Pratinjau fitur</span>
+                          </span>
+                          <span class="gb-shot-redact">
+                            <span class="gb-en">Redacted</span>
+                            <span class="gb-id">Tersamarkan</span>
+                          </span>
+                        </div>
+                        <button type="button" class="gb-shot-trigger"
+                                data-shot-src="{% static sec.shot.src %}"
+                                data-shot-cap-en="{{ sec.shot.cap_en }}"
+                                data-shot-cap-id="{{ sec.shot.cap_id }}"
+                                aria-label="Enlarge screenshot: {{ sec.shot.cap_en }}">
+                          <img src="{% static sec.shot.src %}" alt="{{ sec.shot.cap_en }}" loading="lazy" decoding="async">
+                        </button>
+                        <figcaption class="gb-shot-cap">
+                          <span>
+                            <span class="gb-en">{{ sec.shot.cap_en }}</span>
+                            <span class="gb-id">{{ sec.shot.cap_id }}</span>
+                          </span>
+                          <span class="gb-shot-hint gb-web-only">
+                            <span class="gb-en">Click to zoom</span>
+                            <span class="gb-id">Klik untuk perbesar</span>
+                          </span>
+                        </figcaption>
+                      </figure>
+                    {% endif %}
                   {% endif %}
                 </section>
               {% endfor %}
@@ -699,48 +862,113 @@
                       <i class="bi bi-link-45deg" aria-hidden="true"></i>
                     </button>
                   </div>
-                  <div class="gb-entry-grid">
-                    <div>
-                      <div class="gb-entry-lbl">
-                        <span class="gb-en">Data &amp; capabilities</span>
-                        <span class="gb-id">Data &amp; fitur di tab ini</span>
+                  {% if st.shot and st.shot.layout == "split" %}
+                    <div class="gb-entry-split">
+                      <div class="gb-entry-copy">
+                        <div>
+                          <div class="gb-entry-lbl">
+                            <span class="gb-en">Data &amp; capabilities</span>
+                            <span class="gb-id">Data &amp; fitur di tab ini</span>
+                          </div>
+                          <p class="gb-prose-text">
+                            <span class="gb-en">{{ st.what_en }}</span>
+                            <span class="gb-id">{{ st.what_id }}</span>
+                          </p>
+                        </div>
+                        <div class="gb-interpret-note">
+                          <div class="gb-entry-lbl is-action">
+                            <span class="gb-en">How to interpret insights</span>
+                            <span class="gb-id">Cara menyimpulkan insight</span>
+                          </div>
+                          <p class="gb-prose-text">
+                            <span class="gb-en">{{ st.interpret_en }}</span>
+                            <span class="gb-id">{{ st.interpret_id }}</span>
+                          </p>
+                        </div>
                       </div>
-                      <p class="gb-prose-text">
-                        <span class="gb-en">{{ st.what_en }}</span>
-                        <span class="gb-id">{{ st.what_id }}</span>
-                      </p>
+                      <figure class="gb-shot gb-shot-frame">
+                        <div class="gb-shot-chrome gb-web-only">
+                          <span class="gb-shot-tag">
+                            <span class="gb-en">Sub-tab {{ st.code }}</span>
+                            <span class="gb-id">Sub-tab {{ st.code }}</span>
+                          </span>
+                          <span class="gb-shot-redact">
+                            <span class="gb-en">Redacted</span>
+                            <span class="gb-id">Tersamarkan</span>
+                          </span>
+                        </div>
+                        <button type="button" class="gb-shot-trigger"
+                                data-shot-src="{% static st.shot.src %}"
+                                data-shot-cap-en="{{ st.shot.cap_en }}"
+                                data-shot-cap-id="{{ st.shot.cap_id }}"
+                                aria-label="Enlarge screenshot: {{ st.shot.cap_en }}">
+                          <img src="{% static st.shot.src %}" alt="{{ st.shot.cap_en }}" loading="lazy" decoding="async">
+                        </button>
+                        <figcaption class="gb-shot-cap">
+                          <span>
+                            <span class="gb-en">{{ st.shot.cap_en }}</span>
+                            <span class="gb-id">{{ st.shot.cap_id }}</span>
+                          </span>
+                          <span class="gb-shot-hint gb-web-only">
+                            <i class="bi bi-arrows-angle-expand" aria-hidden="true"></i>
+                          </span>
+                        </figcaption>
+                      </figure>
                     </div>
-                    <div class="gb-interpret-note">
-                      <div class="gb-entry-lbl is-action">
-                        <span class="gb-en">How to interpret insights</span>
-                        <span class="gb-id">Cara menyimpulkan insight</span>
+                  {% else %}
+                    <div class="gb-entry-grid">
+                      <div>
+                        <div class="gb-entry-lbl">
+                          <span class="gb-en">Data &amp; capabilities</span>
+                          <span class="gb-id">Data &amp; fitur di tab ini</span>
+                        </div>
+                        <p class="gb-prose-text">
+                          <span class="gb-en">{{ st.what_en }}</span>
+                          <span class="gb-id">{{ st.what_id }}</span>
+                        </p>
                       </div>
-                      <p class="gb-prose-text">
-                        <span class="gb-en">{{ st.interpret_en }}</span>
-                        <span class="gb-id">{{ st.interpret_id }}</span>
-                      </p>
+                      <div class="gb-interpret-note">
+                        <div class="gb-entry-lbl is-action">
+                          <span class="gb-en">How to interpret insights</span>
+                          <span class="gb-id">Cara menyimpulkan insight</span>
+                        </div>
+                        <p class="gb-prose-text">
+                          <span class="gb-en">{{ st.interpret_en }}</span>
+                          <span class="gb-id">{{ st.interpret_id }}</span>
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                  {% if st.shot %}
-                    <figure class="gb-shot">
-                      <button type="button" class="gb-shot-trigger"
-                              data-shot-src="{% static st.shot.src %}"
-                              data-shot-cap-en="{{ st.shot.cap_en }}"
-                              data-shot-cap-id="{{ st.shot.cap_id }}"
-                              aria-label="Enlarge screenshot: {{ st.shot.cap_en }}">
-                        <img src="{% static st.shot.src %}" alt="{{ st.shot.cap_en }}" loading="lazy" decoding="async">
-                      </button>
-                      <figcaption class="gb-shot-cap">
-                        <span>
-                          <span class="gb-en">{{ st.shot.cap_en }}</span>
-                          <span class="gb-id">{{ st.shot.cap_id }}</span>
-                        </span>
-                        <span class="gb-shot-hint gb-web-only">
-                          <span class="gb-en">Click to enlarge</span>
-                          <span class="gb-id">Klik untuk perbesar</span>
-                        </span>
-                      </figcaption>
-                    </figure>
+                    {% if st.shot %}
+                      <figure class="gb-shot gb-shot-frame is-wide">
+                        <div class="gb-shot-chrome gb-web-only">
+                          <span class="gb-shot-tag">
+                            <span class="gb-en">Sub-tab {{ st.code }} · Map preview</span>
+                            <span class="gb-id">Sub-tab {{ st.code }} · Pratinjau peta</span>
+                          </span>
+                          <span class="gb-shot-redact">
+                            <span class="gb-en">Redacted</span>
+                            <span class="gb-id">Tersamarkan</span>
+                          </span>
+                        </div>
+                        <button type="button" class="gb-shot-trigger"
+                                data-shot-src="{% static st.shot.src %}"
+                                data-shot-cap-en="{{ st.shot.cap_en }}"
+                                data-shot-cap-id="{{ st.shot.cap_id }}"
+                                aria-label="Enlarge screenshot: {{ st.shot.cap_en }}">
+                          <img src="{% static st.shot.src %}" alt="{{ st.shot.cap_en }}" loading="lazy" decoding="async">
+                        </button>
+                        <figcaption class="gb-shot-cap">
+                          <span>
+                            <span class="gb-en">{{ st.shot.cap_en }}</span>
+                            <span class="gb-id">{{ st.shot.cap_id }}</span>
+                          </span>
+                          <span class="gb-shot-hint gb-web-only">
+                            <span class="gb-en">Click to zoom</span>
+                            <span class="gb-id">Klik untuk perbesar</span>
+                          </span>
+                        </figcaption>
+                      </figure>
+                    {% endif %}
                   {% endif %}
                 </section>
               {% endfor %}
@@ -765,48 +993,113 @@
                       </a>
                     {% endif %}
                   </div>
-                  <div class="gb-entry-grid">
-                    <div>
-                      <div class="gb-entry-lbl">
-                        <span class="gb-en">Data &amp; capabilities</span>
-                        <span class="gb-id">Data &amp; kemampuan modul</span>
+                  {% if mod.shot and mod.shot.layout == "split" %}
+                    <div class="gb-entry-split">
+                      <div class="gb-entry-copy">
+                        <div>
+                          <div class="gb-entry-lbl">
+                            <span class="gb-en">Data &amp; capabilities</span>
+                            <span class="gb-id">Data &amp; kemampuan modul</span>
+                          </div>
+                          <p class="gb-prose-text">
+                            <span class="gb-en">{{ mod.what_en }}</span>
+                            <span class="gb-id">{{ mod.what_id }}</span>
+                          </p>
+                        </div>
+                        <div class="gb-interpret-note">
+                          <div class="gb-entry-lbl is-action">
+                            <span class="gb-en">How to use &amp; extract insights</span>
+                            <span class="gb-id">Cara pakai &amp; ambil keputusan</span>
+                          </div>
+                          <p class="gb-prose-text">
+                            <span class="gb-en">{{ mod.how_en }}</span>
+                            <span class="gb-id">{{ mod.how_id }}</span>
+                          </p>
+                        </div>
                       </div>
-                      <p class="gb-prose-text">
-                        <span class="gb-en">{{ mod.what_en }}</span>
-                        <span class="gb-id">{{ mod.what_id }}</span>
-                      </p>
+                      <figure class="gb-shot gb-shot-frame">
+                        <div class="gb-shot-chrome gb-web-only">
+                          <span class="gb-shot-tag">
+                            <span class="gb-en">Module preview</span>
+                            <span class="gb-id">Pratinjau modul</span>
+                          </span>
+                          <span class="gb-shot-redact">
+                            <span class="gb-en">Redacted</span>
+                            <span class="gb-id">Tersamarkan</span>
+                          </span>
+                        </div>
+                        <button type="button" class="gb-shot-trigger"
+                                data-shot-src="{% static mod.shot.src %}"
+                                data-shot-cap-en="{{ mod.shot.cap_en }}"
+                                data-shot-cap-id="{{ mod.shot.cap_id }}"
+                                aria-label="Enlarge screenshot: {{ mod.shot.cap_en }}">
+                          <img src="{% static mod.shot.src %}" alt="{{ mod.shot.cap_en }}" loading="lazy" decoding="async">
+                        </button>
+                        <figcaption class="gb-shot-cap">
+                          <span>
+                            <span class="gb-en">{{ mod.shot.cap_en }}</span>
+                            <span class="gb-id">{{ mod.shot.cap_id }}</span>
+                          </span>
+                          <span class="gb-shot-hint gb-web-only">
+                            <i class="bi bi-arrows-angle-expand" aria-hidden="true"></i>
+                          </span>
+                        </figcaption>
+                      </figure>
                     </div>
-                    <div class="gb-interpret-note">
-                      <div class="gb-entry-lbl is-action">
-                        <span class="gb-en">How to use &amp; extract insights</span>
-                        <span class="gb-id">Cara pakai &amp; ambil keputusan</span>
+                  {% else %}
+                    <div class="gb-entry-grid">
+                      <div>
+                        <div class="gb-entry-lbl">
+                          <span class="gb-en">Data &amp; capabilities</span>
+                          <span class="gb-id">Data &amp; kemampuan modul</span>
+                        </div>
+                        <p class="gb-prose-text">
+                          <span class="gb-en">{{ mod.what_en }}</span>
+                          <span class="gb-id">{{ mod.what_id }}</span>
+                        </p>
                       </div>
-                      <p class="gb-prose-text">
-                        <span class="gb-en">{{ mod.how_en }}</span>
-                        <span class="gb-id">{{ mod.how_id }}</span>
-                      </p>
+                      <div class="gb-interpret-note">
+                        <div class="gb-entry-lbl is-action">
+                          <span class="gb-en">How to use &amp; extract insights</span>
+                          <span class="gb-id">Cara pakai &amp; ambil keputusan</span>
+                        </div>
+                        <p class="gb-prose-text">
+                          <span class="gb-en">{{ mod.how_en }}</span>
+                          <span class="gb-id">{{ mod.how_id }}</span>
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                  {% if mod.shot %}
-                    <figure class="gb-shot">
-                      <button type="button" class="gb-shot-trigger"
-                              data-shot-src="{% static mod.shot.src %}"
-                              data-shot-cap-en="{{ mod.shot.cap_en }}"
-                              data-shot-cap-id="{{ mod.shot.cap_id }}"
-                              aria-label="Enlarge screenshot: {{ mod.shot.cap_en }}">
-                        <img src="{% static mod.shot.src %}" alt="{{ mod.shot.cap_en }}" loading="lazy" decoding="async">
-                      </button>
-                      <figcaption class="gb-shot-cap">
-                        <span>
-                          <span class="gb-en">{{ mod.shot.cap_en }}</span>
-                          <span class="gb-id">{{ mod.shot.cap_id }}</span>
-                        </span>
-                        <span class="gb-shot-hint gb-web-only">
-                          <span class="gb-en">Click to enlarge</span>
-                          <span class="gb-id">Klik untuk perbesar</span>
-                        </span>
-                      </figcaption>
-                    </figure>
+                    {% if mod.shot %}
+                      <figure class="gb-shot gb-shot-frame is-wide">
+                        <div class="gb-shot-chrome gb-web-only">
+                          <span class="gb-shot-tag">
+                            <span class="gb-en">Module preview</span>
+                            <span class="gb-id">Pratinjau modul</span>
+                          </span>
+                          <span class="gb-shot-redact">
+                            <span class="gb-en">Redacted</span>
+                            <span class="gb-id">Tersamarkan</span>
+                          </span>
+                        </div>
+                        <button type="button" class="gb-shot-trigger"
+                                data-shot-src="{% static mod.shot.src %}"
+                                data-shot-cap-en="{{ mod.shot.cap_en }}"
+                                data-shot-cap-id="{{ mod.shot.cap_id }}"
+                                aria-label="Enlarge screenshot: {{ mod.shot.cap_en }}">
+                          <img src="{% static mod.shot.src %}" alt="{{ mod.shot.cap_en }}" loading="lazy" decoding="async">
+                        </button>
+                        <figcaption class="gb-shot-cap">
+                          <span>
+                            <span class="gb-en">{{ mod.shot.cap_en }}</span>
+                            <span class="gb-id">{{ mod.shot.cap_id }}</span>
+                          </span>
+                          <span class="gb-shot-hint gb-web-only">
+                            <span class="gb-en">Click to zoom</span>
+                            <span class="gb-id">Klik untuk perbesar</span>
+                          </span>
+                        </figcaption>
+                      </figure>
+                    {% endif %}
                   {% endif %}
                 </section>
               {% endfor %}

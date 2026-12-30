@@ -18,6 +18,7 @@
     <!-- Jetcommerce shadcn/ui Design System Tokens & Primitives -->
     <link rel="stylesheet" href="{% static 'css/variables.css' %}?v=7">
     <link rel="stylesheet" href="{% static 'css/shadcn-ui.css' %}?v=7">
+    <link rel="stylesheet" href="{% static 'css/floating_topbar.css' %}?v=5">
 
     <style>
       html, body {
@@ -189,7 +190,7 @@
     </script>
 
     <script src="{% static 'js/brand_logos.js' %}"></script>
-    <script src="{% static 'js/i18n.js' %}?v=17"></script>
+    <script src="{% static 'js/i18n.js' %}?v=18"></script>
     <script src="{% static 'js/excel_export.js' %}?v=2"></script>
 
     {% block extra_css %}{% endblock %}
@@ -499,6 +500,7 @@
 })();
 </script>
 
+<script src="{% static 'js/floating_topbar.js' %}?v=6"></script>
 {% block extra_js %}{% endblock %}
 
 {% include "partials/profile_modal.html" %}

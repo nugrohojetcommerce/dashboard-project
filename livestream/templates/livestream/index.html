@@ -2006,7 +2006,7 @@
           Summary
         </button>
         <button type="button" class="bp2-segment-btn {% if active_tab == 'detail' %}active{% endif %}" data-tab="detail" id="tabBtnDetail" data-i18n="ls.tab.detail">
-          Creator Detail
+          Account Detail
         </button>
       </div>
 
@@ -2058,7 +2058,7 @@
         <!-- Custom Creator Type Dropdown (Visible on Tab 2) -->
         <div class="bp2-dropdown-wrap d-none" id="ctypeDropdownWrap">
           <button type="button" class="bp2-filter-pill bp2-dropdown-trigger" id="ctypeDropdownTrigger">
-            <span class="bp2-dropdown-label" id="ctypeDropdownLabel" data-i18n="ls.filter.all_creators">All Creator Types</span>
+            <span class="bp2-dropdown-label" id="ctypeDropdownLabel" data-i18n="ls.filter.all_creators">All Account Types</span>
             <i class="bi bi-chevron-down bp2-dropdown-caret"></i>
           </button>
           <div class="bp2-dropdown-menu" id="ctypeDropdownMenu">
@@ -2098,7 +2098,7 @@
     </div>
     <div style="display:flex; align-items:center; gap:8px;">
       <button type="button" class="ls-btn-secondary" id="btnDrillToCreators" style="height:28px; font-size:.71rem;">
-        View Creators
+        View Accounts
       </button>
       <button type="button" class="ls-btn-primary" id="btnClearDrill" style="height:28px; font-size:.71rem;">
         Clear Drilldown
@@ -2157,7 +2157,7 @@
           <div class="ls-kpi-sub" id="kpiAvgHoursDay">Avg 0 hrs / day</div>
         </div>
         <div class="ls-kpi-footer">
-          <span>Active Creators &amp; Live-Days</span>
+          <span>Active Accounts &amp; Live-Days</span>
           <strong class="mono" id="kpiActiveCreators">0 accounts • 0d</strong>
         </div>
       </div>
@@ -2452,7 +2452,7 @@
               <th data-sort="rank">Rank</th>
               <th data-sort="period" id="thBrandPeriod" class="d-none">Period</th>
               <th data-sort="brand">Brand</th>
-              <th data-sort="creators_count" class="text-center">Creators</th>
+              <th data-sort="creators_count" class="text-center">Accounts</th>
               <th>Platforms</th>
               <th data-sort="live_hours" class="text-end">Live Hours</th>
               <th data-sort="gmv" class="text-end sorted">Live GMV (Rp) ↓</th>
@@ -2488,9 +2488,9 @@
     <div class="ls-act-header">
       <div class="ls-act-title">
         <span class="ls-act-step">01</span>
-        <h2 data-i18n="ls.sec.portfolio">Creator Portfolio &amp; Concentration Risk</h2>
+        <h2 data-i18n="ls.sec.portfolio">Account Portfolio &amp; Concentration Risk</h2>
       </div>
-      <span class="ls-act-lead" data-i18n="ls.sec.portfolio_desc">Account tier mix (Official vs Affiliate) and GMV concentration on top creators</span>
+      <span class="ls-act-lead" data-i18n="ls.sec.portfolio_desc">Account tier mix (Official vs Affiliate) and GMV concentration on top accounts</span>
     </div>
 
     <div class="ls-grid-55-45">
@@ -2500,8 +2500,8 @@
           <div class="ls-card-title-group">
             <div class="chart-accent-bar"></div>
             <div>
-              <h3 class="ls-card-title" data-i18n="ls.card.ctype_title">Creator Type Breakdown</h3>
-              <div class="ls-card-sub" data-i18n="ls.card.ctype_sub">Account performance by Creator Type &amp; channel</div>
+              <h3 class="ls-card-title" data-i18n="ls.card.ctype_title">Account Type Breakdown</h3>
+              <div class="ls-card-sub" data-i18n="ls.card.ctype_sub">Account performance by Account Type &amp; channel</div>
             </div>
           </div>
           <span class="ls-pill orange mono" id="detailTotalAccountsPill">0 accounts</span>
@@ -2540,7 +2540,7 @@
     <div class="ls-act-header">
       <div class="ls-act-title">
         <span class="ls-act-step">02</span>
-        <h2 data-i18n="ls.sec.diag">Creator Auto-Diagnosis</h2>
+        <h2 data-i18n="ls.sec.diag">Account Auto-Diagnosis</h2>
       </div>
       <span class="ls-act-lead" data-i18n="ls.sec.diag_desc">Click a diagnostic segment to filter accounts ready for scale-up or coaching</span>
     </div>
@@ -2561,7 +2561,7 @@
         <div class="ls-card-title-group">
           <div class="chart-accent-bar"></div>
           <div>
-            <h3 class="ls-card-title" data-i18n="ls.card.top10_title">Top 10 Creators Efficiency Ranking</h3>
+            <h3 class="ls-card-title" data-i18n="ls.card.top10_title">Top 10 Accounts Efficiency Ranking</h3>
             <div class="ls-card-sub" data-i18n="ls.card.top10_sub">Click any bar to open the deep-dive drawer &amp; mitigation playbook</div>
           </div>
         </div>
@@ -2578,7 +2578,7 @@
     <div class="ls-act-header">
       <div class="ls-act-title">
         <span class="ls-act-step">04</span>
-        <h2 data-i18n="ls.sec.drilldown">Creator &amp; Official Account Drilldown</h2>
+        <h2 data-i18n="ls.sec.drilldown">Account Performance Drilldown</h2>
       </div>
       <span class="ls-act-lead" data-i18n="ls.sec.drilldown_desc">Click any account row to inspect daily trends, broadcast consistency, and playbook</span>
     </div>
@@ -2633,7 +2633,7 @@
 
           <div class="ls-search-box">
             <i class="bi bi-search"></i>
-            <input type="text" id="creatorTableSearch" data-i18n-placeholder="ls.search_creator" placeholder="Search creator or brand...">
+            <input type="text" id="creatorTableSearch" data-i18n-placeholder="ls.search_creator" placeholder="Search account or brand...">
           </div>
 
           <button type="button" class="ls-btn-secondary" id="btnExportCreatorExcel">
@@ -2647,7 +2647,7 @@
           <thead>
             <tr>
               <th data-sort="period" id="thCreatorPeriod" class="d-none">Period</th>
-              <th data-sort="creator_name">Creator / Account</th>
+              <th data-sort="creator_name">Account</th>
               <th data-sort="brand">Brand</th>
               <th data-sort="platform">Platform</th>
               <th data-sort="creator_type">Type</th>
@@ -3037,7 +3037,7 @@
     const lbl = document.getElementById('ctypeDropdownLabel');
     const total = (FILTER_META.creator_types || []).length;
     if (state.creatorTypes.length === 0 || state.creatorTypes.length === total) {
-      lbl.textContent = 'All Creator Types';
+      lbl.textContent = _lsT('All Account Types', 'Semua Tipe Akun');
     } else {
       lbl.textContent = state.creatorTypes.map(t => t.replace(/_/g, ' ').replace(/\b\w/g, m => m.toUpperCase())).join(', ');
     }
@@ -4138,7 +4138,7 @@
     const ctypeGrid = document.getElementById('creatorTypeGrid');
     const mix = data.creator_type_mix || [];
     if (!mix.length) {
-      ctypeGrid.innerHTML = `<div class="ls-empty-state">${_lsT('No creator data for the selected filters.', 'Tidak ada data creator pada filter terpilih.')}</div>`;
+      ctypeGrid.innerHTML = `<div class="ls-empty-state">${_lsT('No account data for the selected filters.', 'Tidak ada data akun pada filter terpilih.')}</div>`;
     } else {
       ctypeGrid.innerHTML = mix.map(t => {
         const platRows = (t.platform_breakdown || []).map(p => `
@@ -4206,7 +4206,7 @@
     }));
     if (rest > 0) {
       series.push({
-        name: 'Other Creators',
+        name: _lsT('Other Accounts', 'Akun Lainnya'),
         type: 'bar',
         stack: 'share',
         barWidth: 28,
@@ -4465,7 +4465,7 @@
       : `${rows.length} ${_lsT('accounts', 'akun')}`;
 
     if (!rows.length) {
-      tbody.innerHTML = `<tr><td colspan="${colSpan}" class="ls-empty-state">${_lsT('No creator accounts match the selected filter/diagnosis.', 'Tidak ada akun creator yang cocok dengan filter/diagnosis terpilih.')}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="${colSpan}" class="ls-empty-state">${_lsT('No accounts match the selected filter/diagnosis.', 'Tidak ada akun yang cocok dengan filter/diagnosis terpilih.')}</td></tr>`;
       if (pager) pager.classList.add('d-none');
       return;
     }
@@ -4965,7 +4965,7 @@
       }
       columns.push(
         { header: 'Brand', key: 'brand', type: 'text' },
-        { header: 'Creators', key: 'creators_count', type: 'int' },
+        { header: 'Accounts', key: 'creators_count', type: 'int' },
         { header: pm === 'all_combined' ? 'Platforms' : 'Platform', value: b => (b.platforms || []).join(' / '), type: 'text' },
         { header: 'Live Hours', key: 'live_hours', type: 'dec2' },
         { header: 'Live GMV (Rp)', key: 'gmv', type: 'currency' },
@@ -5072,7 +5072,7 @@
     document.getElementById('btnExportCreatorExcel').addEventListener('click', () => {
       const rows = getPreparedCreatorTableRows();
       if (!rows.length) {
-        if (window.BIToast) window.BIToast(_lsT('No creator data to export.', 'Tidak ada data kreator untuk diekspor.'), 'warning');
+        if (window.BIToast) window.BIToast(_lsT('No account data to export.', 'Tidak ada data akun untuk diekspor.'), 'warning');
         return;
       }
       const pm = (state.creatorPlatformMode || 'all_combined').toLowerCase();
@@ -5084,7 +5084,7 @@
         columns.push({ header: 'Date', key: 'period', type: 'text' });
       }
       columns.push(
-        { header: 'Creator', key: 'creator_name', type: 'text' },
+        { header: 'Account', key: 'creator_name', type: 'text' },
         { header: 'Brand', key: 'brand', type: 'text' },
         { header: pm === 'all_combined' ? 'Platforms' : 'Platform', value: r => (Array.isArray(r.platforms) && r.platforms.length ? r.platforms.join(' / ') : (r.platform || '')), type: 'text' },
         { header: 'Type', key: 'creator_type', type: 'text' },
@@ -5104,8 +5104,8 @@
       );
 
       window.JCExcelExport.download({
-        filename: `livestream_creators_${pm}_${gr}_${state.startDate}_${state.endDate}.xlsx`,
-        sheetName: `Creators_${gr}_${pm}`,
+        filename: `livestream_accounts_${pm}_${gr}_${state.startDate}_${state.endDate}.xlsx`,
+        sheetName: `Accounts_${gr}_${pm}`,
         columns,
         rows,
       });
@@ -5207,7 +5207,7 @@ document.addEventListener('DOMContentLoaded', () => {
     templates: [
       { key: 'live_exec_summary', icon: 'bi-broadcast', label_en: 'Livestream Performance Brief', label_id: 'Ringkasan Performa Livestream' },
       { key: 'funnel_dow_optimization', icon: 'bi-funnel', label_en: 'Funnel & Best Schedule', label_id: 'Funnel & Jadwal Jam Optimal' },
-      { key: 'creator_productivity', icon: 'bi-people', label_en: 'Creator & Host Audit', label_id: 'Audit Produktivitas Host/Creator' },
+      { key: 'creator_productivity', icon: 'bi-people', label_en: 'Account & Host Audit', label_id: 'Audit Produktivitas Host/Akun' },
       { key: 'brand_quadrant_plan', icon: 'bi-grid', label_en: 'Brand Quadrant Strategy', label_id: 'Strategi Kuadran Brand' },
     ],
     getParams: () => {

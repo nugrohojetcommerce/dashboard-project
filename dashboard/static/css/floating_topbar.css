@@ -1,0 +1,288 @@
+/* ==========================================================================
+   Jetcommerce BI — Single-Element Morphing Floating Filter Topbar
+   ONE physical shell element (.jc-ftb-shell) morphs seamlessly with snappy
+   jiggly spring physics between:
+     1. Docked full filter bar (home position at top of page)
+     2. Compact floating "Filters" pill (right-anchored on scroll down)
+     3. Expanded floating filter bar (exact original width & height on click)
+   Zero two-element swap, zero text wrapping, zero dropdown clipping.
+   ========================================================================== */
+
+:root {
+  /* Snappy jiggly spring (~340ms): energetic velocity + subtle tactile overshoot & settle */
+  --ftb-jiggle-spring: linear(
+    0, 0.016, 0.064 2.6%, 0.248 6.2%, 0.652 13.4%, 0.954 20.6%,
+    1.058 27.4%, 1.072 33.6%, 1.036 43%, 0.988 55%, 0.986 63.5%,
+    1.005 76%, 1
+  );
+  /* Extra-snappy spring for fast re-docking when scrolling back to page top (~240ms) */
+  --ftb-redock-spring: linear(
+    0, 0.022, 0.09 3%, 0.34 7.5%, 0.78 16%, 1.03 26%,
+    1.045 34%, 1.015 48%, 0.996 66%, 1
+  );
+}
+
+.jc-ftb-sentinel {
+  display: block;
+  width: 100%;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.jc-ftb-slot {
+  position: relative;
+  width: 100%;
+}
+
+/* ── THE SINGLE MORPHING SHELL ── */
+.jc-ftb-shell {
+  position: relative;
+  width: 100%;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+  box-sizing: border-box;
+}
+
+/* Inner wrapper holding the real filter bar (locked to full width during morph so flex items NEVER wrap!) */
+.jc-ftb-content {
+  width: 100%;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 0.14s ease, transform 0.24s var(--ftb-jiggle-spring);
+}
+
+/* Compact "Filters" label inside the EXACT SAME shell (hidden when docked/expanded) */
+.jc-ftb-badge {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px 0 10px;
+  color: #FFFFFF;
+  font-family: var(--font-sans, 'Plus Jakarta Sans', sans-serif);
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  transform: scale(0.88);
+  pointer-events: none;
+  transition: opacity 0.13s ease, transform 0.26s var(--ftb-jiggle-spring);
+}
+
+.jc-ftb-badge-icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: rgba(9, 9, 11, 0.22);
+  color: #FFFFFF;
+  font-size: 0.82rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.jc-ftb-badge-title {
+  letter-spacing: -0.01em;
+}
+
+/* ── FLOATING SHARED FRAME (both collapsed & expanded live on this EXACT element) ── */
+.jc-ftb-shell.is-floating {
+  position: fixed !important;
+  top: var(--ftb-float-top, 60px) !important;
+  right: var(--ftb-float-right, 20px) !important;
+  left: auto !important;
+  z-index: 980 !important;
+  margin: 0 !important;
+  background: color-mix(in srgb, var(--card, #FFFFFF) 96%, transparent) !important;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border-strong, var(--border, #E4E4E7)) !important;
+  box-shadow: 0 12px 32px -8px rgba(9, 9, 11, 0.18), 0 2px 8px rgba(9, 9, 11, 0.06) !important;
+  will-change: width, height, top, border-radius, transform;
+  transition:
+    width 0.34s var(--ftb-jiggle-spring),
+    height 0.34s var(--ftb-jiggle-spring),
+    top 0.24s var(--ftb-redock-spring),
+    border-radius 0.28s ease,
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.22s ease,
+    transform 0.16s ease;
+}
+
+/* Fast return-to-home transition when scrolling back to page top */
+.jc-ftb-shell.is-floating.is-redocking {
+  transition:
+    width 0.24s var(--ftb-redock-spring),
+    height 0.24s var(--ftb-redock-spring),
+    top 0.22s var(--ftb-redock-spring),
+    border-radius 0.2s ease,
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Lock overflow ONLY while shrinking/growing or collapsed (never clip open dropdowns!) */
+.jc-ftb-shell.is-floating.is-morphing,
+.jc-ftb-shell.is-floating.is-collapsed {
+  overflow: hidden !important;
+}
+
+.jc-ftb-shell.is-floating.is-expanded:not(.is-morphing) {
+  overflow: visible !important;
+}
+
+/* Lock inner content to full original width while floating so flex controls NEVER reflow mid-morph */
+.jc-ftb-shell.is-floating .jc-ftb-content {
+  width: var(--ftb-full-w, 100%);
+  min-width: var(--ftb-full-w, 100%);
+  margin-left: auto;
+  padding: 0 6px;
+  box-sizing: border-box;
+}
+
+/* Strip outer margin on original bar inside floating shell so height matches 1:1 */
+.jc-ftb-shell.is-floating .jc-ftb-bar {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+/* ── COLLAPSED STATE: Highlighted Signal Orange Floating Pill (matches AI Insight FAB) ── */
+.jc-ftb-shell.is-floating.is-collapsed {
+  width: var(--ftb-pill-w, 112px) !important;
+  height: var(--ftb-pill-h, 42px) !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  background: linear-gradient(135deg, #FF7D24 0%, #FF6B00 58%, #EA580C 100%) !important;
+  box-shadow: 0 10px 28px -6px rgba(255, 107, 0, 0.52), 0 4px 10px -2px rgba(9, 9, 11, 0.16) !important;
+  cursor: pointer;
+}
+
+.jc-ftb-shell.is-floating.is-collapsed:hover {
+  filter: brightness(1.05);
+  box-shadow: 0 14px 32px -6px rgba(255, 107, 0, 0.62), 0 6px 14px -2px rgba(9, 9, 11, 0.22) !important;
+  transform: translate3d(0, -1.5px, 0);
+}
+
+.jc-ftb-shell.is-floating.is-collapsed:active {
+  transform: translate3d(0, 0, 0) scale(0.96);
+}
+
+.jc-ftb-shell.is-floating.is-collapsed .jc-ftb-content {
+  opacity: 0;
+  transform: translate3d(18px, 0, 0) scale(0.96);
+  pointer-events: none;
+  transition: opacity 0.1s ease, transform 0.2s ease;
+}
+
+.jc-ftb-shell.is-floating.is-collapsed .jc-ftb-badge {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+  transition: opacity 0.16s ease 0.08s, transform 0.3s var(--ftb-jiggle-spring) 0.06s;
+}
+
+/* ── EXPANDED STATE: The exact same shell springs back to full original width & height ── */
+.jc-ftb-shell.is-floating.is-expanded {
+  width: var(--ftb-full-w, calc(100vw - 288px)) !important;
+  height: var(--ftb-full-h, auto) !important;
+  border-radius: 14px !important;
+}
+
+.jc-ftb-shell.is-floating.is-expanded .jc-ftb-content {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  pointer-events: auto;
+  transition: opacity 0.18s ease 0.06s, transform 0.32s var(--ftb-jiggle-spring) 0.03s;
+}
+
+.jc-ftb-shell.is-floating.is-expanded .jc-ftb-badge {
+  opacity: 0;
+  transform: scale(0.86);
+  pointer-events: none;
+  transition: opacity 0.09s ease, transform 0.14s ease;
+}
+
+/* Compact collapse button inside expanded floating bar (hidden when docked!) */
+.jc-ftb-collapse-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 9px;
+  border: 1px solid var(--border, #E4E4E7);
+  background: var(--muted, #F4F4F5);
+  color: var(--muted-foreground, #52525B);
+  font-size: 0.78rem;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+}
+
+.jc-ftb-collapse-btn:hover {
+  background: var(--card, #FFFFFF);
+  color: var(--primary, #FF6B00);
+  border-color: color-mix(in srgb, var(--primary, #FF6B00) 45%, var(--border, #E4E4E7));
+  transform: translateX(1px);
+}
+
+.jc-ftb-shell.is-floating.is-expanded .jc-ftb-collapse-btn {
+  display: inline-flex;
+}
+
+/* TV Mode offset */
+body.tv-mode-active .jc-ftb-shell.is-floating {
+  --ftb-float-top: 12px;
+  --ftb-float-right: 16px;
+}
+
+@media (max-width: 991.98px) {
+  .jc-ftb-shell.is-floating {
+    --ftb-float-right: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jc-ftb-shell.is-floating,
+  .jc-ftb-content,
+  .jc-ftb-badge {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  .jc-ftb-badge,
+  .jc-ftb-collapse-btn {
+    display: none !important;
+  }
+  .jc-ftb-shell.is-floating {
+    position: static !important;
+    width: 100% !important;
+    height: auto !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+  .jc-ftb-shell.is-floating .jc-ftb-content {
+    opacity: 1 !important;
+    transform: none !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+}

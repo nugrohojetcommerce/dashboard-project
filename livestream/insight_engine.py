@@ -614,9 +614,9 @@ def diagnose_creators(
                 "risk_label_en": "No Data",
                 "risk_label_id": "Tidak Ada Data",
                 "risk_tone": "muted",
-                "verdict": "Belum ada aktivitas creator pada periode terpilih.",
-                "verdict_id": "Belum ada aktivitas creator pada periode terpilih.",
-                "verdict_en": "No creator activity recorded for the selected period.",
+                "verdict": "Belum ada aktivitas akun pada periode terpilih.",
+                "verdict_id": "Belum ada aktivitas akun pada periode terpilih.",
+                "verdict_en": "No account activity recorded for the selected period.",
                 "mitigation": "Perluas rentang tanggal atau reset filter.",
                 "mitigation_id": "Perluas rentang tanggal atau reset filter.",
                 "mitigation_en": "Expand the date range or reset filters.",
@@ -822,8 +822,8 @@ def diagnose_creators(
         risk_tone = "warn"
         pv_id = f"Top 3 akun menyumbang {top3_share:.1f}% total Live GMV ({creators_for_80} dari {len(sorted_by_gmv)} akun = 80% GMV)."
         pv_en = f"Top 3 accounts generate {top3_share:.1f}% of Live GMV ({creators_for_80} of {len(sorted_by_gmv)} accounts = 80% GMV)."
-        pm_id = "Mulai tambah jam tayang & dukungan promo pada creator peringkat 4–8 agar kontribusi lebih merata."
-        pm_en = "Expand airtime & promo backing for rank 4–8 creators to diversify contribution."
+        pm_id = "Mulai tambah jam tayang & dukungan promo pada akun peringkat 4–8 agar kontribusi lebih merata."
+        pm_en = "Expand airtime & promo backing for rank 4–8 accounts to diversify contribution."
     else:
         r_en, r_id = "Healthy Diversification", "Diversifikasi Sehat"
         risk_tone = "good"

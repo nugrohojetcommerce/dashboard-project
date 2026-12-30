@@ -26,7 +26,7 @@
         </button>
         <button type="button" class="af-segment-btn {% if active_tab == 'creators' %}active{% endif %}"
                 data-tab="creators" id="afTabCreators" role="tab" data-i18n="af.tab.creators">
-          Creator Level
+          Account Level
         </button>
       </div>
 
@@ -94,7 +94,7 @@
   <div class="af-drill-banner" id="afDrillBanner">
     <div>Drilling down into: <strong id="afDrillBrandName">—</strong></div>
     <div style="display:flex;align-items:center;gap:8px;">
-      <button type="button" class="af-btn" id="afBtnDrillCreators" style="height:28px;">View Creators</button>
+      <button type="button" class="af-btn" id="afBtnDrillCreators" style="height:28px;">View Accounts</button>
       <button type="button" class="af-btn af-btn-primary" id="afBtnClearDrill" style="height:28px;">Clear Drilldown</button>
     </div>
   </div>
@@ -252,7 +252,7 @@
         <div class="af-card-head">
           <div>
             <h3 class="af-card-title" data-i18n="af.card.platform_title">Platform Economics (TikTok vs Shopee)</h3>
-            <p class="af-card-sub">GMV share, commission efficiency &amp; revenue per active creator</p>
+            <p class="af-card-sub">GMV share, commission efficiency &amp; revenue per active account</p>
           </div>
         </div>
         <div id="afPlatformCards" style="display:flex;flex-direction:column;gap:10px;flex:1;"></div>
@@ -365,7 +365,7 @@
     <!-- Brand Leaderboard Table -->
     <div class="af-sec-head">
       <h2 data-i18n="af.sec.leaderboard">Brand Affiliate Leaderboard</h2>
-      <span class="af-sec-meta" data-i18n="af.sec.leaderboard_desc">Click any brand row to drill down or jump straight to its creator roster</span>
+      <span class="af-sec-meta" data-i18n="af.sec.leaderboard_desc">Click any brand row to drill down or jump straight to its account roster</span>
     </div>
 
     <div class="af-card">
@@ -428,7 +428,7 @@
 
     <!-- ACT 1: CREATOR SPOTLIGHTS (3-CARD EDITORIAL GRAPHIC STRIP) + PORTFOLIO & PARETO -->
     <div class="af-sec-head">
-      <h2 data-i18n="af.sec.portfolio">Creator Portfolio &amp; Concentration Risk</h2>
+      <h2 data-i18n="af.sec.portfolio">Account Portfolio &amp; Concentration Risk</h2>
       <span class="af-sec-meta" data-i18n="af.sec.portfolio_desc">Active selling base, multi-brand reach, and 80/20 Pareto dependency check</span>
     </div>
 
@@ -438,8 +438,8 @@
       <div class="af-card">
         <div class="af-card-head">
           <div>
-            <h3 class="af-card-title" data-i18n="af.card.portfolio_title">Creator Portfolio Health</h3>
-            <p class="af-card-sub">Distinct creator universe vs active sellers &amp; cross-brand footprint</p>
+            <h3 class="af-card-title" data-i18n="af.card.portfolio_title">Account Portfolio Health</h3>
+            <p class="af-card-sub">Distinct account universe vs active sellers &amp; cross-brand footprint</p>
           </div>
           <span class="af-pill orange mono" id="afPortRoiBadge">ROI 0.0x</span>
         </div>
@@ -451,7 +451,7 @@
         <div class="af-card-head">
           <div>
             <h3 class="af-card-title" data-i18n="af.card.pareto_title">Pareto Concentration Risk (80/20)</h3>
-            <p class="af-card-sub">Share of affiliate GMV concentrated in top creators</p>
+            <p class="af-card-sub">Share of affiliate GMV concentrated in top accounts</p>
           </div>
           <span class="af-pill muted" id="afParetoBadge">—</span>
         </div>
@@ -463,7 +463,7 @@
     <!-- ACT 2: FOLLOWER TIER ECONOMICS (TIKTOK) & TOP 10 AFFILIATES -->
     <div class="af-sec-head">
       <h2 data-i18n="af.sec.tiers">Follower Tier Economics &amp; Top Affiliates</h2>
-      <span class="af-sec-meta" data-i18n="af.sec.tiers_desc">TikTok creator tier efficiency (Nano to Mega) alongside top 10 revenue drivers</span>
+      <span class="af-sec-meta" data-i18n="af.sec.tiers_desc">TikTok account tier efficiency (Nano to Mega) alongside top 10 revenue drivers</span>
     </div>
 
     <div class="af-grid-2">
@@ -508,8 +508,8 @@
 
     <!-- ACT 3: ACTIONABLE CREATOR SEGMENTS -->
     <div class="af-sec-head">
-      <h2 data-i18n="af.sec.segments">Actionable Creator Segments</h2>
-      <span class="af-sec-meta" data-i18n="af.sec.segments_desc">One-click diagnostic cohorts to isolate upgrade gems, refund risks, and high-reach idle creators</span>
+      <h2 data-i18n="af.sec.segments">Actionable Account Segments</h2>
+      <span class="af-sec-meta" data-i18n="af.sec.segments_desc">One-click diagnostic cohorts to isolate upgrade gems, refund risks, and high-reach idle accounts</span>
     </div>
 
     <div class="af-seg-chips" id="afSegmentChips">
@@ -541,14 +541,14 @@
 
     <!-- ACT 4: CREATOR ROSTER TABLE (DB-PAGINATED) -->
     <div class="af-sec-head">
-      <h2 data-i18n="af.sec.roster">Affiliate Creator Roster</h2>
-      <span class="af-sec-meta" data-i18n="af.sec.roster_desc">Click any creator row to open daily trend, multi-brand footprint, and coaching playbook</span>
+      <h2 data-i18n="af.sec.roster">Affiliate Account Roster</h2>
+      <span class="af-sec-meta" data-i18n="af.sec.roster_desc">Click any account row to open daily trend, multi-brand footprint, and coaching playbook</span>
     </div>
 
     <div class="af-card">
       <div class="af-table-toolbar">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <input type="text" id="afCreatorSearch" class="af-input" data-i18n-placeholder="af.search_creator" placeholder="Search creator handle or name…" style="width:230px;">
+          <input type="text" id="afCreatorSearch" class="af-input" data-i18n-placeholder="af.search_creator" placeholder="Search account handle or name…" style="width:230px;">
           <select id="afFilterTier" class="af-select" title="TikTok Follower Tier">
             <option value="all">Tier: All</option>
             <option value="nano">Nano (&lt;10K)</option>
@@ -598,7 +598,7 @@
           <thead>
             <tr>
               <th>#</th>
-              <th>Creator</th>
+              <th>Account</th>
               <th>Platform</th>
               <th>Brands</th>
               <th class="num">Followers</th>
@@ -615,7 +615,7 @@
             </tr>
           </thead>
           <tbody id="afCreatorBody">
-            <tr><td colspan="15" class="af-empty-state">Switch to Creator Level to load affiliate roster…</td></tr>
+            <tr><td colspan="15" class="af-empty-state">Switch to Account Level to load affiliate roster…</td></tr>
           </tbody>
         </table>
       </div>
@@ -709,5 +709,5 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'affiliate_performance/js/affiliate.js' %}?v=2"></script>
+<script src="{% static 'affiliate_performance/js/affiliate.js' %}?v=3"></script>
 {% endblock %}

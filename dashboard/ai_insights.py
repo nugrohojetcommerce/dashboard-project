@@ -374,9 +374,9 @@ LIVESTREAM_TEMPLATES: list[dict[str, str]] = [
     {
         "key": "creator_productivity",
         "icon": "bi-people",
-        "label_en": "Creator & Host Audit",
-        "label_id": "Audit Produktivitas Host/Creator",
-        "focus": "Evaluate top-performing vs underperforming creators/hosts by GMV/Hour, GPM, and cancel rate, plus coaching priorities.",
+        "label_en": "Account & Host Audit",
+        "label_id": "Audit Produktivitas Host/Akun",
+        "focus": "Evaluate top-performing vs underperforming accounts/hosts by GMV/Hour, GPM, and cancel rate, plus coaching priorities.",
     },
     {
         "key": "brand_quadrant_plan",
@@ -429,9 +429,9 @@ SHORT_VIDEO_ANALYTICS_TEMPLATES: list[dict[str, str]] = [
     {
         "key": "sv_creator_leaderboard",
         "icon": "bi-person-video3",
-        "label_en": "Top Creators & Videos",
-        "label_id": "Top Creator & Video",
-        "focus": "Highlight top revenue-driving creators/videos, concentration risk, and high-view low-conversion optimization opportunities.",
+        "label_en": "Top Accounts & Videos",
+        "label_id": "Top Akun & Video",
+        "focus": "Highlight top revenue-driving accounts/videos, concentration risk, and high-view low-conversion optimization opportunities.",
     },
     {
         "key": "sv_platform_specifics",
@@ -542,7 +542,7 @@ SCOPE_PROFILES: dict[str, dict[str, Any]] = {
         "domain_context": (
             "Page scope: Marketplace Livestream Performance (Shopee Live & TikTok Live). "
             "Key domain concepts: Live GMV, Live Hours, GMV per Hour, GPM (GMV per 1,000 Views), Views→Click→Order→Buyer Funnel (CTR/CTOR), "
-            "Day-of-Week Efficiency Pattern, Brand Efficiency Quadrants (Hours vs GMV/Hour), Cancel Rate, and Host/Creator Productivity."
+            "Day-of-Week Efficiency Pattern, Brand Efficiency Quadrants (Hours vs GMV/Hour), Cancel Rate, and Host/Account Productivity."
         ),
     },
     "short_video_summary": {
@@ -556,11 +556,11 @@ SCOPE_PROFILES: dict[str, dict[str, Any]] = {
     },
     "short_video_analytics": {
         "templates": SHORT_VIDEO_ANALYTICS_TEMPLATES,
-        "role": "Short Video Funnel & Creator Performance Analyst (Short Video Analytics)",
+        "role": "Short Video Funnel & Account Performance Analyst (Short Video Analytics)",
         "domain_context": (
-            "Page scope: Periodic Short Video Analytics & Creator Drilldown. "
+            "Page scope: Periodic Short Video Analytics & Account Drilldown. "
             "Key domain concepts: Period vs comparison growth, Watch→Click→Order Funnel, TikTok specifics (finish rate, likes/comments/shares) "
-            "vs Shopee specifics (add-to-cart, placed sales), Brand/Group breakdown, and Creator/Video concentration."
+            "vs Shopee specifics (add-to-cart, placed sales), Brand/Group breakdown, and Account/Video concentration."
         ),
     },
     "product_mapping": {
